@@ -3,7 +3,7 @@
 Daily automatic archive of public posts from https://honeyvig.blogspot.com/ into this repository.
 
 ## Schedule
-GitHub Actions runs every day at **08:30 India Standard Time (03:00 UTC)** and can also be triggered manually from the Actions tab. GitHub may delay scheduled runs during periods of high load. Your Windows PC does not need to be running.
+GitHub Actions runs every day at approximately **08:47 India Standard Time (03:17 UTC)** and can also be triggered manually from the Actions tab. GitHub may delay scheduled runs during periods of high load. Your Windows PC does not need to be running.
 
 ## Layout
 
