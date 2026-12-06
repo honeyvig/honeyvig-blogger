@@ -1,17 +1,17 @@
-name: Daily HoneyVig Blogger Sync
+name: Hourly HoneyVig Blogger Sync
 
 on:
   schedule:
-    # 03:17 UTC = 08:47 India Standard Time (UTC+05:30)
-    # A non-zero minute reduces contention around the top of the hour.
-    - cron: "17 3 * * *"
+    # Runs hourly at minute 7 (UTC); GitHub may delay scheduled starts.
+    # Runs hourly at minute 7 (UTC); GitHub may delay scheduled starts.
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: daily-honeyvig-blogger-sync
+  group: hourly-honeyvig-blogger-sync
   cancel-in-progress: false
 
 jobs:
@@ -35,10 +35,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add posts/
+          git add posts/ python_posts/
           if git diff --cached --quiet; then
-            echo "No new or changed Blogger posts."
+            echo "No new or changed Blogger posts or Python post modules."
           else
-            git commit -m "Daily sync: HoneyVig Blogger posts"
+            git commit -m "Hourly sync: HoneyVig Blogger Python post files"
             git push
           fi
