@@ -269,8 +269,7 @@ def write_post(blog_title: str, post: dict) -> tuple[str, bool]:
 def write_python_post(blog_title: str, post: dict) -> tuple[str, bool]:
     """Create one importable Python data module for this Blogger post."""
     PYTHON_DIR.mkdir(parents=True, exist_ok=True)
-    slug = re.sub(r"[^a-z0-9]+", "_", post["title"].casefold()).strip("_")[:60] or "post"
-    filename = "{}_{}.py".format(post["id"], slug)
+    filename = "{}.py".format(post["id"])
     path = PYTHON_DIR / filename
     payload = {
         "blog_title": blog_title,
