@@ -24,6 +24,7 @@ FEED_URL = os.environ.get(
 )
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "posts"
+PYTHON_DIR = ROOT / "python_posts"
 INDEX_PATH = POSTS_DIR / "INDEX.md"
 USER_AGENT = "HoneyVig-Blogger-GitHub-Sync/1.0"
 MAX_PAGES = 100
@@ -265,6 +266,35 @@ def write_post(blog_title: str, post: dict) -> tuple[str, bool]:
     return folder.relative_to(ROOT).as_posix(), changed
 
 
+def write_python_post(blog_title: str, post: dict) -> tuple[str, bool]:
+    """Create one importable Python data module for this Blogger post."""
+    PYTHON_DIR.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "_", post["title"].casefold()).strip("_")[:60] or "post"
+    filename = "{}_{}.py".format(post["id"], slug)
+    path = PYTHON_DIR / filename
+    payload = {
+        "blog_title": blog_title,
+        "blog_url": BLOG_URL,
+        "post_id": post["id"],
+        "title": post["title"],
+        "url": post["url"],
+        "published": post.get("published", ""),
+        "updated": post.get("updated", ""),
+        "labels": post["labels"],
+        "content_html": post.get("html", ""),
+        "content_markdown": post.get("markdown", ""),
+    }
+    source = (
+        '"""Blogger post data module; generated automatically.\\n'
+        'Original URL: ' + post["url"] + '\\n"""\\n\\n'
+        + "POST = " + json.dumps(payload, ensure_ascii=False, indent=2) + "\\n"
+    )
+    changed = not path.exists() or path.read_text(encoding="utf-8") != source
+    if changed:
+        path.write_text(source, encoding="utf-8")
+    return path.relative_to(ROOT).as_posix(), changed
+
+
 def write_index(blog_title: str, posts: list[dict]) -> bool:
     rows = [
         "# " + blog_title + " — Blogger Post Archive", "",
@@ -311,8 +341,11 @@ def main() -> int:
         changed = 0
         for post in posts:
             folder, did_change = write_post(blog_title, post)
+            py_file, py_changed = write_python_post(blog_title, post)
+            changed += int(py_changed)
             changed += int(did_change)
             print("{} {} — {}".format("UPDATED" if did_change else "UNCHANGED", folder, post["title"]))
+            print("{} {}".format("WROTE" if py_changed else "UNCHANGED", py_file))
         changed += int(write_index(blog_title, posts))
         print("Fetched {} posts; {} changed items.".format(len(posts), changed))
         write_summary(blog_title, len(posts), changed)
