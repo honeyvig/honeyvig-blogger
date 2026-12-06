@@ -285,9 +285,9 @@ def write_python_post(blog_title: str, post: dict) -> tuple[str, bool]:
         "content_markdown": post.get("markdown", ""),
     }
     source = (
-        '"""Blogger post data module; generated automatically.\\n'
-        'Original URL: ' + post["url"] + '\\n"""\\n\\n'
-        + "POST = " + json.dumps(payload, ensure_ascii=False, indent=2) + "\\n"
+        '"""Blogger post data module; generated automatically.\n'
+        'Original URL: ' + post["url"] + '\n"""\n\n'
+        + "POST = " + json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     )
     changed = not path.exists() or path.read_text(encoding="utf-8") != source
     if changed:
