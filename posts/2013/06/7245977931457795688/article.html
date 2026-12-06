@@ -1,0 +1,50 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In this quick article we will see how you can perform database table prefix change for Magento.<span id="more-2894"></span><br />
+Let’s imagine that you missed prefix or placed it wrong. How about changing all table (approx. 350) names manually?<br />
+Now there is a no reason to worry, I have prepared the script, using  which you can perform Magento database table prefix change task in just  two simple steps.<br />
+<h2>
+Step 1</h2>
+Copy below code and save it as one PHP file. Place that file under root of your Magento directory.<br />
+<br />
+<code>$db_host = 'database_host';<br />
+$db_user = 'database_user';<br />
+$db_password = 'database_pass';<br />
+$db_name = 'database_name';<br />
+<br />
+// Change below prefix variable based on your setup<br />
+$old_prefix= 'old_';<br />
+$new_prefix = 'new_';<br />
+<br />
+// Stop Editing Here <br />
+// Connecting MySQL Server<br />
+$db_obj = mysql_connect($db_host,$db_user,$db_password);<br />
+<br />
+// Selecting Database<br />
+mysql_select_db($db_name); <br />
+<br />
+// Getting All Tables<br />
+$all_tables="SHOW TABLES"; <br />
+$result=mysql_query($all_tables) or die('Err'); <br />
+<br />
+while($row=mysql_fetch_array($result))<br />
+{<br />
+$old_table=$row[0];<br />
+<br />
+$new_table = preg_replace('/'.$old_prefix.'/', $new_prefix, $old_table, 1);<br />
+<br />
+// Changing Table Name<br />
+$rename_table_query="RENAME TABLE `".$old_table."`  TO `".$new_table."`";<br />
+mysql_query($rename_table_query);<br />
+} <br />
+<br />
+echo "Process Completed";</code><br />
+Once you are done with above step you just need to execute that file, it will change table names of given database. <br />
+<h2>
+Step 2</h2>
+Now we are done with renaming all the tables in database, now its  time to tell magento that we have changed the table prefix. So for that  we need to modify xml file which lives at path: <span class="code">\app\etc\local.xml</span><br />
+In above you file you have to change the block which mentioned in  below code block, you just need to place your new prefix for database  tables.<br />
+&lt;db&gt;<br />
+&nbsp; &nbsp; &lt;table_prefix&gt;&lt;![CDATA[NEW_PREFIX_HERE]]&gt;&lt;/table_prefix&gt;<br />
+&lt;/db&gt;<code><db>&nbsp;</db></code><br />
+<code><db>&nbsp;<table_prefix><!--[CDATA[NEW_PREFIX_HERE]]--></table_prefix>
+</db></code>So, it was so simple to change table prefix for Magento database. Let me know if you any other simple method to perform this task?</div>

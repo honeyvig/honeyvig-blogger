@@ -1,0 +1,100 @@
+<p>&nbsp;we will explain about <strong>Goroutines in Golang</strong>. 
+Goroutines are functions in Golang that are run concurrently which means
+ multiple operations can be handled at the same time. It’s about 
+creating  and executing multiple processes independently.
+With Goroutines, we can easily convert sequential programs into 
+concurrent program without having to worry about thread pools as the 
+Golang creates very light-weight threads that’s managed by Go runtime.</p><p>&nbsp;</p><p>For example an eCommerce website require many concurrent tasks to execute like:</p>
+<ul><li>Display the time counter for upcoming Sale.</li><li>Display the latest deals and products banner.</li><li>Display currently online users.</li><li>Update product stock details.</li><li>Update the user cart details when product selected.</li></ul><p>
+above tasks are needed by eCommerce website running at the same time 
+to keep details updated to customers. So there needs to run multiple 
+task at the background to fulfill the requirement. So for the above 
+scenario, we can use Golang Goroutines to&nbsp;</p><p>&nbsp;</p><h2 id="what_is_goroutines_golang">1. What is Goroutines in Golang</h2>
+<p>In Golang, <code>Goroutines</code> are ability for functions to run 
+independently. When there are multiple operations needed to perform at 
+the same time, the Goroutines can be used to handle this.</p>
+<p>The functions Goroutines call makes functions to run immediately and 
+running continues in background while rest of the program continues its 
+execution.</p>
+<h2 id="create_goroutines_golang">2. How to create Goroutines in Golang</h2>
+<p>The keyword <code>go</code> used before function calls to run 
+functions as Goroutines. There are multiple functions can be called as 
+Goroutines to run concurrently.</p>
+<pre class="prettyprint prettyprinted"><span class="com">// Normal function call that executes synchronously and waits for completing it.</span><span class="pln">
+displayMessage</span><span class="pun">()</span><span class="pln">
+
+</span><span class="com">// Goroutines call that executes asynchronously and doesn't wait for completing it.</span><span class="pln">
+go displayMessage</span><span class="pun">()</span><span class="pln">
+</span></pre>
+<p>When function called normally, it executes synchronously and waits 
+for completing it. While when Goroutines called, executes asynchronously
+ and doesn’t wait for completing it.</p><p>&nbsp;</p><h2 id="concurrency_golang_goroutines">3. Concurrency with Golang Goroutines</h2>
+<p>We can make Golang Goroutines by using <code>go</code> keyword as a prefixing to the function or method call.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="str">"fmt"</span><span class="pln">
+  
+func displayMessage</span><span class="pun">(</span><span class="pln">message </span><span class="kwd">string</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+    </span><span class="kwd">for</span><span class="pln"> i </span><span class="pun">:=</span><span class="pln"> </span><span class="lit">0</span><span class="pun">;</span><span class="pln"> i </span><span class="pun">&lt;</span><span class="pln"> </span><span class="lit">5</span><span class="pun">;</span><span class="pln"> i</span><span class="pun">++</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 		
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">message</span><span class="pun">)</span><span class="pln"> 
+    </span><span class="pun">}</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+  
+   go displayMessage</span><span class="pun">(</span><span class="str">"Golang Goroutines call"</span><span class="pun">)</span><span class="pln"> 
+  
+   displayMessage</span><span class="pun">(</span><span class="str">"Noraml call"</span><span class="pun">)</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>in above example, we have created function <code>displayMessage()</code>
+ and call the function normally and with Goroutines. When we will run 
+this example code, it will display the result of normal function call. 
+it does not display the result of Goroutines function call because when a
+ new Goroutine executed, the Goroutine call return immediately. It does 
+not wait for Goroutine to complete execution as it move to the next 
+after the Goroutine call and skips the values returned by the Goroutine.
+ So we need to make changes into this example code to work Goroutine 
+call correctly.</p>
+<p>Now, when we run above program, we should see the following output:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call</span></pre>
+<p>Now in below example code, we have added <code>Sleep()</code> method 
+that makes our program sleeps for 1 second. In between 1 seconds, the 
+new Goroutine function executed and terminates after 1 seconds main 
+Goroutine to perform operations. The program execution continues till 
+the main Goroutine terminates. In this example, both the Goroutine and 
+the normal function call work concurrently.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"time"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+  
+func displayMessage</span><span class="pun">(</span><span class="pln">message </span><span class="kwd">string</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+    </span><span class="kwd">for</span><span class="pln"> i </span><span class="pun">:=</span><span class="pln"> </span><span class="lit">0</span><span class="pun">;</span><span class="pln"> i </span><span class="pun">&lt;</span><span class="pln"> </span><span class="lit">5</span><span class="pun">;</span><span class="pln"> i</span><span class="pun">++</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+	time</span><span class="pun">.</span><span class="typ">Sleep</span><span class="pun">(</span><span class="lit">1</span><span class="pln"> </span><span class="pun">*</span><span class="pln"> time</span><span class="pun">.</span><span class="typ">Second</span><span class="pun">)</span><span class="pln"> 
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">message</span><span class="pun">)</span><span class="pln"> 
+    </span><span class="pun">}</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+  
+   go displayMessage</span><span class="pun">(</span><span class="str">"Golang Goroutines call"</span><span class="pun">)</span><span class="pln"> 
+  
+   displayMessage</span><span class="pun">(</span><span class="str">"Noraml call"</span><span class="pun">)</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>Now, when we run above program, we should see the following output:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Golang</span><span class="pln"> </span><span class="typ">Goroutines</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Golang</span><span class="pln"> </span><span class="typ">Goroutines</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Golang</span><span class="pln"> </span><span class="typ">Goroutines</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Golang</span><span class="pln"> </span><span class="typ">Goroutines</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call
+</span><span class="typ">Golang</span><span class="pln"> </span><span class="typ">Goroutines</span><span class="pln"> call
+</span><span class="typ">Noraml</span><span class="pln"> call</span></pre>

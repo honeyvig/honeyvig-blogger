@@ -1,0 +1,379 @@
+<p>&nbsp;</p><p>In the <a href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part1/">first part of this article</a>, we covered <strong>Shared Element Transitions API (SET API)</strong>
+ and how we can use it to effortlessly create complex transitions for 
+various UI elements, which would usually require a lot of JavaScript 
+code or an animation library to achieve.</p><p>But what about smooth and
+ delightful transition animations between individual pages? This is 
+probably one of the most often requested features in the past few years 
+because even with all the frameworks like React and Svelte and animation
+ libraries like GSAP and Framer Motion, transitions between pages are 
+still really difficult to do.</p><p>In this article, we’re going to 
+showcase same-document page transitions commonly found in Single Page 
+Applications and talk about the future of the Shared Element Transitions
+ API for cross-document (Multi Page Application) transitions. I’ll also 
+showcase some awesome React, Astro, and Svelte implementation examples 
+from the dev community.</p><p><strong>Note</strong>: <em>Shared Element Transitions API is currently supported only in <a href="https://chromestatus.com/feature/5193009714954240">Chrome version 104+ and Canary</a> with the</em> <strong><em>document-transition</em></strong> <em>flag enabled.</em> <strong><em>Examples will be accompanied by a video,</em></strong> <em>so you can easily follow along with the article if you don’t have the required browser installed.</em></p><p>In
+ case you haven’t checked out my previous article on the topic, here is a
+ quick rundown of this exciting new API so you can follow along with the
+ article.</p><h2 id="shared-element-transitions-api">Shared Element Transitions API&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#shared-element-transitions-api">#</a></h2><p>With
+ Shared Element Transitions API, the browser does a lot of heavy lifting
+ when it comes to animations allowing us to create complex UI animations
+ in a more streamlined way. The main part of the API is a <strong>JavaScript function that takes screenshots of the UI state before and after the DOM update</strong> and apples a crossfade animation:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> moveTransition <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createDocumentTransition</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">await</span> moveTransition<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Take screenshot of an outgoing state */</span>
+  <span class="token comment">/* Update the DOM - move item from one container to another */</span>
+  targetContainer<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span>activeItem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">/* Take screenshot of an incoming state and crossfade the states */</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Just by calling the <code>start</code> function, we get a neat and simple crossfade animation between the outgoing and incoming states.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>Next, we want to <strong>tell the SET API to pay attention to certain UI elements on the page</strong> and watch for its <strong>position and dimensions</strong>. This is where CSS <code>page-transition-tag</code>
+ comes in. This tag must be applied to a single element on a page while 
+the transition function is running; otherwise, the transition won’t work
+ as these tags must be unique (think of them like an <code>id</code> attribute in HTML). Multiple elements can each have a unique tag set during the transition. We also need to apply a <code>contain</code> property to that element:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.active-item</span> <span class="token punctuation">{</span>
+  <span class="token property">page-transition-tag</span><span class="token punctuation">:</span> active-item<span class="token punctuation">;</span>
+  <span class="token property">contain</span><span class="token punctuation">:</span> paint<span class="token punctuation">;</span>  <span class="token comment">/* can also be contain: layout */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now,
+ the browser treats this element as a “shared element” between the 
+outgoing and incoming state change. Other elements still have the 
+crossfade animation applied to their outgoing and incoming states.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>And
+ finally, we can use CSS animation properties to change how these 
+animations behave by using the new pseudo-elements (I covered them in 
+more detail in my <a href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part1/">previous article</a>).
+ We can assign custom keyframes and change any other animation property 
+like duration, delay, timing function, and create spectacular state 
+transitions.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">::page-transition-container(active-item)</span> <span class="token punctuation">{</span>
+  <span class="token property">animation-duration</span><span class="token punctuation">:</span> 0.3s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">::page-transition-image-wrapper(active-item)</span> <span class="token punctuation">{</span>
+   <span class="token property">animation</span><span class="token punctuation">:</span> popIn 0.3s <span class="token function">cubic-bezier</span><span class="token punctuation">(</span>0.64<span class="token punctuation">,</span> 0.57<span class="token punctuation">,</span> 0.67<span class="token punctuation">,</span> 2<span class="token punctuation">)</span> 0.1s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@keyframes</span> popIn</span> <span class="token punctuation">{</span>
+  <span class="token selector">from</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scale</span><span class="token punctuation">(</span>1.3<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">to</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scale</span><span class="token punctuation">(</span>1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Online Workshops</a></strong> on <strong>front-end &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. On design systems, UX, web performance and CSS/JS. With Brad Frost, Stephanie Troeth and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to online workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="page-transitions">Page Transitions&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#page-transitions">#</a></h2><p>Now
+ that we’re all caught up with the basics let’s move on to creating page
+ transition animations using the API. We’re going to cover Single Page 
+Applications (SPA) and Multi Page Applications (MPA) use cases.</p><p>At the time of writing this article, <strong>only Single Page Application (SPA) solution is supported</strong>, so we can use progressive enhancement to add it to our React, Vue, and other frameworks. Support for <strong>Multi Page Application (MPA), which is the default behavior, is still in development</strong>. However, we’ll still cover how the MPA solution might work based on the specification rough draft.</p><p>The reason why the Chrome team started with <a href="https://twitter.com/jaffathecake/status/1405573749911560196">SPA implementation first</a>
+ is the simplicity — SPAs don’t reload on navigation change, it’s easier
+ to keep track of shared elements in DOM, there are no additional styles
+ that might get loaded by navigating to a page with different head 
+config, and so on. As a result of these different use cases, we’ll 
+probably end up with separate implementations of the API for SPAs and 
+MPAs with different functions and restrictions.</p><p>We’ll start with same-document page (SPA) transitions with Shared Element Transitions API by building a simple <a href="https://vinyl-emporium.vercel.app/">vinyl showcase app</a> (<a href="https://github.com/codeAdrian/11ty-vinyl-emporium">source code</a> of the finished example) consisting of two types of pages:</p><ol><li>Item list page: on homepage URL;</li><li>Item details page: on the subpage with a unique id (<code>/item/unique-id/</code>).</li></ol><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>We’ll
+ use an elaborate animation only when navigating to the item details 
+page and use a quick and elegant crossfade when navigating back to the 
+item list page. The elaborate transition is a cool-looking animation, 
+but we don’t want to overuse it and want to perform the backward 
+navigation a bit quicker. And as a bonus, we’ll use a nice reveal 
+animation for the vinyl once the page transition has finished using 
+regular CSS animation properties.</p><h3 id="project-setup">Project Setup&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#project-setup">#</a></h3><p>I
+ want to showcase vanilla JavaScript and CSS implementation so that you 
+can apply it to your tech stack, but I don’t want to end up with a 
+complex and convoluted codebase. That’s why I chose the superb <a href="https://www.11ty.dev/">Eleventy static page generator</a>
+ to easily generate multiple pages from templates and markdown data 
+files. If you are unfamiliar with Eleventy, don’t worry, I’ll use the 
+compiled HTML and CSS code in examples, so you’ll be able to follow 
+along.</p><p>Let’s check out the HTML for our card element. Once 
+Eleventy generates HTML from the template with the data from our 
+markdown files, we get the following markup:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- Item grid element on the listing page (homepage) --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/item/sorcerer-crowning-of-the-fire-king/<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>figure</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__figure<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>picture</span><span class="token punctuation">&gt;</span></span>
+     <span class="token comment">&lt;!-- Prefer AVIF images --&gt;</span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>source</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image/avif<span class="token punctuation">"</span></span> <span class="token attr-name">srcset</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>...<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+     <span class="token comment">&lt;!-- PNG fallback --&gt;</span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>LP sleeve cover<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__image<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>...<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>picture</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>figcaption</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__content<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Crowning Of The Fire King<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__subtitle<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Sorcerer<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>figcaption</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>figure</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>But wait, <strong>isn’t this an MPA, and didn’t we just say that it’s not currently supported</strong>? Well, <strong>we’ll turn it into a SPA</strong>. I grabbed these handy utility functions from <a href="https://glitch.com/edit/#!/simple-set-demos?path=utils.js%3A14%3A6">Jake Archibald’s example</a> to simulate the SPA behavior using the <a href="https://developer.chrome.com/docs/web-platform/navigation-api/">Navigation API</a> and adapted them for this example:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getPageContent</span><span class="token punctuation">(</span><span class="token parameter">url</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// This is a really scrappy way to do this.</span>
+    <span class="token comment">//Don’t do this in production!</span>
+    <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> text <span class="token operator">=</span> <span class="token keyword">await</span> response<span class="token punctuation">.</span><span class="token function">text</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">// Particularly as it uses regexp</span>
+    <span class="token keyword">return</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">&lt;body[^&gt;]*&gt;([\w\W]*)&lt;\/body&gt;</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">.</span><span class="token function">exec</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Intercept navigations.</span>
+<span class="token comment">// This is a naive usage of the navigation API, to keep things simple</span>
+<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">onLinkNavigate</span><span class="token punctuation">(</span><span class="token parameter">callback</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Fallback to regular navigation if API is not supported.</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>document<span class="token punctuation">.</span>createDocumentTransition<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+
+    navigation<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"navigate"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> toUrl <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">URL</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>destination<span class="token punctuation">.</span>url<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>location<span class="token punctuation">.</span>origin <span class="token operator">!==</span> toUrl<span class="token punctuation">.</span>origin<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+        <span class="token keyword">const</span> <span class="token function-variable function">handler</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token function">callback</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+                toPath<span class="token operator">:</span> toUrl<span class="token punctuation">.</span>pathname
+            <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token comment">// New syntax (Chrome Canary version 105+)</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>intercept<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            event<span class="token punctuation">.</span><span class="token function">intercept</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+                handler<span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+            <span class="token comment">// Deprecated (will be removed in later versions).</span>
+            event<span class="token punctuation">.</span><span class="token function">transitionWhile</span><span class="token punctuation">(</span><span class="token function">handler</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Setup the listener on page load.</span>
+<span class="token function">onLinkNavigate</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> toPath <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> content <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">getPageContent</span><span class="token punctuation">(</span>toPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">// Scroll back to the top.</span>
+    window<span class="token punctuation">.</span><span class="token function">scrollTo</span><span class="token punctuation">(</span><span class="token punctuation">{</span> left<span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> top<span class="token operator">:</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">// Update page content.</span>
+    document<span class="token punctuation">.</span>body<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> content<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out article__image"><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/c65fa5e8-0993-4521-96e8-4cd77a7db8f4/1-ui-animations-shared-element-transitions-api-part2.png"><img alt="Vizualisation of how Navigation API works" height="342" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/c65fa5e8-0993-4521-96e8-4cd77a7db8f4/1-ui-animations-shared-element-transitions-api-part2.png" width="800" /></a><figcaption class="op-vertical-bottom">We
+ use Navigation API to intercept navigation requests (link clicks &amp; 
+browser navigation) and update the DOM in the same page &amp; update the
+ URL in browser without moving to that URL. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/c65fa5e8-0993-4521-96e8-4cd77a7db8f4/1-ui-animations-shared-element-transitions-api-part2.png">Large preview</a>)</figcaption></figure><p>As
+ you can see, we can still navigate between the pages; DOM is updated 
+with the new content, and the URL in the browser changes. We are 
+intercepting the browser’s default navigation behavior and handling the 
+page loading and DOM updates all by ourselves while we remain on the 
+same page.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>We got to a starting point that can be found in most JavaScript frameworks, for example, React with <code>react-router-dom</code> (or any other similar router) or SvelteKit with its built-in routing.</p><p>We
+ also have a neat CSS animation of the vinyl gatefold sleeve opening and
+ vinyl rolling out when we open the item details page. We need these 
+elements to be hidden during the page transition, so we are toggling the
+ opacity (but not animating it) right after the page transition 
+completes:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.product__media::before</span> <span class="token punctuation">{</span>
+    <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transform-origin</span><span class="token punctuation">:</span> bottom left<span class="token punctuation">;</span>
+    <span class="token property">animation</span><span class="token punctuation">:</span> open 0.25s 0.5s ease-out forwards<span class="token punctuation">;</span>
+    <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.product__image--deco</span> <span class="token punctuation">{</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateX</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-50%<span class="token punctuation">)</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>0deg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">animation</span><span class="token punctuation">:</span> rollOut 0.7s 0.6s ease-out forwards<span class="token punctuation">;</span>
+    <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+
+
+<span class="token atrule"><span class="token rule">@keyframes</span> rollOut</span> <span class="token punctuation">{</span>
+    <span class="token selector">from</span> <span class="token punctuation">{</span>
+        <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+        <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateX</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-50%<span class="token punctuation">)</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>-45deg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token selector">to</span> <span class="token punctuation">{</span>
+        <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+        <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateX</span><span class="token punctuation">(</span>55%<span class="token punctuation">)</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-50%<span class="token punctuation">)</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>18deg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@keyframes</span> open</span> <span class="token punctuation">{</span>
+    <span class="token selector">from</span> <span class="token punctuation">{</span>
+        <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+        <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token selector">to</span> <span class="token punctuation">{</span>
+        <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+        <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">rotateZ</span><span class="token punctuation">(</span>-1.7deg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="adding-a-simple-crossfade-transition">Adding A Simple Crossfade Transition&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#adding-a-simple-crossfade-transition">#</a></h3><p>Now that we are hooked into browser navigation and DOM updates, we need to run the Shared Element Transitions API <code>start</code> function and <strong>pass a callback function that updates the DOM</strong> with new content:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">onLinkNavigate</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> toPath <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> content <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">getPageContent</span><span class="token punctuation">(</span>toPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> transition <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createDocumentTransition</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    transition<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        window<span class="token punctuation">.</span><span class="token function">scrollTo</span><span class="token punctuation">(</span><span class="token punctuation">{</span> left<span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> top<span class="token operator">:</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        document<span class="token punctuation">.</span>body<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> content<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out article__image"><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/f48ee89a-ecb9-4c5b-ac5a-7134ec77bd54/2-ui-animations-shared-element-transitions-api-part2.png"><img alt="Visualization of how by adding Shared Element Transitions API we have added a simple crossfade animation between the pages" height="342" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/f48ee89a-ecb9-4c5b-ac5a-7134ec77bd54/2-ui-animations-shared-element-transitions-api-part2.png" width="800" /></a><figcaption class="op-vertical-bottom">By adding Shared Element Transitions API we have added a simple crossfade animation between the pages. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/f48ee89a-ecb9-4c5b-ac5a-7134ec77bd54/2-ui-animations-shared-element-transitions-api-part2.png">Large preview</a>)</figcaption></figure><p>By just passing the DOM <code>update</code> function as a callback to the SET API <code>start</code> function, we get a neat crossfade transition between pages right out of the box!</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><h3 id="adding-shared-page-elements">Adding Shared Page Elements&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#adding-shared-page-elements">#</a></h3><p>Now, here is the tricky part. We need to apply a <code>page-transition-tag</code>
+ CSS attribute to the image inside the link that was clicked. Remember 
+that only a single element on a page can hold this tag during the 
+transition. You might be thinking that we just use a click event 
+handler, but we also need to consider forwards navigation as we still 
+want to perform this neat transition on browser events.</p><p>Luckily, 
+with the Navigation API, we can have access to the target URL before 
+navigation occurs, and we can use the URL to write a query selector to 
+target the image inside the target link:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">applyTag</span><span class="token punctuation">(</span><span class="token parameter">url</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> image <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span>
+        <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">a[href="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>url<span class="token punctuation">.</span>pathname<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">"] .card__image</span><span class="token template-punctuation string">`</span></span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>image<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    image<span class="token punctuation">.</span>style<span class="token punctuation">.</span>pageTransitionTag <span class="token operator">=</span> <span class="token string">"product-image"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now let’s call this function in <code>onLinkNavigate</code> function before we run the DOM update:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">onLinkNavigate</span><span class="token punctuation">(</span><span class="token parameter">callback</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>document<span class="token punctuation">.</span>createDocumentTransition<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+    navigation<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"navigate"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> toUrl <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">URL</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>destination<span class="token punctuation">.</span>url<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>location<span class="token punctuation">.</span>origin <span class="token operator">!==</span> toUrl<span class="token punctuation">.</span>origin<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+
+        <span class="token comment">// Apply the tag before updating the DOM.</span>
+        <span class="token function">applyTag</span><span class="token punctuation">(</span>toUrl<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">const</span> <span class="token function-variable function">handler</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token function">callback</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+                toPath<span class="token operator">:</span> toUrl<span class="token punctuation">.</span>pathname<span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>intercept<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            event<span class="token punctuation">.</span><span class="token function">intercept</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+                handler<span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+            event<span class="token punctuation">.</span><span class="token function">transitionWhile</span><span class="token punctuation">(</span><span class="token function">handler</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ also need to apply the same tag on the item details page so that the 
+browser can keep track of the shared element. This image is the only 
+element with the <code>product-image</code> tag on the item details page, and we can apply it directly with CSS:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- Image element on item details page --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>product__media<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>product__image<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+            <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>picture</span><span class="token punctuation">&gt;</span></span>
+              <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>source</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image/avif<span class="token punctuation">"</span></span> <span class="token attr-name">srcset</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/...<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+              <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>LP cover artwork<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>...<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+            <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>picture</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>product__image--deco<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+            <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>picture</span><span class="token punctuation">&gt;</span></span>
+               <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>source</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image/avif<span class="token punctuation">"</span></span> <span class="token attr-name">srcset</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>...<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+               <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">loading</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>eager<span class="token punctuation">"</span></span> <span class="token attr-name">decoding</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>sync<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>...<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+            <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>picture</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.product__image</span> <span class="token punctuation">{</span>
+    <span class="token property">page-transition-tag</span><span class="token punctuation">:</span> product-image<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out article__image"><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/bc48ae8e-0a79-4c27-8855-6e209400047b/3-ui-animations-shared-element-transitions-api-part2.png"><img alt="Visualisation of how a browser keeps track of the element’s position and dimensions and animates it accordingly when we apply the same tag on the outgoing and incoming page" height="522" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/bc48ae8e-0a79-4c27-8855-6e209400047b/3-ui-animations-shared-element-transitions-api-part2.png" width="800" /></a><figcaption class="op-vertical-bottom">When
+ we apply the same tag on the outgoing and incoming page, browser keeps 
+track of the element’s position and dimensions and animates it 
+accordingly. (<a href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/’">Large preview</a>)</figcaption></figure><p>With
+ just a few lines of CSS and JavaScript, we’ve created this beautiful 
+transition animation. All we had to do was to identify the shared 
+element (item image) on a clicked link using a <code>page-transition-tag</code> and signal the browser to keep track of its dimension and position.</p><p>We get a crossfade animation on a shared element on backward navigation for free because the selector we used <code>document.querySelector(`a[href="${url.pathname}"] .card__image`)</code>
+ runs on the current page, so when we navigate back to items list page 
+the tag doesn’t get applied and browser cannot match the shared element.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>If
+ we want to have the same animation on the shared element when 
+navigating back to the item list page, we have to apply the tag to the 
+correct image element in the grid after we fetch the contents of a 
+target page.</p><h3 id="customizing-page-transition-animation-with-css">Customizing Page-Transition Animation With CSS&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#customizing-page-transition-animation-with-css">#</a></h3><p>Let’s
+ use CSS animation properties to fine-tune the crossfade and item image 
+animation. We want the crossfade animation to be quick and more subtle, 
+and the more elaborate image animation to be more noticeable and have a 
+nice custom easing function:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Speed up crossfade animations */</span>
+<span class="token selector">::page-transition-outgoing-image(*),
+::page-transition-incoming-image(*)</span> <span class="token punctuation">{</span>
+    <span class="token property">animation-timing-function</span><span class="token punctuation">:</span> ease-in-out<span class="token punctuation">;</span>
+    <span class="token property">animation-duration</span><span class="token punctuation">:</span> 0.25s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Fine-tune shared element position and dimension animation */</span>
+<span class="token selector">::page-transition-container(product-image)</span> <span class="token punctuation">{</span>
+    <span class="token property">animation-timing-function</span><span class="token punctuation">:</span> <span class="token function">cubic-bezier</span><span class="token punctuation">(</span>0.22<span class="token punctuation">,</span> 1<span class="token punctuation">,</span> 0.36<span class="token punctuation">,</span> 1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">animation-duration</span><span class="token punctuation">:</span> 0.5s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ also need to keep in mind that some users might prefer browsing the 
+site without the complex animations with a lot of movement, so we want 
+to either turn them off or provide more appropriate animation:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span>prefers-reduced-motion<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">::page-transition-container(*),
+  ::page-transition-outgoing-image(*),
+  ::page-transition-incoming-image(*)</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* Or add appropriate animation alternatives */</span>
+    <span class="token property">animation</span><span class="token punctuation">:</span> none <span class="token important">!important</span><span class="token punctuation">;</span> 
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Crossfade
+ animations now run faster, and the sizing and position animation runs a
+ bit slower and with a different timing function.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>In
+ this example, I’ve only showcased code snippets relevant to creating 
+page transition and SET API. If you are curious about the complete 
+source code or want to check the demo in detail, feel free to <a href="https://github.com/codeAdrian/11ty-vinyl-emporium">check out the project repository</a> and inspect the <a href="https://vinyl-emporium.vercel.app/">demo page</a>.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendoui_oct2" href="https://bit.ly/kendoui_oct2">
+            <div class="sponsors--image-wrapper" data-title="KendoUI for Angular">
+              
+        <img alt="KendoUI for Angular" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/ba31086f-8511-4107-977d-bc3a9cb984e8/progresskendoui-for-angular-primarylogo-stacked.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="KendoUI for Angular">100+ fully native Angular components trusted by over 3M developers.</div>
+            </div>
+            <span class="sponsors--cta">Start free Trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="upcoming-cross-document-transitions">Upcoming Cross-document Transitions&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#upcoming-cross-document-transitions">#</a></h2><p>Proper
+ Shared Element Transitions API support for MPAs is still a work in 
+progress, but we can get a general idea of how it’s supposed to work 
+from a <a href="https://github.com/WICG/shared-element-transitions/blob/main/explainer.md#future-work">rough draft by WICG</a>.</p><p>In same-document transitions, we would use <code>pageTransition.start(/* … */)</code>
+ function to let the browser keep track of the DOM updates. As for the 
+cross-document transitions, we need to run the transition request 
+function on the outgoing page before it’s unloaded and run the 
+transition on the incoming page once it’s ready.</p><p>The following code snippets are copied from the WICG draft:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// In the outgoing page</span>
+document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"pagehide"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>event<span class="token punctuation">.</span>isSameOriginDocumentSwap<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">looksRight</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>nextPageURL<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// This signals that the outgoing elements should be captured.</span>
+    event<span class="token punctuation">.</span><span class="token function">pleaseLetTheNextPageDoATransitionPlease</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// In the incoming page</span>
+document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"beforepageshow"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>
+    event<span class="token punctuation">.</span>previousPageWantsToDoATransition <span class="token operator">&amp;&amp;</span>
+    <span class="token function">looksRight</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>previousPageURL<span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> transitionReadyPromise <span class="token operator">=</span> event<span class="token punctuation">.</span><span class="token function">yeahLetsDoAPageTransition</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Shared Element Transitions API for cross-document transitions would also need to be heavily restricted for security reasons.</p><h2 id="framework-implementation-examples">Framework Implementation Examples&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#framework-implementation-examples">#</a></h2><p>During
+ the past few weeks, I saw some jaw-dropping examples of using Shared 
+Element Transitions API for page navigation, added with progressive 
+enhancement to various frameworks like React and Svelte.</p><p>Adding 
+page transitions with SET API in frameworks can be tricky. In this 
+example, we’ve had control over the DOM update functions, but this is 
+not usually the case with front-end frameworks. Hopefully, as this API 
+gets proper browser support and traction in the dev community, 
+frameworks and router libraries will follow suit and provide better ways
+ to integrate Shared Element Transitions API in navigation.</p><p>So, I 
+would like to highlight some awesome examples of framework 
+implementations from the community, especially those that provide 
+reusable functions and hooks.</p><h3 id="react-preact">React / Preact&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#react-preact">#</a></h3><p><a href="https://twitter.com/jaffathecake">Jake Archibald</a> created a great <a href="https://http203-playlist.netlify.app/">video playlist example</a> using Preact, TypeScript, and a custom <a href="https://github.com/jakearchibald/http203-playlist/blob/main/src/client/utils.ts">page transition hook</a>. This example uses a custom router implementation to apply class names to the <code>html</code> element to customize the animation and toggle different types of animation depending on the navigation direction.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><h3 id="astro">Astro&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#astro">#</a></h3><p><a href="https://twitter.com/charca">Maxi Ferreira</a> implemented page transitions similarly as in our example with Navigation API but with Astro and <a href="https://www.maxiferreira.com/blog/astro-page-transitions/">explained the process in great detail</a> on top of building a stunning <a href="https://astro-movies.netlify.app/">movie database app</a>.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>He also worked with <a href="https://twitter.com/BenDMyers">Ben Myers</a> on this <a href="https://t.co/YnhgQIXlGQ">awesome guitar shop example</a>
+ with cool animations on both the guitar image and item background, 
+which expands into a full description background container. This is also
+ a good example of how to create elaborate but seamless and tasteful 
+animations that add to the user experience.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><h2 id="svelte">Svelte&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#svelte">#</a></h2><p>Moving onto Svelte, <a href="https://twitter.com/geoffrich_">Geoff Rich</a> built this neat <a href="https://sveltekit-shared-element-transitions-codelab.vercel.app/fruits">fruit nutritional data app</a> and explained the whole process in great detail in <a href="https://geoffrich.net/posts/page-transitions-1/">his article</a>. SvelteKit has a built-in <code>navigating</code> store, and Geoff created a <a href="https://github.com/geoffrich/sveltekit-shared-element-transitions/blob/21f894b8e4339fb5e00801cc8e0feabe6ecdbaa5/src/lib/page-transition.js">handy util function</a> for intercepting page transitions and applying the Shared Element Transitions API depending on its browser support.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#conclusion">#</a></h2><p>Shared
+ Element Transitions API allows us not only to implement complex UI 
+animations on a component level but also on a page level. Same-document 
+transitions in Single Page Applications can be implemented today with 
+progressive enhancement, and we can achieve impressive app-like page 
+transitions with just a few lines of JavaScript and CSS. And all that 
+without a JavaScript animation library! More popular and more complex 
+cross-document transitions for Multi Page Applications are still a work 
+in progress, and I can see it being a massive game-changer once it’s 
+released and gains wider browser support.</p><p>Judging from the 
+impressive examples we’ve seen online, some of which are featured in 
+this article, we can safely say that the community is more than excited 
+about this API. If you’ve built something awesome using Shared Element 
+Transitions API, feel free to reach out on <a href="https://twitter.com/AdrianBeceDev">Twitter</a> or <a href="https://www.linkedin.com/in/adrianbece/">LinkedIn</a> and share your work.</p><p><em>Many thanks to <a href="https://www.linkedin.com/in/crowake13/">Nikola Vranesic</a> for reviewing the article for technical accuracy.</em></p><h3 id="references">References&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/#references">#</a></h3><ul><li><a href="https://github.com/WICG/shared-element-transitions/blob/main/explainer.md">Shared Element Transitions</a>, WICG</li><li>“<a href="https://developer.chrome.com/blog/shared-element-transitions-for-spas/">Smooth and simple page transitions with the shared element transition API</a>,” Jake Archibald</li><li><a href="https://drafts.csswg.org/css-shared-element-transitions-1/">CSS Shared Element Transitions Module Level 1</a>, W3C</li></ul>

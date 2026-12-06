@@ -1,0 +1,115 @@
+<p>&nbsp;There
+ are a few different reasons your app might need data access management:
+ security and privacy, industry standards compliance, or data access 
+control. Multi-tenant user is a commonly used architecture, and 
+therefore, you need a reliable way to manage access. Let’s have a look 
+at what Row-Level Security means!</p><p>Many apps have some 
+kind of user-specific information or data that is supposed to be 
+accessed by a certain group of users and not by others. With these sorts
+ of requirements comes a demand for fine-grained access handling. 
+Whether for security or privacy reasons, dealing with sensitive data is 
+an important topic for any app. Big or small, nobody wants to be on the 
+wrong side of a data leakage scandal. So let’s dive in on what it means 
+to handle sensitive or confidential information in our apps.</p><h2 id="take-it-seriously">Take It Seriously&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/03/access-handling-data-management-row-level-security/#take-it-seriously">#</a></h2><p>Regardless
+ if you’re requesting access on Twitter, a bank, or your local library, 
+identifying yourself is a crucial first step. Any sort of <strong>gateway</strong> needs a reliable way to verify if an access request is legitimate.</p><blockquote>“Identity theft is not a joke.”<br />— <a href="https://youtu.be/WaaANll8h18?t=66">Dwight Schrute</a></blockquote><p>On the web, we encapsulate the process for identifying a user and granting them access as <strong>Auth</strong>, which stands for two related but distinct actions:</p><ul><li><strong>Authentication</strong>: the act of confirming a user’s identity.</li><li><strong>Authorization</strong>: granting an authenticated user access to a resource.</li></ul><p>It
+ is possible to have authentication without authorization, but not the 
+other way around. The strategy to implement authorization at a data 
+management level can be loosely referred to as <strong>Row-Level Security (RLS)</strong>,
+ but RLS is actually a bit more than this. In this article, we will take
+ a step deeper into managing sensitive user data and defining access 
+roles to a user base.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p><strong>Web forms</strong> are at the center of every meaningful interaction, so they’re worth getting a firm handle on. Meet Adam Silver’s <strong><a href="https://www.smashingmagazine.com/printed-books/form-design-patterns/">Form Design Patterns</a></strong>, a practical guide to designing and building forms for the web.</p><a class="btn btn--green btn--large" data-instant="" href="https://www.smashingmagazine.com/printed-books/form-design-patterns/">Jump to table of contents&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/form-design-patterns/"><div class="feature-panel-image"><picture><source type="image/avif"></source><img alt="Feature Panel" class="feature-panel-image-img" height="698" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/51e0f837-d85d-4b28-bfab-1c9a47f0ce33/form-design-patterns-shop-image.png" width="481" /></picture></div></a></div></aside></div><h2 id="row-level-security-rls">Row-Level Security (RLS)&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/03/access-handling-data-management-row-level-security/#row-level-security-rls">#</a></h2><p>A ‘row’, in this case, refers to an entry in a database table. For example, in a <strong>posts</strong> table, a row would be a single <strong>article</strong>, check this <code>json</code> representation:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+    <span class="token string">"posts"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+        <span class="token punctuation">{</span>
+            <span class="token string">"id"</span><span class="token operator">:</span> <span class="token string">"article_23495044"</span><span class="token punctuation">,</span>
+            <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"User Data Management"</span><span class="token punctuation">,</span>
+            <span class="token string">"content"</span><span class="token operator">:</span> <span class="token string">"&lt;huge blob of text&gt;"</span><span class="token punctuation">,</span>
+            <span class="token string">"publishedAt"</span><span class="token operator">:</span> <span class="token string">"2023-03-28"</span><span class="token punctuation">,</span>
+            <span class="token string">"author"</span><span class="token operator">:</span> <span class="token string">"author_2929292"</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token comment">// ...</span>
+    <span class="token punctuation">]</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To understand RLS, each <code>object</code> inside <strong>posts</strong> is a ‘row’.</p><p>The
+ above data is enough for creating a filter algorithm to effectively 
+enforce row-level security. Nonetheless, it’s crucial for scalability 
+and data handling that such <strong>relationship</strong> is defined on 
+your data layer. This way, any service that connects to your database 
+will have all the required information to implement its own 
+access-control logic as required. So for the above example, the <strong>schema</strong> for the <strong>posts</strong> table would roughly look like the following:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+    <span class="token string">"posts"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"columns"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+            <span class="token punctuation">{</span>
+                <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"id"</span><span class="token punctuation">,</span>
+                <span class="token string">"type"</span><span class="token operator">:</span> <span class="token string">"string"</span>
+            <span class="token punctuation">}</span><span class="token punctuation">,</span>
+            <span class="token comment">// ... other primitive types</span>
+            <span class="token comment">// establish relationship with "authors"</span>
+            <span class="token punctuation">{</span>
+                <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"author"</span><span class="token punctuation">,</span>
+                <span class="token string">"type"</span><span class="token operator">:</span> <span class="token string">"link"</span><span class="token punctuation">,</span>
+                <span class="token string">"link"</span><span class="token operator">:</span> <span class="token string">"authors"</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>In the above example, we define the <code>type</code> of each value in our <strong>posts</strong> database and establish a <strong>relationship</strong> to the <strong>authors</strong> table. So each post will receive the <code>id</code> of one author. This is a one-to-many relationship: <strong>one</strong> author can have <strong>many</strong> posts.</p><p>Of
+ course, there are patterns to define many-to-many relationships as 
+well. Take, for example, a team’s backlog. You may want only members of a
+ certain team to have access. In such case, you can create a list of 
+users with access to a specific resource (and thus being very granular 
+about it), or you can define a table for <strong>team</strong>, and thus connecting a <strong>team</strong> to multiple tasks, and a <strong>team</strong> to multiple users: this pattern is called a <strong>junction table</strong> and is great for defining <em>scoped access</em> within your data layer.</p><p>Now we understand what <strong>authorization</strong>
+ is and looks like in a few cases. This should be enough to design a 
+mental model for defining access to our data. We understand that in 
+order to use the granular access to our data effectively, our app must 
+be aware of <strong>which</strong> user is using that particular instance of the app (aka who’s behind the mouse).</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_march" href="https://bit.ly/kendo_ui_march">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/e60c3636-2f5c-452d-bc3a-d5cc1a9c00e6/progresskendoui-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">Add advanced JavaScript components such as data grids, charts, schedulers, and calendars with just a few lines of code.</div>
+            </div>
+            <span class="sponsors--cta">30-day free trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="authentication">Authentication&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/03/access-handling-data-management-row-level-security/#authentication">#</a></h2><p>It is time to set up a reliable and cost-effective <strong>authentication.</strong>
+ Cost-effective because it is counter-productive to re-authenticate the 
+user on every request. And it increases the risk factor of attacks, so 
+let’s keep auth requests to a minimum. The way our app stores the user 
+credentials to re-use in a defined lifecycle is called a <strong>session</strong>.</p><p>There are multiple ways of authenticating users and handling sessions. I invite you to check Eric Burel’s article on “<a href="https://www.smashingmagazine.com/2023/01/authentication-websites-banking-analogy/">Authentication in Websites: A Banking Analogy</a>”. It’s a great and thorough explanation of how authentication works.</p><p>From
+ this moment on, let’s assume we did our due diligence: username and 
+password are securely stored, an authentication provider is able to 
+reliably verify our user’s identity and returns a <code>session</code>, which is an object carrying a <code>userId</code> matching our user’s row in the database.</p><h2 id="connecting-the-dots">Connecting The Dots&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/03/access-handling-data-management-row-level-security/#connecting-the-dots">#</a></h2><p>So
+ now that we have established what it means and the requirements each 
+moving piece brings in order to get it working, our goal is the 
+following:</p><ol><li><strong>Authentication</strong><br />The provider performs user authentication, the library creates a <code>session</code>, and the app receives that as a <code>payload</code> from the auth request.</li><li><strong>Resource request</strong><br />Authenticated User performs request with <code>resourceId</code>; the app takes <code>userId</code> from <code>session</code>.</li><li><strong>Granting access</strong><br />It filters all resources from the table to only the ones owned by <code>userId</code> and returns (if it exists) the one with <code>resourceId</code>.</li></ol><figure><a href="https://files.smashing.media/articles/access-handling-data-management-row-level-security/1-mental-model-acccess-row-level-security.png"><img alt="Mental model for access handling" height="352" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/access-handling-data-management-row-level-security/1-mental-model-acccess-row-level-security.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/access-handling-data-management-row-level-security/1-mental-model-acccess-row-level-security.png">Large preview</a>)</figcaption></figure><p>With
+ the above mental model defined, it is possible to any sort of 
+implementation and properly design your queries. For example, on our 
+first defined schema (posts and authors), we can use filters on our 
+fetching service to only provide access to the results a user should 
+have:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getPostsByAuthor</span><span class="token punctuation">(</span><span class="token parameter">authorId<span class="token operator">:</span> string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> sdk<span class="token punctuation">.</span>db<span class="token punctuation">.</span>posts
+        <span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+            author<span class="token operator">:</span> authorId
+        <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">getPaginated</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ contrived snippet is just to exemplify a bare-bones RLS implementation.
+ Maybe as a food-for-thought so you can build upon it.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/03/access-handling-data-management-row-level-security/#conclusion">#</a></h2><p>Hopefully,
+ these concepts have offered extra clarity on defining access management
+ to private and/or sensitive data. It’s important to note that there are
+ security concerns before and around storing such kind of data which 
+were beyond the scope of this article. As a general rule: <strong>store as little as you need and provide only the necessary amount of access to data</strong>.
+ The least sensible data going over the wire or being stored by your 
+app, the lesser the chance your app is a target or victim of attacks or 
+leaks.</p>

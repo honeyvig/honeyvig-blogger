@@ -1,0 +1,109 @@
+<p>&nbsp;Our friendly DevTools at Mozilla, Google, Microsoft, and Apple 
+have once again been hard at work. And in this article, I’ll attempt to 
+summarize the most impactful new features that are now available in 
+browser developer tools.</p><p>So much has happened over these past few 
+months that I may have missed a few things, but hopefully, you’ll find 
+something that helps you in this article. There should be a little bit 
+for everyone, whatever your level of experience with web development is,
+ and whatever browser you use.</p><p>So, without further ado, let’s jump right in.</p><p><strong>Note</strong>: <em>Because
+ Edge is based on Chromium, the open-source browser engine that also 
+powers Chrome, all of the Chrome features listed below are also 
+available in Edge (unless otherwise noted).</em></p><h2 id="css-debugging">CSS Debugging</h2><p>We’ve got a lot of long-awaited and profoundly impacting new features in CSS lately.</p><p>To name just a few:</p><ul><li><a href="https://developer.mozilla.org/docs/Web/CSS/CSS_Container_Queries">Container Queries</a> help us style components based on the size of their containers,</li><li>The <a href="https://developer.mozilla.org/docs/Web/CSS/:has"><code>:has()</code></a> pseudo-class lets us style elements based on what they contain, and</li><li><a href="https://developer.mozilla.org/docs/Learn/CSS/Building_blocks/Cascade_layers">CSS Cascade Layers</a> make it easy to gracefully handle increasing complexity in our websites’ code.</li></ul><p>But,
+ although these features are amazing, shipping support for them in 
+browsers is only part of the story. For people to comfortably use them, 
+documentation and tooling are necessary too.</p><p>We’re in luck because both Container Queries and CSS Cascade Layers have associated DevTools features now.</p><p>Specifically,
+ Container Queries are supported in Safari WebInspector and Chrome 
+DevTools where information about the corresponding <code>@container</code> at-rules is displayed when viewing CSS in the Styles sidebar.</p><p>Chrome,
+ Safari, and Firefox DevTools also now have support for CSS Cascade 
+layers in their Elements (or Inspector) tools. The layer to which a 
+particular rule belongs is now displayed next to that rule:</p><p>Maybe a little less popular, but still very useful, the <a href="https://developer.mozilla.org/docs/Web/CSS/color_value/hwb"><code>hwb()</code></a> CSS function makes it possible to express colors in a more natural way based on hue and an amount of whiteness and blackness.</p><p><code>hwb()</code>
+ is now supported in all major browsers, and Chrome (and Chromium-based 
+browsers), as well as Firefox, both have support for it in DevTools. 
+That means they will show <code>hwb</code> in the autocomplete list when
+ editing CSS in the Styles (or Rules) sidebar and will show the same 
+color swatch used for other color formats too.</p><p>Next, it has also become easier to edit CSS in the Styles sidebar and get meaningful autocompletion results across browsers.</p><p>Chrome now previews all CSS variable values when autocompleting the <code>var()</code> function, not just colors, and it also displays <code>@supports</code> and <code>@scope</code> at-rules.</p><p>Safari now uses fuzzy matching when auto-completing CSS, making it much faster to type property names and values.</p><p>And Firefox added support for the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix"><code>color-mix()</code></a> function in its auto-complete too.</p><p>Talking about Firefox, the browser has had the amazing <strong>Inactive CSS</strong> feature <a href="https://hacks.mozilla.org/2019/10/firefox-70-a-bountiful-release-for-all/#developertools">since 2019</a>, which lets you know when a particular CSS declaration doesn’t have an impact on the current element.</p><p>Firefox continued to improve this feature over time and recently added more coverage for use cases such as warning when <code>border-image-*</code> is used on elements within a table with <code>border-collapse</code> or warning when width or height are used on ruby elements.</p><p>And, while we’re on the topic of inactive CSS, the Chrome team is actually working on a similar feature. In fact, it’s <a href="https://devtoolstips.org/tips/en/find-inactive-styles/">already available in Chrome</a> (and all Chromium-based browsers) by enabling the <strong>CSS authoring hints</strong> experiment under <code>Settings (F1) &gt; Experiments</code> in DevTools and should become available by default with Chrome 108.</p><p>Over
+ the past few years, browser DevTools has gotten fantastic layout 
+debugging tools to inspect, understand, and tweak grid and flex layouts.
+ More recently, Safari has been adding more features in this area as 
+well.</p><p>You can now use CSS alignment controls in the <em>Styles</em> sidebar and inspect Flexbox layouts too.<a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/form-design-patterns/"></a></p><div class="feature-panel-image"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/form-design-patterns/"><picture></picture></a></div><p></p><h2 id="javascript-debugging">JavaScript Debugging</h2><p>Let’s change gears a bit and talk about JavaScript debugging.</p><p>It’s
+ very common to use external libraries and frameworks in a JavaScript 
+codebase, to avoid having to re-implement things that have already been 
+solved. For some years already, DevTools have allowed users to ignore 
+third-party scripts when debugging (see docs for <a href="https://developer.chrome.com/docs/devtools/javascript/reference/#ignore-list">Chrome</a>, <a href="https://learn.microsoft.com/en-us/microsoft-edge/devtools-guide-chromium/javascript/guides/mark-content-scripts-library-code">Edge</a>, <a href="https://firefox-source-docs.mozilla.org/devtools-user/debugger/how_to/ignore_a_source/index.html">Firefox</a>).</p><p>Hiding
+ scripts makes it easier to debug your code. It avoids ending up in 
+foreign-looking library code when stepping through your own logic.</p><p>Recently, Firefox shipped a new feature that builds on top of this. You can now ignore <strong>pieces of code within a file</strong>.
+ If you have a function that keeps getting called all the time but isn’t
+ interesting for what you’re trying to debug, you can simply ignore that
+ one function now.</p><p>Over in Chrome (and Chromium), a whole lot of small and not-so-small JavaScript debugging improvements were made:</p><p>The
+ Page source tree was improved, and there’s now a way to group sources 
+by authored (to show the original source files, thanks to source maps) 
+or deployed (to show the actual files on the server).</p><p>It
+ is now also possible to live edit the code of a function while 
+debugging. If you’re paused at a breakpoint inside a function and want 
+to test a quick fix, you can edit the code right there and save the 
+file. The function will be restarted with the new code.</p><p>Next, 
+stack traces for asynchronous operations are now reported entirely, 
+showing you the full story of what happened before your current 
+breakpoint, even if those things happened asynchronously.</p><p>Stack traces now also automatically ignore known third-party scripts, making it much easier to debug your own code.</p><h2 id="performance-investigation">Performance Investigation</h2><p>Web
+ performance is probably an area where we depend on tools even more than
+ in other areas. You can’t really guess what’s running slow or eating 
+too much memory until you profile your webpage. Fortunately, we keep on 
+getting new options to investigate performance and memory problems, 
+making our lives easier.</p><p>In fact, Chrome shipped an entirely new panel dedicated just to this!</p><p><strong>Note</strong>: <em>This panel is available in Chrome only and not in other Chromium-based browsers.</em></p><p>The <a href="https://developer.chrome.com/docs/devtools/performance-insights/"><strong>Performance Insights</strong></a> panel shipped with Chrome 102 and has gradually gotten better and better, with recent additions like <strong>First Contentful Paint</strong>, <strong>Last Contentful Paint</strong>, <strong>Time To Interactive</strong> metrics and <strong>text flashes</strong> identification.</p><p>Think of the Performance Insights panel as a simpler version of the (sometimes scary) Performance panel:</p><p>Talking about the Performance panel, it recently got a brand new <a href="https://developer.chrome.com/docs/devtools/evaluate-performance/reference/#interactions"><strong>Interactions track</strong></a>
+ in Chromium-based browsers, giving you a way to know when user events 
+occur and how long they last, making it easier to debug responsiveness 
+issues.</p><p>Edge has also been busy shipping new features in this area.</p><p>In
+ the Performance tool, source maps can now be used to display original 
+function names, even when sharing recorded profiles with other people:</p><p>In the Memory tool, you now get a summary of your <a href="https://learn.microsoft.com/microsoft-edge/devtools-guide-chromium/memory-problems/heap-snapshots">heap snapshots</a>
+ organized by node types. Heap snapshots are hard to dig through, and 
+these node types make it easier to see what is using the most memory on 
+your webpage. There are also new ways to filter memory retainers to find
+ memory leak culprits quickly.</p><p>Finally, Firefox has also been active in this area over the past few months. A number of years ago, Firefox created a brand new <a href="https://profiler.firefox.com/">Performance tool</a>
+ for its own use. The idea, at the time, was to have a tool to debug 
+performance problems in the browser code itself. But over time, the tool
+ was adapted to become useful to web developers too.</p><p>And now, the 
+final changes have been made, and the old Firefox DevTools’ Performance 
+panel has fully been replaced with the new one:</p><h2 id="network-debugging">Network Debugging</h2><p>Debugging
+ your frontend code is important, but sometimes problems can happen in 
+the network layer of your app when communicating with your server. 
+Thankfully, a few very useful features were recently added to the 
+Network tools in various browsers.</p><p>In Edge, a new column was added to the Network log. The <strong>Fulfilled by</strong> column makes it easier to debug your service worker logic and Progressive Web Apps.</p><p>You can now discover straight away whether a request was handled by the service worker, the browser cache, or your server.</p><p>Firefox just shipped a completely redesigned version of its <strong>Edit and Resend</strong>
+ feature. This feature has been available in Firefox for a long time 
+already and is a great way to debug your server-side APIs or just test 
+something quickly.</p><p>With it, you can right-click on any HTTP request displayed in the Network tool, select <code>Edit and Resend</code>, then manipulate the request parameters, headers, and body, and finally send the modified request.</p><p>Firefox completely redesigned it recently. It’s now much easier to edit the parameters before sending a new request.</p><p>And
+ finally, Safari has added quite a few great features in this area too. 
+You can now block network requests entirely, and you can also locally 
+override requests by using regular expressions.</p><h2 id="editor-integration">Editor Integration</h2><p>Microsoft
+ also does VSCode, which is a very popular code editor amongst web 
+developers, and some time ago, the Edge team released <a href="https://marketplace.visualstudio.com/items?itemName=ms-edgedevtools.vscode-edge-devtools">the Edge Tools extension for VS Code</a>. The extension gives you an embedded browser and the browser DevTools right in VS Code alongside your code.</p><p>This
+ year, the team continued to work on the extension and added more 
+features. In particular, the following things are now possible:</p><ul><li>The extension now has the <strong>Console</strong> and <strong>Application</strong> tools available. Previously, only the <strong>Elements</strong> and <strong>Network</strong>
+ tools were available. Console logs used to go to VSCode’s output, but 
+now they also go to the Console tool in the embedded DevTools.</li><li>The
+ embedded browser has been completely redesigned and features a lot of 
+emulation and rendering options to test your webpage under different 
+conditions. For example, you can emulate different media types or the 
+prefers-code-scheme media feature. You can also emulate different color 
+vision deficiencies.</li><li>Next, you can launch the embedded browser and DevTools simply by right-clicking an HTML file in VS Code.</li><li>Finally, you can use VS Code’s <strong>Quick Fix</strong> options to automatically fix a number of issues reported by the extension in your code.</li></ul><figure><figcaption class="op-vertical-bottom"><br /></figcaption></figure><p>One
+ more thing, if you like using Visual Studio (not VS Code), note that 
+the team released an extension for it too. Check out the <a href="https://marketplace.visualstudio.com/items?itemName=ms-edgedevtools.VisualStudioEdgeDevTools">Edge Developer Tools for Visual Studio</a> extension.</p><h2 id="test-automation">Test Automation</h2><p>It’s possible to automate browsers nowadays, and it can be very useful for testing. With browser automation libraries such as <a href="https://webdriver.io/">WebDriver</a>, <a href="https://pptr.dev/">Puppeteer</a>, and <a href="https://playwright.dev/">Playwright</a>,
+ you can write tests that mimic what users would do on your website and 
+verify that these scenarios continue working over time, as you make 
+changes to your product.</p><p>This area is in constant evolution; in particular, the WebDriver spec is evolving with a new <a href="https://w3c.github.io/webdriver-bidi/">bi-directional</a> version. Also, the Chrome DevTools team has been innovating quite a lot lately. They shipped a new tool called the <a href="https://developer.chrome.com/docs/devtools/recorder/"><strong>Recorder</strong></a> last year and have been improving it over time.</p><p>Here are some of the new features that got added to the panel in recent months:</p><ul><li>It’s now possible to wait until elements are visible and clickable before continuing a recording.</li><li>Element selectors are better supported.</li><li>You can import and export recorded flows as JSON.</li><li>Double-click, mouse over, and right-click events can be recorded too.</li><li>There’s also an option to replay a recording slowly or step-by-step.</li><li>And, finally, the Recorder tool now supports extensions to export recordings to a variety of test automation formats, such as <strong>Cypress</strong>, <strong>WebPageTest</strong>, <strong>Nightwatch</strong>, or <strong>WebdriverIO</strong>.</li></ul><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="miscellaneous-updates">Miscellaneous Updates</h2><p>Phew, that was a lot! But we’re not done. Let’s wrap this up with a list of somewhat random but very useful features.</p><p>Chrome
+ made a lot of source maps and stack traces improvements, providing a 
+more stable and easier-to-use debugging experience. If you usually debug
+ your JavaScript code with logs, now may be a good time to give <a href="https://developer.chrome.com/docs/devtools/javascript/">breakpoint debugging</a> a try and see if it speeds things up for you.</p><p>Talking about logging, they also made it possible to properly style logs with <a href="https://en.wikipedia.org/wiki/ANSI_escape_code">ANSI escape codes</a>.</p><p>Next, you can now pick colors from anywhere on your screen when changing colors in the Styles sidebar.</p><p><strong>Note</strong>: <em>This was made possible thanks to the <a href="https://developer.mozilla.org/en-US/docs/Web/API/EyeDropper_API">EyeDropper API</a>, which you can also use on your web pages.</em></p><p>Edge
+ shipped a feature to publish and retrieve production source maps from 
+Azure, making it much easier to securely debug your code in production 
+even when you don’t want to publish source maps and original source code
+ to your server.</p><p>Read more about <a href="https://learn.microsoft.com/en-gb/microsoft-edge/devtools-guide-chromium/javascript/publish-source-maps-to-azure">publishing your source maps</a> and <a href="https://learn.microsoft.com/en-gb/microsoft-edge/devtools-guide-chromium/javascript/consume-source-maps-from-azure">consuming them from DevTools</a>.</p><p>The team also opened a <a href="https://github.com/MicrosoftEdge/DevTools">new public feedback repository on GitHub</a> which you can use to report ideas, issues, and features or just discuss them.</p><p>Finally, they shipped a redesigned <strong>Welcome</strong> tool where you can find all sorts of useful videos and links to documentation.</p><p>Switching to Firefox, the DevTools team continued to keep their <strong>Compatibility</strong> panel up to date with new <a href="https://github.com/mdn/browser-compat-data">browser compatibility data</a>, so you can get relevant cross-browser support issues right when debugging your CSS.</p><p>The team also made it possible to disable and re-enable any event listener for a given element in the Inspector.</p><p>Finally,
+ Edge just shipped a cool new experimental feature that enables one to 
+type commands and access common browser and DevTools features from one 
+keyboard shortcut.</p><p><a href="https://learn.microsoft.com/en-gb/microsoft-edge/devtools-guide-chromium/experimental-features/edge-command-palette">The Command palette experiment</a> lets you enter commands in the browser by pressing <kbd>Ctrl</kbd>+<kbd>Q</kbd> (note that prior to Edge 108, the shortcut was <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>).</p><figure><figcaption class="op-vertical-bottom"><br /></figcaption></figure><p>And that’s it for today. I hope you found a few things that will be useful for your web development projects.</p><p>DevTools has gotten impressively full of features over the years, and it’s <a href="https://www.smashingmagazine.com/2022/05/whats-that-dev-tool/">hard to keep track</a>, but here are a few pointers that I hope will make it easier to discover new features:</p><ul><li>The <a href="https://www.youtube.com/playlist?list=PLNYkxOF6rcIBDSojZWBv4QJNoT4GNYzQD">Chrome DevTools What’s New</a> video playlist on YouTube.</li><li>The <a href="https://www.youtube.com/watch?v=LJxjFo4DuA0&amp;list=PL4z1-7pjJU6wCla3QZuWuWjsCB2hCnTvr">Edge DevTools What’s New</a> video playlist on YouTube.</li><li>The <a href="https://twitter.com/firefoxdevtools">@FirefoxDevTools</a> Twitter, where new features are often announced.</li><li>The <a href="https://webkit.org/blog/category/web-inspector/">WebInspector category</a> on the WebKit blog.</li></ul><p>And
+ with this, thanks for reading, and if you have great DevTools tips you 
+want to share with everyone, please drop us a comment!</p>

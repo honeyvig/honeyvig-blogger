@@ -1,0 +1,116 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+If you are a Magento developer sometimes you need to move the Magento
+ ecommerce shop from one host server domain to new host server domain or
+ from one directory location to another directory location. Migrating 
+Magento to a new server is a simple task once you know how to do it. 
+This “How to move Magento from one server to another” post will outline 
+the steps involved to successfully migrate a Magento website.<br />
+
+<br />
+
+METHOD 1<br />
+
+<br />
+
+Follow the below given instructions,<br />
+
+1) Back up the files in the test server.<br />
+
+Go to your test site admin backend and&nbsp;refresh Cache by System &gt; 
+Cache Management. Then download and save &nbsp;the whole magento shop root 
+directory via File manager or FTP tools.<br />
+
+2) Export the magento Database.<br />
+
+Enter your server control panel phpmyadmin database area and EXPORT your magento shop database in&nbsp;to “name.sql.zip “ format.<br />
+
+3) Move magento files to the new server.<br />
+
+Upload the root directory ( all the files) of your test magento shop 
+backup taken on the step 1 in to the new server domain folder.<br />
+
+4) Import the database to the new server.<br />
+
+Go to your new host account phpmyadmin and create a new database, 
+database user and database user password. Then open the database sql 
+file saved on step 2 with a text editor and edit the database name 
+mention in to the new database name, save it. Then import the 
+“name.sql.zip “&nbsp; database backup saved on the step 2 in to this new 
+database.<br />
+
+5) Update the database details file.<br />
+
+Next step is to edit the database details file. To do this go to 
+magento live site folder, find out “app/etc/local.xml” file and enter 
+the latest Database details which is created on the step 4.<br />
+
+6) Modify the base URL database table.<br />
+
+Next is to replace old server domain name with new domain name. For 
+this go to your new server phpmyadmin magento database and modify 
+core_config_data table as shown below.<br />
+
+web/unsecure/base_url&nbsp;&nbsp;&nbsp;&nbsp; &gt;&nbsp;&nbsp; http://www.newdomain.com/<br />
+
+web/secure/base_url&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &gt;&nbsp;&nbsp; http://www.newdomain.com/<br />
+
+7) Refresh cache and Reindex Data.<br />
+
+The final step is to clear the cache. Go to your sites admin panel ( 
+Login with the test site username and password ) System &gt; Cache 
+management &gt; Select all &amp; disable cache management. Then navigate
+ through System—&gt;Index Management<strong>.</strong> Select fields in 
+Status — ‘REINDEX REQUIRED’, then choose&nbsp;‘Reindex Data’ from drop down 
+and click Submit or delete all the files in “var/session” and 
+“/var/cache” folders of new site.<br />
+
+Take a look to your new magento ecommerce store frontend.<br />
+
+<br />
+
+METHOD 2<br />
+
+<br />
+
+Here is an another method ( one problem is on this method both magento setups must be the same version ),<br />
+
+1) &nbsp;Go to your test site backend and&nbsp;refresh cache by system &gt; 
+cache management. Then take a backup of test site phpmyadmin database by
+ exporting database in&nbsp;to “dbname.sql.zip” format ( or any suitable 
+format).<br />
+
+2) Next is to take a backup of below folders on the test site to your system<br />
+
+(a)&nbsp; Contents inside frontend folder &nbsp;&nbsp; (app\design\frontend)<br />
+
+(b)&nbsp; Contents inside frontend folder &nbsp;&nbsp; (skin\frontend)<br />
+
+(c)&nbsp; Catalog &amp; other required folders &nbsp;&nbsp; (media\catalog)<br />
+
+3)&nbsp; Install a new magento store in to the new server.<br />
+
+4)&nbsp; Go to the new server phpmyadmin database and delete all the tables.<br />
+
+5)&nbsp; Unzip backup database on the first step “dbname.sql.zip” and import “dbname.sql” file to the new database.<br />
+
+6) Copy below folders to their respective new magento server directory<br />
+
+(a)&nbsp; Contents inside frontend (app) folder to app\design\frontend.<br />
+
+(b)&nbsp; Contents inside frontend (skin) folder to skin\frontend.<br />
+
+(c)&nbsp; Catalog &amp; other required folders to media\catalog, xx\<br />
+
+7)&nbsp;&nbsp; Edit base URL mentioning table (&nbsp; core_config_data table ) on the new magento.<br />
+
+web/unsecure/base_url&nbsp;&nbsp;&nbsp;&nbsp; &gt;&nbsp;&nbsp; http://www.newsite.com/<br />
+
+web/secure/base_url&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &gt;&nbsp;&nbsp; http://www.newsite.com/<br />
+
+8)&nbsp;&nbsp; Go to your sites admin panel System &gt; Cache management &gt; 
+Select all &amp; disable cache management. And also index data by go 
+to&nbsp;System—&gt;Index Management<strong>.</strong> Select fields in Status — ‘REINDEX REQUIRED’, then choose&nbsp;‘Reindex Data’ from drop down and click Submit.<br />
+
+Check your new magento store.<br />
+
+………….ALL THE BEST……….</div>

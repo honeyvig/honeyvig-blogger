@@ -1,0 +1,59 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Here’s how to reset your file and directory permissions if PHP is running through FastCGI, suPHP, or LSAPI:<br />
+
+    find . -type f -exec chmod 644 {} \;<br />
+    find . -type d -exec chmod 755 {} \;<br />
+    chmod 550 pear<br />
+    chmod 550 mage #for magento 1.5+<br />
+
+If PHP is running as a module (DSO), you will need to do this:<br />
+
+    #for magento 1.5+<br />
+    find . -type f -exec chmod 644 {} \;<br />
+    find . -type d -exec chmod 755 {} \;<br />
+    chmod o+w var var/.htaccess app/etc<br />
+    chmod 550 mage<br />
+    chmod -R o+w media<br />
+
+If you are running Pre 1.5 you can copy and paste this<br />
+
+    find . -type f -exec chmod 644 {} \;<br />
+    find . -type d -exec chmod 755 {} \;<br />
+    chmod o+w var var/.htaccess app/etc<br />
+    chmod 550 pear<br />
+    chmod -R o+w media<br />
+
+The above commands need to be executed from the root directory where Magento is installed.<br />
+
+Note that the wiki software on this site seems to have some sort of 
+double escaping issue that keeps removing the backslash before ; at the 
+end of the ‘find . -type …’ lines. Every time you edit this page, you’ll
+ have to restore them by making sure there are three slashes before each
+ semicolon that should have a backslash before it! See 
+http://www.linuxquestions.org/questions/linux-newbie-8/find-missing-argument-to-%60-exec-308111/
+ for details.<br />
+
+If you do not have access to SSH:<br />
+
+    Download Magento Cleanup Tool<br />
+    Unzip magento-cleanup.php to the root directory where Magento is installed.<br />
+    Browse to http://yourdomain.com/magento/magento-cleanup.php<br />
+
+!!! In Magento Version 1.5. you need to change magento-cleanup.php:<br />
+
+  Edit:<br />
+  chmod(“pear”, 550);<br />
+  Into:<br />
+  chmod(“lib/PEAR”, 550);<br />
+
+[Added by Pedro Machado on 2011/07/05] I got errors with the SSH 
+option above, so you may need like me to cleanup session and cache 
+folders:<br />
+
+    rm -rf var/cache/*<br />
+
+    rm -rf var/session/*<br />
+
+And set the var folder to 755:<br />
+
+    chmod 755 -R var</div>

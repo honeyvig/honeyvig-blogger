@@ -1,0 +1,63 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">In this article, I will show you how to synchronize the databases between on-premise SQL server and SQL Azure. FYI, <span style="color: red;"><strong>no code involved</strong></span> in this demonstration.<br />
+<br />
+<h3><u>Register for SQL Azure Data Sync Service</u></h3><br />
+<ol><li><strong>Navigate</strong> to https://datasync.azure.com/ </li>
+<li>Read the Terms Of Use. </li>
+<li><strong>Check</strong> the "I have read and I accept the Terms Of Use" <strong>checkbox</strong>, if you accept the Terms Of Use. </li>
+<li>Click <strong>Next</strong>.       <br />
+<a href="http://itknowledgesharing.files.wordpress.com/2011/06/011.jpg"><img alt="Terms of Use" class="alignnone size-full wp-image-18" src="https://lh4.googleusercontent.com/-yAwQgnjRjIg/Tex2RcNamjI/AAAAAAAABQI/GtoW7sG80m4/s576/01.jpg" title="01" width="100%" /></a>       </li>
+<li><strong>Fill</strong> out the "User Registration" <strong>form</strong>.       <br />
+"Registration Code" can be applied from https://datasync.azure.com/ </li>
+<li>Click <strong>Submit</strong>.       <br />
+<img alt="User Registration" src="https://lh4.googleusercontent.com/-Ow_Hp66lHJk/Tex2SDw3w3I/AAAAAAAABQQ/jpGDiyZRPvc/s576/02.jpg" width="100%" /> </li>
+</ol><h3><u>Create an Agent for your SQL Server Database</u></h3><br />
+<ol><li>Once your SQL Azure Data Sync account is ready, return to the SQL Azure Data Sync UI. </li>
+<li>Navigate to <strong>Agents</strong> tab. </li>
+<li>Click <strong>Generate Agent Key</strong>. </li>
+<li>Enter the Agent’s name and click <strong>Generate</strong>. </li>
+<li>Then, highlight the Agent key and copy it to the clipboard.      <br />
+<img alt="Generate Agent Key" src="https://lh5.googleusercontent.com/-Hyd07_RpWME/Tex2SMzU8sI/AAAAAAAABQY/4Dm8vXRuAnU/s576/03.jpg" width="100%" />       </li>
+<li>Install the <strong>AgentServiceSetup.msi</strong> by clicking the download link. </li>
+<li>Install the service accordingly to the instruction. </li>
+<li>Once the installation completed, launch the Agent Configuration Tool  from Start | All Programs | Microsoft SQL Azure Data Sync CTP | SQL  Azure Data Sync Agent CTP2.<br />
+<h3><ol><u>Configure AgentConfigData.xml</u></ol></h3><span style="text-decoration: underline;"></span></li>
+<li>Check the "<strong>Encrypt Password</strong>" checkbox.       <br />
+<img alt="Ecrypt Password" src="https://lh4.googleusercontent.com/-we1Itz6vHNY/Tex2R6qselI/AAAAAAAABQM/3y7qkN1LjSk/s576/04.jpg" width="80%" />       </li>
+<li>Click "<strong>Edit Agent Key</strong>" and paste the agent key from your clipboard into the Agent Key space.       <br />
+<img alt="Agent Key" src="https://lh3.googleusercontent.com/-llyc_5QtHMw/Tex2SN9S9lI/AAAAAAAABQU/YUbjs8bT5UY/05.jpg" width="80%" />       </li>
+<li>Click "<strong>Ping Sync Service</strong>" to confirm that the Sync Service is running and your proxies can successfully connect to the service. </li>
+<li>"<strong>Successfully pinged service</strong>" alert will pop up if the connection successfully established. <u><br />
+<h3>Add SQL Server Databases to the Agent</h3></u><u>     </u></li>
+<li>Click "<strong>Add Member</strong>" from the toolbar. </li>
+<li>Add the SQL Server details. </li>
+<li>Click "<strong>Test Connection</strong>". </li>
+<li>If the connection succeeds, click <strong>Save</strong> and <strong>close</strong> the dialog.       <br />
+<img alt="SQL Server Configuration" src="https://lh3.googleusercontent.com/-Cw1mXbFptFI/Tex2SZPpV8I/AAAAAAAABQc/R7t4Zkdlq-s/06.jpg" width="60%" /> <u><br />
+<h3><ol><u>Run SQL Azure Data Sync Agent Service</u></ol></h3></u><u>     </u><span style="text-decoration: underline;"></span></li>
+<li>Open run.exe. </li>
+<li>Search for <strong>services.msc</strong>. </li>
+<li>Click on the program called "<strong>Services</strong>". </li>
+<li>Look for SQL Azure Data Sync Agent CTP2. </li>
+<li>Right click on it and <strong>Start</strong> the service. </li>
+<li>Click <strong>Apply</strong> then click <strong>OK</strong>. </li>
+<li>Close the Services window and return to the SQL Azure Data Sync web UI.      <br />
+<img alt="Services" src="https://lh4.googleusercontent.com/-8cDK-Ajnogw/Tex2S9sU7RI/AAAAAAAABQo/vGmsd-uITRo/s576/07.jpg" width="100%" /> </li>
+</ol><ol><h3><u>Register the SQL Server Databases</u></h3><li>Navigate back to https://datasync.azure.com/</li>
+<li>Go to "<strong>Databases</strong>" tab. </li>
+<li>Click "<strong>Add</strong>". </li>
+<li><strong>Register</strong> your database accordingly for your on-premise SQL Server and SQL Azure server.       <br />
+<img alt="Add Databases" src="https://lh5.googleusercontent.com/-CkOmJ7ozgR4/Tex2SkM6tuI/AAAAAAAABQg/VaYVQOn2Cmc/s576/08.jpg" width="100%" />       <br />
+<span style="color: red;">*</span> <em>For the first time synchronization, please create a SQL Azure database.</em> </li>
+</ol><ol><h3><u>Create a Sync Group</u></h3><span style="text-decoration: underline;"></span></ol><ol><li>Navigate to https://datasync.azure.com/ </li>
+<li>Go to "<strong>Sync Groups</strong>" tab. </li>
+<li>Click "<strong>New Sync Group</strong>". </li>
+<li>Click on the "<strong>Registered Databases</strong>" dropdown list. </li>
+<li><strong>Add</strong> both on-premise SQL Server and SQL Azure server databases into the "Member List". </li>
+<li><strong>Type</strong> your preferable "Sync Group Name" and click <strong>Next</strong>.       <br />
+<img alt="New Sync Group" src="https://lh4.googleusercontent.com/-m62BYOH495o/Tex2S9i0J-I/AAAAAAAABQk/wU1OYzKME3I/s576/09.jpg" />       </li>
+<li><strong>Select</strong> the <strong>tables</strong> from each server that you want to synchronize. </li>
+<li>Check the "<strong>Enabled</strong>" checkbox and set your preferable schedule time for the synchronization. </li>
+<li>Click "<strong>Create Sync Group</strong>".       <br />
+<img alt="Add tables" src="https://lh6.googleusercontent.com/-uDikkPjZw68/Tex2TKf5mEI/AAAAAAAABQs/tteD6TZIx8c/s576/10.jpg" width="100%" />       </li>
+<li>Well, that all for the demonstration. You may view the Synchronization logs from the "<strong>Sync Logs</strong>" tab. </li>
+</ol></div>

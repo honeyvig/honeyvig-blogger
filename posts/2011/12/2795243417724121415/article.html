@@ -1,0 +1,395 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Before we get started, let’s get one thing straight:<br />
+I ♥&nbsp;CSS3.<br />
+I
+ understand that we’ve never had it so good. In fact, I have no doubt 
+that time-​​travellers visiting from 2004 would be sick with jealousy at
+ how easily we now conjure up rounded corners, shadows, and object 
+rotations.<br />
+Sure, the browser-​​specific prefixes (i.e. –moz, 
+–webkit –o, etc) are an irritation, but happily the rest of the notation
+ is sensible, consistent and reliably supported across modern browsers.<br />
+That is, with one notable exception…<span id="more-3106"></span><br />
+<h3>
+CSS3 gradients: Yes, they’re actually kinda crappy.</h3>
+While
+ the idea of programmable gradients is great, using them is seriously 
+messy. Even in perfect-​​browser-​​utopia, gradients are consciously 
+limited to rudimentary linear or radial application. You certainly can’t
+ combine them, or make them contour a shape or anything useful 
+like&nbsp;that.<br />
+More importantly, support is complicated in most browsers and non-​​existent in&nbsp;some.<br />
+Here’s a snapshot of the current state of&nbsp;play:<br />
+<table><tbody>
+<tr><th>Browser</th><th>Radial CSS</th><th>Linear CSS</th></tr>
+<tr><td>Firefox</td><td><code>-moz-radial-gradient( 500px 25%, circle, blue 20px, #eef 40px );</code></td><td><code>-moz-linear-gradient(top, #444444, #999999);)</code></td></tr>
+<tr><td>Chrome 11, Safari&nbsp;5</td><td><code>-webkit-radial-gradient(#cde6f9, #81a8cb);</code></td><td><code>-webkit-linear-gradient(top, #444444, #999999);)</code></td></tr>
+<tr><td>Chrome</td><td><code>-webkit-gradient( radial, 500 25%, 20, 500 25%, 40, from(blue), to(#eef) );</code></td><td><code>-webkit-gradient(linear, left top, left bottom, from(#444444), to(#999999));</code></td></tr>
+<tr><td>Opera 11</td><td>No support</td><td><code>-o-linear-gradient(top, #444444, #999999);)</code></td></tr>
+<tr><td>Opera 10–</td><td>No support</td><td>No support</td></tr>
+<tr><td>IE10 beta</td><td><code>-ms-radial-gradient(top center, circle cover,<br /> orange, yellow 25px, turquoise)</code></td><td><code>-ms-linear-gradient(30deg, orange, yellow 50%, turquoise);</code></td></tr>
+<tr><td>IE9</td><td>No support</td><td>No support</td></tr>
+<tr><td>IE8</td><td>No support</td><td><code>-ms-filter: "progid:DXImageTransform.Microsoft.gradient( la la la...</code></td></tr>
+<tr><td>IE5-​​7</td><td>No support</td><td><code>filter: progid:DXImageTransform.Microsoft.gradient(la la la..</code></td></tr>
+</tbody></table>
+Wow, that looks fun, huh? In short, it’s a blunt instrument with cranky syntax and patchy support.<br />
+<h3>
+Ok, so what’s the alternative?</h3>
+While there have been some great recent discussions on the subject of gradients — <a href="http://www.webdirections.org/blog/css3-radial-gradients/">John Allsop’s recent article gives the perfect overview</a> — most focus on using CSS3, while occasionally patching a hole here and there with dab of&nbsp;SVG.<br />
+Could it be we’re looking at it the wrong&nbsp;way?<br />
+In 2011, SVG is actually well-​​supported by all the current mainstream browsers — even on mobile. What if we <em>started</em>
+ with SVG and patched around the edges? Looking back over the 15&nbsp;year 
+evolution of CSS, it’s been a slow, often tortured development. At that 
+development rate, it’s hard to imagine CSS ever developing into a truly 
+powerful, flexible, visual design&nbsp;tool.<br />
+But with SVG, arguably we have that fully-​​featured, visual language&nbsp;today.<br />
+<h3>
+Step back: Exactly what is&nbsp;SVG?</h3>
+So, if you’re thinking ‘<em>SVG? That’s the new Volkswagon, right?</em>’, let’s do a quick catchup.<br />
+Scalable
+ Vector Graphics (SVG) is an XML-​​based file format for describing 
+two-​​dimensional vector graphics. Like Illustrator’s AI format, it 
+builds images using maths and geometry, rather than a grid of pixels 
+(i.e. JPEGs, PSD, etc). That gives SVG images some very web-​​relevant 
+superpowers — chiefly, SVG scales without distortion while maintaining 
+tiny file&nbsp;sizes.<br />
+<h3>
+How do you make&nbsp;SVG?</h3>
+There are quite a few ways to make your own&nbsp;SVG.<br />
+<ul>
+<li><strong>Hand code</strong>:
+ If you’re geeky enough, just open your ol’ text editor and start 
+typing. Like most XML formats, SVG mostly makes sense when you read&nbsp;it.</li>
+<li><strong>Illustrator</strong>: <a href="http://www.adobe.com/products/illustrator.html">Adobe Illustrator </a>can export to SVG, though to be frank, the code is not exactly svelte and sexy. Maybe not the right tool&nbsp;here.</li>
+<li><strong>Inkscape</strong>: <a href="http://inkscape.org/">Inkscape</a>
+ is a powerful free, open source editor that uses SVG as it’s native 
+file format. It rightly has lots of fans, but might be overkill for 
+producing simple web-​​ready graphics.</li>
+<li><strong>Raven</strong>: <a href="http://www.aviary.com/online/vector-editor">Aviary’s Raven</a>
+ is an online vector application that includes a ‘save to SVG’ option. 
+Raven is Flash-​​based, but it’s otherwise free and writes quite decent 
+code&nbsp;too.</li>
+<li><strong>SVG Edit</strong>: My personal favorite, <a href="http://code.google.com/p/svg-edit/"><del datetime="2011-09-15T08:40:27+00:00">Google’s</del>Pavol Rusnak’s SVG Edit (hosted on Google&nbsp;Code)</a></li>
+</ul>
+That
+ last one might be a surprise as Google Code isn’t exactly the first 
+place you think when it comes to visual design tools. As yes, it’s as 
+ugly as a bulldog eating porridge. But happily there’s also a lot to 
+like about&nbsp;it:<br />
+<ol>
+<li>It’s free, and we always like&nbsp;free.</li>
+<li>It’s built from plain ol’ JavaScript, HTML, CSS and SVG so you can either use <a href="http://code.google.com/p/svg-edit/">Google’s online version</a> or run a copy on your local system.</li>
+<li>It writes tight, clean, readable markup.</li>
+<li>SVG Edit is designed to keep you in close contact with the SVG code all the way through the process.</li>
+</ol>
+That
+ last point is important. As front-​​end designers, we tend to naturally
+ distrust WYSIWYG tools that hide the code away from us. Indeed, most of
+ us take pride in hand-​​coding our hex colors, font stacks, 
+line-​​height settings and base line rhythms. Hell, some of us even 
+choose our t-​​shirts color based on their RGB values (no pointing). SVG
+ Edit encourages you to ‘get up close and personal’ with your SVG in the
+ same way. That’s going to become increasingly useful the more you work 
+with&nbsp;SVG.<br />
+That’s enough theory. Let’s run through the simplest of SVG examples.<br />
+<h3>
+Example 1: Simple linear gradients</h3>
+1. Open <a href="http://code.google.com/p/svg-edit/">SVG Edit</a> in your browser (from the link the Demos section).<br />
+<div class="wp-caption alignright" id="attachment_3330" style="width: 362px;">
+<a href="http://cdn.designfestival.com/files/2011/08/svg-edit.png"><img alt="The blank SVG Edit" class="size-full wp-image-3330" height="287" src="http://cdn.designfestival.com/files/2011/08/svg-edit.png" width="352" /></a><div class="wp-caption-text">
+The blank SVG Edit Application</div>
+</div>
+2.
+ Before we do anything, try clicking that rather hideous ‘SVG’ button at
+ the top left. A popup showing your blank SVG document will appear. 
+You’ll notice the document size is set to 640px by 480px.Try changing 
+the width to 480px and hit ‘Apply Changes’ to see your changes back in 
+the Visual Editor&nbsp;view.<br />
+Nice. You just wrote some&nbsp;SVG.<br />
+3. 
+Next select the rectangle tool from the left toolbar and drag out a box 
+roughly the same size as your document. Your rectangle will likely have a
+ stroke outline by default. At the bottom of your editor you’ll notice 
+your fill and stroke controls. Delete the stroke by setting your 
+stroke-​​width to&nbsp;0px.<br />
+4. Switching back to the SVG code view, 
+you’ll see atag has been added with a set of properties for color, 
+stroke and size. The great thing about SVG is it’s generally very 
+human-​​readable. Since we got rid of the stroke, you can delete the 
+stroke-​​width and stroke color properties if you like. If your 
+rectangle doesn’t quite fit your canvas, manually edit the width and 
+height to match the document. It should look something like&nbsp;this:<br />
+<pre class="brush: xml; title: ; notranslate" title=""><svg height="480" width="640" xmlns="http://www.w3.org/2000/svg">
+  <!-- Created with SVG-edit - http://svg-edit.googlecode.com/ -->
+ <g> <title>Layer 1</title>
+   <rect fill="#ff0000" height="480" id="svg_1" width="640" x="0" y="0"></rect>
+ </g>
+</svg>
+</pre>
+5. Cross back to Visual Editor view. With your new rectangle 
+selected, click on the Fill color chip (near the bucket). A tabbed popup
+ launches which lets you choose between solid color, linear and radial 
+gradients. Let’s face it: solid SVG color is less useful than plain ol’ 
+CSS here, but the other two tabs are very useful.<br />
+Try the linear 
+gradient panel. You can choose your starting and ending colors with the 
+color picker. The ‘x’ and ‘y’ settings control the direction of your 
+gradient. The top-​​left corner is position 0:0 and the bottom-​​right 
+corner is 1:1, so a begin-​​stop of 0:0 and an end-​​stop of 1:1 will 
+give you a top-​​left to bottom-​​right diagonal gradient.<br />
+Changing
+ your end stop to 0:1 will switch your gradient from horizontal to 
+vertical. You’ll notice there is a slider along the bottom that lets you
+ control the opacity of the entire object. Alternatively, you can set 
+different transparency levels for each stop with the color picker. Try 
+picking a starting and ending color and then have a peek at the SVG. It 
+should look something like&nbsp;this.<br />
+<pre class="brush: xml; title: ; notranslate" title=""><svg height="480" width="640" xmlns="http://www.w3.org/2000/svg">
+ <!-- Created with SVG-edit - http://svg-edit.googlecode.com/ -->
+ <defs>
+  <lineargradient id="svg_2" x1="0" x2="1" y1="0" y2="1">
+   <stop offset="0" stop-color="#ff0000"></stop>
+   <stop offset="1" stop-color="#ffff00"></stop>
+  </lineargradient>
+ </defs>
+ <g>
+  <title>Layer 1</title>
+  <rect fill="url(#svg_2)" height="480" id="svg_1" width="640" x="0" y="0"></rect>
+ </g>
+</svg>
+</pre>
+That markup should feel familiar. You’ll see that the gradient 
+is defined at the top between the tags and has a unique ID — “svg_​2”. 
+The stops denote our starting and ending colors. Below that you’ll see 
+the tag that is referencing the gradient via it’s ID (id=“svg_2”).<br />
+Let’s throw it at a browser.<br />
+Open
+ the SVG code view, select the markup and copy it to your clipboard. 
+Next open your favorite code editor, create a new document and paste 
+your SVG&nbsp;in.<br />
+Save your document as ‘<code>gradient.svg</code>’ to a testing folder. Next create a blank HTML document and in the head, add the following&nbsp;code.<br />
+<pre class="brush: css; title: ; notranslate" title=""><style>
+ html { background: url(gradient.svg); background-size:100% 100%; height:100%; } 
+</style> </pre>
+Save
+ the HTML document with your SVG and preview it in a browser. You should
+ be looking at an elegant two color gradient that effortlessly scales to
+ fill ANY current browser window.<br />
+‘<em>But what about three or more color gradients?</em>’ you&nbsp;say.<br />
+Easy. Switch back to ‘<code>gradient.svg</code>’
+ in your code editor. You’ll notice the stops in our linear gradient 
+have offsets of 0 and 1 respectively. Add a new with an offset of 0.5 
+and any color you like, and slot it in between your other two stops 
+like&nbsp;this:<br />
+<pre class="brush: css; title: ; notranslate" title="">    <stop offset="0" stop-color="#ff0000">
+   <stop offset=".5" stop-color="#00ff00">
+   <stop offset="1" stop-color="#ffff00">
+</stop></stop></stop></pre>
+Save and reload and you should now have a three color rainbow.<br />
+Ok, so you might be thinking ‘<em>Fine, but we can do that with CSS3 gradients — what’s the big deal?</em>’ This is very true, but the SVG does have some nice advantages.<br />
+<ul>
+<li>Our CSS is so clean you could eat off&nbsp;it.</li>
+<li>We can tweak and tune our gradient without leaving our code editor.</li>
+<li>We
+ now have a single set of numbers to manage rather than 4,5 or 6 
+syntaxes. (Even assuming we still might have to hack for older&nbsp;IE’s)</li>
+</ul>
+That’s nice’n’all what about an example that <em>can’t</em> be replicated with a pure CSS solution.<br />
+<h3>
+What about Radial Gradients?</h3>
+<div class="wp-caption alignright" style="width: 575px;">
+<img alt="" height="372" src="https://lh6.googleusercontent.com/-TryuxuYe-LY/Th48WjMVGDI/AAAAAAAAFTk/IHKdRl8lRQI/SVG%252520edit1-radial.jpg" width="565" /><div class="wp-caption-text">
+SVG Edit — Radial gradient&nbsp;panel</div>
+</div>
+Back to SVG Edit. Select your rectangle again, click on the fill-​​color chip, and switch to the <strong>radial gradient</strong> tab. You’ll see a control panel not unlike the linear gradient&nbsp;panel.<br />
+By
+ default, gradients are centered on your shape (e.g. position x=0.5, 
+y=0.5) but you’re free to drag and reposition the center point whenever 
+you&nbsp;like.<br />
+The outer radius can be adjusted via the radius slider 
+on the right. However I think the really nifty part is being able to 
+have a separate center point and focal&nbsp;point.<br />
+Simply uncheck the ‘<em>match center</em>’
+ box and position the ‘F’ and ‘C’ icons wherever you like. As you can 
+see in the screencap, this lets you stretch and contort your radial 
+gradient in ways that are reminiscent of spotlights and shadow.<br />
+Even the hippest of new browsers can’t do that with pure&nbsp;CSS.<br />
+<div class="wp-caption alignright" id="attachment_3700" style="width: 210px;">
+<a href="http://cdn.designfestival.com/files/2011/09/sunset.jpg"><img alt="Billy Wilder's 'Sunset Boulevard' 1950 - http://en.wikipedia.org/wiki/Sunset_Boulevard" class="size-full wp-image-3700" height="158" src="http://cdn.designfestival.com/files/2011/09/sunset.jpg" width="200" /></a><div class="wp-caption-text">
+Great film directors like Billy Wilder and Alfred Hitchcock use light and shadow to tell their&nbsp;story.</div>
+</div>
+<h3>
+Example 2 –Lighting Effects</h3>
+Recently I watched the old classic <a href="http://en.wikipedia.org/wiki/Sunset_Boulevard_%28film%29" title="Sunset Boulevard">Sunset Boulevard</a>
+ and it got me thinking about how brilliantly directors like Billy 
+Wilder and Alfred Hitchcock used shadow and light to create drama. The 
+shadows almost become another character in the&nbsp;story.<br />
+<div class="wp-caption alignleft" id="attachment_3699" style="width: 303px;">
+<a href="http://cdn.designfestival.com/files/2011/09/seamless-brick.jpg"><img alt="seamless-brick tile" class="size-full wp-image-3699" height="208" src="http://cdn.designfestival.com/files/2011/09/seamless-brick.jpg" width="293" /></a><div class="wp-caption-text">
+Seamless tiles are great but they HAVE to be flat-​​lit to&nbsp;work</div>
+</div>
+To
+ me, this highlights a natural limitation with seamless tiling bitmaps 
+on the web: By definition they need to be boringly, almost clinically 
+flat-​​lit.<br />
+More precisely, if you want the edges to blend, you can’t make the tile lighter on one side than the&nbsp;other.<br />
+What if we were to combine the strengths SVG with tiling bitmaps to get the best of both worlds?<br />
+Let’s start with this basic seamless brick tile (left). <a href="http://www.sitepoint.com/examples/svg/wall.html">Rendered by itself</a>, it’s not particularly impressive. Sure, we could use the <a href="http://designfestival.com/the-cicada-principle-and-why-it-matters-to-web-designers/">cicada principle</a> to randomize the brick pattern, but I think it’s the flat, sterile lighting that really makes it dull. Let’s fix&nbsp;that.<br />
+Using SVG Edit, I’ve created a simple, midnight blue rectangle with a semi-​​transparent radial gradient center.<br />
+I’ve skewed the focal point toward the top left corner to give it a spotlight&nbsp;feel.<br />
+<div class="wp-caption alignnone" id="attachment_3691" style="width: 574px;">
+<a href="http://cdn.designfestival.com/files/2011/09/svg.jpg"><img alt="Radial gradients in SVG" class="size-full wp-image-3691 " height="372" src="http://cdn.designfestival.com/files/2011/09/svg.jpg" width="564" /></a><div class="wp-caption-text">
+Radial gradients in&nbsp;SVG</div>
+</div>
+Copying the code into a new SVG file should look something like&nbsp;this:<br />
+<pre class="brush: xml; title: ; notranslate" title=""><svg height="480" width="640" xmlns="http://www.w3.org/2000/svg">
+ <!-- Created with SVG-edit - http://svg-edit.googlecode.com/ -->
+ <defs>
+  <radialgradient cx="0.5" cy="0.5" fx="0.19" fy="0.19" id="svg_3" r="0.5">
+   <stop offset="0" stop-color="#000000" stop-opacity="0"></stop>
+   <stop offset="1" stop-color="#120747"></stop>
+  </radialgradient>
+ </defs>
+ <g>
+  <title>Layer 1</title>
+  <rect fill-opacity="0.72" fill="url(#svg_3)" height="480" id="svg_1" width="640" x="0" y="0"></rect>
+ </g>
+</svg></pre>
+As you can see, it’s still very concise and easy to&nbsp;read.<br />
+Firstly
+ we’ll set up a fallback background for older (mostly IE) browsers that 
+don’t support multiple backgrounds. We’ll also set the height of the 
+HTML element to 100% to ensure our image fills the browser.<br />
+<pre class="brush: css; title: ; notranslate" title="">html { background:url(bricks3.jpg) ; height:100%; }</pre>
+Next we’ll add our multi-​​image background. The brick tile is at the back (last) and our SVG overlays&nbsp;it.<br />
+<pre class="brush: css; title: ; notranslate" title="">html {
+ background:url(bricks3.jpg) ;
+  background:url(spotlight.svg), url(bricks3.jpg) ;
+height:100%;
+}</pre>
+Note I’m using the shorthand ‘background’ CSS property rather 
+than ‘background-​​image’ as older IE’s seem to try to read multiple 
+images as one long image when you use the more specific notation.&nbsp;Derp.<br />
+Obviously
+ background images will tile by default. That’s perfect for our brick 
+graphic but we want our SVG to conform to the browser window, so we’ll 
+need to specify the background-​​size like&nbsp;this:<br />
+<pre class="brush: css; title: ; notranslate" title="">html { background:url(bricks3.jpg) ;
+background:url(spotlight.svg), url(bricks3.jpg);
+background-size:100% 100%, auto; /* auto is tile */
+ height:100%;
+}</pre>
+<div class="wp-caption alignright" id="attachment_3702" style="width: 310px;">
+<a href="http://cdn.designfestival.com/files/2011/09/heyteacher.jpg"><img alt="Hey teacher! Leave them kids alone." class="size-full wp-image-3702 " height="201" src="http://cdn.designfestival.com/files/2011/09/heyteacher.jpg" width="300" /></a><div class="wp-caption-text">
+Combining SVG with a simple&nbsp;tile.</div>
+</div>
+Finally we add a dollop of web fonts and a pinch of CSS3 and we get something like this. You can poke at <a href="http://www.sitepoint.com/examples/svg/thewall.html">a live example here</a>.<br />
+I think there are a number of points worth noting.<br />
+The
+ first thing that strikes me is how much impact a very simple SVG can 
+have on a flat-​​looking tile. The changing light means even 
+tightly-​​repeating bricks seem far, far less noticeable than they were 
+before.<br />
+Secondly, from a technical perspective, you’ll notice that
+ the SVG scales to any browser window instantly and remains crystal 
+clear regardless of screen resolution.<br />
+Support for SVG in CSS backgrounds is good in all current mainstream browsers.<br />
+<ul>
+<li>Chrome (since May&nbsp;2010)</li>
+<li>Firefox (March&nbsp;2011)</li>
+<li>IE9 (March 2010&nbsp;beta)</li>
+<li>Safari (June&nbsp;2010)</li>
+<li>Opera (June&nbsp;2008).</li>
+</ul>
+Older
+ browsers will happily render the bricks but not the SVG — for this 
+example, that’s not a bad result. I’m not going to go deeply into 
+workarounds here, but you might consider fallbacks for Firefox 3.6 and 
+IE8 — your&nbsp;call.<br />
+<h3>
+Example 3 — Vintage gallery</h3>
+<div class="wp-caption alignright" id="attachment_3713" style="width: 316px;">
+<a href="http://cdn.designfestival.com/files/2011/09/polygon-tool.jpg"><img alt="" class="size-full wp-image-3713" height="296" src="http://cdn.designfestival.com/files/2011/09/polygon-tool.jpg" width="306" /></a><div class="wp-caption-text">
+Use the polygon tool to create a rectangle with slightly bowed-​​out&nbsp;edges.</div>
+</div>
+Time
+ to get serious and set SVG a bigger challenge. So far our first two 
+examples used just a single rectangle, but — unlike CSS3 
+gradients — there’s nothing stopping us from combining one, two or more 
+shapes and gradients into a single more complex&nbsp;SVG.<br />
+For this last
+ example we’re going to create a loose picture gallery with a vintage 
+feel. The HTML for our gallery is super clean — an unordered list of 
+Flickr images courtesy of the <a href="http://www.flickr.com/photos/nlireland/sets/72157626734839765/with/5852344432/" title="National Library of Ireland">National Library or Ireland</a>. I want to create an auto-​​resizing SVG frame for each&nbsp;image.<br />
+Jumping back into SVG Edit, I’m going to create this new graphic from two simpler shapes.<br />
+The
+ first shape is created using the polygon tool. It’s essentially a 
+rectangle with its edges bowed out slightly — almost as if the shape was
+ over-​​inflated. This shape will be my shadow, so I want to remove the 
+stroke and give it a semi-​​opaque, 30% black&nbsp;fill.<br />
+Happily, SVG 
+also supports a handy set of built-​​in filters, and we can use one of 
+these to give our shadow a gentle blurred&nbsp;edge.<br />
+Select the shape 
+and you should see the blur filter controls appear at the top of the 
+editor. I’ve set my blur to 6 to get the soft edge you see&nbsp;below.<br />
+<div class="wp-caption alignleft" id="attachment_3714" style="width: 218px;">
+<a href="http://cdn.designfestival.com/files/2011/09/blurfilter.jpg"><img alt="The blur filter" class="size-full wp-image-3714" height="159" src="http://cdn.designfestival.com/files/2011/09/blurfilter.jpg" width="208" /></a><div class="wp-caption-text">
+Setting the blur filter to 6 gives us a soft shadow effect.</div>
+</div>
+The
+ second shape is just a rectangle. It has a light gray border and a 
+linear gradient of whites and light grays gives it a glossy 
+‘photographic paper’&nbsp;look.<br />
+Grab the code from the editor and paste it into a new SVG document. We now have <a href="http://www.sitepoint.com/examples/svg/polaroid.svg">a simple, scalable frame graphic</a> that’s perfect for our&nbsp;needs.<br />
+Let’s look at the&nbsp;CSS.<br />
+<pre class="brush: css; title: ; notranslate" title="">ul li { background: url(polaroid.svg);
+ -moz-background-size: 100% 100%;
+ background-size: 100% 100%;
+ display:inline-block;
+ padding:2% 2.5% 3% 2%;
+ list-style: none;
+  ... }</pre>
+<div class="wp-caption alignright" id="attachment_3705" style="width: 342px;">
+<a href="http://cdn.designfestival.com/files/2011/09/photopaper.jpg"><img alt="Photopaper SVG" class="size-full wp-image-3705 " height="262" src="http://cdn.designfestival.com/files/2011/09/photopaper.jpg" width="332" /></a><div class="wp-caption-text">
+Using simple SVG to mimic the look of glossy photographic paper</div>
+</div>
+Firstly, we apply our new SVG to the background of the list item, and use <code>background-size</code> to make it match the size for each list-​​item.<br />
+I’m also using <code>display:inline-block</code>
+ on the list-​​items to make the photos stack across the screen. This 
+generally makes them stack more elegantly than floating each 
+list-​​item.<br />
+We also need to add some padding to make sure the photo doesn’t totally obscure our&nbsp;frame.<br />
+<div class="wp-caption alignleft" id="attachment_3718" style="width: 314px;">
+<a href="http://cdn.designfestival.com/files/2011/09/gallery.jpg"><img alt="The gallery" class="size-full wp-image-3718" height="246" src="http://cdn.designfestival.com/files/2011/09/gallery.jpg" width="304" /></a><div class="wp-caption-text">
+Our SVG adapts effortlessly to any image regardless of size or orientation.</div>
+</div>
+Finally,
+ I’m using a touch of CSS3 rotation to give the gallery a loose, 
+scattered feel. I’m not going to break down the code for that here, but <a href="http://test.brainsellers.de/flickr/">Frank Fuchs developed this idea</a> in back in&nbsp;May.<br />
+<a href="http://www.sitepoint.com/examples/svg/gallery.php">Here’s the result</a>.<br />
+<h3>
+What do you&nbsp;think?</h3>
+For
+ me there’s a lot to like about this approach. The strengths of SVG seem
+ clear. Each occurrence of the SVG scales, rotates and reshapes itself 
+without any distortion or loss of image quality. The file size is an 
+order of magnitude smaller — measured in bytes, not kilobytes.<br />
+It’s also nice to be able to adjust the blur or opacity with a few lazy keystrokes.<br />
+Sure, there are some drawbacks, but not too&nbsp;many.<br />
+Currently IE9 supports SVG nicely, but unfortunately not the SVG filters, so our shadow edge appears&nbsp;sharp.<br />
+Unsurprisingly, earlier IE’s ignore SVG, but it’s actually their lack of support for the <code>background-size</code>
+ CSS3 property that is the real showstopper here. Scaling SVG is where 
+the real power is. You might be able to concoct an IE8 fallback with 
+Microsoft filters. Good luck with that. Either way, CSS3 gradients 
+certainly aren’t your saviour.<br />
+The only other significant <em>non-​​SVG supporting browser</em>
+ seems to any Firefox before version 4, and with Mozilla’s move to 
+automatic upgrades, this becomes less of an issue every day. Bizarrely, 
+Firefox has actually supported SVG beautifully since 2008 — just not in 
+CSS backgrounds where they’re so useful. Again I say,&nbsp;derp.<br />
+Anyway,
+ I hope this article has sparked a few ideas on how you might weave some
+ sexy vectors into your work. If not, it should’ve at least been a good 
+SVG primer.<br />
+Bring on the Era of&nbsp;SVG!</div>

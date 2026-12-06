@@ -1,0 +1,225 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2 style="text-align: left;">
+Cross Site Request Forgery in Single Page Applications</h2>
+As everybody is moving to Single Page Applications (SPA) these days, 
+somebody in the audience asked me about how to prevent CSRF attack in 
+SPA application. So today's blog post is dedicated to understand how to 
+prevent a CSRF attack in SPA application.<br />
+<br />
+<h3 style="text-align: left;">
+Setting up SPA Application</h3>
+In my example, I have created a simple SPA application using ASP.NET MVC
+ and AngularJS. I am simply retrieving an employee record and allowing 
+the user to edit and save it into the database.Clicking on the save button simply makes the POST Request:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">$scope.saveEmployee = function () {
+
+$http.post('/api/employee', {
+
+ 'employeeId': $scope.employeeId, 'Name': $scope.name,
+ 'department': $scope.department, 
+ 'division': $scope.division
+
+})
+
+&nbsp;&nbsp;&nbsp; .success(function (data, status, headers, config) {
+
+ }).error(function (data, status, headers, config) {
+
+&nbsp;&nbsp;&nbsp; });
+
+ };
+
+</pre>
+</div>
+The POST Request passes all the data like employeeId, Name, Department 
+and Division to the EmployeeController.cs POST Action method which saves
+ it to the database.<br />
+<br />
+The POST Request requires user to be authenticated and have the valid 
+session. So any unauthorized user can't edit Employee records without 
+being authenticated. So we are safe there.<br />
+<br />
+Now imagine a user is authenticated and he opens another tab and visits 
+another website in same browser which tries to submit a similar POST 
+request with bad data. Since his session is valid, the request will go 
+through. So the victim has been fooled into some unwanted action without
+ his knowledge.<br />
+<br />
+In case of regular MVC applications, we can simply add AntiforgeryToken 
+to our razor view and decorate our action method with 
+[ValidateAntiForgeryToken] and that will prevent us from such cross site
+ request forgery attacks. However, in case of SPA everything is 
+happening on AJAX requests. So we need to add our antiforgery tokens to 
+our POST request explicitly.<br />
+<br />
+<h3 style="text-align: left;">
+Anti-forgery Token in SPA</h3>
+In order to use the token in our POST request, we need to add it to our view first. So I created a hidden field on my View:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&lt;input id="antiForgerySpaToken" 
+data-ng-model="antiForgerySpaToken" 
+type="hidden" 
+data-ng-init=
+"antiForgerySpaToken='@<b>GetSpaAntiforgeryToken</b>()'" /&gt;
+
+</pre>
+</div>
+In .NET we have this method AntiForgery.GetTokens() to generate the 
+tokens for us. So I added a javascript function which gets the tokens 
+from server and adds it to the View.<br />
+<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&lt;script&gt;
+
+@functions{
+public string <b>GetSpaAntiforgeryToken</b>()
+
+{
+
+&nbsp;&nbsp; string cookieToken, formToken;
+
+&nbsp;&nbsp; AntiForgery.GetTokens(null, out cookieToken, 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out formToken);
+
+&nbsp;&nbsp; return cookieToken + ":" + formToken;
+
+}
+
+}
+
+&lt;/script&gt;
+
+</pre>
+</div>
+So this will get the Antiforgery tokens from the server and put it on the page.<br />
+<br />
+Now on every POST request we will be submitting the token for verification. So we add the token to the header like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp"> $scope.saveEmployee = function () {
+
+&nbsp;&nbsp;&nbsp; $http.post('/api/employee', {
+
+&nbsp;&nbsp;&nbsp; 'employeeId': $scope.employeeId, 
+
+&nbsp;&nbsp;&nbsp; 'Name': $scope.name,
+
+&nbsp;&nbsp;&nbsp; 'department': $scope.department, 
+
+&nbsp;&nbsp;&nbsp; 'division': $scope.division
+
+}, <b>{headers: { 'RequestVerificationSpaToken': 
+$scope.antiForgerySpaToken }}</b>)
+
+&nbsp;&nbsp;&nbsp; .success(function (data, status, headers, config) {
+
+}).error(function (data, status, headers, config) {
+
+});
+
+};
+
+</pre>
+</div>
+So now the token is being passed in the request header. At the server 
+side we need to verify whether the token is authentic or not.<br />
+<br />
+In Web API, all the HTTP Requests pass through various handlers before 
+they reach the controller. I created a Delegating Handler which verifies
+ whether the token is correct or not.<br />
+If the token is not correct, we know that the request is not valid.<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class AntiForgerySpaTokenHandler : DelegatingHandler
+
+{
+
+private string SpaTokenName = "RequestVerificationSpaToken";
+
+
+protected override async Task&lt;HttpResponseMessage&gt; 
+&nbsp;&nbsp;&nbsp;SendAsync(HttpRequestMessage request,
+
+&nbsp;&nbsp;&nbsp;&nbsp; CancellationToken cancellationToken)
+
+{
+
+&nbsp;&nbsp;&nbsp;&nbsp; if (request.Method != HttpMethod.Get)
+
+&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; try
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; IEnumerable&lt;string&gt; vals;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (request.Headers.TryGetValues(SpaTokenName,
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; out vals))
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; var cookieToken = String.Empty;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; var formToken = String.Empty;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; var tokens = vals.First().Split(':');
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (tokens.Length == 2)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; cookieToken = tokens[0].Trim();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; formToken = tokens[1].Trim();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; AntiForgery.Validate(cookieToken, formToken);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp; catch (Exception e)
+
+&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return request.CreateResponse(HttpStatusCode.Forbidden);
+
+&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp; return await base.SendAsync(request, cancellationToken);
+
+ }
+
+}
+
+</pre>
+</div>
+<br />
+We need to add this handler to the MessageHandlers List. So In WebApiConfig.cs, I added:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">config.MessageHandlers.Add(new AntiForgerySpaTokenHandler());
+
+</pre>
+</div>
+So here if the tokens do not match, the Handler prevents the request 
+from being propagated to Controller and sends a Forbidden response. <br />
+So now if the attacker tries to send the POST request, it will not have 
+the valid tokens atleast and that will prevent us from CSRF attacks.<br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+So we saw how CSRF is a different beast in SPAs. In future, hopefully 
+.NET will make this easier to implement. But until then we need to 
+explicitly take care of this.<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe By Email" feature at the right.</div>

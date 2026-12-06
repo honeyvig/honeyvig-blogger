@@ -1,0 +1,147 @@
+<p>&nbsp;</p><h2><span style="color: black; font-weight: 400;">Add Shopify Collapsable Product Description</span></h2>
+<p><span style="font-weight: 400;">You don’t have to be a Shopify expert
+ to add collapsable product description tabs in Shopify. Use this 
+Shopify product description tabs tutorial to add product description 
+tabs and make your product pages more user-friendly. If you want to 
+organize your product information with Shopify product description tabs,
+ just follow the steps in this tutorial.</span></p>
+<strong><strong><br /></strong></strong>
+<h2><span style="color: black; font-weight: 400;">Add Shopify Product Description Tabs</span></h2>
+<p><span style="font-weight: 400;">EcomExperts has a&nbsp;shopify product 
+description tabs&nbsp;video tutorial on YouTube. The video gives you some 
+context; you can watch it and follow along with this guide. Otherwise, 
+for description tabs Shopify, follow these steps.</span></p>
+<span style="color: black;"><strong><strong><br /></strong></strong> </span>
+<h2><span style="color: black; font-weight: 400;">Tabbed in Description Shopify Tutorial</span></h2>
+<p><span style="color: black;"><b>Step 1: Check JQuery</b></span></p>
+<strong><strong><br /></strong></strong>
+<p><span style="font-weight: 400;">To make Shopify product page tabs, we
+ will need to be sure that JQuery library is added in our code. We will 
+need to check inside the tag </span><span style="font-weight: 400;">&lt;head&gt;</span><span style="font-weight: 400;"> in </span><span style="font-weight: 400;">theme.liquid</span><span style="font-weight: 400;"> to see if the next code is there. If it’s not, we need to add it :</span></p>
+<div class="code_sec">
+<strong><strong><br /></strong></strong>
+<p><span style="font-weight: 400;">&nbsp;</span><span style="font-weight: 400;">&lt;script src="//code.jquery.com/jquery-1.11.3.js"&gt;&lt;/script&gt;</span></p>
+<strong><strong><br /></strong></strong>
+</div>
+<p><b>Step 2: Add HTML code to your product page</b></p>
+<strong><strong><br /></strong></strong>
+<p><span style="font-weight: 400;">Now we need to add some HTML code to your product page. To do that, go to the </span><i><span style="font-weight: 400;">Products </span></i><span style="font-weight: 400;">section
+ in your admin panel, and select the product you want to edit. Once you 
+are in, you need to select this icon &lt;&gt;, where you will see the 
+HTML code that will be injected in your product description. Copy and 
+paste the code that we added in our document:</span>
+</p><div class="code_sec">
+<span style="font-weight: 400;">&nbsp;</span>
+<strong><strong><br /></strong></strong>
+<p><i><span style="font-weight: 400;">&lt;div class="cgt-desc"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;ul class="tabs clearfix"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;li&gt;&lt;a href="#tab-1" class="active"&gt;Description&lt;/a&gt;&lt;/li&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;li&gt;&lt;a href="#tab-2"&gt;Size Chart&lt;/a&gt;&lt;/li&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;li&gt;&lt;a href="#tab-3"&gt;Shipping &amp; Return&lt;/a&gt;&lt;/li&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;li&gt;&lt;a href="#tab-4"&gt;Videos&lt;/a&gt;&lt;/li&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/ul&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;div class="cgt-content"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;div id="tab-1" class="tab active"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;Enter Product Description Over Here.</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;div id="tab-2" class="tab"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;Enter Size Chart Over here table, images, etc.</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;div id="tab-3" class="tab"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;Enter Shipping &amp; Returns details over here.</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;div id="tab-4" class="tab"&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;Enter youtube video , vimeo ,etc embed code.</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/div&gt;</span></i></p>
+</div>
+<p><b>Step 4:&nbsp; Add JS</b></p>
+<strong><strong><br /></strong></strong>
+<p><span style="font-weight: 400;">&nbsp;Adding the logic for the tabs is quite easy. Open up your </span><span style="font-weight: 400;">product.liquid</span><span style="font-weight: 400;"> template file, then go to the bottom of the file and paste the following code :</span></p>
+<div class="code_sec">
+<strong><strong><br /></strong></strong>
+<p><i><span style="font-weight: 400;">&lt;script&gt;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;$(document).ready(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;$('ul.tabs').each(function(){</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;var active, content, links = $(this).find('a');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;active = links.first().addClass('active');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;content = $(active.attr('href'));</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;links.not(':first').each(function () {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;$($(this).attr('href')).hide();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;$(this).find('a').click(function(e){</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;active.removeClass('active');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;content.hide();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;active = $(this);</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;content = $($(this).attr('href'));</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;active.addClass('active');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;content.show();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;return false;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&lt;/script&gt;</span></i></p>
+</div>
+<p><b>Step 5: Adding CSS</b></p>
+<strong><strong><br /></strong></strong>
+<p><span style="font-weight: 400;">Now, in the same template as before, we will add the next code that will add the style to our tabs:</span></p>
+<div class="code_sec">
+<p><span style="font-weight: 400;">&lt;style&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc{</span></p>
+<p><span style="font-weight: 400;">&nbsp;font-family: Arial;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc ul.tabs{</span></p>
+<p><span style="font-weight: 400;">&nbsp;margin: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;padding: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border-radius: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;top: 1px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;.clearfix{</span></p>
+<p><span style="font-weight: 400;">&nbsp;clear: both;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc ul li{</span></p>
+<p><span style="font-weight: 400;">&nbsp;background-color: #fff;</span></p>
+<p><span style="font-weight: 400;">&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;z-index: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border-radius: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;margin: 0 -5px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;padding: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc ul li:first-child{</span></p>
+<p><span style="font-weight: 400;">&nbsp;margin: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc ul li a{</span></p>
+<p><span style="font-weight: 400;">&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border: 1px solid #e9e9e9;</span></p>
+<p><span style="font-weight: 400;">&nbsp;padding: 1.2em 1em;</span></p>
+<p><span style="font-weight: 400;">&nbsp;font-weight: 700;</span></p>
+<p><span style="font-weight: 400;">&nbsp;color: #515151;</span></p>
+<p><span style="font-weight: 400;">&nbsp;text-decoration: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;font-size: 12px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;text-transform: uppercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc ul li a.active{</span></p>
+<p><span style="font-weight: 400;">&nbsp;background: #fafafa;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border-bottom-color: #fafafa;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">&nbsp;.cgt-desc .tab{</span></p>
+<p><span style="font-weight: 400;">&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border: 1px solid #e9e9e9;</span></p>
+<p><span style="font-weight: 400;">&nbsp;padding: 15px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;background: #fafafa;</span></p>
+<p><span style="font-weight: 400;">&nbsp;font-size: 14px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;border-radius: 0px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&lt;/style&gt;</span></p></div>
+<p><b>Step 6: Testing</b></p>
+<strong><strong><br /></strong></strong>
+<span style="font-weight: 400;">Now it's time to check if everything is working properly, and all we can say is </span><b>good job</b><span style="font-weight: 400;">!</span>

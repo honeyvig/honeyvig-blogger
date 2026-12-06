@@ -1,0 +1,162 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Building a beautiful design is a great experience. Seeing the design  break apart when people start putting in real content, though, is  painful. That’s why testing it as soon as possible with real information  to see how it fares is so important. To this end, Web services provide  us with a lot of information with which to fill our products. In recent  years, this has been a specialist’s job, but the sheer amount of  information available and the number of systems to consume it makes it  easier and easier to use Web services, even for people with not much  development experience.<br />
+On <a href="http://programmableweb.com/">Programmable Web</a>, you can  find (to date) 2580 different application programming interfaces (or  APIs). An API allows you to get access to an information provider’s data  in a raw format and reformat it to suit your needs.<br />
+<img alt="The API listing site programmableweb.com lists 2580 different APIs to chose from." height="373" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/programmable.gif" width="500" /><br />
+<h3>The Trouble With APIs</h3>The problem with APIs is that access to them varies in simplicity,  from just having to load data from a URL all the way up to having to  authenticate with the server and give all kinds of information about the  application you want to build before getting your first chunk of  information.<br />
+Each API is based on a different idea of what information you need to  provide, what format it should be in, what data it will give back and  in what format. All this makes using third-party APIs in your products  very time-consuming, and the pain multiplies with each one you use. If  you want to get photos from Flickr and updates from Twitter and then  show the geographical information in Twitter on a map, then you have  quite a trek ahead.<br />
+<h3>Simplifying API Access</h3>Yahoo uses APIs for nearly all of its products. Instead of accessing a  database and displaying the information live on the screen, the front  end calls an API, which in turn gets the information from the back end,  which talks to databases. This gives Yahoo the benefit of being able to  scale to millions of users and being able to change either the front or  back end without disrupting the other.<br />
+Because the APIs have been built over 10 years, they all vary in  format and the way in which you access them. This cost Yahoo too much  time, which is why it built <a href="http://pipes.yahoo.com/">Yahoo Pipes</a> — to ease the process.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/pipes-big.jpg"><img alt="Yahoo Pipes" height="339" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/pipes-500px.jpg" width="502" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/pipes-big.jpg">Large view</a></em><br />
+Pipes is amazing. It is a visual way to mix and match information  from the Web. However, as people used Pipes more, they ran into  limitations. Versioning pipes was hard; to change the functionality of  the pipe just slightly, you had to go back to the system, and it tended  to slow down with very complex and large conversions. This is why Yahoo  offers a new system for people’s needs that change a lot or get very  complex.<br />
+YQL is both a service and a language (Yahoo Query Language). It makes  consuming Web services and APIs dead simple, both in terms of access  and format.<br />
+<h3>Retrieving Data With YQL</h3>The easiest way to access YQL is to use the <a href="http://developer.yahoo.com/yql/console">YQL console</a>.  This tool allows you to preview your YQL work and play with the system  without having to know any programming at all. The interface is made up  of several components:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/yqlconsole.png"><img alt="The YQL console" height="307" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/yqlcons.jpg" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/yqlconsole.png">Large view</a></em><br />
+<ol><li><strong>The YQL statement section is where you write your YQL query.</strong><br />
+YQL has a very simple syntax, and we’ll get into its details a bit later  on. Now is the time to try it out. Enter your query, define the output  format (XML or JSON), check whether to have diagnostics reporting, and  then hit the “Test” button to see the information. There is also a  permalink; click it to make sure you don’t lose your work in case you  accidentally hit the “Back” button.</li>
+<li><strong>The results section shows you the information returned from the Web service.</strong><br />
+You can either read it in XML or JSON format or click the “Tree view” to navigate the data in an Explorer-like interface.</li>
+<li><strong>The REST query section gives you the URL of your YQL query.</strong><br />
+You can copy and paste this URL at any time to use it in a browser or  program. Getting information from different sources with YQL is actually  this easy.</li>
+<li><strong>The queries section gives you access to queries that you previously entered.</strong><br />
+You can define query aliases for yourself (much as you would bookmark  websites), get a history of the latest queries (very useful in case you  mess up) and get some sample queries to get started.</li>
+<li><strong>The data tables section lists all the Web services you can access using YQL.</strong><br />
+Clicking the name of a table will in most cases open a demo query in the  console. If you hover over the link, you’ll get two more links — <code>desc</code> and <code>src</code>  — which give you information about the parameters that the Web service  allows and which show the source of the data table itself. In most  cases, all you need to do is click the name. You can also filter the  data table list by typing what you’re looking for.</li>
+</ol><h3>Using YQL Data</h3>By far the easiest way to use YQL data is to select JSON as the  output format and define a callback function. If you do that, you can  then copy and paste the URL from the console and write a very simple  JavaScript to display the information in HTML. Let’s give that a go.<br />
+As a very simple example, let’s get some photos from Flickr for the search term “cat”:<br />
+<pre class="brush: sql">select * from flickr.photos.search where text="cat"
+</pre><a href="http://developer.yahoo.com/yql/console/?q=select%20*%20from%20flickr.photos.search%20where%20text%3D%22cat%22&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">Type that into the YQL console</a>, and hit the “Test” button. You will get the results in XML — a lot of information about the photos:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexample.png"><img alt="Getting photos of cats using YQL and Flickr" height="281" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/yql-statement.jpg" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexample.png">Large view</a></em><br />
+Instead of XML, choose JSON as the output format, and enter <code>myflickr</code> as the callback function name. You will get the same information as a JSON object inside a call to the function <code>myflickr</code>.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexamplejson.png"><img alt="Getting photos of cats using YQL and Flickr" height="283" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/yql-statement2.jpg" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexamplejson.png">Large view</a></em><br />
+You can then copy the URL created in the “REST query” field:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexamplerest.png"><img alt="getting photos of cats using YQL and Flickr" height="69" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/rest-query.gif" width="550" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/catexamplerest.png">Large view</a></em><br />
+Write a JavaScript function called <code>myflickr</code> with a parameter <code>data</code>, and copy and paste the URL as the <code>src</code> of another script block:<br />
+<pre class="brush: js"><script>
+  function myflickr(data){
+    alert(data);
+  }
+</script>
+<script src="http://query.yahooapis.com/v1/public/yql?
+q=select%20*%20from%20flickr.photos.search%20where%20tex
+t%3D%22cat%22&amp;format=json&amp;env=store%3A%2F%2Fdatatables.org
+%2Falltableswithkeys&amp;callback=myflickr">
+</script>
+</pre>If you <a href="http://icant.co.uk/articleassets/yql-primer/cat.html">run this inside a browser</a>, the URL you copied will retrieve the data from the YQL server and send it to the <code>myflickr</code> function as the <code>data</code> parameter. The <code>data</code>  parameter is an object that contains all the returned information from  YQL. To make sure you have received the right information, test whether  the <code>data.query.results</code> property exists; then you can loop over the result set:<br />
+<pre class="brush: js"><script>
+function myflickr(data){
+  if(data.query.results){
+    var photos = data.query.results.photo;
+    for(var i=0,j=photos.length;i<j;i++){
+      alert(photos[i].title);
+    }
+  }
+}
+</script>
+<script src="http://query.yahooapis.com/v1/public/yql?
+q=select%20*%20from%20flickr.photos.search%20where%20text%3D%22cat%22
+&amp;format=json&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys&amp;
+callback=myflickr">
+</script>
+</pre>You can easily get the structure of the information and know what is  loop-able by checking the tree view of the results field in the console:<br />
+<img alt="The data structure in tree format" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/datatree.png" /><br />
+Right now, all this does is <a href="http://icant.co.uk/articleassets/yql-primer/catloop.html">display the titles of the retrieved photos as alerts</a>, which is nothing but annoying. To display the photos in the right format, <a href="http://icant.co.uk/articleassets/yql-primer/catphotos.html">we need a bit more</a> — but no magic either:<br />
+<pre class="brush: xml"><div id="flickr"></div><script>
+function myflickr(data){
+  if(data.query.results){
+    var out = '<ul>';
+    var photos = data.query.results.photo;
+    for(var i=0,j=photos.length;i<j;i++){
+      out += '
+<li><img src="http://farm' + photos[i].farm +
+             '.static.flickr.com/' + photos[i].server + '/' + photos[i].id +
+             '_' + photos[i].secret + '_s.jpg" alt="' + photos[i].title +
+             '"></li>
+';
+    }
+    out += '</ul>';
+  }
+  document.getElementById('flickr').innerHTML = out;
+}
+</script>
+<script src="http://query.yahooapis.com/v1/public/yql?
+q=select%20*%20from%20flickr.photos.search%20where%20text%3D%22cat%22&amp;
+format=json&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys&amp;
+callback=myflickr">
+</script>
+</pre><a href="http://icant.co.uk/articleassets/yql-primer/catphotos.html"><img alt="Photos of cats on flickr" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/flickrphotos.png" /></a><br />
+<a href="http://icant.co.uk/articleassets/yql-primer/catphotos.html">Put this into action</a> and you’ll get photos of cats, live from Flickr and without having to go through any painful authentication process.<br />
+The complexity of the resulting HTML for display differs from data  set to data set, but in essence the main trick remains the same: define a  callback function, write it, copy and paste the URL you created in the  console, test that data has been returned, and then go nuts.<br />
+<h3>Using YQL To Reuse HTML Content</h3>One other very powerful use of YQL is to access HTML content on the  Web and filter it for reuse. This is usually called “scraping” and is a  pretty painful process. YQL makes it easier because of two things: it  cleans up the HTML retrieved from a website by running it through <a href="http://tidy.sourceforge.net/">HTML Tidy</a>, and it allows you to filter the result with <a href="http://www.w3.org/TR/xpath/">XPATH</a>. As an example, let’s retrieve the list of my upcoming conferences and display it.<br />
+Go to <a href="http://icant.co.uk/">http://icant.co.uk/</a> to see my upcoming speaking engagements:<br />
+<img alt="Christian heilmann's upcoming speaking engagements at icant.co.uk" height="382" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/upcoming.gif" width="496" /><br />
+You can then use Firebug in Firefox to inspect this section of the  page. Simply open Firebug, click the box with the arrow icon next to the  bug, and move the cursor around the page until the blue border is  around the element you want to inspect:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/inspectinfirebug.png"><img alt="Inspecting an element in firebug" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/fb.jpg" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/inspectinfirebug.png">Large view</a></em><br />
+Right-click the selection, and select “Copy XPath” from the menu:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/copyxpath.png"><img alt="Inspecting an element in firebug" height="349" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/xpath.gif" width="502" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/copyxpath.png">Large view</a></em><br />
+Go to the YQL console, and type in the following:<br />
+<pre class="brush: sql">select * from html where url="http://icant.co.uk" and xpath=''</pre>Copy the XPath from Firebug into the query, and hit the “Test” button.<br />
+<pre class="brush: sql">select * from html where url="http://icant.co.uk" and
+xpath='//*[@id="travels"]'</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/retrievedhtml.png"><img alt="Retrieving HTML in YQL" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/select-statement.jpg" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/retrievedhtml.png">Large view</a></em><br />
+As you can see, this gets the HTML of the section that we want inside  some XML. The easiest way to reuse this in HTML is by requesting a  format that YQL calls JSON-P-X. This will return a simple JSON object  with the HTML as a string. To use this, do the following:<br />
+<ol><li>Copy the URL from the REST field in the console.</li>
+<li>Add <code>&amp;format=xml&amp;callback=travels</code> to the end of the URL.</li>
+<li>Add this as the <code>src</code> to a script block, and write this terribly simple JavaScript function:</li>
+</ol><pre class="brush: sql"><div id="travels"></div><script>
+function travels(data){
+  if(data.results){
+    var travels = document.getElementById('travels');
+    travels.innerHTML = data.results[0];
+  }
+}
+</script>
+<script src="http://query.yahooapis.com/v1/public/yql?
+q=select%20*%20from%20html%20where%20url%3D%22http%3A%2F%2Ficant.co.uk%22%20
+and%20xpath%3D'%2F%2F*%5B%40id%3D%22travels%22%5D'&amp;
+diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys&amp;
+format=xml&amp;callback=travels">
+</script>
+</pre>The result is an unordered list of my events on your website:<br />
+<img alt="Scraping and displaying HTML with YQL" height="330" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/yql-demo.gif" width="482" /><br />
+<h3>Debugging YQL Queries</h3>Things will go wrong, and having no idea why is terribly frustrating.  The good news with YQL is that you will get error messages that are  actually human-readable. If something fails in the console, you will see  a big box under the query telling you what the problem was:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/yqlerror.png"><img alt="YQL displaying an error message" height="241" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/select-statement2.jpg" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/yqlerror.png">Large view</a></em><br />
+Furthermore, you will see a diagnostics block in the data returned  from YQL that tells you in detail what happened “under the hood.” If  there are any problems accessing a certain service, it will show up  there.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/diagnostics.png"><img alt="Diagnostics in data sets in YQL" height="265" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/select-statement3.jpg" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/06/diagnostics.png">Large view</a></em><br />
+<h3>YQL Syntax</h3>The basic syntax of YQL is very easy:<br />
+<pre class="brush: sql">select {what} from {source} where {conditions}</pre>You can filter your results, cut the information down only to the  bits you want, paginate the results and nest queries in others. For all  the details of the syntax and its nuances, check the <a href="http://developer.yahoo.com/yql/guide/select_statement.html">extensive YQL documentation</a>.<br />
+<h4>YQL Examples</h4>You can do quite amazing things with YQL. By nesting statements in  parentheses and filtering the results, you can reach far and wide across  the Web of data. Simply click the following examples to see the results  as XML documents. Copy and paste them into the console to play with  them.<br />
+<ul><li>Search Google for the word “smashing”:<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20*%20from%20google.search%20where%20q%3D%22smashing%22&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select * from google.search where q=”smashing”</a></li>
+<li>Search Google for the word “smashing” but only return the titles and URLs:<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20url%2Ctitle%20from%20google.search%20where%20q%3D%22smashing%22&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select url,title from google.search where q=”smashing”</a></li>
+<li>Grab the titles of the latest articles from the Smashing Magazine feed and translate them to French:<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20*%20from%20google.translate%20where%20q%20in%20%28select%20title%20from%20feed%20where%20url%3D%22http%3A%2F%2Frss1.smashingmagazine.com%2Ffeed%2F%22%29%20and%20target%3D%22fr%22&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select  * from google.translate where q in (select title from feed where  url=”http://rss1.smashingmagazine.com/feed/”) and target=”fr”</a></li>
+<li>Find the most recent mentions of the word “ipad” on Delicious and YouTube (using the Yahoo Firehose):<br />
+<a href="http://query.yahooapis.com/v1/yql?q=select%20*%20from%20social.updates.search%20where%20query%3D%22ipad%22%20and%20source%20in%20%28%22delicious%22%2C%22youtube%22%29&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select * from social.updates.search where query=”ipad” and source in (“delicious”,”youtube”)</a></li>
+<li>Show sushi restaurants in San Francisco. Get 50 results, but limit the amount to 20 and skip the first 10:<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20*%20from%20local.search%2850%29%20where%20query%3D%22sushi%22%20and%20location%3D%22san%20francisco%2C%20ca%22%20limit%2020%20offset%2010&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select * from local.search(50) where query=”sushi” and location=”san francisco, ca” limit 20 offset 10</a></li>
+<li>Show photos taken in Paris, France (by defining Paris as a Where on  Earth (WoE) ID from the geoplanet data set and then searching Flickr for  photos with that WoE ID):<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20*%20from%20flickr.photos.search%20where%20woe_id%20in%20%28%0A%20%20select%20woeid%20from%20geo.places%20where%20text%3D%22Paris%2CFrance%22%0A%29&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select * from flickr.photos.search where woe_id in (select woeid from geo.places where text=”Paris,France”)</a></li>
+<li>Get the Twitter names of all speakers at <a href="http://swdc-central.com/">SWDC-central.com</a>, and then search Twitter for tweets mentioning them:<br />
+<a href="http://query.yahooapis.com/v1/public/yql?q=select%20text%2Cfrom_user%20from%20twitter.search%20where%20q%20in%20%28%0A%20%20select%20content%20from%20html%20where%20url%3D%22http%3A%2F%2Fswdc-central.com%2F%22%20and%20xpath%3D%22%2F%2Fa%5Bcontains%28.%2C%27%40%27%29%5D%22%0A%29&amp;diagnostics=true&amp;env=store%3A%2F%2Fdatatables.org%2Falltableswithkeys">select  text,from_user from twitter.search where q in (select content from html  where url=”http://swdc-central.com/” and xpath=”//a[contains(.,'@')]“)</a></li>
+</ul>This is just a taste of the power of YQL.<br />
+<h3>YQL’s Limits</h3>YQL has a few (sensible) limits:<br />
+<ul><li>You can access the URL 10,000 times an hour; after that you will be  blocked. It doesn’t matter in our case because the blocking occurs per  user, and since we are using JavaScript, this affects our end users  individually and not our website. If you use YQL on the back end, you  should cache the results and also authenticate to the service via oAuth  to be allowed more requests.</li>
+<li>The language allows you to retrieve information; insert, update and  delete from data sets; and limit the amount of data you get back. You  can get paginated data (0 to 20, 20 to 40 and so on), and you can sort  and find unique entries. What you can’t do in the YQL syntax is more  complex queries, like “Get me all data sets in which the third character  in the title attribute is x,” or something like that. You could,  however, <a href="http://developer.yahoo.com/yql/guide/yql-execute-chapter.html">write a JavaScript that does this kind of transformation before YQL returns the data.</a>.</li>
+<li>You can access all open data on the Web, but if a website chooses to block YQL using the <em>robots.txt</em>  directive, you won’t be allowed to access it. The same applies to data  sources that require authentication or are hosted behind a firewall.</li>
+</ul><h3>There Is More To YQL</h3>This article covers how to use YQL to access information. If you have  an interesting data set and want it to become part of the YQL  infrastructure, you can easily do that, too. We’ll cover that in the  next article.<br />
+<h4>Documentation and Related Links</h4><ul><li><a href="http://developer.yahoo.com/yql/guide/">YQL Guide</a></li>
+<li><a href="http://developer.yahoo.com/yql/guide/select_statement.html">Using YQL Statements</a></li>
+<li><a href="http://developer.yahoo.com/yql/guide/two-minute-tutorial.html">YQL: The Two-Minute Tutorial</a></li>
+<li><a href="http://developer.yahoo.com/yql/yql-users-v0.0.2.pdf">Using YQL for Developers</a> (PDF)</li>
+<li><a href="http://developer.yahoo.com/yos/screencasts/yql_screencast.html">Screencast: Introducing YQL </a></li>
+<li><a href="http://developer.yahoo.com/yql/guide/yql-code-examples.html#sdk_yql">YQL Code Examples</a></li>
+</ul></div>

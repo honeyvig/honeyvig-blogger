@@ -1,0 +1,852 @@
+<p>&nbsp;Often
+ you need two different sets of navigation stacks for pre and post user 
+authentication. Usually, to see more content, you have to be 
+authenticated in some way. Let’s look at how to mount and unmount 
+navigation stack based on a met condition in React Native.
+                
+              
+            
+
+            
+
+            
+							
+
+
+
+						
+
+            
+
+</p><p>In this article, we are going to walk through <strong>mounting and unmounting of navigation routes</strong>
+ in React Native. An expected behavior of your app is that once the 
+authentication condition is met, a new set of navigation routes are 
+available only to logged-in users, while the other screens which were 
+displayed before authentication is removed and can’t be returned to 
+unless the user signs out of the application.</p>
+
+<p>For security in your app, protected routes provide you with a way to 
+only display certain information/content on your app to specific users, 
+while restricting access from unauthorized persons.</p>
+
+<p>We will be working with <a href="https://expo.io/">Expo</a> for this 
+project because it’ll help us focus on the problem at hand instead of 
+worrying about a lot of setups. The exact same steps in this article 
+could be followed for a bare React Native application.</p>
+
+<p>You need some familiarity with <strong>JavaScript and React Native</strong> to follow through with this tutorial. Here are a few important things you should already be familiar with:</p>
+
+<ul><li>Custom components in React Native (how to create components, receive, pass, and use props in a component). <a href="https://www.fastfwd.com/custom-component-in-react-native/">Read more</a>.</li><li>React Navigation. <a href="https://reactjs.org/docs/context.html">Read more</a>.</li><li>Stack Navigator in React Native. <a href="https://reactnavigation.org/docs/stack-navigator/">Read more</a>.</li><li>Basic Knowledge of React Native Core components (<code>&lt;View/&gt;</code>, <code>&lt;Text/&gt;</code>, etc.). <a href="https://reactnative.dev/docs/components-and-apis">Read more</a>.</li><li>React Native <code>AsyncStorage</code>. <a href="https://reactnative.dev/docs/asyncstorage">Read more</a>.</li><li>Context API. <a href="https://reactjs.org/docs/context.html">Read more</a>.</li></ul>
+
+<h2 id="project-setup-and-base-authentication">Project Setup And Base Authentication&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#project-setup-and-base-authentication">#</a></h2>
+
+<p>If you’re new to using expo and don’t know how to install expo, <a href="https://docs.expo.io/get-started/installation/">visit the official documentation</a>. Once the installation is complete, go ahead to initialize a new React Native project with expo from our command prompt:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">expo init navigation<span class="token operator">-</span>project</code></pre></div><p>You will be presented with some options to choose how you want the base setup to be:</p><p>In our case, let’s select the first option to set up our project as a
+ blank document. Now, wait until the installation of the JavaScript 
+dependencies is complete.</p>
+
+<p>Once our app is set up, we can change our directory to our new 
+project directory and open it in your favorite code editor. We need to 
+install the library we will be using for <code>AsyncStorage</code> and our navigation libraries. Inside your folder directory in your terminal, paste the command above and choose a template (<code>blank</code> would work) to install our project dependencies.</p>
+
+<p>Let’s look at what each of these dependencies is for:</p>
+
+<ul><li><strong>@react-native-community/async-storage</strong><br />
+Like localStorage on the web, it is a React Native API for persisting data on a device in key-value pairs.</li><li><strong>@react-native-community/masked-view, react-native-screens, react-native-gesture-handle</strong><br />
+These dependencies are core utilities that are used by most navigators 
+to create the navigation structure in the app. (Read more in <a href="https://reactnavigation.org/docs/getting-started/">Getting started with React Native navigation</a>.)</li><li><strong>@react-navigation/native</strong><br />
+This is the dependency for React Native navigation.</li><li><strong>@react-navigation/stack</strong><br />
+This is the dependency for stack navigation in React Native.</li></ul>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> @react-native-community/async-storage @react-native-community/masked-view @react-navigation/native @react-navigation/stack react-native-screens react-native-gesture-handle</code></pre></div></div><div class="break-out">
+</div><p>
+
+To start the application use <code>expo start</code> from the app 
+directory in your terminal. Once the app is started, you can use the 
+expo app from your mobile phone to scan the bar code and view the 
+application, or if you have an android emulator/IOS simulator, you can 
+open the app through them from the expo developer tool that opens up in 
+your browser when you start an expo application. For the images examples
+ in this article, we will be using <a href="https://www.genymotion.com/">Genymotions</a> to see our result.</p><p>&nbsp;</p><h3 id="folder-structures">Folder Structures&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#folder-structures">#</a></h3>
+
+<p>Let us create our folder structure from the start so that it’s easier for us to work with it as we proceed:</p>
+
+<p>We need two folders first:</p>
+
+<ul><li><strong>context</strong><br />
+This folder will hold the context for our entire application as we will be working with Context API for global state management.</li><li><strong>views</strong><br />
+This folder will hold both the navigation folder and the views for different screens.</li></ul>
+
+<p>Go ahead and create the two folders in your project directory.</p>
+
+<p>Inside the context folder, create a folder called <strong>authContext</strong> and create two file inside of the <strong>authContext</strong> folder:</p>
+
+<ul><li><strong>AuthContext.js</strong>,</li><li><strong>AuthState.js</strong>.</li></ul>
+
+<p>We will need these files when we start working with Context API.</p>
+
+<p>Now go to the <strong>views</strong> folder we created and create two more folders inside of it, namely:</p>
+
+<ul><li><strong>navigation</strong>,</li><li><strong>screens</strong>.</li></ul>
+
+<p>Now, we are not yet finished, inside the <strong>screens</strong> folder, create these two more folders:</p>
+
+<ul><li><strong>postAuthScreens</strong>,</li><li><strong>preAuthScreens</strong>.</li></ul><h3 id="creating-our-first-screen">Creating Our First Screen&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#creating-our-first-screen">#</a></h3>
+
+<p>Now let’s create our first screen and call it the <strong>welcomeScreen.js</strong> inside the <strong>preAuthScreens</strong> folder.</p>
+
+<p><strong>preAuthScreens   &gt;   welcomeScreen.js</strong></p>
+
+<p>Here’s the content of our <strong>welcomeScreen.js</strong> file:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> View<span class="token punctuation">,</span> Text<span class="token punctuation">,</span> Button<span class="token punctuation">,</span> StyleSheet<span class="token punctuation">,</span> TextInput <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">WelcomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">onUserAuthentication</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"User authentication button clicked"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>container<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Text style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>header<span class="token punctuation">}</span><span class="token operator">&gt;</span>Welcome to our App<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>Text<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>View<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>TextInput style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>inputs<span class="token punctuation">}</span> placeholder<span class="token operator">=</span><span class="token string">"Enter your email here.."</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>TextInput style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>inputs<span class="token punctuation">}</span> secureTextEntry<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">true</span><span class="token punctuation">}</span> placeholder<span class="token operator">=</span><span class="token string">"Enter your password here.."</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>Button  title<span class="token operator">=</span><span class="token string">"AUTHENTICATE"</span> onPress<span class="token operator">=</span><span class="token punctuation">{</span>onUserAuthentication<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> styles <span class="token operator">=</span> StyleSheet<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  container<span class="token operator">:</span> <span class="token punctuation">{</span>
+    flex<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    backgroundColor<span class="token operator">:</span> <span class="token string">'#fff'</span><span class="token punctuation">,</span>
+    alignItems<span class="token operator">:</span> <span class="token string">'center'</span><span class="token punctuation">,</span>
+    justifyContent<span class="token operator">:</span> <span class="token string">'center'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  header<span class="token operator">:</span> <span class="token punctuation">{</span>
+    fontSize<span class="token operator">:</span> <span class="token number">25</span><span class="token punctuation">,</span>
+    fontWeight<span class="token operator">:</span> <span class="token string">'bold'</span><span class="token punctuation">,</span>
+    marginBottom<span class="token operator">:</span> <span class="token number">30</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  inputs<span class="token operator">:</span> <span class="token punctuation">{</span>
+    width<span class="token operator">:</span> <span class="token number">300</span><span class="token punctuation">,</span>
+    height<span class="token operator">:</span> <span class="token number">40</span><span class="token punctuation">,</span>
+    marginBottom<span class="token operator">:</span> <span class="token number">10</span><span class="token punctuation">,</span>
+    borderWidth<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> WelcomeScreen
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>Here’s what we did in the code block above:</p>
+
+<p>First, we imported the things we need from the React Native library, namely, <code>View</code>, <code>Text</code>, <code>Button</code>, <code>TextInput</code>. Next, we created our functional component <code>WelcomeScreen</code>.</p>
+
+<p>You’ll notice that we imported the <code>StyleSheet</code> from React Native and used it to define styles for our header and also our <code>&lt;TextInput /&gt;</code>.</p>
+
+<p>Lastly, we export the <code>WelcomeScreen</code> component at the bottom of the code.</p>
+
+<p>Now that we are done with this, let’s get this component to function as expected by using the <code>useState</code>
+ hook to store the values of the inputs and update their states anytime a
+ change happens in the input fields. We will also bring import the <code>useCallback</code> hook from React as we will be needing it later to hold a function.</p>
+
+<p>First, while we are still in the <code>WelcomeScreen</code> component, we need to import the <code>useState</code> and <code>useCallback</code> from React.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useCallback <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span></code></pre></div><p>Now inside the <code>WelcomeScreen</code> functional component, let’s create the two states for the email and password respectively:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+<span class="token keyword">const</span> <span class="token function-variable function">WelcomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>email<span class="token punctuation">,</span> setEmail<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>password<span class="token punctuation">,</span> setPassword<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">...</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token operator">...</span></code></pre></div><p>Next, we need to modify our <code>&lt;TextInput /&gt;</code> fields so that the get their value from their respective states and update their state when the value of the input is updated:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useCallback <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> View<span class="token punctuation">,</span> Text<span class="token punctuation">,</span> Button<span class="token punctuation">,</span> StyleSheet<span class="token punctuation">,</span> TextInput <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">WelcomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>email<span class="token punctuation">,</span> setEmail<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>password<span class="token punctuation">,</span> setPassword<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">onInputChange</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">value<span class="token punctuation">,</span> setState</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">setState</span><span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View<span class="token operator">&gt;</span>
+      <span class="token operator">...</span>      
+      <span class="token operator">&lt;</span>View<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>TextInput
+          style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>inputs<span class="token punctuation">}</span>
+          placeholder<span class="token operator">=</span><span class="token string">"Enter your email here.."</span>
+          value<span class="token operator">=</span><span class="token punctuation">{</span>email<span class="token punctuation">}</span>
+          onChangeText<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token parameter">value</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">onInputChange</span><span class="token punctuation">(</span>value<span class="token punctuation">,</span> setEmail<span class="token punctuation">)</span><span class="token punctuation">}</span>
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>TextInput
+          style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>inputs<span class="token punctuation">}</span>
+          secureTextEntry<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">true</span><span class="token punctuation">}</span>
+          placeholder<span class="token operator">=</span><span class="token string">"Enter your password here.."</span>
+          value<span class="token operator">=</span><span class="token punctuation">{</span>password<span class="token punctuation">}</span>
+          onChangeText<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token parameter">value</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">onInputChange</span><span class="token punctuation">(</span>value<span class="token punctuation">,</span> setPassword<span class="token punctuation">)</span><span class="token punctuation">}</span>
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">...</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token operator">...</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>In the code above, here is what we did:</p>
+
+<ul><li>We made the <code>value</code> of each of the text inputs to point to their respective states.</li><li>We added the <code>onChangeText</code> handler to our text inputs. This fires up anytime a new value is entered or deleted from the input fields.</li><li>We called our <code>onInputChange</code> function which accepts two arguments:
+
+<ul><li>The current <code>value</code> is supplied by the <code>onChangeText</code> handler.</li><li>The setter of the state that should be updated (for the first input field we pass <code>setEmail</code> and the second we pass <code>setPassword</code>.</li><li>Finally, we write our <code>onInputChange</code> function, and our function does only one thing: It updates the respective states with the new value.</li></ul></li></ul>
+
+<p>The next thing we need to work on is the <code>onUserAuthentication()</code> function with is called whenever the button for the form submission is clicked.</p>
+
+<p>Ideally, the user must have already created an account and login will
+ involve some backend logic of some sort to check that the user exists 
+and then assign a token to the user. In our case, since we are not using
+ any backend, we will create an object holding the correct user login 
+detail, and then only authenticate a user when the values they enter 
+matches our fixed values from the login object of <code>email</code> and <code>password</code> that we will create.</p>
+
+<p>Here’s the code we need to do this:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+
+<span class="token keyword">const</span> correctAuthenticationDetails <span class="token operator">=</span> <span class="token punctuation">{</span>
+  email<span class="token operator">:</span> <span class="token string">'demouser@gmail.com'</span><span class="token punctuation">,</span>
+  password<span class="token operator">:</span> <span class="token string">'password'</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">const</span> <span class="token function-variable function">WelcomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token operator">...</span>
+
+  <span class="token comment">// This function gets called when the `AUTHENTICATE` button is clicked</span>
+  <span class="token keyword">const</span> <span class="token function-variable function">onUserAuthentication</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>
+      email <span class="token operator">!==</span> correctAuthenticationDetails<span class="token punctuation">.</span>email <span class="token operator">||</span>
+      password <span class="token operator">!==</span> correctAuthenticationDetails<span class="token punctuation">.</span>password
+    <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">'The email or password is incorrect'</span><span class="token punctuation">)</span>
+      <span class="token keyword">return</span>
+    <span class="token punctuation">}</span>
+      <span class="token comment">// In here, we will handle what happens if the login details are       // correct</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token operator">...</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">...</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token operator">...</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>One of the first things you’ll notice in the code above is that we defined a <code>correctAuthenticationDetails</code> (which is an object that holds the correct login details we expect a user to supply)  outside of the <code>WelcomeScreen()</code> functional component.</p>
+
+<p>Next, we wrote the content of the <code>onUserAuthentication()</code> function and used a conditional statement to check if the <code>email</code> or <code>password</code> held in the respective states does not match the one we supplied in our object.</p>
+
+<p>If you would like to see what we have done so far, import the <strong>WelcomeScreen</strong> component into your <strong>App.js</strong> like this:</p>
+
+<p>Open the <strong>App.js</strong> file and put this replace the entire code with this:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> StatusBar <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'expo-status-bar'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> View <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> WelcomeScreen <span class="token keyword">from</span> <span class="token string">'./views/screens/preAuthScreens/welcomeScreen'</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>StatusBar style<span class="token operator">=</span><span class="token string">"auto"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>WelcomeScreen <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre></div></div><div class="break-out">
+</div> 
+
+<p>Looking closely at the code above, you’ll see that what we did was import the <strong>WelcomeScreen</strong> component and then used it in the <code>App()</code> function.</p><p>Now that we are done building the <strong>WelcomeScreen</strong> component, let’s move ahead and start working with Context API for managing our global state.</p>
+
+
+
+<h3 id="why-context-api">Why Context API?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#why-context-api">#</a></h3>
+
+<p>Using Context API, we do not need to install any additional library 
+into ReactJS, it is less stressful to set up, and is one of the most 
+popular ways of handling global state in ReactJS. For lightweight state 
+management, it is a good choice.</p>
+
+<h3 id="creating-our-context">Creating Our Context&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#creating-our-context">#</a></h3>
+
+<p>If you recall, we created a <strong>context</strong> folder earlier and created a subfolder inside of it called the <strong>authContext</strong>.</p>
+
+<p>Now let’s navigate to the <strong>AuthContext.js</strong> file in the <strong>authContext</strong> folder and create our context:</p>
+
+<p><em>context &gt; authContext &gt; AuthContext.js</em></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">
+<span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> createContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> AuthContext <span class="token operator">=</span> <span class="token function">createContext</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> AuthContext<span class="token punctuation">;</span>
+</code></pre></div><p>The <code>AuthContext</code> we just created holds the <code>loading</code> state value and the <code>userToken</code> state values. Currently, in the <code>createContext</code> we declared in the code-block above, we didn’t initialize any default values here so our context is currently <code>undefined</code>.  An example value of the auth context could be <code>{loading: false, userToken: 'abcd}</code></p>
+
+<p>The <strong>AuthState.js</strong> file holds our Context API logic 
+and their state values. Functions written here can be called from 
+anywhere in our app and when they update values in state, it is updated 
+globally also.</p>
+
+<p>First, let’s bring in all the imports we will need in this file:</p>
+
+<p><em>context &gt; AuthContext &gt; AuthState.js</em></p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">'./AuthContext'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AsyncStorage <span class="token keyword">from</span> <span class="token string">'@react-native-community/async-storage'</span><span class="token punctuation">;</span></code></pre></div></div><div class="break-out">
+</div>
+
+<p>We imported the <code>useState()</code> hook from ReactJS to hold our states, we imported the <strong>AuthContext</strong>
+ file we created above because this is where our empty context for 
+authentication is initialized and we will need to use it as you’ll see 
+later on while we progress, finally we import the <code>AsyncStorage</code> package (similar to localStorage for the web).</p>
+
+<p><code>AsyncStorage</code> is a React Native API that allows you to persist data offline over the device in a React Native application.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">AuthState</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span>userToken<span class="token punctuation">,</span> setUserToken<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span>isLoading<span class="token punctuation">,</span> setIsLoading<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token function-variable function">onAuthentication</span> <span class="token operator">=</span> <span class="token keyword">async</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> <span class="token constant">USER_TOKEN</span> <span class="token operator">=</span> <span class="token string">"drix1123q2"</span>
+        <span class="token keyword">await</span> AsyncStorage<span class="token punctuation">.</span><span class="token function">setItem</span><span class="token punctuation">(</span><span class="token string">'user-token'</span><span class="token punctuation">,</span> <span class="token constant">USER_TOKEN</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">setUserToken</span><span class="token punctuation">(</span><span class="token constant">USER_TOKEN</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token string">"user has been authenticated!"</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>AuthContext<span class="token punctuation">.</span>Provider
+            value<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+                onAuthentication<span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+            <span class="token punctuation">{</span>props<span class="token punctuation">.</span>children<span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>AuthContext<span class="token punctuation">.</span>Provider<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> AuthState<span class="token punctuation">;</span>
+</code></pre></div><p>In the code block above here’s what we did:</p>
+
+<ul><li><p>We declared two states for the <code>userToken</code> and <code>isLoading</code>. The <code>userToken</code> state will be used to store the token saved to <code>AsyncStorage</code>, while the <code>isLoading</code> state will be used to track the loading status (initially it is set to <code>true</code>). We will find out more about the use of these two states as we proceed.</p></li><li><p>Next, we wrote our <code>onAuthentication()</code> function. This function is an <code>async</code> function that gets called when the login button is clicked from the <code>welcomeScreen.jsx</code>
+ file. This function will only get called if the email and password the 
+user has supplied matches the correct user detail object we provided. 
+Usually what happens during authentication is that a token is generated 
+for the user after the user is authenticated on the backend using a 
+package like <a href="https://jwt.io/introduction">JWT</a>, and this 
+token is sent to the frontend. Since we are not going into all of that 
+for this tutorial, we created a static token and kept it in a variable 
+called <code>USER_TOKEN</code>.</p></li><li><p>Next, we use the <code>await</code> keyword to set our user token to AsyncStorage with the name <code>user-token</code>. The <code>console.warn()</code> statement is just used to check that everything went right, you can take it off whenever you like.</p></li><li><p>Finally, we pass our <code>onAuthenticated</code> function as a value inside our <code>&lt;AuthContext.Provider&gt;</code> so that we can access and call the function from anywhere in our app.</p></li></ul>
+
+<p><em>screens &gt; preAuth &gt; welcomeScreen.js</em></p>
+
+<p>First, import <code>useContext</code> from ReactJS and import the <code>AuthContext</code> from the <code>AuthContext.js</code> file.</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">'../../../context/authContext/AuthContext'</span>
+<span class="token operator">...</span></code></pre></div></div><div class="break-out">
+</div>
+
+<p>Now, inside the <code>welcomeScreen()</code> functional component, let’s use the context which we have created:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+<span class="token keyword">const</span> <span class="token function-variable function">WelcomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> onAuthentication <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useContext</span><span class="token punctuation">(</span>AuthContext<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> <span class="token function-variable function">onUserAuthentication</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>
+      email <span class="token operator">!==</span> correctAuthenticationDetails<span class="token punctuation">.</span>email <span class="token operator">||</span>
+      password <span class="token operator">!==</span> correctAuthenticationDetails<span class="token punctuation">.</span>password
+    <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">'The email or password is incorrect'</span><span class="token punctuation">)</span>
+      <span class="token keyword">return</span>
+    <span class="token punctuation">}</span>
+    <span class="token function">onAuthentication</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">...</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token operator">...</span>
+</code></pre></div><p>In the above code block, we destructured the <code>onAuthentication</code> function from our <code>AuthContext</code> and then we called it inside our <code>onUserAuthentication()</code> function and removed the <code>console.log()</code> statement which was there before now.</p>
+
+<p>Right now, this will throw an error because we don’t yet have access to the <code>AuthContext</code>. To use the <code>AuthContext</code> anywhere in your application, we need to wrap the top-level file in our app with the <code>AuthState</code> (in our case, it is the <strong>App.js</strong> file).</p>
+
+<p>Go to the <strong>App.js</strong> file and replace the code there with this:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> WelcomeScreen <span class="token keyword">from</span> <span class="token string">'./views/screens/preAuthScreens/welcomeScreen'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthState <span class="token keyword">from</span> <span class="token string">'./context/authContext/AuthState'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>AuthState<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>WelcomeScreen <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>AuthState<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>We’ve come so far and we’re done with this section. Before we move 
+into the next section where we set up our routing, let’s create a new 
+screen. The screen we are about to create will be the <strong>HomeScreen.js</strong> file which is supposed to show up only after successful authentication.</p>
+
+<p>Go to: <em>screens &gt; postAuth</em>.</p>
+
+<p>Create a new file called <strong>HomeScreen.js</strong>. Here’s the code for the <strong>HomeScreen.js</strong> file:</p>
+
+<p><em>screens &gt; postAuth &gt;</em> <strong><em>HomeScreen.js</em></strong></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> View<span class="token punctuation">,</span> Text<span class="token punctuation">,</span> Button<span class="token punctuation">,</span> StyleSheet <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">HomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">onLogout</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token string">"Logout button cliked"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>container<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Text<span class="token operator">&gt;</span>Now you're authenticated<span class="token operator">!</span> Welcome<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>Text<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Button title<span class="token operator">=</span><span class="token string">"LOG OUT"</span> onPress<span class="token operator">=</span><span class="token punctuation">{</span>onLogout<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> styles <span class="token operator">=</span> StyleSheet<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  container<span class="token operator">:</span> <span class="token punctuation">{</span>
+    flex<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    backgroundColor<span class="token operator">:</span> <span class="token string">'#fff'</span><span class="token punctuation">,</span>
+    alignItems<span class="token operator">:</span> <span class="token string">'center'</span><span class="token punctuation">,</span>
+    justifyContent<span class="token operator">:</span> <span class="token string">'center'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> HomeScreen
+</code></pre></div><p>For now, the logout button has a dummy <code>console.log()</code> statement. Later on, we will create the logout functionality and pass it to the screen from our context.</p>
+
+
+
+<h2 id="setting-up-our-routes">Setting Up Our Routes&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#setting-up-our-routes">#</a></h2>
+
+<p>We need to create three (3) files inside our navigation folder:</p>
+
+<ul><li><strong>postAuthNavigator.js</strong>,</li><li><strong>preAuthNavigator.js</strong>,</li><li><strong>AppNavigator.js</strong>.</li></ul>
+
+<p>Once you’ve created these three files, navigate to the <strong>preAuthNaviagtor.js</strong> file you just created and write this:</p>
+
+<p><em>navigation &gt; preAuthNavigator.js</em></p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> createStackNavigator <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/stack"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> WelcomeScreen <span class="token keyword">from</span> <span class="token string">"../screens/preAuthScreens/welcomeScreen"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">PreAuthNavigator</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> Navigator<span class="token punctuation">,</span> Screen <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">createStackNavigator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>Navigator initialRouteName<span class="token operator">=</span><span class="token string">"Welcome"</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>Screen
+                name<span class="token operator">=</span><span class="token string">"Welcome"</span>
+                component<span class="token operator">=</span><span class="token punctuation">{</span>WelcomeScreen<span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>Navigator<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> PreAuthNavigator<span class="token punctuation">;</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>In the file above, here’s what we did:</p>
+
+<ul><li>We imported the <code>createStackNavigator</code> from the <code>@react-navigation/stack</code> which we are using for our stack navigation. The <code>createStackNavigator</code>Provides
+ a way for your app to transition between screens where each new screen 
+is placed on top of a stack. By default the stack navigator is 
+configured to have the familiar iOS and Android look &amp; feel: new 
+screens slide in from the right on iOS, fade in from the bottom on 
+Android. Click <a href="https://reactnavigation.org/docs/stack-navigator/">here</a> if you want to learn more about the <a href="https://reactnavigation.org/docs/stack-navigator/">stack navigator in React Native</a>.</li><li>We destructured <code>Navigator</code> and <code>Screen</code> from the <code>createStackNavigator()</code>.</li><li>In our return statement, we created our navigation with the <code>&lt;Navigator/&gt;</code> and created our screen with the <code>&lt;Screen/&gt;</code>. this means that if we had multiple screens that can be accessed before authentication, we will have multiple <code>&lt;Screen/&gt;</code> tags here representing them.</li><li>Finally, we export our <code>PreAuthNavigator</code> component.</li></ul>
+
+<p>Let us do a similar thing for the <code>postAuthNavigator.js</code> file.</p>
+
+<p><em>navigation &gt; postAuthNavigator.js</em></p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> createStackNavigator <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/stack"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> HomeScreen <span class="token keyword">from</span> <span class="token string">"../screens/postAuthScreens/HomeScreen"</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">PostAuthNavigator</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> Navigator<span class="token punctuation">,</span> Screen<span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">createStackNavigator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Navigator initialRouteName<span class="token operator">=</span><span class="token string">"Home"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Screen
+        name<span class="token operator">=</span><span class="token string">"Home"</span>
+        component<span class="token operator">=</span><span class="token punctuation">{</span>HomeScreen<span class="token punctuation">}</span>
+      <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Navigator<span class="token operator">&gt;</span> 
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> PostAuthNavigator<span class="token punctuation">;</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>As we see in the code above, the only difference between the <strong>preAuthNavigator.js</strong> and the <strong>postAuthNavigator.js</strong> is the screen being rendered. While the first one takes the <code>WelcomeScreen</code>, the <strong>postAuthNavigator.js</strong> takes the <code>HomeScreen</code>.</p>
+
+<p>To create our <strong>AppNavigator.js</strong> we need to create a few things.</p>
+
+<p>Since the <strong>AppNavigator.js</strong> is where we will be 
+switching and checking which route will be available for access by the 
+user, we need several screens in place for this to work properly, let’s 
+outline the things we need to create first:</p>
+
+<ol><li><strong>TransitionScreen.js</strong><br />
+While the app decides which navigation it is going to mount, we want a 
+transition screen to show up. Typically, the transition screen will be a
+ loading spinner or any other custom animation chosen for the app, but 
+in our case, we will use a basic <code>&lt;Text/&gt;</code> tag to display <em><code>loading…</code></em>.</li><li><code>checkAuthenticationStatus()</code><br />
+This function is what we will be calling to check the authentication 
+status which will determine which navigation stack is going to be 
+mounted. We will create this function in our context and use it in the <strong>Appnavigator.js</strong>.</li></ol>
+
+<p>Now, let’s go ahead and create our <strong>TransitionScreen.js</strong> file.</p>
+
+<p><em>screens &gt;</em> <strong><em>TransitionScreen.js</em></strong></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Text<span class="token punctuation">,</span> View <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">TransitionScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Text<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>Text<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> TransitionScreen
+</code></pre></div><p>Our
+ transition screen is just a simple screen that shows loading text. We 
+will see where to use this as we proceed in this article.</p>
+
+<p>Next, let us go to our <strong>AuthState.js</strong> and write our <code>checkAuthenticationStatus()</code>:</p>
+
+<p><em>context &gt; authContext &gt;</em> <strong><em>AuthState.js</em></strong></p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useEffect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">'./AuthContext'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AsyncStorage <span class="token keyword">from</span> <span class="token string">'@react-native-community/async-storage'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">AuthState</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span>userToken<span class="token punctuation">,</span> setUserToken<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span>isLoading<span class="token punctuation">,</span> setIsLoading<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token operator">...</span>
+    <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token function">checkAuthenticationStatus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    
+    <span class="token keyword">const</span> <span class="token function-variable function">checkAuthenticationStatus</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">try</span> <span class="token punctuation">{</span>
+            <span class="token keyword">const</span> returnedToken <span class="token operator">=</span> <span class="token keyword">await</span> AsyncStorage<span class="token punctuation">.</span><span class="token function">getItem</span><span class="token punctuation">(</span><span class="token string">'user-toke             n'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token function">setUserToken</span><span class="token punctuation">(</span>returnedToken<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span>'User token <span class="token keyword">set</span> to the state value<span class="token punctuation">)</span>
+        <span class="token punctuation">}</span> <span class="token keyword">catch</span><span class="token punctuation">(</span>err<span class="token punctuation">)</span><span class="token punctuation">{</span>
+            console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Here's the error that occured while retrievin             g token: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>err<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span> 
+        <span class="token punctuation">}</span>
+        <span class="token function">setIsLoading</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+
+    <span class="token keyword">const</span> <span class="token function-variable function">onAuthentication</span> <span class="token operator">=</span> <span class="token keyword">async</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token operator">...</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>AuthContext<span class="token punctuation">.</span>Provider
+            value<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+                onAuthentication<span class="token punctuation">,</span>
+                userToken<span class="token punctuation">,</span>
+                isLoading<span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+            <span class="token punctuation">{</span>props<span class="token punctuation">.</span>children<span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>AuthContext<span class="token punctuation">.</span>Provider<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> AuthState<span class="token punctuation">;</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>In the code block above, we wrote the function <code>checkAuthenticationStatus()</code>. In our function, here’s what we are doing:</p>
+
+<ul><li>We used the <code>await</code> keyword to get our token from <code>AsyncStorage</code>. With <code>AsyncStorage</code>, if there’s no token supplied, it returns <code>null</code>. Our initial <code>userToken</code> state is set to <code>null</code> also.</li><li>We use the <code>setUserToken</code> to set our returned value from <code>AsyncStorage</code> as our new <code>userToken</code>. If the returned value is <code>null</code>, it means our <code>userToken</code> remains <code>null</code>.</li><li>After the <code>try{}…catch(){}</code> block, we set <code>isLoading</code> to false because the function to check authentication status is complete. We’ll need the value of <code>isLoading</code> to know if we should still be displaying the <code>TransitionScreen</code>
+ or not. It’s worth considering setting an error if there is an error 
+retrieving the token so that we can show the user a “Retry” or “Try 
+Again” button when the error is encountered.</li><li>Whenever <code>AuthState</code> mounts we want to check the authentication status, so we use the <code>useEffect()</code> ReactJS hook to do this. We call our <code>checkAuthenticationStatus()</code> function inside the <code>useEffect()</code> hook and set the value of <code>isLoading</code> to <code>false</code> when it is done.</li><li>Finally, we add our states to our <code>&lt;AuthContext.Provider/&gt;</code> values so that we can access them from anywhere in our app covered by the Context API.</li></ul>
+
+<p>Now that we have our function, it is time to go back to our <strong>AppNavigator.js</strong> and write the code for mounting a particular stack navigator based on the authentication status:</p>
+
+<p><em>navigation &gt; AppNavigator.js</em></p>
+
+<p>First, we will import all we need for our <strong>AppNavigator.js</strong>.</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> PreAuthNavigator <span class="token keyword">from</span> <span class="token string">"./preAuthNavigator"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> PostAuthNavigator <span class="token keyword">from</span> <span class="token string">"./postAuthNavigator"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> NavigationContainer <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/native"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> createStackNavigator <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/stack"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">"../../context/authContext/AuthContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> TransitionScreen <span class="token keyword">from</span> <span class="token string">"../screens/TransitionScreen"</span><span class="token punctuation">;</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>Now that we have all our imports, let’s create the <code>AppNavigator()</code> function.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+<span class="token keyword">const</span> <span class="token function-variable function">AppNavigator</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> AppNavigator
+</code></pre></div><p>Next, we will now go ahead to write the content of our <code>AppNavigator()</code> function:</p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState<span class="token punctuation">,</span> useEffect<span class="token punctuation">,</span> useContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> PreAuthNavigator <span class="token keyword">from</span> <span class="token string">"./preAuthNavigator"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> PostAuthNavigator <span class="token keyword">from</span> <span class="token string">"./postAuthNavigator"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> NavigationContainer <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/native"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> createStackNavigator <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@react-navigation/stack"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">"../../context/authContext/AuthContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> TransitionScreen <span class="token keyword">from</span> <span class="token string">"../screens/transition"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">AppNavigator</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> Navigator<span class="token punctuation">,</span> Screen <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">createStackNavigator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> authContext <span class="token operator">=</span> <span class="token function">useContext</span><span class="token punctuation">(</span>AuthContext<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> userToken<span class="token punctuation">,</span> isLoading <span class="token punctuation">}</span> <span class="token operator">=</span> authContext<span class="token punctuation">;</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>isLoading<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token operator">&lt;</span>TransitionScreen <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>NavigationContainer<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Navigator<span class="token operator">&gt;</span>
+        <span class="token punctuation">{</span> 
+          userToken <span class="token operator">==</span> <span class="token keyword">null</span> <span class="token operator">?</span> <span class="token punctuation">(</span>
+            <span class="token operator">&lt;</span>Screen
+              name<span class="token operator">=</span><span class="token string">"PreAuth"</span>
+              component<span class="token operator">=</span><span class="token punctuation">{</span>PreAuthNavigator<span class="token punctuation">}</span>
+              options<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> <span class="token function-variable function">header</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">null</span> <span class="token punctuation">}</span><span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token punctuation">(</span>
+            <span class="token operator">&lt;</span>Screen 
+              name<span class="token operator">=</span><span class="token string">"PostAuth"</span>
+              component<span class="token operator">=</span><span class="token punctuation">{</span>PostAuthNavigator<span class="token punctuation">}</span>
+              options<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> <span class="token function-variable function">header</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">null</span> <span class="token punctuation">}</span><span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">}</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>Navigator<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>NavigationContainer<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> AppNavigator
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>In the above block of code, here’s an outline of what we did:</p>
+
+<ul><li>We created a stack navigator and destructured the <code>Navigator</code> and <code>Screen</code> from it.</li><li>We imported the <code>userToken</code> and the <code>isLoading</code> from our <code>AuthContext</code></li><li>When the <code>AuthState</code> mounts, the <code>checkAuthenticationStatus()</code> is called in the <code>useEffecct</code> hook there. We use the <code>if</code> statement to check if  <code>isLoading</code> is <code>true</code>, if it is <code>true</code> the screen we return is our <code>&lt;TransitionScreen /&gt;</code> which we created earlier because the <code>checkAuthenticationStatus()</code> function is not yet complete.</li><li>Once our <code>checkAuthenticationStatus()</code> is complete, <code>isLoading</code> is set to <code>false</code> and we return our main Navigation components.</li><li>The <code>NavigationContainer</code> was imported from the <code>@react-navigation/native</code>. It is only used once in the main top-level navigator. Notice that we are not using this in the <strong>preAuthNavigator.js</strong> or the <strong>postAuthNavigator.js.</strong></li><li>In our <code>AppNavigator()</code>, we still create a stack navigator. If the <code>userToken</code> gotten from our Context API is <code>null</code>, we mount the <code>PreAuthNavigator</code>, if its value is something else (meaning that the <code>AsyncStorage.getItem()</code> in the <code>checkAuthenticationStatus()</code> returned an actual value), then we mount the <code>PostAuthNavigator</code>. Our conditional rendering is done using the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_Operator">ternary operator</a>.</li></ul>
+
+<p>Now we’ve set up our <strong>AppNavigator.js</strong>. Next, we need to pass our <code>AppNavigator</code> into our <strong>App.js</strong> file.</p>
+
+<p>Let’s pass our <code>AppNavigator</code> into the <strong>App.js</strong> file:</p>
+
+<p><em>App.js</em></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"> <span class="token operator">...</span>
+<span class="token keyword">import</span> AppNavigator <span class="token keyword">from</span> <span class="token string">'./views/navigation/AppNavigator'</span><span class="token punctuation">;</span>
+
+<span class="token operator">...</span>
+<span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>AuthState<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>AppNavigator <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>AuthState<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>Let’s now see what our app looks like at the moment:</p>
+
+
+<figure class="video-embed-container">
+  <div class="video-embed-container--wrapper">
+		
+	</div>
+	
+</figure>
+
+<p>Here’s what happens when you supply an incorrect credential while trying to log in:</p>
+
+
+<figure class="video-embed-container">
+  <div class="video-embed-container--wrapper">
+		
+	</div>
+	
+</figure>
+
+<h3 id="adding-the-logout-functionality">Adding The Logout Functionality&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#adding-the-logout-functionality">#</a></h3>
+
+<p>At this point, our authentication and route selection process is 
+complete. The only thing left for our app is to add the logout 
+functionality.</p>
+
+<p>The logout button is in the <strong>HomeScreen.js</strong> file. We passed an <code>onLogout()</code> function to the <code>onPress</code> attribute of the button. For now, we have a simple <code>console.log()</code> statement in our function, but in a little while that will change.</p>
+
+<p>Now, let’s go to our <strong>AuthState.js</strong> and write the function for logout. This function simply clears the <code>AsyncStorage</code> where the user token is saved.</p>
+
+<p><em>context &gt; authContext &gt; AuthState.js</em></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+<span class="token keyword">const</span> <span class="token function-variable function">AuthState</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token operator">...</span>
+
+    <span class="token keyword">const</span> <span class="token function-variable function">userSignout</span> <span class="token operator">=</span> <span class="token keyword">async</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">await</span> AsyncStorage<span class="token punctuation">.</span><span class="token function">removeItem</span><span class="token punctuation">(</span><span class="token string">'user-token'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">setUserToken</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">...</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> AuthState<span class="token punctuation">;</span>
+</code></pre></div><p>The <code>userSignout()</code> is an asynchronous function that removes the <code>user-token</code> from our <code>AsyncStorage</code>.</p>
+
+<p>Now we need to call the <code>userSignout()</code> function in our <strong>HomeScreen.js</strong> any time the logout button is clicked on.</p>
+
+<p>Let’s go to our <strong>HomeScreen.js</strong> and use ther <code>userSignout()</code> from our <code>AuthContext</code>.</p>
+
+<p><em>screens &gt; postAuthScreens &gt;</em> <strong><em>HomeScreen.js</em></strong></p>
+
+<div class="break-out">
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> View<span class="token punctuation">,</span> Text<span class="token punctuation">,</span> Button<span class="token punctuation">,</span> StyleSheet <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-native'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> AuthContext <span class="token keyword">from</span> <span class="token string">'../../../context/authContext/AuthContext'</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">HomeScreen</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> userSignout <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useContext</span><span class="token punctuation">(</span>AuthContext<span class="token punctuation">)</span>
+  
+  <span class="token keyword">const</span> <span class="token function-variable function">onLogout</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">userSignout</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>View style<span class="token operator">=</span><span class="token punctuation">{</span>styles<span class="token punctuation">.</span>container<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Text<span class="token operator">&gt;</span>Now you're authenticated<span class="token operator">!</span> Welcome<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>Text<span class="token operator">&gt;</span>
+ <span class="token operator">&lt;</span>Button title<span class="token operator">=</span><span class="token string">"LOG OUT"</span> onPress<span class="token operator">=</span><span class="token punctuation">{</span>onLogout<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>View<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token operator">...</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>In the above code block we imported thee <code>useContext</code> hook from ReactJS, then we imported our AuthContext. Next, we destructured the <code>userSignout</code> function from our <code>AuthContext</code> and this <code>userSignout()</code> function is called in our <code>onLogout()</code> function.</p>
+
+<p>Now whenever our logout button is clicked, the user token in our <code>AsyncStorage</code> is cleared.</p>
+
+<p>Voila! our entire process is finished.</p>
+
+
+<figure class="video-embed-container">
+  <div class="video-embed-container--wrapper">
+		
+	</div>
+	
+</figure>
+
+<p>Here’s what happens when you press the back button after you’re logged in:</p>
+
+
+<figure class="video-embed-container">
+  <div class="video-embed-container--wrapper">
+		
+	</div>
+	
+		<figcaption>Pressing the back button after logging into the app.</figcaption>
+	
+</figure>
+
+<p>Here’s what happens when you press the back button after logging out:</p>
+
+
+<figure class="video-embed-container">
+  <div class="video-embed-container--wrapper">
+		
+	</div>
+	
+		<figcaption>Pressing the back button after logging out of the app.</figcaption>
+	
+</figure>
+
+<p>Here are some  different behaviors we notice when using this pattern in our navigation stack switching:</p>
+
+<ol><li>You’ll notice that there was nowhere we needed to make use of <code>navigation.navigate()</code> or <code>navigation.push()</code>
+ to go to another route after login. Once our state is updated with the 
+user token, the navigation stack rendered is automatically changed.</li><li>Pressing the back button on your device after login is successful 
+cannot take you back to the login page, instead, it closes the app 
+entirely. This behavior is important because you don’t want the user to 
+be able to return back to the login page except they log out of the app.
+ The same thing applies to logging out — once the user logs out, they 
+cannot use the back button to return to the <code>HomeScreen</code> screen, but instead, the app closes.</li></ol>
+
+<h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#conclusion">#</a></h2>
+
+<p>In many Apps, authentication is one of the most important parts 
+because it confirms that the person trying to gain access to protected 
+content has the right to access the information. Learning how to do it 
+right is an important step in building a great, intuitive, and easy to 
+use/navigate the application.</p>
+
+<p>Building on top of this code, here are a few things you might consider adding:</p>
+
+<ul><li>Form validation for validating input fields. Check out <a href="https://blog.logrocket.com/react-native-form-validations-with-formik-and-yup/">React Native form validation with Formik and Yup</a>.</li><li>Firebase authentication for integrating authentication with Gmail, 
+Github, Facebook, Twitter, or your custom interface. Check out <a href="https://rnfirebase.io/auth/usage">React Native Firebase</a>.</li><li><a href="https://uxdesign.cc/code-concepts-for-designers-authentication-authorization-24b72ab33a62">Code concepts for designers: Authentication and Authorization.</a></li></ul>
+
+<p>Here are also some important resources I found that will enlighten 
+you more about authentication, security and how to do it right:</p>
+
+<h3 id="resources">Resources&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/mounting-unmounting-navigation-routes-react-native/#resources">#</a></h3>
+
+<ul><li><a href="https://rossbulat.medium.com/react-native-user-authentication-flow-explained-d988905ba106">React Native: User Authentication Flow Explained</a></li><li><a href="https://snyk.io/blog/10-react-security-best-practices/">10 React Security Best Practices</a></li><li><a href="https://www.idrnd.ai/5-authentication-methods-that-can-prevent-the-next-breach/">Authentication Methods That Can Prevent The Next Breach</a></li><li>View a live build/preview of our application <a href="https://snack.expo.io/@danieldon/github.com-chiagozielam-reactnative_authentication_navigation_pattern">here</a>;</li><li>View the project on <a href="https://github.com/Chiagozielam/ReactNative_authentication_navigation_pattern">GitHub</a>.</li></ul><p>&nbsp;</p><p>&nbsp;</p><p> </p><p>&nbsp;</p>

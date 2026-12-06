@@ -1,0 +1,247 @@
+<p>&nbsp;Reactivity is the ability for a variable (array, string, number, object,
+ etc) to update when its value or any other variable that it makes 
+reference to is changed after declaration.</p><p>&nbsp;</p><p>In this article, we’re going to look at reactivity in Vue, how it 
+works, and how we can create reactive variables using newly created 
+methods and functions. This article is targeted at developers who have a
+ good understanding of how Vue 2.x works and are looking to get familiar
+ with the new <a href="https://v3.vuejs.org/">Vue 3</a>.</p><p>We’re going to build a simple application to better understand this topic. <br /></p><p>By default, <strong>JavaScript isn’t reactive</strong>. This means that if we create the variable <code>boy</code> and reference it in part A of our application, then proceed to modify <code>boy</code> in part B, part A will not update with the new value of <code>boy</code>.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> framework <span class="token operator">=</span> <span class="token string">'Vue'</span><span class="token punctuation">;</span>
+<span class="token keyword">let</span> sentence <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>framework<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> is awesome</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>sentence<span class="token punctuation">)</span>
+ <span class="token comment">// logs "Vue is awesome"</span>
+framework <span class="token operator">=</span> <span class="token string">'React'</span><span class="token punctuation">;</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>sentence<span class="token punctuation">)</span>
+<span class="token comment">//should log "React is awesome" if 'sentence' is reactive.</span></code></pre></div><p>The snippet above is a perfect example of the non-reactive nature of JavaScript — hence, why the change isn’t reflected in the <code>sentence</code> variable.</p><p>In Vue 2.x, <code>props</code>, <code>computed</code>, and <code>data()</code> were all reactive by default, with the exception of properties that are not present in <code>data</code> when such components are created. This means that when a component is injected into the <a href="https://en.wikipedia.org/wiki/Document_Object_Model">DOM</a>, only the <a href="https://vuejs.org/v2/guide/instance.html#Data-and-Methods">existing properties in the component</a>’s <a href="https://vuejs.org/v2/guide/instance.html#Data-and-Methods"><code>data</code></a> object would cause the component to update if and when such properties change.</p><p>Internally, Vue 3 uses the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy"><code>Proxy</code> object</a> (an ECMAScript 6 feature) to ensure that these properties are reactive, but it still provides the option to use <code>Object.defineProperty</code> from <a href="https://vuejs.org/v2/guide/reactivity.html#How-Changes-Are-Tracked">Vue 2</a>
+ for Internet Explorer support (ECMAScript 5). This method defines a new
+ property directly on an object, or modifies an existing property on an 
+object, and returns the object.</p><p>At first glance and since most of 
+us already know that reactivity is not new in Vue, it might seem 
+unnecessary to make use of these properties, but the Options API has its
+ limitations when you’re dealing with a large application with reusable 
+functions in several parts of the application. To this end, the new <a href="https://v3.vuejs.org/guide/composition-api-introduction.html">Composition API</a>
+ was introduced to help with abstracting logic in order to make a code 
+base easier to read and maintain. Also, we can now easily make any 
+variable reactive regardless of its <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures">data type</a> using any of the new properties and methods.</p><p>When we use the <code>setup</code> option, which serves as the entry point for the Composition API, the <code>data</code> object, <code>computed</code> properties, and <code>methods</code> are inaccessible because the component instance has not yet been created when <code>setup</code> is executed. This makes it impossible to take advantage of the <strong>built-in reactivity</strong> in any of these features in <code>setup</code>. In this tutorial, we’re going to learn about all of the ways we can do this.</p><h3 id="the-reactive-method">The Reactive Method</h3><p>According to the documentation, the <code>reactive</code> method, which is the equivalent of <code>Vue.observable()</code> in Vue 2.6, can be useful when we’re trying to create an object all of whose properties are reactive (such as the <code>data</code> object in the Options API). Under the hood, the <code>data</code> object in the Options API uses this method to make all of the properties in it reactive.</p><p>But we can create our own reactive object like this:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> reactive <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'vue'</span>
+
+<span class="token comment">// reactive state</span>
+<span class="token keyword">let</span> user <span class="token operator">=</span> <span class="token function">reactive</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        <span class="token string">"id"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+        <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"Leanne Graham"</span><span class="token punctuation">,</span>
+        <span class="token string">"username"</span><span class="token operator">:</span> <span class="token string">"Bret"</span><span class="token punctuation">,</span>
+        <span class="token string">"email"</span><span class="token operator">:</span> <span class="token string">"Sincere@april.biz"</span><span class="token punctuation">,</span>
+        <span class="token string">"address"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"street"</span><span class="token operator">:</span> <span class="token string">"Kulas Light"</span><span class="token punctuation">,</span>
+            <span class="token string">"suite"</span><span class="token operator">:</span> <span class="token string">"Apt. 556"</span><span class="token punctuation">,</span>
+            <span class="token string">"city"</span><span class="token operator">:</span> <span class="token string">"Gwenborough"</span><span class="token punctuation">,</span>
+            <span class="token string">"zipcode"</span><span class="token operator">:</span> <span class="token string">"92998-3874"</span><span class="token punctuation">,</span>
+            <span class="token string">"geo"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+                <span class="token string">"lat"</span><span class="token operator">:</span> <span class="token string">"-37.3159"</span><span class="token punctuation">,</span>
+                <span class="token string">"lng"</span><span class="token operator">:</span> <span class="token string">"81.1496"</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token string">"phone"</span><span class="token operator">:</span> <span class="token string">"1-770-736-8031 x56442"</span><span class="token punctuation">,</span>
+        <span class="token string">"website"</span><span class="token operator">:</span> <span class="token string">"hildegard.org"</span><span class="token punctuation">,</span>
+        <span class="token string">"company"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"Romaguera-Crona"</span><span class="token punctuation">,</span>
+            <span class="token string">"catchPhrase"</span><span class="token operator">:</span> <span class="token string">"Multi-layered client-server neural-net"</span><span class="token punctuation">,</span>
+            <span class="token string">"bs"</span><span class="token operator">:</span> <span class="token string">"harness real-time e-markets"</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token string">"cars"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"number"</span><span class="token operator">:</span> <span class="token number">0</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre></div></div><p>Here, we imported the <code>reactive</code> method from Vue, and then we declared our <code>user</code> variable by passing its value to this function as an argument. In doing so, we’ve made <code>user</code> reactive, and, thus, if we use <code>user</code>
+ in our template and if either the object or a property of this object 
+should change, then this value will get automatically updated in this 
+template.</p><h3 id="ref"><code>ref</code></h3><p>Just as we have a method for making objects reactive, we also need one to make <strong>other standalone primitive values</strong>
+ (strings, booleans, undefined values, numbers, etc.) and arrays 
+reactive. During development, we would work with these other data types 
+while also needing them to be reactive. The first approach we might 
+think of would be to use <code>reactive</code> and pass in the value of the variable that we want to make reactive.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> reactive <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'vue'</span>
+
+<span class="token keyword">const</span> state <span class="token operator">=</span> <span class="token function">reactive</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  users<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>Because <code>reactive</code> has deep reactive conversion, <code>user</code> as a property would also be reactive, thereby achieving our goal; hence, <code>user</code> would always update anywhere it is used in the template of such an app. But with the <code>ref</code> property, we can make any variable with any data type reactive by passing the value of that variable to <code>ref</code>. This method also works for objects, but it nests the object one level deeper than when the <code>reactive</code> method is used.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> property <span class="token operator">=</span> <span class="token punctuation">{</span>
+  rooms<span class="token operator">:</span> <span class="token string">'4 rooms'</span><span class="token punctuation">,</span>
+  garage<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+  swimmingPool<span class="token operator">:</span> <span class="token boolean">false</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">let</span> reactiveProperty <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span>property<span class="token punctuation">)</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>reactiveProperty<span class="token punctuation">)</span>
+<span class="token comment">// prints {</span>
+<span class="token comment">// value: {rooms: "4 rooms", garage: true, swimmingPool: false}</span>
+<span class="token comment">// }</span></code></pre></div><p>Under the hood, <code>ref</code> takes this argument passed to it and converts it into an object with a key of <code>value</code>. This means, we can access our variable by calling <code>variable.value</code>, and we can also modify its value by calling it in the same way.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>ref<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'vue'</span>
+<span class="token keyword">let</span> age <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span>
+
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>age<span class="token punctuation">.</span>value<span class="token punctuation">)</span>
+<span class="token comment">//prints 1</span>
+age<span class="token punctuation">.</span>value<span class="token operator">++</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>age<span class="token punctuation">.</span>value<span class="token punctuation">)</span>
+<span class="token comment">//prints 2</span></code></pre></div><p>With this, we can import <code>ref</code> into our component and create a reactive variable:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"home"</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>form @click<span class="token punctuation">.</span>prevent<span class="token operator">=</span><span class="token string">""</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>table<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>tr<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>th<span class="token operator">&gt;</span>Name<span class="token operator">&lt;</span><span class="token operator">/</span>th<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>th<span class="token operator">&gt;</span>Username<span class="token operator">&lt;</span><span class="token operator">/</span>th<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>th<span class="token operator">&gt;</span>email<span class="token operator">&lt;</span><span class="token operator">/</span>th<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>th<span class="token operator">&gt;</span>Edit Cars<span class="token operator">&lt;</span><span class="token operator">/</span>th<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>th<span class="token operator">&gt;</span>Cars<span class="token operator">&lt;</span><span class="token operator">/</span>th<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>tr<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>tr v<span class="token operator">-</span><span class="token keyword">for</span><span class="token operator">=</span><span class="token string">"user in users"</span> <span class="token operator">:</span>key<span class="token operator">=</span><span class="token string">"user.id"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>td<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> user<span class="token punctuation">.</span>name <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>td<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>td<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> user<span class="token punctuation">.</span>username <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>td<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>td<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> user<span class="token punctuation">.</span>email <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>td<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>td<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>input
+              type<span class="token operator">=</span><span class="token string">"number"</span>
+              style<span class="token operator">=</span><span class="token string">"width: 20px;"</span>
+              name<span class="token operator">=</span><span class="token string">"cars"</span>
+              id<span class="token operator">=</span><span class="token string">"cars"</span>
+              v<span class="token operator">-</span>model<span class="token punctuation">.</span>number<span class="token operator">=</span><span class="token string">"user.cars.number"</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span>td<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>td<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>cars<span class="token operator">-</span>number <span class="token operator">:</span>cars<span class="token operator">=</span><span class="token string">"user.cars"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span>td<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>tr<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>table<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>Total number <span class="token keyword">of</span> cars<span class="token operator">:</span> <span class="token punctuation">{</span><span class="token punctuation">{</span> getTotalCars <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>form<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+  <span class="token comment">// @ is an alias to /src</span>
+  <span class="token keyword">import</span> carsNumber <span class="token keyword">from</span> <span class="token string">"@/components/cars-number.vue"</span><span class="token punctuation">;</span>
+  <span class="token keyword">import</span> axios <span class="token keyword">from</span> <span class="token string">"axios"</span><span class="token punctuation">;</span>
+  <span class="token keyword">import</span> <span class="token punctuation">{</span> ref <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+  <span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"Home"</span><span class="token punctuation">,</span>
+    <span class="token function">data</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">setup</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> users <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> <span class="token function-variable function">getUsers</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">axios</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+          url<span class="token operator">:</span> <span class="token string">"data.json"</span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        users<span class="token punctuation">.</span>value <span class="token operator">=</span> data<span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span> <span class="token punctuation">{</span>
+        users<span class="token punctuation">,</span>
+        getUsers<span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    components<span class="token operator">:</span> <span class="token punctuation">{</span>
+      carsNumber<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">created</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">getUsers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    computed<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token function">getTotalCars</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">let</span> users <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>users<span class="token punctuation">;</span>
+        <span class="token keyword">let</span> totalCars <span class="token operator">=</span> users<span class="token punctuation">.</span><span class="token function">reduce</span><span class="token punctuation">(</span><span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">sum<span class="token punctuation">,</span> elem</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          <span class="token keyword">return</span> sum <span class="token operator">+</span> elem<span class="token punctuation">.</span>cars<span class="token punctuation">.</span>number<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> totalCars<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span></code></pre></div><p>Here, we imported <code>ref</code> in order to create a reactive <code>users</code> variable in our component. We then imported <code>axios</code> to fetch data from a JSON file in the <code>public</code> folder, and we imported our <code>carsNumber</code> component, which we’ll be creating later on. The next thing we did was create a reactive <code>users</code> variable using the <code>ref</code> method, so that <code>users</code> can update whenever the response from our JSON file changes.</p><p>We also created a <code>getUser</code> function that fetches the <code>users</code> array from our JSON file using <a href="https://github.com/axios/axios">axios</a>, and we assigned the value from this request to the <code>users</code>
+ variable. Finally, we created a computed property that computes the 
+total number of cars that our users have as we have modified it in the 
+template section.</p><p>It is important to note that when accessing <code>ref</code> properties that are returned in the template section or outside of <code>setup()</code>, they are <a href="https://v3.vuejs.org/guide/reactivity-fundamentals.html#ref-unwrapping">automatically shallow unwrapped</a>. This means that <code>refs</code> that are an object would still require a <code>.value</code> in order to be accessed. Because <code>users</code> is an array, we could simply use <code>users</code> and not <code>users.value</code> in <code>getTotalCars</code>.</p><p>In the template section, we displayed a table that displays each user’s information, together with a <code>&lt;cars-number /&gt;</code> component. This component accepts a <code>cars</code> prop that is displayed in each user’s row as the number of cars they have. This value updates whenever the value of <code>cars</code> <strong>changes in the user object</strong>, which is exactly how the <code>data</code> object or <code>computed</code> property would work if we were working with the Options API.</p><p>&nbsp;</p><h3 id="torefs"><code>toRefs</code></h3><p>When we use the Composition API, the <code>setup</code> function accepts two arguments: <code>props</code> and <code>context</code>. This <code>props</code> is passed from the component to <code>setup()</code>,
+ and it makes it possible to access the props that the component has 
+from inside this new API. This method is particularly useful because it 
+allows for the <strong>destructuring of objects</strong> without losing its reactivity.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> cars<span class="token punctuation">.</span>number <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+  <span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      cars<span class="token operator">:</span> <span class="token punctuation">{</span>
+        type<span class="token operator">:</span> Object<span class="token punctuation">,</span>
+        required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      gender<span class="token operator">:</span> <span class="token punctuation">{</span>
+        type<span class="token operator">:</span> String<span class="token punctuation">,</span>
+        required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+   <span class="token comment">// prints {gender: "female", cars: Proxy}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>style<span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>style<span class="token operator">&gt;</span></code></pre></div><p>To use a value that is an object from <code>props</code> in the Composition API while ensuring it maintains its reactivity, we make use of <code>toRefs</code>.
+ This method takes a reactive object and converts it into a plain object
+ in which each property of the original reactive object becomes a <code>ref</code>. What this means is that the <code>cars</code> prop…</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">cars<span class="token operator">:</span> <span class="token punctuation">{</span>
+  number<span class="token operator">:</span> <span class="token number">0</span>
+<span class="token punctuation">}</span></code></pre></div><p>…&nbsp;would now become this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+  value<span class="token operator">:</span> cars<span class="token operator">:</span> <span class="token punctuation">{</span>
+    number<span class="token operator">:</span> <span class="token number">0</span>
+  <span class="token punctuation">}</span></code></pre></div><p>With this, we can make use of <code>cars</code> inside any part of the setup API while still maintaining its reactivity.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"> <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> <span class="token punctuation">{</span> cars <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">toRefs</span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>cars<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token comment">// prints {number: 0}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span></code></pre></div><p>We can watch this new variable using the Composition API’s <code>watch</code> and react to this change however we might want to.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> <span class="token punctuation">{</span> cars <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">toRefs</span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token function">watch</span><span class="token punctuation">(</span>
+        <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> cars<span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token parameter">cars<span class="token punctuation">,</span> prevCars</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"deep "</span><span class="token punctuation">,</span> cars<span class="token punctuation">.</span>value<span class="token punctuation">,</span> prevCars<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token punctuation">{</span> deep<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span>
+      <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span></code></pre></div><h3 id="toref"><code>toRef</code></h3><p>Another common use case we could be faced with is <strong>passing a value</strong> that is not necessarily an object but rather one of the data types that work with <code>ref</code> (array, number, string, boolean, etc.). With <code>toRef</code>, we can create a reactive property (i.e. <code>ref</code>)
+ from a source reactive object. Doing this would ensure that the 
+property remains reactive and would update whenever the parent source 
+changes.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> cars <span class="token operator">=</span> <span class="token function">reactive</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  Toyota<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+  Honda<span class="token operator">:</span> <span class="token number">0</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">const</span> NumberOfHondas <span class="token operator">=</span> <span class="token function">toRef</span><span class="token punctuation">(</span>state<span class="token punctuation">,</span> <span class="token string">'Honda'</span><span class="token punctuation">)</span>
+
+NumberOfHondas<span class="token punctuation">.</span>value<span class="token operator">++</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>state<span class="token punctuation">.</span>Honda<span class="token punctuation">)</span> <span class="token comment">// 1</span>
+
+state<span class="token punctuation">.</span>Honda<span class="token operator">++</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>NumberOfHondas<span class="token punctuation">.</span>value<span class="token punctuation">)</span> <span class="token comment">// 2</span></code></pre></div><p>Here, we created a reactive object using the <code>reactive</code> method, with the properties <code>Toyota</code> and <code>Honda</code>. We also made use of <code>toRef</code> to create a reactive variable out of <code>Honda</code>. From the example above, we can see that when we update <code>Honda</code> using either the reactive <code>cars</code> object or <code>NumberOfHondas</code>, the value gets updated in both instances.</p><p>This method is similar and yet so different from the <code>toRefs</code>
+ method that we covered above in the sense that it maintains its 
+connection to its source and can be used for strings, arrays, and 
+numbers. Unlike with <code>toRefs</code>, we do not need to worry about 
+the existence of the property in its source at the time of creation, 
+because if this property does not exist at the time that this <code>ref</code> is created and instead returns <code>null</code>, it would still be stored as a valid property, with a form of <a href="https://v3.vuejs.org/guide/reactivity-computed-watchers.html#watch"><code>watcher</code></a> put in place, so that when this value changes, this <code>ref</code> created using <code>toRef</code> would also be updated.</p><p>We can also use this method to create a <strong>reactive property</strong> from <code>props</code>. That would look like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> cars<span class="token punctuation">.</span>number <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+  <span class="token keyword">import</span> <span class="token punctuation">{</span> watch<span class="token punctuation">,</span> toRefs<span class="token punctuation">,</span> toRef <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+  <span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      cars<span class="token operator">:</span> <span class="token punctuation">{</span>
+        type<span class="token operator">:</span> Object<span class="token punctuation">,</span>
+        required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      gender<span class="token operator">:</span> <span class="token punctuation">{</span>
+        type<span class="token operator">:</span> String<span class="token punctuation">,</span>
+        required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> <span class="token punctuation">{</span> cars <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">toRefs</span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">let</span> gender <span class="token operator">=</span> <span class="token function">toRef</span><span class="token punctuation">(</span>props<span class="token punctuation">,</span> <span class="token string">"gender"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>gender<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token function">watch</span><span class="token punctuation">(</span>
+        <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> cars<span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token parameter">cars<span class="token punctuation">,</span> prevCars</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"deep "</span><span class="token punctuation">,</span> cars<span class="token punctuation">.</span>value<span class="token punctuation">,</span> prevCars<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token punctuation">{</span> deep<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span>
+      <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span></code></pre></div><p>Here, we created a <code>ref</code> that would be based on the <code>gender</code> property gotten from <code>props</code>. This comes in handy when we want to perform extra operations on the prop of a particular component.</p><h3 id="conclusion">Conclusion</h3><p>In
+ this article, we have looked at how reactivity in Vue works using some 
+of the newly introduced methods and functions from Vue 3. We started by 
+looking at what reactivity is and how Vue makes use of the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy"><code>Proxy</code> object</a> behind the scenes to achieve this. We also looked at how we can create reactive objects using <code>reactive</code> and how to create reactive properties using <code>ref</code>.</p><p>Finally, we looked at how to convert reactive objects to plain objects, each of whose properties are a <a href="https://v3.vuejs.org/api/refs-api.html#ref"><code>ref</code></a> pointing to the corresponding property of the original object, and we saw how to create a <a href="https://v3.vuejs.org/api/refs-api.html#ref"><code>ref</code></a> for a property on a reactive source object.</p><h4 id="further-resources">Further Resources</h4><ul><li>“<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy">Proxy</a>” (object), MDN Web Docs</li><li>“<a href="https://v3.vuejs.org/guide/reactivity-fundamentals.html#ref-unwrapping">Reactivity Fundamentals</a>”, Vue.js</li><li>“<a href="https://v3.vuejs.org/api/refs-api.html#refs">Refs</a>”, Vue.js</li><li>“<a href="https://v3.vuejs.org/guide/composition-api-introduction.html#lifecycle-hook-registration-inside-setup">Lifecycle Hook Registration Inside <code>setup</code></a>”, Vue.js</li></ul><p>&nbsp;</p><p>&nbsp;</p>

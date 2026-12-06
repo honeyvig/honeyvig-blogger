@@ -1,0 +1,114 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In today's blog post, I will be discussing tag helpers in ASP.NET5. I 
+recently downloaded the Visual Studio 2015 and started playing around 
+with it. One of the new and exciting features in ASP.NET 5 (MVC6) is tag
+ helpers.<br />
+<br />
+<br />
+<h3 style="text-align: left;">
+Why Tag Helper</h3>
+When we are working with MVC Views, currently we write C# like code in order to output the HTML elements. For example,<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@Html.TextBox("FirstName",
+ @Model.FirstName, new { style = "width: 100px;" })</pre>
+</div>
+<br />
+<br />
+When I am writing this code, I have no intellisense available to me when I am adding styles. All this is mentioned as simply HTML attributes. Even when I am adding any of the arguments, I don't get any intellisense to assist me. Also, if we look at the way any View page looks, overall it looks more like C# code rather than HTML code.<br />
+<br />
+So here come the tag helpers to rescue us. The tag helpers help us write the view code in a cleaner way. <br />
+<br />
+&lt;input asp-for="FirstName" style="width:100px;"/&gt;<br />
+<br />
+This code looks more like HTML rather than C# code.<br />
+<br />
+Secondly, now I have intellisense at every step while writing the code. Check out the screenshots:<br />
+i) Intellisense for Model Property Name<br />
+
+ii) Intellisense for style/ class, etc<br />
+iii) Intellisense for choosing css class<br />
+iv) Intellisense for choosing style<br />
+
+<br />
+<h2 style="text-align: left;">
+Custom Tag Helper</h2>
+Not only we can use the tag helpers provided to us, we can also create our own tag helpers. Let's see how to create our own custom tag helpers in MVC6 application. In order to create our own custom tag helper, we need to derive from TagHelper abstract class. Let's do this with an example:<br />
+<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&nbsp;[TargetElement("entity", Attributes = "type")]
+
+&nbsp;&nbsp;&nbsp; public class EntityTagHelper : TagHelper
+
+&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public override void Process(TagHelperContext context,
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; TagHelperOutput output)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; int type;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; output.TagName = "img";
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Int32.TryParse(
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; context.AllAttributes["type"].ToString(),
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; out type);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; string image = String.Empty;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; switch (type)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; case 0:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; image = "/images/employee.png";
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; break;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; case 1:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; image = "/images/department.png";
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; break;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; case 2:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; image = "/images/group.png";
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; break;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; output.Attributes["src"] = image;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp; }</pre>
+</div>
+<br />
+Here, I created an EntityTagHelper and overrode the method called Process. There are 2 methods Process and ProcessAsync which can be overridden in TagHelper class. Async as the name suggests is for asynchronous processing.<br />
+The Process method has context and output parameters. We will be reading out input attributes from context and setting our output attributes in the output parameter. So here I am creating an img tag and setting the source of the image based on the value of attribute type provided with the entity tag, using simple switch case.<br />
+<br />
+Next, I added this to _GlobalImport.cshtml <br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@addTagHelper "*, Abhi1"</pre>
+</div>
+<br />
+<br />
+So here I am adding my custom tag helpers from project named "Abhi1" to my views. This step is extremely important as without this the custom tags will not be working. <br />
+<br />
+Next, I added this to my view:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&lt;entity type="1"&gt;&lt;/entity&gt;</pre>
+</div>
+<br />
+Since type value of 1 was provided, which translates to department.png.<br />
+Conclusion<br />
+In this blog post, we saw how custom tag helpers are useful and how we can write our own custom tag helpers in MVC6.<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe By Email" feature at the right.</div>

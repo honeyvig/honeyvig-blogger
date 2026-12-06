@@ -1,0 +1,98 @@
+<p>&nbsp;</p><p>Forms are important part of any web application. The Form contains 
+different types of elements to like text fields, check boxes, radio 
+buttons, submit buttons, and more to collect user input.</p>
+<p>In our previous tutorial you have learned how to create forms with validation in Angular 7. In this tutorial you will learn how to <strong>create form with validation in Angular 8</strong>. We will use <code>ReactiveFormsModule </code> module to build Reactive Forms and add validations.   </p><p>
+AS there are two types of forms offered in (<strong>Template Driven Form Reactive Forms</strong>) in Angular 8. In this tutorial we will learn to create reactive forms and add validations.</p><p>&nbsp;</p><h3>Step1: Upgrade to Angular 8 Version</h3>
+<p>As right now, most probably we are using Angular 7 version. So we will need to upgrade the version of <strong>Angular CLI 7 to Angular CLI 8</strong>. So first we will check <code>Angular CLI version</code> using following command.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_3_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="pun">--</span><span class="pln">version</span></pre>
+<p>if the Angular CLI version is lower than Angular CLI 8 then we will 
+uninstall Angular CLI to reinstall the latest Angular CLI using 
+following command.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm uninstall </span><span class="pun">-</span><span class="pln">g angular</span><span class="pun">-</span><span class="pln">cli</span></pre>
+<p>Then we need to clear the cache using the following command.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm cache clean</span></pre>
+<p>Now finally we will run the following command to install the latest Angular CLI.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm install </span><span class="pun">-</span><span class="pln">g </span><span class="lit">@angular</span><span class="pun">/</span><span class="pln">cli@latest</span></pre>
+<p>Now you have installed  the <strong>Angular 8 CLI</strong>.</p>
+<h3>Step2: Create Project in Angular 8</h3>
+<p>After upgrading Angular 8 CLI, we will create our new new Angular 8 
+project to create forms with validations. We will create project <code>angular_8_project</code> using following command. We will go the current project and run it. </p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="kwd">new</span><span class="pln"> angular_8_project
+cd angular_8_project
+ng serve</span></pre>
+<h3>Step3: Install Bootstrap 4 CSS Framework</h3>
+<p>As we will create FORM HTML suing Bootstrap framework, so we will install <code>bootstrap</code> module using following command.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm install bootstrap </span><span class="pun">--</span><span class="pln">save</span></pre>
+<p>After Bootstrap install, we will include the bootstrap 4 inside the <code>angular.json</code> file inside styles array.</p>
+<pre class="prettyprint prettyprinted"><span class="str">"styles"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="str">"./node_modules/bootstrap/dist/css/bootstrap.min.css"</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">"src/styles.css"</span><span class="pln">
+</span><span class="pun">],</span></pre>
+<h3>Step4: Set-up ReactiveFormsModule in Angular 8</h3>
+<p>As we will create forums using <code>ReactiveFormsModule</code> module, so we will setup this in our Angular application. We will make changes in <code>app.module.ts</code> file to import the module. We will also import <code>BrowserModule</code> module.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">ReactiveFormsModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">BrowserModule</span><span class="pun">,</span><span class="pln"> </span><span class="typ">ReactiveFormsModule</span><span class="pln">
+</span><span class="pun">],</span></pre>
+<h3>Step5: Create Reactive Form with Validations in Angular 8</h3>
+<p>We will create FORM HTML with Bootstrap framework. We’ll create a 
+FORM in Angular 8 using FormGroup and FormBuilder Reactive FORM Module. 
+We will add following FORM HTML to <code>app.component.html</code> to FORM with validations. </p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;h2&gt;</span><span class="pln">Angular 8 Reactive Form with Validation</span><span class="tag">&lt;/h2&gt;</span><span class="pln">
+  </span><span class="tag">&lt;form</span><span class="pln"> [</span><span class="atn">formGroup</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"myForm"</span><span class="pln"> (</span><span class="atn">ngSubmit</span><span class="pln">)</span><span class="pun">=</span><span class="atv">"submitForm()"</span><span class="pln"> </span><span class="atn">novalidate</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;label</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"center-block"</span><span class="tag">&gt;</span><span class="pln">Enter Name:
+          </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-control"</span><span class="pln"> </span><span class="atn">formControlName</span><span class="pun">=</span><span class="atv">"name"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;/label&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+      </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"myForm.controls['name'].invalid &amp;&amp; (myForm.controls['name'].dirty || myForm.controls['name'].touched)"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"alert alert-danger"</span><span class="tag">&gt;</span><span class="pln">
+          </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"myForm.controls['name'].errors.required"</span><span class="tag">&gt;</span><span class="pln">
+          Name is required.
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+	  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;button</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"submit"</span><span class="pln">
+        [</span><span class="atn">disabled</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"myForm.pristine || myForm.invalid"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"btn btn-success"</span><span class="tag">&gt;</span><span class="pln">
+        Save
+      </span><span class="tag">&lt;/button&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+</span><span class="tag">&lt;/form&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<p>Above the form element uses the [formGroup] directive to bind to the <code>myForm</code> FormGroup in the app component.</p>
+<h3>Step6: Handle Reactive Forms Submission and Validations</h3>
+<p>Now will handle Reactive Forms submission and validations. We will 
+use FormGroup, FormBuilder, Validators modules to handle form and 
+validations. We will add the following code to <code>app.component.ts</code> file.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">FormGroup</span><span class="pun">,</span><span class="pln">  </span><span class="typ">FormBuilder</span><span class="pun">,</span><span class="pln">  </span><span class="typ">Validators</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+  selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+  templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+  styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  myForm</span><span class="pun">:</span><span class="pln"> </span><span class="typ">FormGroup</span><span class="pun">;</span><span class="pln">
+   </span><span class="kwd">constructor</span><span class="pun">(</span><span class="kwd">private</span><span class="pln"> formbuild</span><span class="pun">:</span><span class="pln"> </span><span class="typ">FormBuilder</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">reactiveForm</span><span class="pun">();</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+  
+  reactiveForm</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">myForm </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">formbuild</span><span class="pun">.</span><span class="kwd">group</span><span class="pun">({</span><span class="pln">
+       name</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">''</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Validators</span><span class="pun">.</span><span class="pln">required </span><span class="pun">]</span><span class="pln">
+    </span><span class="pun">});</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+  
+  submitForm</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    console</span><span class="pun">.</span><span class="pln">log</span><span class="pun">(</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">myForm</span><span class="pun">.</span><span class="kwd">value</span><span class="pun">)</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Save the code and go to the browser and load page to see the form with validation.</p>

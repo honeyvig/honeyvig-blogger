@@ -1,0 +1,109 @@
+<p>&nbsp;</p><p>Some time ago, I had to make a project that required <strong>syntax highlighting</strong>
+ - luckily I wasn’t the one who had to make that part. However the 
+version used in the project was more complicated - so I decided to make a
+ tutorial that will teach you how to make a <em>basic</em> syntax highlighter (with <strong>Regex</strong>).</p>
+<p>I’ll be using the <code class="language-plaintext highlighter-rouge">RichTextBox</code> control - using the simple <code class="language-plaintext highlighter-rouge">TextBox</code> might seem to be better but it’s kind of difficult to implement the word coloring function without getting into other troubles.</p>
+<p>Anyhow it needs to be improved - I tried to keep things as simple as 
+possible. This program is just to show you the basic idea behind a 
+syntax highlighter.</p><h2 id="1how-it-works">1.How It Works:</h2>
+<p>This part is meant to explain the main idea behind the whole process. The algorithm will follow these steps <strong>each time</strong> the text in the <strong>RichTextBox</strong> changes:</p>
+<p>1) <strong>scan the content</strong> using different Regex patterns</p>
+<p>2) <strong>store the original caret’s position</strong>, so we can go back from where we started, after the highlighting is done</p>
+<p>3) <strong>focus another control</strong> - this is a trick that I know from a friend, you have to do this to avoid the blinking effect</p>
+<p>4) <strong>highlight!</strong> - simply changing the SelectionColor…</p>
+<p>5) <strong>move the caret back &amp; reset the color</strong></p>
+<p>6) <strong>restore focus</strong> to the RichTextBox</p>
+<p>Each Regex <strong>Match</strong> contains its position and its length - we’ll need these for highlighting. All the matches are stored in a <strong>MatchCollection</strong>
+ (list). At the end, there’ll be multiple lists, as an example: there’ll
+ be a list that contains strings, another list that contains comments, 
+etc.</p>
+<h2 id="2coding-part">2.Coding Part</h2>
+<p>The most complicated part is the Regex part - everything else should 
+be pretty straightforward. And since the code is not that complicated, 
+I’ll post the complete source:</p>
+<div class="language-csharp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><br /></td></tr></tbody></table></code></pre></div></div><pre class="highlight"><code><pre><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">System.Drawing</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">System.Text.RegularExpressions</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">System.Windows.Forms</span><span class="p">;</span>
+
+<span class="k">namespace</span> <span class="nn">Highlighter</span>
+<span class="p">{</span>
+    <span class="k">public</span> <span class="k">partial</span> <span class="k">class</span> <span class="nc">Form1</span> <span class="p">:</span> <span class="n">Form</span>
+    <span class="p">{</span>
+        <span class="k">public</span> <span class="nf">Form1</span><span class="p">()</span>
+        <span class="p">{</span>
+            <span class="nf">InitializeComponent</span><span class="p">();</span>
+
+        <span class="p">}</span>
+
+        <span class="k">private</span> <span class="k">void</span> <span class="nf">codeRichTextBox_TextChanged</span><span class="p">(</span><span class="kt">object</span> <span class="n">sender</span><span class="p">,</span> <span class="n">EventArgs</span> <span class="n">e</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="c1">// getting keywords/functions</span>
+            <span class="kt">string</span> <span class="n">keywords</span> <span class="p">=</span> <span class="s">@"\b(public|private|partial|static|namespace|class|using|void|foreach|in)\b"</span><span class="p">;</span>
+            <span class="n">MatchCollection</span> <span class="n">keywordMatches</span> <span class="p">=</span> <span class="n">Regex</span><span class="p">.</span><span class="nf">Matches</span><span class="p">(</span><span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">Text</span><span class="p">,</span> <span class="n">keywords</span><span class="p">);</span>
+
+            <span class="c1">// getting types/classes from the text </span>
+            <span class="kt">string</span> <span class="n">types</span> <span class="p">=</span> <span class="s">@"\b(Console)\b"</span><span class="p">;</span>
+            <span class="n">MatchCollection</span> <span class="n">typeMatches</span> <span class="p">=</span> <span class="n">Regex</span><span class="p">.</span><span class="nf">Matches</span><span class="p">(</span><span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">Text</span><span class="p">,</span> <span class="n">types</span><span class="p">);</span>
+
+            <span class="c1">// getting comments (inline or multiline)</span>
+            <span class="kt">string</span> <span class="n">comments</span> <span class="p">=</span> <span class="s">@"(\/\/.+?$|\/\*.+?\*\/)"</span><span class="p">;</span>   
+            <span class="n">MatchCollection</span> <span class="n">commentMatches</span> <span class="p">=</span> <span class="n">Regex</span><span class="p">.</span><span class="nf">Matches</span><span class="p">(</span><span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">Text</span><span class="p">,</span> <span class="n">comments</span><span class="p">,</span> <span class="n">RegexOptions</span><span class="p">.</span><span class="n">Multiline</span><span class="p">);</span>
+
+            <span class="c1">// getting strings</span>
+            <span class="kt">string</span> <span class="n">strings</span> <span class="p">=</span> <span class="s">"\".+?\""</span><span class="p">;</span>
+            <span class="n">MatchCollection</span> <span class="n">stringMatches</span> <span class="p">=</span> <span class="n">Regex</span><span class="p">.</span><span class="nf">Matches</span><span class="p">(</span><span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">Text</span><span class="p">,</span> <span class="n">strings</span><span class="p">);</span>
+
+            <span class="c1">// saving the original caret position + forecolor</span>
+            <span class="kt">int</span> <span class="n">originalIndex</span> <span class="p">=</span> <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span><span class="p">;</span>
+            <span class="kt">int</span> <span class="n">originalLength</span> <span class="p">=</span> <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span><span class="p">;</span>
+            <span class="n">Color</span> <span class="n">originalColor</span> <span class="p">=</span> <span class="n">Color</span><span class="p">.</span><span class="n">Black</span><span class="p">;</span>
+
+            <span class="c1">// MANDATORY - focuses a label before highlighting (avoids blinking)</span>
+            <span class="n">titleLabel</span><span class="p">.</span><span class="nf">Focus</span><span class="p">();</span>
+
+            <span class="c1">// removes any previous highlighting (so modified words won't remain highlighted)</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="m">0</span><span class="p">;</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">originalColor</span><span class="p">;</span>
+
+            <span class="c1">// scanning...</span>
+            <span class="k">foreach</span> <span class="p">(</span><span class="n">Match</span> <span class="n">m</span> <span class="k">in</span> <span class="n">keywordMatches</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Index</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">Color</span><span class="p">.</span><span class="n">Blue</span><span class="p">;</span>
+            <span class="p">}</span>
+
+            <span class="k">foreach</span> <span class="p">(</span><span class="n">Match</span> <span class="n">m</span> <span class="k">in</span> <span class="n">typeMatches</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Index</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">Color</span><span class="p">.</span><span class="n">DarkCyan</span><span class="p">;</span>
+            <span class="p">}</span>
+
+            <span class="k">foreach</span> <span class="p">(</span><span class="n">Match</span> <span class="n">m</span> <span class="k">in</span> <span class="n">commentMatches</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Index</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">Color</span><span class="p">.</span><span class="n">Green</span><span class="p">;</span>
+            <span class="p">}</span>
+
+            <span class="k">foreach</span> <span class="p">(</span><span class="n">Match</span> <span class="n">m</span> <span class="k">in</span> <span class="n">stringMatches</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Index</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">m</span><span class="p">.</span><span class="n">Length</span><span class="p">;</span>
+                <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">Color</span><span class="p">.</span><span class="n">Brown</span><span class="p">;</span>
+            <span class="p">}</span>
+
+            <span class="c1">// restoring the original colors, for further writing</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionStart</span> <span class="p">=</span> <span class="n">originalIndex</span><span class="p">;</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionLength</span> <span class="p">=</span> <span class="n">originalLength</span><span class="p">;</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="n">SelectionColor</span> <span class="p">=</span> <span class="n">originalColor</span><span class="p">;</span>
+
+            <span class="c1">// giving back the focus</span>
+            <span class="n">codeRichTextBox</span><span class="p">.</span><span class="nf">Focus</span><span class="p">();</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></code></pre><p>&nbsp;</p>

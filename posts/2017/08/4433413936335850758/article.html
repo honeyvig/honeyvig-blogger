@@ -1,0 +1,431 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+As developers, we always seek ways to do our job better, whether by 
+following patterns, using well-written libraries and frameworks, or what
+ have you. In this article, I’ll share with you a JavaScript 
+specification for easily consumable functions. This article is intended 
+for JavaScript developers, and you’ll learn how to write JavaScript 
+functions with a universal API that makes it easy for those functions to
+ be consumed. This would be particularly helpful for authoring npm 
+packages (as we will see by the end of this article).<br />
+There is no 
+special prerequisite for this article. If you can write a JavaScript 
+function, then you’ll be able to follow along. With all that said, let’s
+ dive in.<br />
+<h3 id="what-are-machines">
+What Are Machines?</h3>
+Machines are self-documenting and predictable JavaScript functions that follow the <a href="http://node-machine.org/">machine specification</a>, written by Mike McNeil. A machine is characterized by the following:<br />
+<ul>
+<li>It must have one clear purpose, whether it’s to send an email, issue a <a href="https://jwt.io/">JSON Web Token</a>, make a fetch request, etc.</li>
+<li>It must follow the specification, which makes machines predictable for consumption via npm installations.</li>
+</ul>
+As an example, <a href="http://node-machine.org/machinepack-cloudinary">here</a>
+ is a collection of machines that provides simple and consistent APIs 
+for working with Cloudinary. This collection exposes functions 
+(machines) for uploading images, deleting images, and more. That’s all 
+that machines are really: They just expose a simple and consistent API 
+for working with JavaScript and Node.js functions.<br />
+<h3 id="features-of-machines">
+Features of Machines</h3>
+<ul>
+<li>Machines
+ are self-documenting. This means you can just look at a machine and 
+knows what it’s doing and what it will run (the parameters). This 
+feature really sold me on them. All machines are self-documenting, 
+making them predictable.</li>
+<li>Machines are quick to implement, as we will see. Using the <a href="https://github.com/node-machine/machinepack">machinepack</a> tool for the command-line interface (CLI), we can quickly scaffold a machine and publish it to npm.</li>
+<li>Machines
+ are easy to debug. This is also because every machine has a 
+standardized API. We can easily debug machines because they are 
+predictable.</li>
+</ul>
+<h3 id="are-there-machines-out-there">
+Are There Machines Out There?</h3>
+You
+ might be thinking, “If machines are so good, then why haven’t I heard 
+about them until now?” In fact, they are already widely used. If you’ve 
+used the Node.js MVC framework <a href="https://sailsjs.com/">Sails.js</a>,
+ then you have either written a machine or interfaced with a couple. The
+ author of Sails.js is also the author of the machine specification.<br />
+In addition to the Sails.js framework, you could browse available machines on npm by searching for machinepack, or head over to <a href="http://node-machine.org/machinepacks">http://node-machine.org/machinepacks</a>, which is machinepack’s registry daemon; it syncs with npm and updates every 10 minutes.<br />
+Machines
+ are universal. As a package consumer, you will know what to expect. So,
+ no more trying to guess the API of a particular package you’ve 
+installed. If it’s a machine, then you can expect it to follow the same 
+easy-to-use interface.<br />
+Now that we have a handle on what machines are, let’s look into the specification by analyzing a sample machine.<br />
+<h3 id="the-machine-specification">
+The Machine Specification</h3>
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">    module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  friendlyName<span class="token operator">:</span> <span class="token string">'Do something'</span><span class="token punctuation">,</span>
+  description<span class="token operator">:</span> <span class="token string">'Do something with the provided inputs that results in one of the exit scenarios.'</span><span class="token punctuation">,</span>
+  extendedDescription<span class="token operator">:</span> <span class="token string">'This optional extended description can be used to communicate caveats, technical notes, or any other sort of additional information which might be helpful for users of this machine.'</span><span class="token punctuation">,</span>
+  moreInfoUrl<span class="token operator">:</span> <span class="token string">'https://stripe.com/docs/api#list_cards'</span><span class="token punctuation">,</span>
+  sideEffects<span class="token operator">:</span> <span class="token string">'cacheable'</span><span class="token punctuation">,</span>
+  sync<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+
+  inputs<span class="token operator">:</span> <span class="token punctuation">{</span>
+    brand<span class="token operator">:</span> <span class="token punctuation">{</span>
+      friendlyName<span class="token operator">:</span> <span class="token string">'Some input'</span><span class="token punctuation">,</span>
+      description<span class="token operator">:</span> <span class="token string">'The brand of gummy worms.'</span><span class="token punctuation">,</span>
+      extendedDescription<span class="token operator">:</span> <span class="token string">'The provided value will be matched against all known gummy worm brands. The match is case-insensitive, and tolerant of typos within Levenstein edit distance &lt;= 2 (if ambiguous, prefers whichever brand comes first alphabetically).'</span><span class="token punctuation">,</span>
+      moreInfoUrl<span class="token operator">:</span> <span class="token string">'http://gummy-worms.org/common-brands?countries=all'</span><span class="token punctuation">,</span>
+      required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      example<span class="token operator">:</span> <span class="token string">'haribo'</span><span class="token punctuation">,</span>
+      whereToGet<span class="token operator">:</span> <span class="token punctuation">{</span>
+        url<span class="token operator">:</span> <span class="token string">'http://gummy-worms.org/how-to-check-your-brand'</span><span class="token punctuation">,</span>
+        description<span class="token operator">:</span> <span class="token string">'Look at the giant branding on the front of the package. Copy and paste with your brain.'</span><span class="token punctuation">,</span>
+        extendedDescription<span class="token operator">:</span> <span class="token string">'If you don\'t have a package of gummy worms handy, this probably isn\'t the machine for you. Check out the `order()` machine in this pack.'</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  exits<span class="token operator">:</span> <span class="token punctuation">{</span>
+    success<span class="token operator">:</span> <span class="token punctuation">{</span>
+      outputFriendlyName<span class="token operator">:</span> <span class="token string">'Protein (g)'</span><span class="token punctuation">,</span>
+      outputDescription<span class="token operator">:</span> <span class="token string">'The grams of gelatin-based protein in a 1kg serving.'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    unrecognizedFlavors<span class="token operator">:</span> <span class="token punctuation">{</span>
+      description<span class="token operator">:</span> <span class="token string">'Could not recognize one or more of the provided `flavorStrings`.'</span><span class="token punctuation">,</span>
+      extendedDescription<span class="token operator">:</span> <span class="token string">'Some **markdown**.'</span><span class="token punctuation">,</span>
+      moreInfoUrl<span class="token operator">:</span> <span class="token string">'http://gummyworms.com/flavors'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  <span class="token function-variable function">fn</span><span class="token operator">:</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">inputs<span class="token punctuation">,</span> exits</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...</span>
+    <span class="token comment">// your code here</span>
+    <span class="token keyword">var</span> result <span class="token operator">=</span> <span class="token string">'foo'</span><span class="token punctuation">;</span>
+    <span class="token comment">// ...</span>
+    <span class="token comment">// ...and when you're done:</span>
+    <span class="token keyword">return</span> exits<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span>result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+</div>
+The snippet above is taken from the <a href="http://node-machine.org/spec/machine">interactive example</a> on the official website. Let’s dissect this machine.<br />
+From
+ looking at the snippet above, we can see that a machine is an exported 
+object containing certain standardized properties and a single function.
+ Let’s first see what those properties are and why they are that way.<br />
+<ul>
+<li><code>friendlyName</code><br />This is a display name for the machine, and it follows these rules:<ul>
+<li>is sentence-case (like a normal sentence),</li>
+<li>must not have ending punctuation,</li>
+<li>must be fewer than 50 characters.</li>
+</ul>
+</li>
+<li><code>description</code><br />This
+ should be a clear one-sentence description in the imperative mood (i.e.
+ the authoritative voice) of what the machine does. An example would be 
+“Issue a JSON Web Token”, rather than “Issues a JSON Web Token”. Its 
+only constraint is:<ul>
+<li>It should be fewer than 80 characters.</li>
+</ul>
+</li>
+<li><code>extendedDescription</code> (optional)<br />This
+ property provides optional supplemental information, extending what was
+ already said in the description property. In this field, you may use 
+punctuation and complete sentences.<ul>
+<li>It should be fewer than 2000 characters.</li>
+</ul>
+</li>
+<li><code>moreInfoUrl</code> (optional)<br />This
+ field contains a URL in which additional information about the inner 
+workings or functionality of the machine can be found. This is 
+particularly helpful for machines that communicate with third-party APIs
+ such as GitHub and Auth0.<ul>
+<li>Be sure to use a fully qualified URL, like <a href="http://xyz.abc/qwerty">http://xyz.abc/qwerty</a></li>
+</ul>
+</li>
+<li><code>sideEffects</code> (optional)<br />This is an optional field that you can either omit or set as <code>cacheable</code> or <code>idempotent</code>. If set to <code>cacheable</code>, then <code>.cache()</code> can be used with this machine. Note that only machines that do not have <code>sideEffects</code> should be set to <code>cacheable</code>.</li>
+<li><code>sync</code> (optional)<br />Machines are asynchronous by default. Setting the <code>sync</code> option to <code>true</code> turns off async for that machine, and you can then use it as a regular function (without <code>async</code>/<code>await</code>, or <code>then()</code>).</li>
+</ul>
+<h4 id="inputs">
+inputs</h4>
+This
+ is the specification or declaration of the values that the machine 
+function expects. Let’s look at the different fields of a machine’s 
+input.<br />
+<ul>
+<li><code>brand</code><br />Using the machine snippet above 
+as our guide, the brand field is called the input key. It is normally 
+camel-cased, and it must be an alphanumeric string starting with a 
+lowercase letter.<ul>
+<li>No special characters are allowed in an input key identifier or field.</li>
+</ul>
+</li>
+<li><code>friendlyName</code><br />This is a human-readable display name for the input. It should:<ul>
+<li>be sentence-case,</li>
+<li>have no ending punctuation,</li>
+<li>be fewer than 50 characters.</li>
+</ul>
+</li>
+<li><code>description</code><br />This is a short description describing the input’s use.</li>
+<li><code>extendedDescription</code><br />Just like the <code>extendedDescription</code> field on the machine itself, this field provides supplemental information about this particular input.</li>
+<li><code>moreInfoUrl</code><br />This is an optional URL that provides more information about the input, if needed.</li>
+<li><code>required</code><br />By default, every input is optional. What that means is that if, by runtime, no value is provided for an input, then the <code>fn</code>
+ would be undefined. If your inputs are not optional, then it’s best to 
+set this field as true because this would make the machine throw an 
+error.</li>
+<li><code>example</code><br />This field is used to determined the expected data type of the input.</li>
+<li><code>whereToGet</code><br />This
+ is an optional documentation object that provides additional 
+information on how to locate adequate values for this input. This is 
+particularly useful for things like API keys, tokens, and so on.</li>
+<li><code>whereToGet.description</code><br />This
+ is a clear one-sentence description, also in the imperative mood, that 
+describes how to find the right value for this input.</li>
+<li><code>extendedDescription</code><br />This provides additional information on where to get a suitable input value for this machine.</li>
+</ul>
+<h4 id="exits">
+exits</h4>
+This is the specification for all possible exit callbacks that this machine’s <code>fn</code> implementation can trigger. This implies that each exit represents one possible outcome of the machine’s execution.<br />
+<ul>
+<li><code>success</code><br />This
+ is the standardized exit key in the machine specification that 
+signifies that everything went well and the machine worked without any 
+errors. Let’s look at the properties it could expose:<ul>
+<li><code>outputFriendlyName</code><br />This is simply a display name for the exit output.</li>
+<li><code>outputDescription</code><br />This short noun phrase describes the output of an exit.</li>
+</ul>
+</li>
+</ul>
+Other
+ exits signify that something went wrong and that the machine 
+encountered an error. The naming convention for such exits should follow
+ the naming convention for the input’s key. Let’s see the fields under 
+such exits:<br />
+<ul>
+<li><code>description</code><br />This is a short description describing when the exit would be called.</li>
+<li><code>extendedDescription</code><br />This
+ provides additional information about when this exit would be called. 
+It’s optional. You may use full Markdown syntax in this field, and as 
+usual, it should be fewer than 2000 characters.</li>
+</ul>
+<h3 id="you-made-it">
+You Made It!</h3>
+That
+ was a lot to take in. But don’t worry: When you start authoring 
+machines, these conventions will stick, especially after your first 
+machine, which we will write together shortly. But first…<br />
+<h3 id="machinepacks">
+Machinepacks</h3>
+When authoring machines, machinepacks are what you publish on npm. They are simply <strong>sets of related utilities for performing common, repetitive development tasks with Node.js</strong>. So let’s say you have a machinepack that works with arrays; it would be a bundle of machines that works on arrays, like <code>concat()</code>, <code>map()</code>, etc. See the <a href="http://node-machine.org/machinepack-arrays">Arrays machinepack</a> in the registry to get a full view.<br />
+<h3 id="machinepacks-naming-convention">
+Machinepacks Naming Convention</h3>
+All
+ machinepacks must follow the standard of having “machinepack-” as a 
+prefix, followed by the name of the machine. For example, 
+machinepack-array, machinepack-sessionauth.<br />
+<h3 id="our-first-machinepack">
+Our First Machinepack</h3>
+To better understand machines, we will write and publish a machinepack that is a wrapper for the <a href="https://www.npmjs.com/package/file-contributors">file-contributors</a> npm package.<br />
+<h3 id="getting-started">
+Getting Started</h3>
+We require the following to craft our machinepack:<br />
+<ol>
+<li><strong>Machinepack CLI tool</strong><br />You can get it by running:<br /><div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> -g machinepack
+</code></pre>
+</div>
+</li>
+</ol>
+<strong>Note</strong>: <em>I am assuming that Node.js and npm are already installed on your machine.</em><br />
+<h3 id="generating-your-first-machinepack">
+Generating Your First Machinepack</h3>
+Using
+ the CLI tools that we installed above, let’s generate a new machinepack
+ using the machinepack generator. Do this by first going into the 
+directory that you want the generator to generate the files in, and then
+ run the following:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">yo machinepack
+</code></pre>
+</div>
+The
+ command above will start an interactive process of generating a 
+barebones machinepack for you. It will ask you a couple of questions; be
+ sure to say yes to it creating an example machine.<br />
+<strong>Note:</strong> <em>I noticed that the Yeoman generator has some issues when using Node.js 12 or 13. So, I recommend using <a href="https://github.com/nvm-sh/nvm">nvm</a>, and install Node.js 10.x, which is the environment that worked for me.</em><br />
+If everything has gone as planned, then we would have generated the base layer of our machinepack. Let’s take a peek:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">DELETE_THIS_FILE.md
+machines/
+package.json
+package.lock.json
+README.md
+index.js
+node_modules/
+</code></pre>
+</div>
+The above are the files generated for you. Let’s play with our example machine, found inside the <code>machines</code> directory. Because we have the machinepack CLI tool installed, we could run the following:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">machinepack <span class="token function">ls</span>
+</code></pre>
+</div>
+This would list the available machines in our <code>machines</code> directory. Currently, there is one, the say-hello machine. Let’s find out what say-hello does by running this:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">machinepack <span class="token builtin class-name">exec</span> say-hello
+</code></pre>
+</div>
+This will prompt you for a name to enter, and it will print the output of the say-hello machine.<br />
+As
+ you’ll notice, the CLI tool is leveraging the standardization of 
+machines to get the machine’s description and functionality. Pretty 
+neat!<br />
+<h3 id="let-s-make-a-machine">
+Let’s Make A Machine</h3>
+Let’s
+ add our own machine, which will wrap the file-contributors and 
+node-fetch packages (we will also need to install those with npm). So, 
+run this:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> file-contributors node-fetch --save
+</code></pre>
+</div>
+Then, add a new machine by running:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">machinepack <span class="token function">add</span>
+</code></pre>
+</div>
+You
+ will be prompted to fill in the friendly name, the description 
+(optional), and the extended description (also optional) for the 
+machine. After that, you will have successfully generated your machine.<br />
+Now,
+ let’s flesh out the functionality of this machine. Open the new machine
+ that you generated in your editor. Then, require the file-contributors 
+package, like so:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> fetch <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'node-fetch'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> getFileContributors <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'file-contributors'</span><span class="token punctuation">)</span><span class="token punctuation">.</span>default<span class="token punctuation">;</span>
+
+global<span class="token punctuation">.</span>fetch <span class="token operator">=</span> fetch<span class="token punctuation">;</span> <span class="token comment">// workaround since file-contributors uses windows.fetch() internally</span>
+</code></pre>
+</div>
+</div>
+<strong>Note:</strong> <em>We are using node-fetch package and the <code>global.fetch = fetch</code> workaround because the file-contributors package uses <code>windows.fetch()</code> internally, which is not available in Node.js.</em><br />
+The file-contributors’ <code>getFileContributors</code> requires three parameters to work: <code>owner</code> (the owner of the repository), <code>repo</code> (the repository), and <code>path</code> (the path to the file). So, if you’ve been following along, then you’ll know that these would go in our <code>inputs</code> key. Let’s add these now:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">...</span>
+ inputs<span class="token operator">:</span> <span class="token punctuation">{</span>
+    owner<span class="token operator">:</span> <span class="token punctuation">{</span>
+      friendlyName<span class="token operator">:</span> <span class="token string">'Owner'</span><span class="token punctuation">,</span>
+      description<span class="token operator">:</span> <span class="token string">'The owner of the repository'</span><span class="token punctuation">,</span>
+      required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      example<span class="token operator">:</span> <span class="token string">'DominusKelvin'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    repo<span class="token operator">:</span> <span class="token punctuation">{</span>
+      friendlyName<span class="token operator">:</span> <span class="token string">'Repository'</span><span class="token punctuation">,</span>
+      description<span class="token operator">:</span> <span class="token string">'The Github repository'</span><span class="token punctuation">,</span>
+      required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      example<span class="token operator">:</span> <span class="token string">'machinepack-filecontributors'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    path<span class="token operator">:</span> <span class="token punctuation">{</span>
+      friendlyName<span class="token operator">:</span> <span class="token string">'Path'</span><span class="token punctuation">,</span>
+      description<span class="token operator">:</span> <span class="token string">'The relative path to the file'</span><span class="token punctuation">,</span>
+      required<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      example<span class="token operator">:</span> <span class="token string">'README.md'</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token operator">...</span>
+</code></pre>
+</div>
+Now, let’s add the exits. Originally, the CLI added a <code>success</code> exit for us. We would modify this and then add another exit in case things don’t go as planned.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">exits<span class="token operator">:</span> <span class="token punctuation">{</span>
+
+    success<span class="token operator">:</span> <span class="token punctuation">{</span>
+      outputFriendlyName<span class="token operator">:</span> <span class="token string">'File Contributors'</span><span class="token punctuation">,</span>
+      outputDescription<span class="token operator">:</span> <span class="token string">'An array of the contributors on a particular file'</span><span class="token punctuation">,</span>
+      variableName<span class="token operator">:</span> <span class="token string">'fileContributors'</span><span class="token punctuation">,</span>
+      description<span class="token operator">:</span> <span class="token string">'Done.'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+    error<span class="token operator">:</span> <span class="token punctuation">{</span>
+      description<span class="token operator">:</span> <span class="token string">'An error occurred trying to get file contributors'</span>
+    <span class="token punctuation">}</span>
+
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+</code></pre>
+</div>
+</div>
+Finally let’s craft the meat of the machine, which is the <code>fn</code>:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"> <span class="token function-variable function">fn</span><span class="token operator">:</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">inputs<span class="token punctuation">,</span> exits</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> contributors <span class="token operator">=</span> <span class="token function">getFileContributors</span><span class="token punctuation">(</span>inputs<span class="token punctuation">.</span>owner<span class="token punctuation">,</span> inputs<span class="token punctuation">.</span>repo<span class="token punctuation">,</span> inputs<span class="token punctuation">.</span>path<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token parameter">contributors</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> exits<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span>contributors<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> exits<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+</code></pre>
+</div>
+</div>
+And voilà! We have crafted our first machine. Let’s try it out using the CLI by running the following:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">machinepack <span class="token builtin class-name">exec</span> get-file-contributors
+</code></pre>
+</div>
+A prompt would appear asking for <code>owner</code>, <code>repo</code>, and <code>path</code>,
+ successively. If everything has gone as planned, then our machine will 
+exit with success, and we will see an array of the contributors for the 
+repository file we’ve specified.<br />
+<h4 id="usage-in-code">
+Usage In Code</h4>
+I
+ know we won’t be using the CLI for consuming the machinepack in our 
+code base. So, below is a snippet of how we’d consume machines from a 
+machinepack:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">    <span class="token keyword">var</span> FileContributors <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'machinepack-filecontributors'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Fetch metadata about a repository on GitHub.</span>
+FileContributors<span class="token punctuation">.</span><span class="token function">getFileContributors</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  owner<span class="token operator">:</span> <span class="token string">'DominusKelvin'</span><span class="token punctuation">,</span>
+  repo<span class="token operator">:</span> <span class="token string">'vue-cli-plugin-chakra-ui'</span><span class="token punctuation">,</span>
+   path<span class="token operator">:</span> <span class="token string">'README.md'</span> 
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">exec</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token comment">// An unexpected error occurred.</span>
+  <span class="token function-variable function">error</span><span class="token operator">:</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token comment">// OK.</span>
+  <span class="token function-variable function">success</span><span class="token operator">:</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">contributors</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'Got:\n'</span><span class="token punctuation">,</span> contributors<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+<h4 id="conclusion">
+Conclusion</h4>
+Congratulations!
+ You’ve just become familiar with the machine specification, created 
+your own machine, and seen how to consume machines. I’ll be glad to see 
+the machines you create.<br />
+<h4 id="resources">
+Resources</h4>
+<ul>
+<li>“<a href="http://node-machine.org/implementing/Getting-Started">Getting Started</a>”, node machine</li>
+<li><a href="https://www.npmjs.com/package/file-contributors">file contributors</a>, npm</li>
+</ul>
+<div class="c-garfield-the-cat">
+
+<li><strong><a href="https://yeoman.io/">Yeoman scaffolding tool</a></strong><br />Install it globally by running:<br /><div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"> <span class="token function">npm</span> <span class="token function">install</span> -g yo
+</code></pre>
+</div>
+</li>
+<li><strong>Machinepack Yeomen generator</strong><br />Install it like so:<br /><div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> -g generator-machinepack
+</code></pre>
+</div>
+</li>
+</div>
+</div>

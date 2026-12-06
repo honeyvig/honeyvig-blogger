@@ -1,0 +1,193 @@
+<p>&nbsp;You may have heard things about Gatsby a few years ago, and if you’re
+ not keeping an eye on what we’re doing today, it’s entirely 
+understandable for you to assume nothing has changed.</p><p>Naturally, 
+given Gatsby operates in the JavaScript space, things have not only 
+changed in the last few years, but they’ve also likely changed in the 
+last few weeks. This is why I’ve written this article explaining what 
+Gatsby can do today, and how I used some of our new features when 
+upgrading my personal website: <a href="https://paulie.dev/">paulie.dev</a> from Gatsby 2 to Gatsby 4.</p><p>Let’s dive in!</p><h2 id="server-side-rendering-ssr">Server-Side Rendering (SSR)</h2><p>In the fall of 2021, Gatsby launched Gatsby 4 with <a href="https://www.gatsbyjs.com/docs/how-to/rendering-options/using-server-side-rendering/">SSR support</a>. I’ve used this on <a href="https://paulie.dev/dashboard/">paulie.dev/dashboard</a>. There are three features on my dashboard that are ideally suited to SSR</p><p>Now let’s dive into each of these and how Gatsby 4 enabled me to build them easily!</p><h3 id="all-reactions">All Reactions</h3><p>The reaction data is requested from a <a href="https://fauna.com/">Fauna Database</a>,
+ and displayed in an interactive Accordion component. The reactions are 
+first grouped by type (e.g. Happy, Cool, Tongue, and so on) and then 
+listed by slug (URL), and a count is also displayed for each of the 
+grouped properties.</p><h3 id="visitors-by-country-and-visitors-by-location">Visitors By Country And Visitors By Location</h3><p>The Visitors By Country data is requested from the new <a href="https://developers.google.com/analytics/devguides/reporting/data/v1">Google Analytics Data API (GA4)</a> and listed in order by the amount of visits per country. <i>Visitors By Location</i> data is requested from the soon-to-be deprecated <a href="https://developers.google.com/analytics/devguides/reporting/core/v3">Google Analytics Core Reporting API (UA)</a>, and each location is plotted around a 3D globe that I created using <a href="https://github.com/mrdoob/three.js/">three.js</a> / <a href="https://github.com/pmndrs/react-three-fiber">@react-three/fiber</a>. It’s made interactive using Orbit Controls from <a href="https://github.com/pmndrs/drei">@react-three/drei</a>.
+ You might be wondering why I didn’t plot the GA4 data around the globe,
+ too. The lat/long required to plot the points isn’t part of the new GA4
+ API. See for yourself in the <a href="https://ga-dev-tools.web.app/ga4/dimensions-metrics-explorer/">GA4 Dimensions &amp; Metrics Explorer</a> (Built with Gatsby)</p><p>The
+ data displayed in these two features is up to date as of the last time 
+the page loaded. The Visitors By Country data will also be displayed if 
+JavaScript is disabled in the browser. The Interactive globe, sadly, 
+will not because three.js needs JavaScript.</p><h2 id="ssr-csr-hybrid">SSR/CSR Hybrid</h2><p>SSR
+ is a good option for data that changes relatively quickly, but when 
+using SSR, the data will only be “fresh” when a user first visits the 
+page. If data were to change after the page has loaded, users would need
+ to refresh the page to see the latest updates. This is where a hybrid 
+SSR with CSR (Client-side request) can help.</p><h3 id="latest-reaction">Latest Reaction</h3><p>The
+ Latest Reaction Feature uses this hybrid SSR/CSR approach. If 
+Javascript is disabled in the browser, the Latest Reaction is rendered 
+using SSR. However, if JavaScript is enabled, I poll the Fauna database 
+using a Gatsby <a href="https://www.gatsbyjs.com/products/cloud/functions/">Serverless Function</a>
+ every 60 seconds and retrieve the latest reaction. This means the 
+Latest Reaction is never more than 60 seconds out-of-date and will 
+refresh without users needing to reload the page.</p><h2 id="ssr-ssg-hybrid">SSR/SSG Hybrid</h2><p>Again,
+ whilst SSR is a good option, is it always needed? Some of the data 
+changes that occur on my site happen because of something I change. E.g I
+ write a new post, commit the changes and trigger a build. In this 
+instance, I’ve opted for a hybrid SSR with SSG (Static Site Generation) 
+approach. The page is still Server-side rendered but the charts are 
+statically generated. (Yes, a page can be both SSR and SSG.)</p><h3 id="data-charts">Data Charts</h3><p>I’ve
+ used this hybrid approach and created 4 data visualizations to help me 
+better understand the frequency with which I write and the kind of 
+content I’m writing about, and who for. Each of these charts is 
+populated by data from around my site that has been extracted from the 
+frontmatter in my <code>.mdx</code> files and then queried from Gatsby’s data layer using GraphQL.</p><p>These
+ charts allow me to plot or count the number of posts or articles I’ve 
+posted each month over the last four years, the amount of posts or 
+articles I’ve posted on each day of the week, the external publications 
+I’ve written for (excluding Gatsby) and how many times, and then 
+finally, a chart to show the total count for each tag used in all of the
+ posts and articles.</p><p>The SSG data for the charts can’t really go out of sync because each time I write a new post or article, I commit the <code>.mdx</code> file to <a href="https://github.com/PaulieScanlon/paulie-dev-2019">my repository</a>, which in turn kicks off a new build in <a href="https://www.gatsbyjs.com/products/cloud/hosting">Gatsby Cloud</a>.</p><p>This
+ data can therefore be considered up to date as of the time the page 
+loaded and likely won’t change during the duration of a page view.</p><p>The
+ way I’ve created these charts uses the same technique, but because I 
+like data, I chose to turn it into something more visually interesting. 
+(fun fact, none of these charts were created using a charting library).</p><p>They
+ are all hand-crafted using good ol’ mathematics, the SVG element, and 
+with help from the following folks and their great tutorials — all will 
+work with JavaScript disabled in the browser! 💅.</p><ul><li><a href="https://heyoka.medium.com/scratch-made-svg-donut-pie-charts-in-html5-2c587e935d72">Donut Chart | Mark Caron</a></li><li><a href="https://www.headway.io/blog/building-a-svg-line-chart-in-react">Line Chart | Kelsey Leftwich</a></li><li><a href="https://egghead.io/lessons/javascript-build-a-bar-chart-with-svg-from-scratch-with-react">Bar Chart | Kyle Shevlin</a></li><li><a href="https://medium.com/@brianfoody/jogging-your-geometry-memory-by-building-an-svg-radar-chart-in-react-native-4aeee555809f">Radar Chart | Brian Foody</a></li></ul><p>I
+ prefer this hand-crafted approach as I found I have more control over 
+the final output. When I’ve used charting libraries in the past I always
+ seem to be hacking over the top of something to get the desired look, 
+and not all charting libraries will work if JavaScript is disabled in 
+the browser.</p><h2 id="deferred-static-generation-dsg">Deferred Static Generation (DSG)</h2><p>With the release of Gatsby 4 (October 2021), <a href="https://www.gatsbyjs.com/blog/whats-new-in-gatsby-4/#gatsby-skip-here">Gatsby announced DSG</a>.
+ This page rendering method is similar to the tried and tested SSG 
+approach (where pages are statically rendered on the server at build 
+time), but the key difference is <b>when</b>.</p><p>Historically
+ speaking, all Gatsby pages were SSG, and all pages would have to be 
+built ahead of time. Whilst this often results in better SEO and a 
+faster user experience than SSR, it can have adverse effects on build 
+times.</p><p>Builds tend to fall into two main categories, and then there are a few subcategories for each:</p><ol><li>Local Development<ol><li>Content changes</li><li>Code changes<ol><li>Changes that affect every page (e.g. Header/Footer)</li><li>Changes that affect a single page</li></ol></li></ol></li><li>Production Deployment.<ol><li>Content changes</li><li>Code changes<ol><li>Changes that affect every page (e.g. Header/Footer)</li><li>Changes that affect a single page</li></ol></li></ol></li></ol><p>When <b>developing a Gatsby site locally</b>,
+ it’s not always advisable to build every page, fortunately, while 
+developing locally you probably won’t need to build all the pages.</p><p>You can use this “trick” if you like, it works a treat!: <a href="https://paulie.dev/posts/2021/07/gatsby-slow-local-build-times/">How to “fix” Gatsby’s slow local build times</a>.</p><p>For <b>production</b>,
+ however, Gatsby will need to build every page and if your content is 
+changing quickly or you have multiple content creators working on your 
+site, they’ll need to see the built page in a timely fashion.</p><p>Content creators typically won’t be using local <code>.mdx</code> files as I have on my site to write content, so Gatsby/Gatsby Cloud has a number of super fast preview options for popular <a href="https://support.gatsbyjs.com/hc/en-us/articles/1500000907821">CMSs such as Contentful, WordPress, Sanity, and many more!</a>.</p><p>Specifically,
+ in the case of production sites and content changes, DSG can be 
+configured to defer the static generation of any page or type of page.</p><p>In
+ short, by using DSG, Gatsby hands control of Static Site Generation 
+over to you, the developer. By choosing which pages to defer, you have 
+more control over your build times. After all, you know your site better
+ than anyone, so you’ll be able to create a custom defer strategy that 
+works best for your needs.</p><h3 id="how-does-gatsby-s-dsg-work">How Does Gatsby’s DSG Work?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/new-gatsby-2022/#how-does-gatsby-s-dsg-work">#</a></h3><p>Let’s
+ start with the output. A page created using DSG is the same as a page 
+that has been created using SSG. Meaning: it’s a fully constructed HTML 
+page that’s been pre-built and cached on the server ahead of time and is
+ sent to the browser when a user visits that page.</p><p>It contains all
+ the important metadata that Google needs to index your site and since 
+the page is pre-built, it’s super fast and provides the best user 
+experience for end users.</p><p><b>When</b> this page is rendered, however, is where DSG comes in.</p><p>If
+ a page is deferred using DSG, then Gatsby won’t pre-build it when you 
+deploy your site. Instead, the first time a user visits that page Gatsby
+ will build it on the fly, or just-in-time, and then send it to the 
+browser when it’s ready. How is this different from SSR, then?</p><h3 id="how-is-dsg-different-from-ssr">How Is DSG Different From SSR?</h3><p><b>The above will only happen the first time a page is visited</b>.
+ When one user has visited a page once, the next user will be served an 
+ahead-of-time pre-built SSG page from the cache, and every visitor after
+ the first will experience the same speed as if the page were rendered 
+using SSG.</p><p>With SSR, every visitor gets the same, sometimes slow 
+experience, as they have to wait for the Server to generate the page 
+before it’s sent to the browser. Typically, this leads development teams
+ to optimize then cache headers, which is error-prone and oftentimes 
+complex. This leads to pain for teams, and I prefer to minimize my own!</p><h3 id="when-to-defer-using-dsg">When To Defer Using DSG</h3><p>I’ve
+ seen some really interesting defer strategies from a number of our 
+customers. Some choose to defer pages that aren’t visited that often and
+ this strategy is determined using Google Analytics and page view 
+statistics. Others defer based on the date a post or article has been 
+published; some defer based on the popularity or stock level of a 
+product. The options you have available to you, are quite frankly 
+endless, each business has its own use case and Gatsby is flexible 
+enough to accommodate any and all eventualities.</p><p>Here’s a <code>diff</code> of the classic <code>createPage</code>; with DSG, you could defer all but the latest 100 posts (<i>provided the posts have been sorted by date first, of course!</i>)</p><div class="break-out"><div class="code-toolbar"><pre class="language-diff"><code class="language-diff">const posts = result.data.allMdx.nodes
+
+posts.forEach((post, index) =&gt; {
+<span class="token unchanged"><span class="token prefix unchanged"> </span> createPage({
+<span class="token prefix unchanged"> </span>   path: post.slug,
+<span class="token prefix unchanged"> </span>   component: path.join(__dirname, `./src/templates/posts.js`),
+<span class="token prefix unchanged"> </span>   context: {
+<span class="token prefix unchanged"> </span>     id: post.id,
+<span class="token prefix unchanged"> </span>   },
+<span class="token prefix unchanged"> </span>   // index is zero-based index
+</span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span>    defer: index + 1 &gt; 100,
+</span><span class="token unchanged"><span class="token prefix unchanged"> </span> })
+</span>})
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>…and for the curious, you can also enable DSG in our alternative page creation method: <a href="https://www.gatsbyjs.com/docs/reference/routing/file-system-route-api/">File System Route API</a>.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">config</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> params <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      defer<span class="token operator">:</span> <span class="token comment">// your defer strategy</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ one small change typically results in a quite drastic reduction in 
+build times. Of course, it depends upon the use case, but some of our 
+customers have reduced their build times by over 50%, which means that 
+each and every build gives them time back in their day to do more 
+interesting things than wait for a build!</p><h2 id="serverless-functions">Serverless Functions&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/new-gatsby-2022/#serverless-functions">#</a></h2><p>In the summer of 2021 <a href="https://changelog.gatsbyjs.io/#3.7.0">Gatsby released Functions</a>, I’ve used Functions for each of my; post, article, demo, or stream pages to capture visitors’ reactions.</p><p>Using
+ a set of SVG emojis, I invite users to leave a reaction to my content. 
+When any of the emojis are clicked, I post to a Serverless Function from
+ the client with the following payload.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'/api/add-reaction'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+  body<span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    title<span class="token operator">:</span> title<span class="token punctuation">,</span>
+    slug<span class="token operator">:</span> slug<span class="token punctuation">,</span>
+    reaction<span class="token operator">:</span> reaction<span class="token punctuation">,</span>
+    date<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The Serverless Function, in turn, securely posts to a <a href="https://fauna.com/">Fauna</a> Database where the data is stored and ready to be retrieved and counted on the SSR page as mentioned above.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> faunadb <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'faunadb'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">handler</span><span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> title<span class="token punctuation">,</span> slug<span class="token punctuation">,</span> reaction<span class="token punctuation">,</span> date <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>req<span class="token punctuation">.</span>body<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> q <span class="token operator">=</span> faunadb<span class="token punctuation">.</span>query<span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> client <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">faunadb<span class="token punctuation">.</span>Client</span><span class="token punctuation">(</span><span class="token punctuation">{</span> secret<span class="token operator">:</span> process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">FAUNA_KEY</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">try</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> client<span class="token punctuation">.</span><span class="token function">query</span><span class="token punctuation">(</span>
+      q<span class="token punctuation">.</span><span class="token function">Create</span><span class="token punctuation">(</span>q<span class="token punctuation">.</span><span class="token function">Collection</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">reactions_</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">NODE_ENV</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+        data<span class="token operator">:</span> <span class="token punctuation">{</span> title<span class="token operator">:</span> title<span class="token punctuation">,</span> slug<span class="token operator">:</span> slug<span class="token punctuation">,</span> reaction<span class="token operator">:</span> reaction<span class="token punctuation">,</span> date<span class="token operator">:</span> date <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    res<span class="token punctuation">.</span><span class="token function">status</span><span class="token punctuation">(</span><span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">{</span> message<span class="token operator">:</span> <span class="token string">'Lovely stuff, your reaction has been added!'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    res<span class="token punctuation">.</span><span class="token function">status</span><span class="token punctuation">(</span><span class="token number">500</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">{</span> message<span class="token operator">:</span> error<span class="token punctuation">.</span>message <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="framework-improvements">Framework Improvements</h2><p>We’ve made improvements to the core framework by adding a few new APIs too! The new <a href="https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-script/">Script API</a>, available from <a href="https://changelog.gatsbyjs.io/#4.15.0">4.15.0</a>, among other things, comes with an <code>off-main-thread</code> script loading strategy which can be used to offload third-party scripts (such as Google Analytics) using <a href="https://www.builder.io/">Builder.io</a> ’s Partytown 🎉.</p><p>Offloading
+ third-party scripts to a Web Worker is a nice way to speed up page 
+loads. I wrote a little more about this on my site: <a href="https://paulie.dev/posts/2022/07/how-to-use-gatsbys-script-api-with-google-analytics/">How to use Gatsby’s Script API with Google Analytics</a>.</p><p>We also have the new <a href="https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-head/">Head API</a>. Historically speaking, the recommended way to add metadata to your HTML page with Gatsby was to use <code>react-helmet</code> and <code>gatsby-plugin-react-helmet</code>.</p><p>Not anymore; from release <a href="https://www.gatsbyjs.com/docs/reference/release-notes/v4.19/">4.19.0</a>,
+ this functionality is included in the framework. I’ve written a post 
+detailing a common migration pattern if you’re interested to know more. <a href="https://paulie.dev/posts/2022/07/how-to-use-gatsbys-head-api-with-mdx/">How to use Gatsby’s Head API with MDX</a>.</p><p><i>Stay tuned for Slices API 🍕. There’s an open RFC here on the Gatsby GitHub: <a href="https://github.com/gatsbyjs/gatsby/discussions/36339">RFC: Slices API</a>.</i></p><h2 id="gatsby-cloud">Gatsby Cloud</h2><p>The
+ Gatsby framework is free and open source and can be deployed on any 
+number of hosting providers. We have created Gatsby Cloud as a 
+convenient way to streamline your developer experience, with no 
+additional plugins or configuration required. Put simply: it’s the best 
+place to build, preview, and deploy your Gatsby site.</p><p>Whilst many in the past have complained about Gatsby’s slow build speeds, I often ask, have you tried Gatsby Cloud?</p><p>Here are some build speed benchmarks for my site, which is currently ~110 pages. These are all <code>.mdx</code> with the exception of the dashboard, which, as mentioned, is Server-side rendered.</p><p>Many
+ of these pages contain code block syntax highlighting, featured and 
+embedded images, embedded Tweets, Code Sandboxes, and YouTube videos. 
+All of this adds to build times, not to mention MDX taking a little 
+longer to transform than good ol’ Markdown (<code>.md</code>).</p><p><b>Note</b>: <i>These results are from the free tier of <a href="https://www.gatsbyjs.com/products/cloud/hosting">Gatsby Cloud</a> (running in Pro mode for the 14-day trial).</i></p><p>From bottom to top, I’ll explain the results:</p><ol><li><b>Triggered by Gatsby Cloud</b>: <code>03.22</code><br />This is the first time I deployed, and the site is built from a cold cache.</li><li><b>Triggered by a manual Build</b>: <code>03.48</code><br />This is a manual build, triggered by me, and is built from a cold cache.</li><li><b>test: content change 1</b>: <code>55s</code><br />This build was triggered by a commit to GitHub after making a change to one of my posts and is built from a warm cache.</li></ol><p>Cold
+ cache builds usually take longer as Gatsby Cloud has nothing to 
+intelligently compare “what’s changed.” However, when there is a cache 
+and the brains behind Gatsby Cloud do their thing, the build speeds are 
+great! Personally, as a <i>hobbyist developer</i>, I’m fine with waiting 55 seconds for my site to be built and deployed.</p><h2 id="re-introducing-gatsby-a-reactive-site-generator">(Re) Introducing Gatsby, A Reactive Site Generator</h2><p>If
+ the above isn’t enough to prove Gatsby is a lot more than simply a 
+Static Site Generator, have a read of Gatsby’s CTO’s recent post that 
+describes how Gatsby takes advantage of a reactive approach to 
+regenerating a “static site” when content changes occur: <a href="https://www.gatsbyjs.com/blog/re-introducing-gatsby-a-reactive-site-generator">(Re-) Introducing Gatsby, A Reactive Site Generator</a>.</p><p>TLDR;
+ When a Gatsby 4 site is deployed to Netlify or Vercel, it can only 
+behave as if it were an SSG. When deployed to Gatsby Cloud, it can 
+behave as though it were an RSG, decreasing build speeds in static page 
+re-generation by 100x!</p><p>In this video, Gatsby’s CTO Kyle Mathews demonstrates Gatsby Cloud reactively generating and then deploying a static page in <b>~2 seconds</b> and all from the push of a single button, our <a href="https://support.gatsbyjs.com/hc/en-us/articles/360055676874-CMS-Previews">CMS previews</a> have been able to do something similar for a while but never before has it been this fast!</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Gatsby Cloud Publishes Contentful Changes In Less Than a Second</figcaption></figure><p>Gatsby
+ has evolved quite dramatically in the last two years. If your 
+experience is with Gatsby 2, you may be surprised at how much faster and
+ more flexible it has become with new page rendering modes and 
+capabilities like DSG and SSR, and we’ve got way more updates to come!</p><p>I think you’ll like what the hard-working folks over here have been doing.</p><h3 id="further-reading">Further Reading</h3><ul><li>“<a href="https://github.com/gatsbyjs/gatsby/discussions/36609">Gatsby 5 Umbrella Discussion</a>,” Gatsby</li><li>“<a href="https://www.gatsbyjs.com/blog/re-introducing-gatsby-a-reactive-site-generator">(Re-) Introducing Gatsby, A Reactive Site Generator</a>,” Kyle Mathews</li><li>“<a href="https://www.gatsbyjs.com/blog/scripts-and-the-head-what-goes-where">Scripts and the Head: What Goes Where?</a>,” Ty Hopp</li><li>“<a href="https://www.gatsbyjs.com/blog/introducing-the-gatsby-head-api">Introducing the Gatsby Head API</a>,” Jude Agboola</li><li>“<a href="https://paulie.dev/posts/2022/07/how-to-use-gatsbys-script-api-with-google-analytics/">How to use Gatsby’s Script API with Google Analytics</a>,” Paul Scanlon</li><li>“<a href="https://paulie.dev/posts/2022/07/how-to-use-gatsbys-head-api-with-mdx/">How to use Gatsby’s Head API with MDX</a>,” Paul Scanlon</li><li>“<a href="https://www.netlify.com/blog/2021/03/08/incremental-static-regeneration-its-benefits-and-its-flaws">Incremental Static Regeneration: Its Benefits and Its Flaws</a>,” Cassidy Williams</li></ul>

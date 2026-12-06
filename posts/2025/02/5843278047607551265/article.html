@@ -1,0 +1,289 @@
+<p>&nbsp;In today’s web development landscape, the concept of a monolithic 
+application has become increasingly rare. Modern applications are 
+composed of multiple specialized services, each of which handles 
+specific aspects of functionality. This shift didn’t happen overnight — 
+it’s the result of decades of evolution in how we think about and 
+implement data transfer between systems. Let’s explore this journey and 
+see how it shapes modern architectures, particularly in the context of 
+headless CMS solutions.</p><p>When computers first started talking to each other, the methods were 
+remarkably simple. In the early days of the Internet, systems exchanged 
+files via FTP or communicated via raw TCP/IP sockets. This direct 
+approach worked well for simple use cases but quickly showed its 
+limitations as applications grew more complex.</p><div class="break-out"><div class="code-toolbar"><pre class="  language-python"><code class="  language-python"><span class="token comment"># Basic socket server example</span>
+<span class="token keyword">import</span> socket
+
+server_socket <span class="token operator">=</span> socket<span class="token punctuation">.</span>socket<span class="token punctuation">(</span>socket<span class="token punctuation">.</span>AF_INET<span class="token punctuation">,</span> socket<span class="token punctuation">.</span>SOCK_STREAM<span class="token punctuation">)</span>
+server_socket<span class="token punctuation">.</span>bind<span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'localhost'</span><span class="token punctuation">,</span> <span class="token number">12345</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+server_socket<span class="token punctuation">.</span>listen<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span>
+
+<span class="token keyword">while</span> <span class="token boolean">True</span><span class="token punctuation">:</span>
+    connection<span class="token punctuation">,</span> address <span class="token operator">=</span> server_socket<span class="token punctuation">.</span>accept<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    data <span class="token operator">=</span> connection<span class="token punctuation">.</span>recv<span class="token punctuation">(</span><span class="token number">1024</span><span class="token punctuation">)</span>
+    <span class="token comment"># Process data</span>
+    connection<span class="token punctuation">.</span>send<span class="token punctuation">(</span>response<span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The real breakthrough in enabling complex communication between computers on a network came with the introduction of <strong>Remote Procedure Calls (RPC)</strong>
+ in the 1980s. RPC allowed developers to call procedures on remote 
+systems as if they were local functions, abstracting away the complexity
+ of network communication. This pattern laid the foundation for many of 
+the modern integration approaches we use today.</p><blockquote>At its 
+core, RPC implements a client-server model where the client prepares and
+ serializes a procedure call with parameters, sends the message to a 
+remote server, the server deserializes and executes the procedure, and 
+then sends the response back to the client.</blockquote><p>Here’s a simplified example using Python’s XML-RPC.</p><div class="code-toolbar"><pre class="  language-python"><code class="  language-python"><span class="token comment"># Server</span>
+<span class="token keyword">from</span> xmlrpc<span class="token punctuation">.</span>server <span class="token keyword">import</span> SimpleXMLRPCServer
+
+<span class="token keyword">def</span> <span class="token function">calculate_total</span><span class="token punctuation">(</span>items<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> <span class="token builtin">sum</span><span class="token punctuation">(</span>items<span class="token punctuation">)</span>
+
+server <span class="token operator">=</span> SimpleXMLRPCServer<span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">"localhost"</span><span class="token punctuation">,</span> <span class="token number">8000</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+server<span class="token punctuation">.</span>register_function<span class="token punctuation">(</span>calculate_total<span class="token punctuation">)</span>
+server<span class="token punctuation">.</span>serve_forever<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment"># Client</span>
+<span class="token keyword">import</span> xmlrpc<span class="token punctuation">.</span>client
+
+proxy <span class="token operator">=</span> xmlrpc<span class="token punctuation">.</span>client<span class="token punctuation">.</span>ServerProxy<span class="token punctuation">(</span><span class="token string">"http://localhost:8000/"</span><span class="token punctuation">)</span>
+<span class="token keyword">try</span><span class="token punctuation">:</span>
+    result <span class="token operator">=</span> proxy<span class="token punctuation">.</span>calculate_total<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+<span class="token keyword">except</span> ConnectionError<span class="token punctuation">:</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"Network error occurred"</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>RPC can operate in both synchronous (blocking) and asynchronous modes.</p><p>Modern
+ implementations such as gRPC support streaming and bi-directional 
+communication. In the example below, we define a gRPC service called <code>Calculator</code> with two RPC methods, <code>Calculate</code>, which takes a <code>Numbers</code> message and returns a <code>Result</code> message, and <code>CalculateStream</code>, which sends a stream of <code>Result</code> messages in response.</p><div class="code-toolbar"><pre class="  language-python"><code class="  language-python"><span class="token operator">//</span> protobuf
+service Calculator <span class="token punctuation">{</span>
+  rpc Calculate<span class="token punctuation">(</span>Numbers<span class="token punctuation">)</span> returns <span class="token punctuation">(</span>Result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  rpc CalculateStream<span class="token punctuation">(</span>Numbers<span class="token punctuation">)</span> returns <span class="token punctuation">(</span>stream Result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="modern-integrations-the-rise-of-web-services-and-soa">Modern Integrations: The Rise Of Web Services And SOA</h2><p>The late 1990s and early 2000s saw the emergence of <strong>Web Services</strong> and <strong>Service-Oriented Architecture (SOA)</strong>.
+ SOAP (Simple Object Access Protocol) became the standard for enterprise
+ integration, introducing a more structured approach to system 
+communication.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-xml"><code class=" language-xml"><span class="token prolog">&lt;?xml version="1.0"?&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token namespace">soap:</span>Envelope</span> <span class="token attr-name"><span class="token namespace">xmlns:</span>soap</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>http://www.w3.org/2003/05/soap-envelope<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token namespace">soap:</span>Header</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token namespace">soap:</span>Header</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token namespace">soap:</span>Body</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token namespace">m:</span>GetStockPrice</span> <span class="token attr-name"><span class="token namespace">xmlns:</span>m</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>http://www.example.org/stock<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token namespace">m:</span>StockName</span><span class="token punctuation">&gt;</span></span>IBM<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token namespace">m:</span>StockName</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token namespace">m:</span>GetStockPrice</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token namespace">soap:</span>Body</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span><span class="token namespace">soap:</span>Envelope</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>While
+ SOAP provided robust enterprise features, its complexity, and verbosity
+ led to the development of simpler alternatives, especially the REST 
+APIs that dominate Web services communication today.</p><p>But REST is not alone. Let’s have a look at some modern integration patterns.</p><h3 id="restful-apis">RESTful APIs</h3><p><strong>REST (Representational State Transfer)</strong>
+ has become the de facto standard for Web APIs, providing a simple, 
+stateless approach to manipulating resources. Its simplicity and 
+HTTP-based nature make it ideal for web applications.</p><p>First 
+defined by Roy Fielding in 2000 as an architectural style on top of the 
+Web’s standard protocols, its constraints align perfectly with the goals
+ of the modern Web, such as <strong>performance</strong>, <strong>scalability</strong>, <strong>reliability</strong>, and <strong>visibility</strong>: client and server separated by an interface and loosely coupled, stateless communication, cacheable responses.</p><p>In
+ modern applications, the most common implementations of the REST 
+protocol are based on the JSON format, which is used to encode messages 
+for requests and responses.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// Request</span>
+<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">fetchUserData</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.example.com/users/123'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> userData <span class="token operator">=</span> <span class="token keyword">await</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> userData<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Response</span>
+<span class="token punctuation">{</span>
+  <span class="token string">"id"</span><span class="token operator">:</span> <span class="token string">"123"</span><span class="token punctuation">,</span>
+  <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"John Doe"</span><span class="token punctuation">,</span>
+  <span class="token string">"_links"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"self"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string">"href"</span><span class="token operator">:</span> <span class="token string">"/users/123"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token string">"orders"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string">"href"</span><span class="token operator">:</span> <span class="token string">"/users/123/orders"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token string">"preferences"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string">"href"</span><span class="token operator">:</span> <span class="token string">"/users/123/preferences"</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="graphql">GraphQL</h3><p>GraphQL
+ emerged from Facebook’s internal development needs in 2012 before being
+ open-sourced in 2015. Born out of the challenges of building complex 
+mobile applications, it addressed limitations in traditional REST APIs, 
+particularly the issues of over-fetching and under-fetching data.</p><p>At
+ its core, GraphQL is a query language and runtime that provides a type 
+system and declarative data fetching, allowing the client to specify 
+exactly what it wants to fetch from the server.</p><div class="code-toolbar"><pre class="  language-graphql"><code class="  language-graphql">// graphql
+<span class="token keyword">type</span> <span class="token class-name">User</span> <span class="token punctuation">{</span>
+  <span class="token attr-name">id</span><span class="token punctuation">:</span> ID<span class="token operator">!</span>
+  <span class="token attr-name">name</span><span class="token punctuation">:</span> String<span class="token operator">!</span>
+  <span class="token attr-name">email</span><span class="token punctuation">:</span> String<span class="token operator">!</span>
+  <span class="token attr-name">posts</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>Post<span class="token operator">!</span><span class="token punctuation">]</span><span class="token operator">!</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">type</span> <span class="token class-name">Post</span> <span class="token punctuation">{</span>
+  <span class="token attr-name">id</span><span class="token punctuation">:</span> ID<span class="token operator">!</span>
+  <span class="token attr-name">title</span><span class="token punctuation">:</span> String<span class="token operator">!</span>
+  <span class="token attr-name">content</span><span class="token punctuation">:</span> String<span class="token operator">!</span>
+  <span class="token attr-name">author</span><span class="token punctuation">:</span> User<span class="token operator">!</span>
+  <span class="token attr-name">publishDate</span><span class="token punctuation">:</span> String<span class="token operator">!</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">query</span> GetUserWithPosts <span class="token punctuation">{</span>
+  user<span class="token punctuation">(</span><span class="token attr-name">id</span><span class="token punctuation">:</span> <span class="token string">"123"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    name
+    posts<span class="token punctuation">(</span><span class="token attr-name">last</span><span class="token punctuation">:</span> <span class="token number">3</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      title
+      publishDate
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Often
+ used to build complex UIs with nested data structures, mobile 
+applications, or microservices architectures, it has proven effective at
+ handling complex data requirements at scale and offers a growing 
+ecosystem of tools.</p><h3 id="webhooks">Webhooks</h3><p>Modern
+ applications often require real-time updates. For example, e-commerce 
+apps need to update inventory levels when a purchase is made, or content
+ management apps need to refresh cached content when a document is 
+edited. Traditional request-response models can struggle to meet these 
+demands because they rely on clients’ polling servers for updates, which
+ is inefficient and resource-intensive.</p><p>Webhooks and event-driven 
+architectures address these needs more effectively. Webhooks let servers
+ send real-time notifications to clients or other systems when specific 
+events happen. This reduces the need for continuous polling. 
+Event-driven architectures go further by decoupling application 
+components. Services can publish and subscribe to events asynchronously,
+ and this makes the system more scalable, responsive, and simpler.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> fastify <span class="token keyword">from</span> <span class="token string">'fastify'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> server <span class="token operator">=</span> <span class="token function">fastify</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+server<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">'/webhook'</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter">request<span class="token punctuation">,</span> reply</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> event <span class="token operator">=</span> request<span class="token punctuation">.</span>body<span class="token punctuation">;</span>
+  
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>type <span class="token operator">===</span> <span class="token string">'content.published'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">refreshCache</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token keyword">return</span> reply<span class="token punctuation">.</span><span class="token function">code</span><span class="token punctuation">(</span><span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This is a simple Node.js function that uses Fastify to set up a web server. It responds to the endpoint <code>/webhook</code>, checks the <code>type</code> field of the JSON request, and refreshes a cache if the event is of type <code>content.published</code>.</p><p>With
+ all this background information and technical knowledge, it’s easier to
+ picture the current state of web application development, where <strong>a single, monolithic app is no longer the answer to business needs</strong>, but a new paradigm has emerged: Composable Architecture.</p><h2 id="composable-architecture-and-headless-cmss">Composable Architecture And Headless CMSs</h2><p>This evolution has led us to the concept of composable architecture, where applications are built by <strong>combining specialized services</strong>.
+ This is where headless CMS solutions have a clear advantage, serving as
+ the perfect example of how modern integration patterns come together.</p><p>Headless
+ CMS platforms separate content management from content presentation, 
+allowing you to build specialized frontends relying on a fully-featured 
+content backend. This decoupling facilitates <strong>content reuse</strong>, <strong>independent scaling</strong>, and the <strong>flexibility</strong> to use a dedicated technology or service for each part of the system.</p><p>Take <a href="https://www.storyblok.com/?utm_source=smashing&amp;utm_medium=sponsor&amp;utm_campaign=DGM_DEV_SMA_TRA&amp;utm_content=smashing-OSS">Storyblok</a>
+ as an example. Storyblok is a headless CMS designed to help developers 
+build flexible, scalable, and composable applications. Content is 
+exposed via API, REST, or GraphQL; it offers a long list of events that 
+can trigger a webhook. Editors are happy with a great Visual Editor, 
+where they can see changes in real time, and many integrations are 
+available out-of-the-box via a marketplace.</p><p>Imagine this <code>ContentDeliveryService</code> in your app, where you can interact with Storyblok’s REST API using the <a href="https://github.com/storyblok/storyblok-js-client">open source JS Client</a>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> StoryblokClient <span class="token keyword">from</span> <span class="token string">"storyblok-js-client"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">class</span> <span class="token class-name">ContentDeliveryService</span> <span class="token punctuation">{</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> storyblok<span class="token operator">:</span> StoryblokClient</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+
+  <span class="token keyword">async</span> <span class="token function">getPageContent</span><span class="token punctuation">(</span><span class="token parameter">slug<span class="token operator">:</span> string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>slug<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+      version<span class="token operator">:</span> <span class="token string">'published'</span><span class="token punctuation">,</span>
+      resolve_relations<span class="token operator">:</span> <span class="token string">'featured-products.products'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> data<span class="token punctuation">.</span>story<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">async</span> <span class="token function">getRelatedContent</span><span class="token punctuation">(</span><span class="token parameter">tags<span class="token operator">:</span> string<span class="token punctuation">[</span><span class="token punctuation">]</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'cdn/stories'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+      version<span class="token operator">:</span> <span class="token string">'published'</span><span class="token punctuation">,</span>
+      with_tag<span class="token operator">:</span> tags<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">','</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> data<span class="token punctuation">.</span>stories<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The last piece of the puzzle is a real example of integration.</p><p>Again,
+ many are already available in the Storyblok marketplace, and you can 
+easily control them from the dashboard. However, to fully leverage the 
+Composable Architecture, we can use the most powerful tool in the 
+developer’s hand: code.</p><p>Let’s imagine a modern e-commerce platform
+ that uses Storyblok as its content hub, Shopify for inventory and 
+orders, Algolia for product search, and Stripe for payments.</p><p>Once 
+each account is set up and we have our access tokens, we could quickly 
+build a front-end page for our store. This isn’t production-ready code, 
+but just to get a quick idea, let’s use React to build the page for a 
+single product that integrates our services.</p><p>First, we should initialize our clients:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> StoryblokClient <span class="token keyword">from</span> <span class="token string">"storyblok-js-client"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> algoliasearch <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"algoliasearch"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Client <span class="token keyword">from</span> <span class="token string">"shopify-buy"</span><span class="token punctuation">;</span>
+
+
+<span class="token keyword">const</span> storyblok <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">StoryblokClient</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  accessToken<span class="token operator">:</span> <span class="token string">"your_storyblok_token"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> algoliaClient <span class="token operator">=</span> <span class="token function">algoliasearch</span><span class="token punctuation">(</span>
+  <span class="token string">"your_algolia_app_id"</span><span class="token punctuation">,</span>
+  <span class="token string">"your_algolia_api_key"</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> shopifyClient <span class="token operator">=</span> Client<span class="token punctuation">.</span><span class="token function">buildClient</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  domain<span class="token operator">:</span> <span class="token string">"your-shopify-store.myshopify.com"</span><span class="token punctuation">,</span>
+  storefrontAccessToken<span class="token operator">:</span> <span class="token string">"your_storefront_access_token"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Given that we created a <code>blok</code> in Storyblok that holds product information such as the <code>product_id</code>, we could write a component that takes the <code>productSlug</code>, fetches the product content from Storyblok, the inventory data from Shopify, and some related products from the Algolia index:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">fetchProduct</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// get product from Storyblok</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>productSlug<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// fetch inventory from Shopify</span>
+  <span class="token keyword">const</span> shopifyInventory <span class="token operator">=</span> <span class="token keyword">await</span> shopifyClient<span class="token punctuation">.</span>product<span class="token punctuation">.</span><span class="token function">fetch</span><span class="token punctuation">(</span>
+    data<span class="token punctuation">.</span>story<span class="token punctuation">.</span>content<span class="token punctuation">.</span>product_id
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// fetch related products using Algolia</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> hits <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> algoliaIndex<span class="token punctuation">.</span><span class="token function">search</span><span class="token punctuation">(</span><span class="token string">"products"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    filters<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">category:</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>data<span class="token punctuation">.</span>story<span class="token punctuation">.</span>content<span class="token punctuation">.</span>category<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We could then set a simple component state:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token punctuation">[</span>productData<span class="token punctuation">,</span> setProductData<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token punctuation">[</span>inventory<span class="token punctuation">,</span> setInventory<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token punctuation">[</span>relatedProducts<span class="token punctuation">,</span> setRelatedProducts<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token comment">// ...</span>
+  <span class="token comment">// combine fetchProduct() with setState to update the state</span>
+  <span class="token comment">// ...</span>
+
+  <span class="token function">fetchProduct</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>productSlug<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And return a template with all our data:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>productData<span class="token punctuation">.</span>content<span class="token punctuation">.</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span>productData<span class="token punctuation">.</span>content<span class="token punctuation">.</span>description<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>h2<span class="token operator">&gt;</span>Price<span class="token operator">:</span> $<span class="token punctuation">{</span>inventory<span class="token punctuation">.</span>variants<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>price<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>h3<span class="token operator">&gt;</span>Related Products<span class="token operator">&lt;</span><span class="token operator">/</span>h3<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">{</span>relatedProducts<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">product</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>product<span class="token punctuation">.</span>objectID<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>product<span class="token punctuation">.</span>name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ could then use an event-driven approach and create a server that 
+listens to our shop events and processes the checkout with Stripe 
+(credits to Manuel Spigolon for <a href="https://backend.cafe/integrate-stripe-with-fastify">this tutorial</a>):</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> stripe <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'stripe'</span><span class="token punctuation">)</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">plugin</span> <span class="token punctuation">(</span><span class="token parameter">app<span class="token punctuation">,</span> opts</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> stripeClient <span class="token operator">=</span> <span class="token function">stripe</span><span class="token punctuation">(</span>app<span class="token punctuation">.</span>config<span class="token punctuation">.</span><span class="token constant">STRIPE_PRIVATE_KEY</span><span class="token punctuation">)</span>
+
+  server<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">'/create-checkout-session'</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter">request<span class="token punctuation">,</span> reply</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> session <span class="token operator">=</span> <span class="token keyword">await</span> stripeClient<span class="token punctuation">.</span>checkout<span class="token punctuation">.</span>sessions<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      line_items<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token comment">// from request.body</span>
+      mode<span class="token operator">:</span> <span class="token string">'payment'</span><span class="token punctuation">,</span>
+      success_url<span class="token operator">:</span> <span class="token string">"https://your-site.com/success"</span><span class="token punctuation">,</span>
+      cancel_url<span class="token operator">:</span> <span class="token string">"https://your-site.com/cancel"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">return</span> reply<span class="token punctuation">.</span><span class="token function">redirect</span><span class="token punctuation">(</span><span class="token number">303</span><span class="token punctuation">,</span> session<span class="token punctuation">.</span>url<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token comment">// ...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And
+ with this approach, each service is independent of the others, which 
+helps us achieve our business goals (performance, scalability, 
+flexibility) with a good developer experience and a smaller and simpler 
+application that’s easier to maintain.</p><h2 id="conclusion">Conclusion</h2><p>The
+ integration between headless CMSs and modern web services represents 
+the current and future state of high-performance web applications. By 
+using specialized, decoupled services, developers can focus on business 
+logic and user experience. A composable ecosystem is not only modular 
+but also resilient to the evolving needs of the modern enterprise.</p><p>These
+ integrations highlight the importance of mastering API-driven 
+architectures and understanding how different tools can harmoniously fit
+ into a larger tech stack.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aIn%20today%e2%80%99s%20digital%20landscape,%20success%20lies%20in%20choosing%20tools%20that%20offer%20flexibility%20and%20efficiency,%20adapt%20to%20evolving%20demands,%20and%20create%20applications%20that%20are%20future-proof%20against%20the%20challenges%20of%20tomorrow.%0a&amp;url=https://smashingmagazine.com%2f2025%2f02%2fintegrations-from-simple-data-transfer-to-composable-architectures%2f">In
+ today’s digital landscape, success lies in choosing tools that offer 
+flexibility and efficiency, adapt to evolving demands, and create 
+applications that are future-proof against the challenges of tomorrow.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>If you want to dive deeper into the integrations you can build with Storyblok and other services, check out <a href="https://www.storyblok.com/ecosystem/?utm_source=smashing&amp;utm_medium=sponsor&amp;utm_campaign=DGM_DEV_SMA_TRA&amp;utm_content=smashing-OSS">Storyblok’s integrations page</a>. You can also take your projects further by creating your own plugins with <a href="https://www.storyblok.com/docs/plugins/field-plugins/introduction/?utm_source=smashing&amp;utm_medium=sponsor&amp;utm_campaign=DGM_DEV_SMA_TRA&amp;utm_content=smashing-OSS">Storyblok’s plugin development</a> resources.</p>

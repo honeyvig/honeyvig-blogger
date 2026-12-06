@@ -1,0 +1,358 @@
+<p>&nbsp;</p><p>I’ve been using Angular since version 2, and it has come a long way 
+since those days to what it is right now. I’ve worked on various Angular
+ projects over the years, yet I keep finding new things. It goes to say 
+how massive the framework is. Here are some things I wish I had known 
+about Angular when I started so you don’t have to learn it the hard way.</p><h2 id="modularize-your-application">Modularize Your Application&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#modularize-your-application">#</a></h2><p>Angular has <a href="https://angular.io/guide/styleguide">detailed documentation</a> outlining the recommended approach to structure your application. Angular also provides a <a href="https://angular.io/cli">CLI</a> to help scaffold your application that adheres to their recommendations.</p><p>I’ve
+ had my fair share of mistakes when it comes to structuring the 
+application. As you follow tutorials, you’re guided through where you 
+should put your files and which modules the components or services 
+belong to. However, when you venture beyond the tutorial, you sometimes 
+end up with a structure that doesn’t scale well. This could lead to 
+issues down the road.</p><p>Below are some mistakes I’ve made that came back and bit me.</p><h3 id="split-your-components-into-modules">Split Your Components Into Modules&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#split-your-components-into-modules">#</a></h3><p>The release of Standalone Components in Angular 14 makes <code>NgModules</code>
+ no longer a requirement when creating components. You can choose not to
+ use modules for your components, directives, and pipes. However, you 
+could still follow the folder structure outlined below, omitting the 
+module files.</p><p>Initially, I put all the components into the default
+ module you get when creating a new Angular app. As the application 
+grew, I ended up with a lot of components in the same module. They were 
+separate components and didn’t have any need to be in the same module.</p><p>Split
+ your components into separate modules, so you can import and load only 
+the required modules. The common approach is to divide your application 
+into the following modules:</p><ul><li><strong>Core module</strong> for singleton services and components that are used once at the app level (example: navigation bar and footer).</li><li><strong><a href="https://angular.io/guide/feature-modules">Feature modules</a></strong>
+ for each feature — code related to the specific functionality of your 
+application. For example, a simple e-commerce application could have a 
+feature module for products, carts, and orders.</li><li><strong>Shared module</strong>
+ for the module that is referenced across different parts of the 
+application. These can include components, directives, and pipes.</li></ul><p>Dividing
+ the application into separate modules helps partition your application 
+into smaller, more focused areas. It creates clear boundaries between 
+the different types of modules and each feature module. This separation 
+helps maintain and scale the application as different teams can work on 
+separate parts with a lower risk of breaking another part of the 
+application.</p><h3 id="lazy-load-your-routes">Lazy Load Your Routes&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#lazy-load-your-routes">#</a></h3><p>This
+ is a result of my first mistake of putting everything in a single 
+module. Because all the components were in the same module, I couldn’t <a href="https://angular.io/guide/lazy-loading-ngmodules">lazy load the modules</a>.
+ All the modules were imported at the root level, eventually affecting 
+the initial load time. After separating your components into modules, 
+lazy load your routes, so the modules only get loaded when you navigate 
+to the route that requires them.</p><h3 id="single-responsibility">Single Responsibility&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#single-responsibility">#</a></h3><p>This
+ applies to all types of files in an Angular app. I’ve let my service 
+and component files grow beyond their scope, which made them difficult 
+to work with. The general rule is to keep each 
+component/service/pipe/directive performing a specific set of tasks. If a
+ component is trying to do more than what it was initially made for, it 
+might be worth refactoring and splitting it into several smaller 
+components. This will make testing and maintenance a lot easier.</p><h2 id="use-the-angular-cli">Use The Angular CLI&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#use-the-angular-cli">#</a></h2><p>You’ve probably used the <code>ng serve</code> command either directly in your command line or through a script in your <code>package.json</code>
+ file. This is one of Angular CLI’s commands. However, the CLI comes 
+with more handy commands that can speed up your development especially 
+when it comes to initializing and scaffolding.</p><p>Initially, I did 
+most of these manually as I didn’t understand how to use the CLI except 
+for starting and stopping the local server. I would create component 
+files manually, add the boilerplate code, and add them to the right 
+modules. This was okay for smaller projects but became a tedious task as
+ the project grew. That’s when I learned how to use the CLI and use it 
+to automate most of the manual work I do. For example, instead of 
+creating all the boilerplate for a card component, the following command
+ will create them for you:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">ng g c card
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>You can use the CLI by installing it globally via npm using the command below:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> -g @angular/cli
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To view the available commands, execute the code below:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">ng <span class="token builtin class-name">help</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Most
+ projects have custom configurations that are project-specific, and you 
+have to do some modifications to the code generated by the CLI. Angular 
+provides an elegant solution for these scenarios, such as <a href="https://angular.io/guide/schematics"><strong>schematics</strong></a>.
+ A schematic is a template-based code generator — a set of instructions 
+to generate or modify code for your project. Similar to Angular CLI, 
+your custom schematics are packaged and can be installed via <code>npm</code> in whichever project needs it.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p></p><p>Meet <a data-instant="" href="https://www.smashingmagazine.com/the-smashing-newsletter/"><strong>Smashing Email Newsletter</strong></a> with useful tips on front-end, design &amp; UX. Subscribe and <strong>get “Smart Interface Design Checklists”</strong> — a <strong>free PDF deck</strong> with 150+ questions to ask yourself when designing and building almost <em>anything</em>.</p><div><section class="nlbf"><form action="//smashingmagazine.us1.list-manage.com/subscribe/post?u=16b832d9ad4b28edf261f34df&amp;id=a1666656e0" method="post"><div class="nlbwrapper"><label class="sr-only" for="mce-EMAIL-hp">Your (smashing) email</label><div class="nlbgroup"><input class="nlbf-email" id="mce-EMAIL-hp" name="EMAIL" placeholder="Your email" type="email" />
+</div></div></form></section></div></div></div></aside></div><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><div><section class="nlbf"></section><p class="mts mbn"><small class="promo-box__footer mtm block grey"><em>Once a week. Useful tips on <a href="https://www.smashingmagazine.com/the-smashing-newsletter/">front-end &amp; UX</a>. Trusted by 190.000 friendly folks.</em></small></p></div><p></p></div></div><div class="feature-panel-right-col"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="400" src="https://www.smashingmagazine.com/images/smashing-cat/cat-firechat.svg" width="310" /></div><p></p></div></aside></div><h2 id="path-aliases-and-barrel-exports">Path Aliases And Barrel Exports&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#path-aliases-and-barrel-exports">#</a></h2><p>As I was learning Angular, I tried to keep my project neat by putting all the services into a <code>services</code> folder, models in a <code>models</code> folder, and so on. However, after some time, I end up with a growing list of <code>import</code> statements like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> UserService <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'../../services/user.service'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> RolesService <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'../../services/roles.service'</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><a href="https://fireship.io/snippets/improving-long-relative-paths-imports/">Typescript path alias</a> can help simplify your import statements. To setup path aliases, open your <code>tsconfig.json</code> and add the desired path name and its actual path:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+ <span class="token string">"compilerOptions"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+ <span class="token string">"paths"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+ <span class="token string">"@services/*"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"src/app/services/*"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+ <span class="token punctuation">}</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now the import statements above can be re-written as:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> UserService <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@services/user.service'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> RolesService <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@services/roles.service'</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>An added benefit of using path aliases is that it allows you to move your files around without having to update your <code>imports</code>. You’d have to update them if you were using relative paths.</p><p>This can be further simplified by using <a href="https://github.com/basarat/typescript-book/blob/master/docs/tips/barrel.md">barrel <code>exports</code></a>. Barrels are a handy way to export multiple files from a single folder (think of it as a proxy for your files). Add an <code>index.ts</code> in the <code>services</code> folder with the following contents:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token operator">*</span> <span class="token keyword">from</span> <span class="token string">'./user.service'</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token operator">*</span> <span class="token keyword">from</span> <span class="token string">'./roles.service'</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, update the <code>tsconfig.json</code> to point to the <code>index.ts</code> file instead of the asterisk (<code>*</code>).</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+ <span class="token string">"compilerOptions"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+ <span class="token string">"paths"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+ <span class="token string">"@services"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"src/app/services/index.ts"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+ <span class="token punctuation">}</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The import statements can now be further simplified into:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> UserService<span class="token punctuation">,</span> RolesService <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@services'</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="embrace-typescript-s-features">Embrace Typescript’s Features&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#embrace-typescript-s-features">#</a></h2><p>I
+ started by learning JavaScript, so I wasn’t used to the type system and
+ the other features that TypeScript offers. My exposure to TypeScript 
+was through Angular, and it was overwhelming to learn both a new 
+language (although it’s a superset of JavaScript, some differences trip 
+me up every time) and a new framework. I often find TypeScript slowing 
+me down instead of helping me with the development. I avoided using 
+TypeScript features and overused the <code>any</code> type in my project.</p><p>However,
+ as I got more acquainted with the framework, I began to understand the 
+benefits of TypeScript when used correctly. TypeScript offers a lot of 
+useful features that improve the overall developer experience and make 
+the code you write cleaner. One of the benefits of using TypeScript that
+ I’ve grown accustomed to is the IntelliSense or autocomplete it 
+provides in your IDE. Their <a href="https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html#typescript-a-static-type-checker">type safety and static type checking</a> have also helped catch potential bugs at compile time that could have snuck in.</p><p>The nice thing about TypeScript is its <a href="https://www.typescriptlang.org/docs/handbook/tsconfig-json.html">flexible configuration</a>. You can toggle their settings easily via their <code>tsconfig.json</code>
+ as per your project’s needs. You can change these settings again if you
+ decide on a different setting. This allows you to set the rules as 
+loose or strict as you’d like.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/progress_nov" href="https://bit.ly/progress_nov">
+            <div class="sponsors--image-wrapper" data-title="React Data Grid">
+              
+        <img alt="React Data Grid" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/54797f21-ea8a-41fd-a411-b50e7351c7c1/progresskendoreact-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="React Data Grid">A React Data Grid that makes a developer’s life easier? Yes, there is one: the KendoReact Grid</div>
+            </div>
+            <span class="sponsors--cta">Get a Data Grid!</span>
+          </a>
+          
+        </li></ul></div><h2 id="improve-performance-by-using-trackby">Improve Performance By Using <code>trackBy</code>&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#improve-performance-by-using-trackby">#</a></h2><p>Performance
+ is crucial for applications, and Angular provides various ways to 
+optimize your applications. This is often a problem that you won’t run 
+into at the beginning as you are probably working with small data sets 
+and a limited number of components. However, as your application grows 
+and the number of components being rendered grows and becomes 
+increasingly complex, you’ll start to notice some performance 
+degradation. These performance degradations are usually in the form of 
+slowness in the app: slow to respond, load, or render and stuttering in 
+the UI.</p><p>Identifying the source of these problems is an adventure 
+on its own. I’ve found that most of the performance issues I’ve run into
+ in the applications are UI related (this doesn’t mean that other parts 
+of the application don’t affect performance). This is especially 
+prominent when rendering components in a loop and updating an already 
+rendered component. This usually causes a flash in the component when 
+the components are updated.</p><p>Under the hood, when a change occurs 
+in these types of components, Angular needs to remove all the DOM 
+elements associated with the data and re-create them with the updated 
+data. That is a lot of DOM manipulations that are expensive.</p><p>A solution I’ve found to fix this issue is to use the <a href="https://angular.io/api/core/TrackByFunction"><code>trackBy</code></a> function whenever you’re rendering components using the <code>ngFor</code> directive (especially when you’re frequently updating the rendered components).</p><p>The <code>ngFor</code>
+ directive needs to uniquely identify items in the iterable to correctly
+ perform DOM updates when items in the iterable are reordered, new items
+ are added, or existing items are removed. For these scenarios, it is 
+desirable only to update the elements affected by the change to make the
+ updates more efficient. The <code>trackBy</code> function lets you pass
+ in a unique identifier to identify each component generated in the 
+loop, allowing Angular to update only the elements affected by the 
+change.</p><p>Let’s look at an example of a regular <code>ngFor</code> that creates a new <code>div</code> for each entry in the <code>users</code> array.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">@<span class="token function">Component</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+ selector<span class="token operator">:</span> <span class="token string">'my-app'</span><span class="token punctuation">,</span>
+ template<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+ &lt;div *ngFor="let user of users"&gt;
+ {{ user.name }}
+ &lt;/div&gt;
+ </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token punctuation">{</span>
+ users <span class="token operator">=</span> <span class="token punctuation">[</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'Will'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'Mike'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">3</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'John'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">]</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Keeping most of the code the same, we can help Angular keep track of the items in the template by adding the <code>trackBy</code>
+ function and assigning it to a function that returns the unique 
+identifier for each entry in the array (in our case, the user’s <code>id</code>).</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">@<span class="token function">Component</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+ selector<span class="token operator">:</span> <span class="token string">'my-app'</span><span class="token punctuation">,</span>
+ template<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+ &lt;div *ngFor="let user of users; trackBy: trackByFn"&gt;
+ {{ user.name }}
+ &lt;/div&gt;
+ </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token punctuation">{</span>
+ users <span class="token operator">=</span> <span class="token punctuation">[</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'Will'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'Mike'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">3</span><span class="token punctuation">,</span> name<span class="token operator">:</span> <span class="token string">'John'</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">]</span>
+ <span class="token function">trackByFn</span><span class="token punctuation">(</span><span class="token parameter">index<span class="token punctuation">,</span> item</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">return</span> item<span class="token punctuation">.</span>id<span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="use-pipes-for-data-transformations">Use Pipes For Data Transformations&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#use-pipes-for-data-transformations">#</a></h2><p>Data transformations are inevitable as you render data in your templates. My initial approach to this was to:</p><ul><li>Bind the template to a function that accepts the data as the input:</li></ul><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">interface</span> <span class="token class-name">User</span> <span class="token punctuation">{</span>
+ firstName<span class="token operator">:</span> string<span class="token punctuation">,</span>
+ middleName<span class="token operator">:</span> string<span class="token punctuation">,</span>
+ lastName<span class="token operator">:</span> string
+<span class="token punctuation">}</span>
+@<span class="token function">Component</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+ selector<span class="token operator">:</span> <span class="token string">'my-app'</span><span class="token punctuation">,</span>
+ template<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+ &lt;h1&gt;{{ formatDisplayName(user) }}&lt;/h1&gt;
+ </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token punctuation">{</span>
+ user<span class="token operator">:</span> User <span class="token operator">=</span> <span class="token punctuation">{</span>
+ firstName<span class="token operator">:</span> <span class="token string">'Nick'</span><span class="token punctuation">,</span>
+ middleName<span class="token operator">:</span> <span class="token string">'Piberius'</span><span class="token punctuation">,</span>
+ lastName<span class="token operator">:</span> <span class="token string">'Wilde'</span>
+ <span class="token punctuation">}</span>
+ <span class="token function">formatDisplayName</span><span class="token punctuation">(</span>user<span class="token operator">:</span> User<span class="token punctuation">)</span><span class="token operator">:</span> string <span class="token punctuation">{</span>
+ <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>firstName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>middleName<span class="token punctuation">.</span><span class="token function">substring</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">. </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>lastName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span> 
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><ul><li>Create a new variable, assign the formatted data to the variable, and bind the new variable in the template:</li></ul><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">interface</span> <span class="token class-name">User</span> <span class="token punctuation">{</span>
+ firstName<span class="token operator">:</span> string<span class="token punctuation">,</span>
+ middleName<span class="token operator">:</span> string<span class="token punctuation">,</span>
+ lastName<span class="token operator">:</span> string
+<span class="token punctuation">}</span>
+@<span class="token function">Component</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+ selector<span class="token operator">:</span> <span class="token string">'my-app'</span><span class="token punctuation">,</span>
+ template<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+ &lt;h1&gt;{{ displayName }}&lt;/h1&gt;
+ </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token punctuation">{</span>
+ user<span class="token operator">:</span> User <span class="token operator">=</span> <span class="token punctuation">{</span>
+ firstName<span class="token operator">:</span> <span class="token string">'Nick'</span><span class="token punctuation">,</span>
+ middleName<span class="token operator">:</span> <span class="token string">'Piberius'</span><span class="token punctuation">,</span>
+ lastName<span class="token operator">:</span> <span class="token string">'Wilde'</span>
+ <span class="token punctuation">}</span>
+ displayName <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>user<span class="token punctuation">.</span>firstName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>user<span class="token punctuation">.</span>middleName<span class="token punctuation">.</span><span class="token function">substring</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">. </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>user<span class="token punctuation">.</span>lastName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span> 
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Neither
+ approach was clean nor performant and wasn’t what Angular recommends to
+ perform data transformations. For these scenarios, angular recommends 
+using <a href="https://angular.io/guide/pipes"><strong>pipes</strong></a>. Pipes are functions specifically designed to be used in templates.</p><p>Angular
+ provides built-in pipes for common data transformations such as 
+internationalization, date, currency, decimals, percentage, and upper 
+and lower case strings. In addition, Angular also lets you create custom
+ pipes that can be reused throughout your application.</p><p>The data transformation above can be re-written using a pipe as follows:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">@<span class="token function">Pipe</span><span class="token punctuation">(</span><span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">'displayName'</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">DisplayNamePipe</span> <span class="token keyword">implements</span> <span class="token class-name">PipeTransform</span> <span class="token punctuation">{</span>
+ <span class="token function">transform</span><span class="token punctuation">(</span>user<span class="token operator">:</span> User<span class="token punctuation">)</span><span class="token operator">:</span> string <span class="token punctuation">{</span>
+ <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>firstName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>middleName<span class="token punctuation">.</span><span class="token function">substring</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">. </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>user<span class="token punctuation">.</span>lastName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span> 
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The pipe can then be used in the template by using the pipe (<code>|</code>) character followed by the pipe name.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">@<span class="token function">Component</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+ selector<span class="token operator">:</span> <span class="token string">'my-app'</span><span class="token punctuation">,</span>
+ template<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+ &lt;h1&gt;{{ user | displayName }}&lt;/h1&gt;
+ </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token punctuation">{</span>
+ user<span class="token operator">:</span> User <span class="token operator">=</span> <span class="token punctuation">{</span>
+ firstName<span class="token operator">:</span> <span class="token string">'Nick'</span><span class="token punctuation">,</span>
+ middleName<span class="token operator">:</span> <span class="token string">'Piberius'</span><span class="token punctuation">,</span>
+ lastName<span class="token operator">:</span> <span class="token string">'Wilde'</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="improve-performance-with-onpush-change-detection">Improve Performance With <code>OnPush</code> Change Detection&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#improve-performance-with-onpush-change-detection">#</a></h2><p>Angular
+ applications are made up of a tree of components that rely on their 
+change detectors to keep the view and their corresponding models in 
+sync. When Angular detects a change in the model, it immediately updates
+ the view by walking down the tree of change detectors to determine if 
+any of them have changed. If the change detector detects the change, it 
+will re-render the component and update the DOM with the latest changes.</p><p>There are two <a href="https://angular.io/guide/change-detection">change detection</a> strategies provided by Angular:</p><ul><li><strong>Default</strong><br />The change detection cycle runs on every event that occurs inside the component.</li><li><strong>OnPush</strong><br />The
+ change detection cycle only runs when a component’s event handler is 
+triggered, an async pipe is used in the template, a new value is 
+emitted, and when any of the component’s input reference changes.</li></ul><p>In addition to the reduced number of change detection cycles and its performance boost, the restrictions imposed by using the <code>OnPush</code>
+ change detection strategy also make you architect your app better by 
+pushing you to create more modular components that utilize one of the 
+three recommended ways mentioned above to update the DOM.</p><h2 id="rxjs-is-your-friend">RxJS Is Your Friend&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#rxjs-is-your-friend">#</a></h2><p><a href="https://rxjs.dev/">RxJS</a> is a JavaScript library that uses observables for <a href="https://www.techtarget.com/searchapparchitecture/definition/reactive-programming">reactive programming</a>. While RxJS isn’t exclusively used in Angular, it plays a big role in the Angular ecosystem. Angular’s core features, such as <code>Routing</code>, <code>HttpClient</code>, and <code>FormControl</code>, leverage observables by default.</p><p>RxJS
+ is a part of Angular that has been largely unexplored for me as I was 
+learning the framework. I’ve avoided using it unless I had to. It was a 
+new concept, and I found it quite hard to wrap my head around it. I’ve 
+worked with JavaScript Promises, but observables and streams are a new 
+paradigm for me.</p><p>After working for a while with Angular, I 
+eventually took the time to learn and understand RxJS and try to use 
+them in my projects. It wasn’t long before I realized the numerous 
+benefits of RxJS that I’ve been missing out on all this time. RxJS, with
+ its large collection of chainable operators, excels in handling async 
+tasks.</p><p>I’ve been using RxJS with Angular for a few years now, and my experience has been nothing less than positive. The <a href="https://rxjs.dev/guide/operators">set of operators</a>
+ RxJS offers is really handy. They seem to have an operator (or a chain 
+of operators) for every use case. Commonly used operators include:</p><ul><li><code>map</code>: passes each source value through a transformation function to get corresponding output values.</li><li><code>tap</code>: modify the outside state when the observable emits a new value without altering the stream.</li><li><code>switchMap</code>: maps each value to an Observable, then flattens all of these inner Observables.</li><li><code>filter</code>: emits a value from the source if it passes a criterion function.</li><li><code>combineLatestWith</code>: create an observable that combines the latest values from all passed observables and the source into an array and emits them.</li></ul><h2 id="learn-how-to-spot-and-prevent-memory-leaks">Learn How To Spot And Prevent Memory Leaks&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#learn-how-to-spot-and-prevent-memory-leaks">#</a></h2><p><a href="https://www.geeksforgeeks.org/what-is-memory-leak-how-can-we-avoid/">Memory leaks</a>
+ are one of the worst types of issues you run into — hard to find, 
+debug, and often hard to solve. This might not be a concern initially, 
+but it becomes crucial when your application reaches a certain size. 
+Common symptoms of memory leaks are degrading performance the longer the
+ app is being used or the same events being fired multiple times. Two of
+ the most common source of memory leaks I’ve run into are:</p><h3 id="1-subscriptions-that-are-not-cleaned-up">1. Subscriptions That Are Not Cleaned Up&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#1-subscriptions-that-are-not-cleaned-up">#</a></h3><p>Unlike the <a href="https://angular.io/api/common/AsyncPipe"><code>async</code></a> pipe, listening to an observable using the <code>subscribe</code> method won’t get cleaned up automatically. You will have to manually clean up the subscriptions by calling <code>unsubscribe</code> on the subscription or using the <code>takeUntil</code> operator.</p><p>The example below shows a memory leak introduced by listening to the route params observable. Every new instance of <code>MyComponent</code> creates a new subscription which will continue to run even after the component is destroyed.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyComponent</span> <span class="token punctuation">{</span>
+ <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> route<span class="token operator">:</span> ActivatedRoute</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>route<span class="token punctuation">.</span>params<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">params</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+ <span class="token comment">// Do something</span>
+ <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>As mentioned above, you can fix the memory leak by either calling <code>unsubscribe</code> or using the <code>takeUntil</code> operator.</p><ul><li>Fixing the memory leak using the <code>unsubscribe</code> method:</li></ul><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyComponent</span> <span class="token punctuation">{</span>
+ <span class="token keyword">private</span> routeSubscription<span class="token punctuation">;</span>
+ <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> route<span class="token operator">:</span> ActivatedRoute</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>routeSubscription <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>route<span class="token punctuation">.</span>params<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">params</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+ <span class="token comment">// Do something</span>
+ <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+ <span class="token punctuation">}</span>
+ <span class="token function">ngOnDestroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>routeSubscription<span class="token punctuation">.</span><span class="token function">unsubcribe</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><ul><li>Fixing the memory leak using the <code>takeUntil</code> operator:</li></ul><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyComponent</span> <span class="token punctuation">{</span>
+ <span class="token keyword">private</span> componentDestroyed$ <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Subject</span><span class="token operator">&lt;</span>boolean<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> route<span class="token operator">:</span> ActivatedRoute</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>route<span class="token punctuation">.</span>params<span class="token punctuation">.</span><span class="token function">pipe</span><span class="token punctuation">(</span>
+ <span class="token function">takeUntil</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>componentDestroyed$<span class="token punctuation">)</span>
+ <span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">params</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+ <span class="token comment">// Do something</span>
+ <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+ <span class="token punctuation">}</span>
+ <span class="token function">ngOnDestroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>componentDestroyed$<span class="token punctuation">.</span><span class="token function">next</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>componentDestroyed$<span class="token punctuation">.</span><span class="token function">complete</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="2-event-listeners-that-are-not-cleaned-up">2. Event Listeners That Are Not Cleaned Up&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#2-event-listeners-that-are-not-cleaned-up">#</a></h3><p>Another common source of memory leaks is event listeners that aren’t unregistered when no longer used. For example, the <code>scroll</code> event listener in the code below gets instantiated on every new instance of <code>MyComponent</code> and continuously runs even after the component is destroyed unless you unregister it.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyComponent</span> <span class="token punctuation">{</span>
+ <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> renderer<span class="token operator">:</span> Renderer2</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+ <span class="token function">ngOnInit</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>renderer<span class="token punctuation">.</span><span class="token function">listen</span><span class="token punctuation">(</span>document<span class="token punctuation">.</span>body<span class="token punctuation">,</span> <span class="token string">'scroll'</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+ <span class="token comment">// Do something</span>
+ <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To
+ fix this and stop listening to the event after the component is 
+destroyed, assign it to a variable and unregister the listener on the <code>ngOnDestroy</code> lifecycle method.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyComponent</span> <span class="token punctuation">{</span>
+ <span class="token keyword">private</span> listener<span class="token punctuation">;</span>
+ <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter"><span class="token keyword">private</span> renderer<span class="token operator">:</span> Renderer2</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+ <span class="token function">ngOnInit</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span>listener <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>renderer<span class="token punctuation">.</span><span class="token function">listen</span><span class="token punctuation">(</span>
+ document<span class="token punctuation">.</span>body<span class="token punctuation">,</span>
+ ‘scroll’<span class="token punctuation">,</span>
+ <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+ <span class="token comment">// Do something</span>
+ <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+ <span class="token punctuation">}</span>
+ <span class="token function">ngOnDestroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">listener</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="consider-using-a-state-management-library-if-applicable">Consider Using A State Management Library (If Applicable)&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#consider-using-a-state-management-library-if-applicable">#</a></h2><p><a href="https://blog.nrwl.io/managing-state-in-angular-applications-22b75ef5625f">State management</a>
+ is another part of the stack that you don’t usually think about until 
+you need it. Most small and simple applications don’t need any external 
+state management library. However, as the project grows and managing 
+your application’s state gets more complicated, it might be time to 
+re-think if the project could benefit from implementing more robust 
+state management.</p><p>There is no correct solution for state 
+management as every project’s requirements are different. Luckily, there
+ are a few state management libraries for Angular that offer different 
+features. These are a few of the commonly used state management 
+libraries in the Angular ecosystem:</p><ul><li><a href="https://ngrx.io/">NgRx</a></li><li><a href="https://www.ngxs.io/">NGXS</a></li><li><a href="https://opensource.salesforce.com/akita/">Akita</a></li></ul><h2 id="wrapping-up">Wrapping Up&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/09/angular-guide/#wrapping-up">#</a></h2><p>If
+ you’ve just started to learn Angular and it hasn’t quite clicked yet, 
+be patient! It will eventually start to make sense, and you’ll see what 
+the framework has to offer. I hope my personal experience can help you 
+accelerate your learning and avoid the mistakes I’ve made.</p>

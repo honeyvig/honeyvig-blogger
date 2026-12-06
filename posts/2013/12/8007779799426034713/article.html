@@ -1,0 +1,28 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Since I have upgrade magento 1.7 to 1.8 the accordion of the checkout 
+page doesn’t work anymore whatever the theme I choose. I tried to fix 
+the problem, no success. What can I do to fix it ?
+<br /><br />
+
+I finaly found the problem. Go to 
+“/app/design/frontend/base/default/template/checkout/onepage/payment.phtm”
+ open it, line 36, and change :
+<br />
+
+
+
+<div class="codeblock">
+<code>
+<span style="color: #007700;">&lt;</span><span style="color: #0000bb;">fieldset</span><span style="color: #007700;">&gt;<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #0000bb;">&lt;?php&nbsp;</span><span style="color: #007700;">echo&nbsp;</span><span style="color: #0000bb;">$this</span><span style="color: #007700;">-&gt;</span><span style="color: #0000bb;">getChildHtml</span><span style="color: #007700;">(</span><span style="color: #dd0000;">'methods'</span><span style="color: #007700;">)&nbsp;</span><span style="color: #0000bb;">?&gt;</span><span style="color: #007700;">&lt;/</span><span style="color: #0000bb;">fieldset</span><span style="color: #007700;">&gt;</span>
+</code></div>
+To :
+<br />
+
+
+
+<div class="codeblock">
+<code>
+<span style="color: #007700;">&lt;</span><span style="color: #0000bb;">fieldset&nbsp;id</span><span style="color: #007700;">=</span><span style="color: #dd0000;">"checkout-payment-method-load"</span><span style="color: #007700;">&gt;<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="color: #0000bb;">&lt;?php&nbsp;</span><span style="color: #007700;">echo&nbsp;</span><span style="color: #0000bb;">$this</span><span style="color: #007700;">-&gt;</span><span style="color: #0000bb;">getChildHtml</span><span style="color: #007700;">(</span><span style="color: #dd0000;">'methods'</span><span style="color: #007700;">)&nbsp;</span><span style="color: #0000bb;">?&gt;</span><span style="color: #007700;">&lt;/</span><span style="color: #0000bb;">fieldset</span><span style="color: #007700;">&gt;</span>
+<br /></code>Works great for me its been bugging me for a few days trying to sort it out. 
+</div>
+<br /></div>

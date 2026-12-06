@@ -1,0 +1,472 @@
+<p>&nbsp;Prioritizing
+ performance when building our web apps improves the user experience and
+ helps ensure they can be used by as many people as possible. In this 
+article, Michelle Barker will walk you through some of the front-end 
+optimization tips to keep our Vue apps as efficient as possible.</p><p>Single Page Applications (SPAs) <em>can</em>
+ provide a rich, interactive user experience when dealing with 
+real-time, dynamic data. But they can also be heavy, bloated, and 
+perform poorly. In this article, we’ll walk through some of the 
+front-end optimization tips to keep our Vue apps relatively lean and 
+only ship the JS we need when it’s needed.</p><p><strong>Note</strong>: <em>Some familiarity with <a href="https://vuejs.org/">Vue</a> and the Composition API is assumed, but there will hopefully be some useful takeaways regardless of your framework choice.</em></p><p>As a front-end developer at <a href="https://ada-mode.com/">Ada Mode</a>,
+ my job involves building Windscope, a web app for wind farm operators 
+to manage and maintain their fleet of turbines. Due to the need to 
+receive data in real time and the high level of interactivity required, 
+an SPA architecture was chosen for the project. Our web app is dependent
+ on some heavy JS libraries, but we want to provide the best experience 
+for the end user by fetching data and rendering as quickly and 
+efficiently as possible.</p><h2 id="choosing-a-framework">Choosing A Framework&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#choosing-a-framework">#</a></h2><p>Our
+ JS framework of choice is Vue, partly chosen as it’s the framework I’m 
+most familiar with. Previously Vue had a smaller overall bundle size 
+compared to React. However, since recent React updates, the balance 
+appears to have shifted in React’s favor. That doesn’t necessarily 
+matter, as we’ll look at how to only import what we need in the course 
+of this article. Both frameworks have excellent documentation and a 
+large developer ecosystem, which was another consideration. <a href="https://svelte.dev">Svelte</a>
+ is another possible choice, but it would have required a steeper 
+learning curve due to unfamiliarity, and being newer, it has a less 
+developed ecosystem.</p><p>As an example to demonstrate the various 
+optimizations, I’ve built a simple Vue app that fetches data from an API
+ and renders some charts using <a href="https://d3js.org/">D3.js</a>.</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/84dc6ee7-ee6a-4f66-a434-54278637d3c8/1-optimizing-vue-app.png"><img alt="Visualization of the Vue app with some charts" height="439" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/84dc6ee7-ee6a-4f66-a434-54278637d3c8/1-optimizing-vue-app.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/84dc6ee7-ee6a-4f66-a434-54278637d3c8/1-optimizing-vue-app.png">Large preview</a>)</figcaption></figure><p><strong>Note</strong>: <em>Please refer to the <a href="https://github.com/mbarker84/vue-app-example">example GitHub repository</a> for the full code.</em></p><p>We’re using <a href="https://parceljs.org">Parcel</a>,
+ a minimal-config build tool, to bundle our app, but all of the 
+optimizations we’ll cover here are applicable to whichever bundler you 
+choose.</p><h2 id="tree-shaking-compression-and-minification-with-build-tools">Tree Shaking, Compression, And Minification With Build Tools&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#tree-shaking-compression-and-minification-with-build-tools">#</a></h2><p>It’s
+ good practice to only ship the code you need, and right out of the box,
+ Parcel removes unused Javascript code during the build process (tree 
+shaking). It also minifies the result and can be configured to compress 
+the output with Gzip or Brotli.</p><p>As well as minification, Parcel also employs <a href="https://parceljs.org/features/scope-hoisting/">scope hoisting</a>
+ as part of its production process, which can help make minification 
+even more efficient. An in-depth guide to scope hoisting is outside of 
+the scope (see what I did there?) of this article. Still, if we run 
+Parcel’s build process on our example app with the <code>--no-optimize</code> and <code>--no-scope-hoist</code> flags, we can see the resulting bundle is 510kB — around <strong>5 times higher</strong>
+ than the optimized and minified version. So, whichever bundler you’re 
+using, it’s fair to say you’ll probably want to make sure it’s carrying 
+out as many optimizations as possible.</p><p>But the work doesn’t end 
+here. Even if we’re shipping a smaller bundle overall, it still takes 
+time for the browser to parse and compile our JS, which can contribute 
+to a slower user experience. This article on <a href="https://calibreapp.com/blog/bundle-size-optimization">Bundle Size Optimization</a> by Calibre explains how large JS bundles affect performance metrics.</p><p>Let’s look at what else we can do to reduce the amount of work the browser has to do.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Touch Design for Mobile Interfaces</a></strong>, Steven Hoober’s brand-new guide on <strong>designing for mobile</strong> with proven, universal, human-centric guidelines. <strong>400 pages</strong>, jam-packed with in-depth user research and <strong>best practices</strong>.</p><a class="btn btn--green btn--large" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Jump to table of contents&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/"><div class="feature-panel-image"><picture><source type="image/avif"></source><img alt="Feature Panel" class="feature-panel-image-img" height="697" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/b14658fc-bb2d-41a6-8d1a-70eaaf1b8ec8/touch-design-book-shop-opt.png" width="480" /></picture></div></a></div></aside></div><h2 id="vue-composition-api">Vue Composition API&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#vue-composition-api">#</a></h2><p>Vue 3 introduced the <a href="https://vuejs.org/guide/extras/composition-api-faq">Composition API</a>,
+ a new set of APIs for authoring components as an alternative to the 
+Options API. By exclusively using the Composition API, we can import 
+only the Vue functions that we need instead of the whole package. It 
+also enables us to write more reusable code using <a href="https://vuejs.org/guide/reusability/composables.html#what-is-a-composable">composables</a>.
+ Code written using the Composition API lends itself better to 
+minification, and the whole app is more susceptible to tree-shaking.</p><p><strong>Note</strong>: <em>You can still use the Composition API if you’re using an older version of Vue: it was backported to Vue 2.7, and there is <a href="https://github.com/vuejs/composition-api">an official plugin</a> for older versions.</em></p><h2 id="importing-dependencies">Importing Dependencies&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#importing-dependencies">#</a></h2><p>A
+ key goal was to reduce the size of the initial JS bundle downloaded by 
+the client. Windscope makes extensive use of D3 for data visualization, a
+ large library and wide-ranging in scope. However, Windscope only needs 
+part of it (there are entire modules in the D3 library that we don’t 
+need at all). If we examine the entire D3 package on <a href="https://bundlephobia.com">Bundlephobia</a>,
+ we can see that our app uses less than half of the available modules 
+and perhaps not even all of the functions within those modules.</p><p>One of the easiest ways to keep our bundle size as small as possible is only to import the modules we need.</p><p>Let’s take D3’s <code>selectAll</code> function. Instead of using a default import, we can just import the function we need from the <code>d3-selection</code> module:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// Previous:</span>
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> d3 <span class="token keyword">from</span> <span class="token string">'d3'</span>
+
+<span class="token comment">// Instead:</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> selectAll <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'d3-selection'</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="code-splitting-with-dynamic-imports">Code Splitting With Dynamic Imports&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#code-splitting-with-dynamic-imports">#</a></h2><p>There
+ are certain packages that are used in a bunch of places throughout 
+Windscope, such as the AWS Amplify authentication library, specifically 
+the <code>Auth</code> method. This is a large dependency that 
+contributes heavily to our JS bundle size. Rather than import the module
+ statically at the top of the file, <a href="https://javascript.info/modules-dynamic-imports"><strong>dynamic imports</strong></a> allow us to import the module exactly where we need it in our code.</p><p>Instead of:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Auth <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@aws-amplify/auth'</span>
+
+<span class="token keyword">const</span> user <span class="token operator">=</span> Auth<span class="token punctuation">.</span><span class="token function">currentAuthenticatedUser</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can import the module when we want to use it:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">'@aws-amplify/auth'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> Auth <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> user <span class="token operator">=</span> Auth<span class="token punctuation">.</span><span class="token function">currentAuthenticatedUser</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ means that the module will be split out into a separate JS bundle (or 
+“chunk”), which will only be downloaded by the browser if and when it is
+ needed. Additionally, the browser can cache these dependencies, which 
+may change less frequently than the code for the rest of our app.</p><h2 id="lazy-loading-routes-with-vue-router">Lazy Loading Routes With Vue Router&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#lazy-loading-routes-with-vue-router">#</a></h2><p>Our app uses <a href="https://router.vuejs.org/">Vue Router</a>
+ for navigation. Similarly to dynamic imports, we can lazyload our route
+ components, so they will only be imported (along with their associated 
+dependencies) when a user navigates to that route.</p><p>In our <code>index/router.js</code> file:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// Previously:</span>
+<span class="token keyword">import</span> Home <span class="token keyword">from</span> <span class="token string">"../routes/Home.vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> About <span class="token operator">=</span> <span class="token string">"../routes/About.vue"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Lazyload the route components instead:</span>
+<span class="token keyword">const</span> <span class="token function-variable function">Home</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">"../routes/Home.vue"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">About</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">"../routes/About.vue"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> routes <span class="token operator">=</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"home"</span><span class="token punctuation">,</span>
+    path<span class="token operator">:</span> <span class="token string">"/"</span><span class="token punctuation">,</span>
+    component<span class="token operator">:</span> Home<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"about"</span><span class="token punctuation">,</span>
+    path<span class="token operator">:</span> <span class="token string">"/about"</span><span class="token punctuation">,</span>
+    component<span class="token operator">:</span> About<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The code for the ‘About’ route will only be loaded when the user clicks the ‘About’ link and navigates to the route.</p><h2 id="async-components">Async Components&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#async-components">#</a></h2><p>In addition to lazyloading each route, we can also lazyload individual components using Vue’s <code>defineAsyncComponent</code> method.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> KPIComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">import</span><span class="token punctuation">(</span>'<span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token operator">/</span>components<span class="token operator">/</span><span class="token constant">KPI</span><span class="token punctuation">.</span>vue<span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This
+ means the code for the KPI component will be dynamically imported, as 
+we saw in the router example. We can also provide some components to 
+display while it’s in a loading or error state (useful if we’re loading a
+ particularly large file).</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> KPIComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token function-variable function">loader</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">import</span><span class="token punctuation">(</span>'<span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token operator">/</span>components<span class="token operator">/</span><span class="token constant">KPI</span><span class="token punctuation">.</span>vue<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  loadingComponent<span class="token operator">:</span> Loader<span class="token punctuation">,</span>
+  errorComponent<span class="token operator">:</span> Error<span class="token punctuation">,</span>
+  delay<span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+  timeout<span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_1" href="https://bit.ly/kendo_ui_1">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/e60c3636-2f5c-452d-bc3a-d5cc1a9c00e6/progresskendoui-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">JavaScript UI 
+libraries built natively for jQuery, Angular, React and Vue. Consistent 
+API and theming for building fast and modern UI.</div>
+            </div>
+            <span class="sponsors--cta">Start Free Trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="splitting-api-requests">Splitting API Requests&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#splitting-api-requests">#</a></h2><p>Our
+ application is primarily concerned with data visualization and relies 
+heavily on fetching large amounts of data from the server. Some of these
+ requests can be quite slow, as the server has to perform a number of 
+computations on the data. In our initial prototype, we made a single 
+request to the REST API per route. Unfortunately, we found this resulted
+ in users having to wait a long time — sometimes up to 10 seconds, 
+watching a loading spinner before the app successfully received the data
+ and could begin rendering the visualizations.</p><p>We made the 
+decision to split the API into several endpoints and make a request for 
+each widget. While this could increase the response time <strong>overall</strong>,
+ it means the app should become usable much quicker, as users will see 
+parts of the page rendered while they’re still waiting for others. 
+Additionally, any error that might occur will be localized while the 
+rest of the page remains usable.</p><p>You can see the difference illustrated here:</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>In
+ the example on the right, the user can interact with some components 
+while others are still requesting data. The page on the left has to wait
+ for a large data response before it can be rendered and become 
+interactive.</figcaption></figure><h3 id="conditionally-load-components">Conditionally Load Components&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#conditionally-load-components">#</a></h3><p>Now
+ we can combine this with async components to only load a component when
+ we’ve received a successful response from the server. Here we’re 
+fetching the data, then importing the component when our <code>fetch</code> function returns successfully:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>component <span class="token operator">:</span>is<span class="token operator">=</span><span class="token string">"KPIComponent"</span> <span class="token operator">:</span>data<span class="token operator">=</span><span class="token string">"data"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>component<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>
+  defineComponent<span class="token punctuation">,</span>
+  ref<span class="token punctuation">,</span>
+  defineAsyncComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Loader <span class="token keyword">from</span> <span class="token string">"./Loader"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Error <span class="token keyword">from</span> <span class="token string">"./Error"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    components<span class="token operator">:</span> <span class="token punctuation">{</span> Loader<span class="token punctuation">,</span> Error <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+    <span class="token function">setup</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">const</span> <span class="token function-variable function">loadComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.npoint.io/ec46e59905dc0011b7f4'</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">"../components/KPI.vue"</span><span class="token punctuation">)</span> <span class="token comment">// Import the component</span>
+            <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span>e<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">const</span> KPIComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+          loader<span class="token operator">:</span> loadComponent<span class="token punctuation">,</span>
+          loadingComponent<span class="token operator">:</span> Loader<span class="token punctuation">,</span>
+          errorComponent<span class="token operator">:</span> Error<span class="token punctuation">,</span>
+          delay<span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+          timeout<span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">return</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> KPIComponent <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>To handle this process for every component, we created a <a href="https://www.freecodecamp.org/news/higher-order-components-the-ultimate-guide-b453a68bb851/">higher order component</a> called <code>WidgetLoader</code>, which you can see in the repository.</p><p>This
+ pattern can be extended to any place in the app where a component is 
+rendered upon user interaction. For example, in Windscope, we load a map
+ component (and its dependencies) only when the user clicks on the ‘Map’
+ tab. This is known as <a href="https://www.patterns.dev/posts/import-on-interaction/"><strong>Import on interaction</strong></a>.</p><h3 id="css">CSS&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#css">#</a></h3><p>If
+ you run the example code, you will see that clicking the ‘Locations’ 
+navigation link loads the map component. As well as dynamically 
+importing the JS module, importing the dependency within the component’s
+ <code>&lt;style&gt;</code> block will lazyload the CSS too:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css">// In MapView.vue
+&lt;style&gt;
+<span class="token atrule"><span class="token rule">@import</span> <span class="token string">"../../node_modules/leaflet/dist/leaflet.css"</span><span class="token punctuation">;</span></span>
+
+<span class="token selector">.map-wrapper</span> <span class="token punctuation">{</span>
+  <span class="token property">aspect-ratio</span><span class="token punctuation">:</span> 16 / 9<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+&lt;/style&gt;
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="refining-the-loading-state">Refining The Loading State&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#refining-the-loading-state">#</a></h3><p>At
+ this point, we have our API requests running in parallel, with 
+components being rendered at different times. One thing we might notice 
+is the page appears janky, as the layout will be shifting around quite a
+ bit.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><p>A
+ quick way to make things feel a bit smoother for users is to set an 
+aspect ratio on the widget that roughly corresponds to the rendered 
+component so the user doesn’t see quite as big a layout shift. We could 
+pass in a prop for this to account for different components, with a 
+default value to fall back to.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// WidgetLoader.vue</span>
+<span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"widget"</span> <span class="token operator">:</span>style<span class="token operator">=</span><span class="token string">"{ 'aspect-ratio': loading ? aspectRatio : '' }"</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>component <span class="token operator">:</span>is<span class="token operator">=</span><span class="token string">"AsyncComponent"</span> <span class="token operator">:</span>data<span class="token operator">=</span><span class="token string">"data"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>component<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> defineComponent<span class="token punctuation">,</span> ref<span class="token punctuation">,</span> onBeforeMount<span class="token punctuation">,</span> onBeforeUnmount <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Loader <span class="token keyword">from</span> <span class="token string">"./Loader"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Error <span class="token keyword">from</span> <span class="token string">"./Error"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  components<span class="token operator">:</span> <span class="token punctuation">{</span> Loader<span class="token punctuation">,</span> Error <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  props<span class="token operator">:</span> <span class="token punctuation">{</span>
+    aspectRatio<span class="token operator">:</span> <span class="token punctuation">{</span>
+      type<span class="token operator">:</span> String<span class="token punctuation">,</span>
+      <span class="token keyword">default</span><span class="token operator">:</span> <span class="token string">"5 / 3"</span><span class="token punctuation">,</span> <span class="token comment">// define a default value</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    url<span class="token operator">:</span> String<span class="token punctuation">,</span>
+    importFunction<span class="token operator">:</span> Function<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> loading <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">const</span> <span class="token function-variable function">loadComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span>importFunction
+            <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span>e<span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">finally</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>loading<span class="token punctuation">.</span>value <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// Set the loading state to false</span>
+        <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token comment">/* ...Rest of the component code */</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> aspectRatio<span class="token punctuation">,</span> loading <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="aborting-api-requests">Aborting API Requests&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#aborting-api-requests">#</a></h2><p>On
+ a page with a large number of API requests, what should happen if the 
+user navigates away before all the requests have been completed? We 
+probably don’t want those requests to continue running in the 
+background, slowing down the user experience.</p><p>We can use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">AbortController</a> interface, which enables us to abort API requests as desired.</p><p>In our <code>setup</code> function, we create a new controller and pass its signal into our fetch request parameters:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> controller <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token function-variable function">loadComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span> signal<span class="token operator">:</span> controller<span class="token punctuation">.</span>signal <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span>importFunction<span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span>e<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">finally</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>loading<span class="token punctuation">.</span>value <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Then we abort the request before the component is unmounted, using Vue’s <code>onBeforeUnmount</code> function:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">onBeforeUnmount</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> controller<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If
+ you run the project and navigate to another page before the requests 
+have been completed, you should see errors logged in the console stating
+ that the requests have been aborted.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="stale-while-revalidate">Stale While Revalidate&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#stale-while-revalidate">#</a></h2><p>So
+ far, we’ve done a pretty good of optimizing our app. But when a user 
+navigates to the second view and then back to the previous one, all the 
+components remount and are returned to their loading state, and we have 
+to wait for the request responses all over again.</p><p><a href="https://web.dev/stale-while-revalidate/">Stale-while-revalidate</a>
+ is an HTTP cache invalidation strategy where the browser determines 
+whether to serve a response from the cache if that content is still 
+fresh or “revalidate” and serve from the network if the response is 
+stale.</p><p>In addition to applying cache-control headers to our HTTP response (out of the scope of this article, but read <a href="https://web.dev/stale-while-revalidate/">this article from Web.dev</a> for more detail), we can apply a similar strategy to our Vue component state, using the <a href="https://docs-swrv.netlify.app/">SWRV</a> library.</p><p>First, we must import the composable from the SWRV library:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> useSWRV <span class="token keyword">from</span> <span class="token string">"swrv"</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Then we can use it in our <code>setup</code> function. We’ll rename our <code>loadComponent</code> function to <code>fetchData</code>,
+ as it will only deal with data fetching. We’ll no longer import our 
+component in this function, as we’ll take care of that separately.</p><p>We’ll pass this into the <code>useSWRV</code>
+ function call as the second argument. We only need to do this if we 
+need a custom function for fetching data (maybe we need to update some 
+other pieces of state). As we’re using an Abort Controller, we’ll do 
+this; otherwise, the second argument can be omitted, and SWRV will use 
+the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">Fetch API</a>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// In setup()</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> url<span class="token punctuation">,</span> importFunction <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> controller <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">fetchData</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span> signal<span class="token operator">:</span> controller<span class="token punctuation">.</span>signal <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>error<span class="token punctuation">.</span>value <span class="token operator">=</span> e<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> isValidating<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWRV</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> fetchData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Then we’ll remove the <code>loadingComponent</code> and <code>errorComponent</code> options from our async component definition, as we’ll use SWRV to handle the error and loading states.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// In setup()</span>
+<span class="token keyword">const</span> AsyncComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  loader<span class="token operator">:</span> importFunction<span class="token punctuation">,</span>
+  delay<span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+  timeout<span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This means we’ll need to include the <code>Loader</code> and <code>Error</code> components in our template and show and hide them depending on the state. The <code>isValidating</code> return value tells us whether there is a request or revalidation happening.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Loader v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"isValidating &amp;&amp; !data"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>Loader<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Error v<span class="token operator">-</span><span class="token keyword">else</span><span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"error"</span> <span class="token operator">:</span>errorMessage<span class="token operator">=</span><span class="token string">"error.message"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>Error<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>component <span class="token operator">:</span>is<span class="token operator">=</span><span class="token string">"AsyncComponent"</span> <span class="token operator">:</span>data<span class="token operator">=</span><span class="token string">"data"</span> v<span class="token operator">-</span><span class="token keyword">else</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>component<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>
+  defineComponent<span class="token punctuation">,</span>
+  defineAsyncComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> useSWRV <span class="token keyword">from</span> <span class="token string">"swrv"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  components<span class="token operator">:</span> <span class="token punctuation">{</span>
+    Error<span class="token punctuation">,</span>
+    Loader<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  props<span class="token operator">:</span> <span class="token punctuation">{</span>
+    url<span class="token operator">:</span> String<span class="token punctuation">,</span>
+    importFunction<span class="token operator">:</span> Function<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> url<span class="token punctuation">,</span> importFunction <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> controller <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token function-variable function">fetchData</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span> signal<span class="token operator">:</span> controller<span class="token punctuation">.</span>signal <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>error<span class="token punctuation">.</span>value <span class="token operator">=</span> e<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> isValidating<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWRV</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> fetchData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> AsyncComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      loader<span class="token operator">:</span> importFunction<span class="token punctuation">,</span>
+      delay<span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+      timeout<span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token function">onBeforeUnmount</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> controller<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      AsyncComponent<span class="token punctuation">,</span>
+      isValidating<span class="token punctuation">,</span>
+      data<span class="token punctuation">,</span>
+      error<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We could refactor this into its own composable, making our code a bit cleaner and enabling us to use it anywhere.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// composables/lazyFetch.js</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> onBeforeUnmount <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> useSWRV <span class="token keyword">from</span> <span class="token string">"swrv"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">useLazyFetch</span><span class="token punctuation">(</span><span class="token parameter">url</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> controller <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">fetchData</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token function">fetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span> signal<span class="token operator">:</span> controller<span class="token punctuation">.</span>signal <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>data<span class="token punctuation">.</span>value <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>error<span class="token punctuation">.</span>value <span class="token operator">=</span> e<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> isValidating<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWRV</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> fetchData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">onBeforeUnmount</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> controller<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    isValidating<span class="token punctuation">,</span>
+    data<span class="token punctuation">,</span>
+    error<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// WidgetLoader.vue</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> defineComponent<span class="token punctuation">,</span> defineAsyncComponent<span class="token punctuation">,</span> computed <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Loader <span class="token keyword">from</span> <span class="token string">"./Loader"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Error <span class="token keyword">from</span> <span class="token string">"./Error"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useLazyFetch <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../composables/lazyFetch"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  components<span class="token operator">:</span> <span class="token punctuation">{</span>
+    Error<span class="token punctuation">,</span>
+    Loader<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  props<span class="token operator">:</span> <span class="token punctuation">{</span>
+    aspectRatio<span class="token operator">:</span> <span class="token punctuation">{</span>
+      type<span class="token operator">:</span> String<span class="token punctuation">,</span>
+      <span class="token keyword">default</span><span class="token operator">:</span> <span class="token string">"5 / 3"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    url<span class="token operator">:</span> String<span class="token punctuation">,</span>
+    importFunction<span class="token operator">:</span> Function<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  <span class="token function">setup</span><span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> aspectRatio<span class="token punctuation">,</span> url<span class="token punctuation">,</span> importFunction <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> isValidating<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useLazyFetch</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> AsyncComponent <span class="token operator">=</span> <span class="token function">defineAsyncComponent</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      loader<span class="token operator">:</span> importFunction<span class="token punctuation">,</span>
+      delay<span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+      timeout<span class="token operator">:</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      aspectRatio<span class="token punctuation">,</span>
+      AsyncComponent<span class="token punctuation">,</span>
+      isValidating<span class="token punctuation">,</span>
+      data<span class="token punctuation">,</span>
+      error<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="updating-indicator">Updating Indicator&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#updating-indicator">#</a></h3><p>It
+ might be useful if we could show an indicator to the user while our 
+request is revalidating so that they know the app is checking for new 
+data. In the example, I’ve added a small loading indicator in the corner
+ of the component, which will only be shown if there is already data, 
+but the component is checking for updates. I’ve also added a simple 
+fade-in transition on the component (using Vue’s built-in <code>Transition</code> component), so there is not such an abrupt jump when the component is rendered.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div
+    <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"widget"</span>
+    <span class="token operator">:</span>style<span class="token operator">=</span><span class="token string">"{ 'aspect-ratio': isValidating &amp;&amp; !data ? aspectRatio : '' }"</span>
+  <span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Loader v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"isValidating &amp;&amp; !data"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>Loader<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Error v<span class="token operator">-</span><span class="token keyword">else</span><span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"error"</span> <span class="token operator">:</span>errorMessage<span class="token operator">=</span><span class="token string">"error.message"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>Error<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Transition<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>component <span class="token operator">:</span>is<span class="token operator">=</span><span class="token string">"AsyncComponent"</span> <span class="token operator">:</span>data<span class="token operator">=</span><span class="token string">"data"</span> v<span class="token operator">-</span><span class="token keyword">else</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>component<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Transition<span class="token operator">&gt;</span>
+
+    <span class="token operator">&lt;</span><span class="token operator">!</span><span class="token operator">--</span>Indicator <span class="token keyword">if</span> data is updating<span class="token operator">--</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Loader
+      v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"isValidating &amp;&amp; data"</span>
+      text<span class="token operator">=</span><span class="token string">""</span>
+    <span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>Loader<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/11/optimizing-vue-app/#conclusion">#</a></h2><p>Prioritizing
+ performance when building our web apps improves the user experience and
+ helps ensure they can be used by as many people as possible. We’ve 
+successfully used the above techniques at Ada Mode to make our 
+applications faster. I hope this article has provided some pointers on 
+how to make your app as efficient as possible — whether you choose to 
+implement them in full or in part.</p><p>SPAs can work well, but they can also be a performance bottleneck. So, let’s try to build them better.</p>

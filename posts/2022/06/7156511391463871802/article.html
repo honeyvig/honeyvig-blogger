@@ -1,0 +1,255 @@
+<p>&nbsp;CSS is constantly evolving, and some cool and useful properties either 
+go completely unnoticed or are not talked about as much as others for 
+some reason or another. In this article, we’ll cover a fraction of those
+ CSS properties and selectors.</p><p>I’ve asked myself
+ which properties and selectors are lesser-known or should be used more 
+often. Some answers from the community surprised me, as they’ve included
+ some very useful and often-requested CSS features which were made 
+available in the past year or two.</p><p>The following list is created with community requests and my personal picks. So, let’s get started!</p><h2 id="all-property"><code>all</code> Property</h2><p>This is a shorthand property which is often used for <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/all">resetting all properties</a> to their respective initial value by effectively stopping inheritance, or to enforce inheritance for all properties.</p><ul><li><code>initial</code><br />Sets all properties to their respective initial values.</li><li><code>inherit</code><br />Sets all properties to their inherited values.</li><li><code>unset</code><br />Changes all values to their respective default value which is either <code>inherit</code> or <code>initial</code>.</li><li><code>revert</code><br />Resulting values depend on the stylesheet origin where this property is located.</li><li><code>revert-layer</code><br />Resulting values will match a previous cascade layer or the next matching rule.</li></ul><p>This property can be used effectively for resetting styles or when refactoring CSS to stop inheritance and prevent unwanted styles for leaking in.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">h2 <span class="token punctuation">{</span>
+   color<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>color<span class="token operator">-</span>primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+   font<span class="token operator">-</span>size<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>font<span class="token operator">-</span>size<span class="token operator">-</span>large<span class="token punctuation">)</span><span class="token punctuation">;</span>
+   line<span class="token operator">-</span>height<span class="token operator">:</span> <span class="token number">1.5</span><span class="token punctuation">;</span>
+   text<span class="token operator">-</span>decoration<span class="token operator">:</span> underline<span class="token punctuation">;</span>
+   margin<span class="token operator">-</span>bottom<span class="token operator">:</span> <span class="token number">2</span>rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token punctuation">.</span>article h2 <span class="token punctuation">{</span>
+  padding<span class="token operator">:</span> <span class="token number">2</span>em<span class="token punctuation">;</span>
+  border<span class="token operator">-</span>bottom<span class="token operator">:</span> <span class="token number">2</span>px solid currentColor<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token punctuation">.</span>article__title <span class="token punctuation">{</span>
+  <span class="token comment">/* We don't want styles from previous selector. We only need a margin and a font size. */</span>
+  all<span class="token operator">:</span> unset<span class="token punctuation">;</span>
+  margin<span class="token operator">-</span>bottom<span class="token operator">:</span> <span class="token number">2</span>rem<span class="token punctuation">;</span>
+  font<span class="token operator">-</span>size<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>font<span class="token operator">-</span>size<span class="token operator">-</span>medium<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With <code>revert-layer</code>
+ we can skip to a next cascade layer, to inherit styles from another 
+selector but to prevent styles from the closest selector in the cascade 
+from leaking in.</p><p>While playing around with this property, I’ve 
+discovered an interesting behavior — underline color won’t update to a 
+currently assigned color unless <code>text-decoration: underline;</code> is applied again to the <code>.title</code> selector which contains the <code>all</code> property.</p><h2 id="currentcolor"><code>currentColor</code></h2><p>Often referred to as “the first CSS variable”, <code>currentColor</code> is a value equal to the element’s <code>color</code> property. It can be used to <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#currentcolor_keyword">assign a value</a> equal to the value of the <code>color</code> property to any CSS property which accepts a color value. It forces a CSS property to inherit the value of the <code>color</code> property.</p><p>This value can be very useful to avoid assigning the same value to multiple CSS properties which accept color like <code>border-color</code>, <code>background</code>, <code>box-shadow</code>, etc. within the same selector.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/MWQjEYN">curentColor alerts</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>In my opinion, one of the best use-cases for <code>currentColor</code> is styling inlined SVG elements. Whenever we export an icon from a design tool, it comes with a specific <code>fill</code> and other color values defined in the design. We can manually replace all those color values with <code>currentColor</code>, and that way we can easily customize the color of SVG without having to go into the SVG markup and override the <code>fill</code> or other color-based attributes for an individual <code>path</code>, or other SVG elements, and make our CSS selectors complex and convoluted.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css">&lt;!-- Before --&gt;
+&lt;path fill=<span class="token string">"#bbdb44"</span> d=<span class="token string">"..."</span>/&gt;
+
+&lt;!-- After --&gt;
+&lt;path fill=<span class="token string">"currentColor"</span> d=<span class="token string">"..."</span>/&gt;</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Before */</span>
+<span class="token selector">.icon:hover path</span> <span class="token punctuation">{</span>
+  <span class="token property">fill</span><span class="token punctuation">:</span> #112244<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* After */</span>
+<span class="token selector">.icon</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #bbdb44<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.icon:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #112244<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/MWQjEKN">currentColor svg</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><h2 id="custom-property-fallback-value">Custom Property Fallback Value&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/05/lesser-known-underused-css-features-2022/#custom-property-fallback-value">#</a></h2><p>Custom
+ properties brought significant improvements to CSS by allowing 
+developers to create reusable values in their stylesheet without the 
+need for CSS preprocessor like SASS. Custom properties were instantly 
+adopted and are widely used today to great effect, especially in theming
+ and interaction with JavaScript.</p><p>However, I feel like the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties#custom_property_fallback_values">fallback value</a> was somewhat ignored. If you are unfamiliar with the fallback value, it’s the second value that can be assigned to <code>var</code> function which is applied if the first value is not set.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-icon<span class="token punctuation">,</span> #9eeb34<span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can also set another variable as a fallback.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-icon-primary<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-icon-default<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>You
+ can probably already see how this value can be used to provide a 
+reliable fallback to default styles while allowing for customization.</p><p>This secondary value also allows for an elegant way to override theme colors without increasing specificity.</p><p>We can easily change custom variable values by overriding them.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token property">--theme-color-background</span><span class="token punctuation">:</span> #f5f5f5<span class="token punctuation">;</span>
+  <span class="token property">--theme-color-text</span><span class="token punctuation">:</span> #111111<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Global override on a parent class on &lt;body&gt; or &lt;html&gt; element */</span>
+<span class="token selector">.theme--dark</span> <span class="token punctuation">{</span>
+  <span class="token property">--theme-color-background</span><span class="token punctuation">:</span> #111111<span class="token punctuation">;</span>
+  <span class="token property">--theme-color-text</span><span class="token punctuation">:</span> #f5f5f5<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>But
+ what about the cases where this global override is not ideal for all 
+components, and we want to fine-tune the properties for individual 
+components? In such cases, we would have to override the styles.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.box</span> <span class="token punctuation">{</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-theme-default<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.theme--dark .box</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-component-override<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ have increased specificity as a result which is not ideal and can cause
+ issues in more complex cases or in cases where specificity is left 
+unmanaged. What we can do instead is use the fallback value to apply 
+theming without increasing specificity inside the component. This makes 
+the component more themable and portable, as it doesn’t introduce any 
+parent class names for the component and other similar dependencies.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">:</span>root <span class="token punctuation">{</span>
+<span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span><span class="token keyword">default</span><span class="token operator">:</span> darkgoldenrod<span class="token punctuation">;</span>
+<span class="token operator">--</span>color<span class="token operator">-</span>some<span class="token operator">-</span>other<span class="token operator">-</span>color<span class="token operator">:</span> cyan<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token punctuation">.</span>theme<span class="token operator">--</span>dark <span class="token punctuation">{</span>
+<span class="token comment">/* Dark theme */</span>
+  <span class="token operator">--</span>color<span class="token operator">-</span>component<span class="token operator">-</span>override<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>color<span class="token operator">-</span>some<span class="token operator">-</span>other<span class="token operator">-</span>color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token punctuation">.</span>box <span class="token punctuation">{</span>
+  color<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>color<span class="token operator">-</span>component<span class="token operator">-</span>override<span class="token punctuation">,</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span><span class="token keyword">default</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption></figcaption><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description">Counters</div></div></aside></figure><p>CSS allows developers to define <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Counter_Styles/Using_CSS_counters">named counters</a> that can be incremented, decremented, and displayed using CSS <code>content</code> property.</p><ul><li><code>counter-reset</code><br />This property is used for initializing single or multiple counters. A default starting value can also be assigned.</li><li><code>reversed</code><br />Function used when defining a counter with <code>counter-reset</code> to make the counter count down instead of up.</li><li><code>counter-increment</code><br />Specify a counter to increment (or decrements if counter is defined as <code>reversed</code> or if a negative value is passed to <code>counter-increment</code>). Default increment value is 1, but a custom value value can also be passed to this property.</li><li><code>counter</code><br />Used for accessing counter value. Usually used in <code>content</code> property.</li></ul><p>In the following example, we are initializing two counters <code>articles</code> which keeps count of the main sections and <code>notes</code> which keeps count of the notes on the page. A single section section can have multiple notes.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/RwQGLpQ">counters articles and notes</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>What
+ if we want to easily identify which note belongs to which article on a 
+page? We need to add an article number to each note. For example, a 
+second note of the third article — “Note 3.2.”.</p><p>We can easily adjust how notes counters are initialized and displayed. We can use multiple counter values in a single <code>content</code> property.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/vYdXemd">counters articles and notes - nested</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>Using
+ CSS counters, allows us to easily add, remove, and rearrange these 
+elements without having to worry about updating the counter values 
+manually and without the need for using JavaScript.</p><h2 id="interaction-media-queries">Interaction Media Queries</h2><p>Cristian Díaz covered this topic in <a href="https://www.smashingmagazine.com/2022/03/guide-hover-pointer-media-queries/">his recent article</a>.
+ When creating responsive websites, we often make assumptions about 
+input mechanisms based on their screen size. We assume that the screen 
+size of <code>1920px</code> belongs to a desktop computer or laptop and 
+the user is interacting with the website using a mouse and keyboard, but
+ what about laptops with touchscreen or smart TV screens?</p><p>This is 
+where Interaction Media Features come in and allow us to fine-tune the 
+usability of our components that users can interact with (inputs, 
+offcanvas menus, dropdowns, modals, etc.) depending on the primary input
+ mechanism — touch, stylus, mouse pointer, etc.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">pointer</span><span class="token punctuation">:</span> fine<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* using a mouse or stylus */</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">pointer</span><span class="token punctuation">:</span> coarse<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* using touch */</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">hover</span><span class="token punctuation">:</span> hover<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* can be hovered */</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">hover</span><span class="token punctuation">:</span> none<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* can't be hovered */</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"><br /></div></div></div><h2 id="aspect-ratio-for-sizing-control"><code>aspect-ratio</code> for Sizing Control</h2><p>When <code>aspect-ratio</code>
+ was initially released, I thought I won’t use it outside image and 
+video elements and in very narrow use-cases. I was surprised to find 
+myself using it in a similar way I would use <code>currentColor</code> — to avoid unnecessarily setting multiple properties with the same value.</p><p>With <code>aspect-ratio</code>, we can easily <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio">control size</a> of an element. For example, equal width and height buttons will have an aspect ratio of <code>1</code>.
+ That way, we can easily create buttons that adapt to their content and 
+varying icon sizes, while maintaining the required shape.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBxaPoX">aspect-radio buttons</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><h2 id="better-gradients">Better Gradients</h2><p>We’ve been using gradients on the Web for a while, and they’ve become a staple in design. However, as <a href="https://www.joshwcomeau.com/css/make-beautiful-gradients/">Josh W. Comeau points out</a>, the middle part of the gradient can sometimes look gray and washed out, depending on the colors you are using.</p><p>In
+ the following example, we are setting two gradients between the same 
+two values (green and red). Notice in the first example how the colors 
+in the middle part look muddy and washed out, because the browser is 
+using RGB color interpolation by default. We cannot change that at the 
+moment, but we might in the future with new CSS features. However, we 
+can fix that by adding some midpoints to the gradient.</p><p>The second example uses an interpolation technique with multiple midpoints, which is generated using Josh W. Comeau’s <a href="https://www.joshwcomeau.com/gradient-generator/">Gradient generator</a>
+ tool. Notice how the middle part is now darker yellow and orange, and 
+it looks much more vibrant and beautiful than in the first example.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/BaYLwxM">Gradients</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><h2 id="where-and-is-pseudo-selectors"><code>:where</code> and <code>:is</code> Pseudo-selectors</h2><p>These
+ two pseudo-selectors gained wider browser support last year, and 
+although there was much talk around them, I haven’t seen all those many 
+uses around the Web. Stephanie Eckles has talked in-depth about these 
+two pseudo-selectors in <a href="https://www.smashingmagazine.com/2021/04/guide-supported-modern-css-pseudo-class-selectors/#is">her article</a>.</p><p>Both of these selectors deal with grouping and specificity, so let’s start with <code>:is</code> pseudo-selector.</p><p>Let’s
+ take a look at the following example. We want to set the following 
+default styles for list items and nested lists. We need to cover both 
+ordered and unordered lists and their combinations.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">ol li,
+ul li</span> <span class="token punctuation">{</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 0.25em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">ol ol,
+ul ul,
+ol ul,
+ul ol</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0.25em 0 1em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With <code>:is</code> pseudo-selector, we can easily turn these selectors into a single expression.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">:is(ol,ul) li</span> <span class="token punctuation">{</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 0.25em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">:is(ol,ul) :is(ol,ul)</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0.25em 0 1em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/jOZMGvO">Nested lists</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p><code>:where</code> works the same as <code>:is</code>,
+ but it reduces the specificity of the expression to zero. Now, why is 
+this important? Let’s go back to our example and change the markup a 
+bit. Let’s add a <code>.list</code> selector, so we can add styles to list by assigning a class. Let’s add an additional class for a nested list <code>.list-highlight</code> which adds a background color and adjusts paddings and margins, so the nested list looks more prominent.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Default styles for nested lists */</span>
+<span class="token selector">.list :is(ol,ul)</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0.25em 0 1em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Utility class for a nested list */</span>
+<span class="token selector">.list-highlight</span>  <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> #eeeeee<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 1em 1em 1em 2em<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0.5em 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>However, when we apply <code>list-highlight</code> class to any of the nested lists, the margins look off, because that style doesn’t apply. What is going on?</p><p>Resulting specificity for <code>:is</code> selector matches the highest one in the list. So, margin styles from our <code>.list-highlight</code> util class will never win against it.</p><p>We want to avoid increasing specificity and adding dependencies for our utility classes, so let’s switch <code>:is</code> with <code>:where</code> and see what happens.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.list :where(ol,ul)</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/mdXrBzz">Nested lists - :where</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>Our utility class works without the need for a higher specificity or other overrides! <code>:where</code> sets the specificity of the selectors in the list to zero and allows us to override the default styles.</p><p>We can use <code>:is</code> and <code>:where</code> to group multiple selectors into a single expression. With <code>:where</code>,
+ we can set safe default styles with complex selectors which can be 
+easily overridden with simple utility classes without needlessly 
+increasing specificity.</p><h2 id="scroll-padding"><code>scroll-padding</code></h2><p>One
+ of my pet-peeves, when implementing a fixed page header, used to be how
+ the on-page scroll links cause fixed page header to cover part of the 
+content. We had to use JavaScript to fix this issue and implement custom
+ scroll logic to take into account the fixed header offset. And things 
+would only become more complicated if the header height changed on 
+breakpoints, so we needed to cover those cases with JavaScript, too.</p><p>Luckily, we don’t have to rely on JavaScript for that anymore. We can specify <code>scroll-padding-top</code> and change its value using standard CSS media queries.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">html</span> <span class="token punctuation">{</span>
+  <span class="token property">scroll-padding-top</span><span class="token punctuation">:</span> 6rem<span class="token punctuation">;</span>
+  <span class="token property">scroll-behavior</span><span class="token punctuation">:</span> smooth<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/QWQKqzW">Scroll offset</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>We can also set other directions or use a longhand <code>scroll-padding</code>.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">scroll-padding</span><span class="token punctuation">:</span> <span class="token comment">/* ... */</span><span class="token punctuation">;</span>
+
+<span class="token property">scroll-padding-top</span><span class="token punctuation">:</span> <span class="token comment">/* ... */</span><span class="token punctuation">;</span>
+<span class="token property">scroll-padding-right</span><span class="token punctuation">:</span> <span class="token comment">/* ... */</span><span class="token punctuation">;</span>
+<span class="token property">scroll-padding-bottom</span><span class="token punctuation">:</span> <span class="token comment">/* ... */</span><span class="token punctuation">;</span>
+<span class="token property">scroll-padding-left</span><span class="token punctuation">:</span> <span class="token comment">/* ... */</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="font-rendering-options">Font Rendering Options&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/05/lesser-known-underused-css-features-2022/#font-rendering-options">#</a></h2><p>I’ve
+ recently worked on animating numeric values on a project where a value 
+would increment from zero to a final value. I’ve noticed that the text 
+kept jumping left and right during the animation due to individual 
+characters having different widths.</p><p>I
+ assumed that this issue cannot be fixed, and I moved on. One of the 
+tweets from the community poll suggested that I should look into <code>font-variant-numeric: tabular-nums</code>, and I was surprised to find a plethora of options that affect font rendering.</p><p>For example, <code>tabular-nums</code> fixed the aforementioned issue by setting the equal width for all numeric characters.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZErpayJ">font-variant-numeric</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>Please note that <strong>available features depend on the font itself, and some features might not be supported.</strong> For a complete list of options, consult the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric">documentation</a>. There is also a <code>font-variant</code> <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant">CSS property</a> that allows us to activate even more features for all characters, not just the numeric.</p><p>Here are a few more examples of <code>font-variant-numeric</code> that are available in the font Source Sans 3.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ExQgbvE">font-variant</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><h2 id="creating-stacking-context-with-isolate">Creating Stacking Context with <code>isolate</code></h2><p>This property may be confusing to developers, and I wasn’t aware of it until I read <a href="https://www.joshwcomeau.com/css/stacking-contexts/#airtight-abstractions-with-isolation">Josh W. Comeau’s awesome article</a> on the topic of <code>z-index</code> and stacking contexts. In short, it allows us to compartmentalize our <code>z-index</code> stacks.</p><p>You
+ probably ran into a case where you, for example, added a reusable 
+tooltip component to your page, only to find out that the tooltip 
+element has a <code>z-index</code> lower than some other adjacent 
+element on the page, causing the tooltip to display below it. We would 
+usually solve it by increasing the <code>z-index</code> value of the tooltip, but that could potentially cause regressions and similar issues somewhere else in the projects.</p><p>This is exactly what happens in the example below. The tooltip is locked in a hovered state for demo purposes.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZErpaXX">stacking context - no isolate</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>Let’s
+ see what is going on here. A developer made a styled title component 
+that has a decorative element behind it, as defined in a design. But 
+they went overboard with <code>z-index</code> values:</p><ul><li>title text has <code>z-index: 2</code>;</li><li>decorative background element has a <code>z-index: 1</code>.</li></ul><p>This
+ component works as expected and was merged with a main codebase. After 
+some time had passed, someone else made a tooltip component with a <code>z-index: 1</code>. There is no reason to assign a higher value to <code>z-index: 1</code>,
+ as the tooltip needs to be just above the text. After a while, an edge 
+case happened where title text ended up above the tooltip.</p><p>We could mess around with <code>z-index</code> values for title component and tooltip component or assign a <code>z-index</code> to their respective parent elements with <code>position: relative</code> to create a new stacking context, but we are relying on magic numbers!</p><p>Let’s think about the issue differently — what if we could create a new stacking context without relying on <code>z-index</code> magic numbers? This is exactly what <code>isolation: isolate</code>
+ does! It creates a new stacking context or a group. It tells the 
+browser not to mix these two stacking groups, not even if we increase 
+title <code>z-index</code> value to highest possible value. So, we can keep the <code>z-index</code> values low and not worry if value should be 2, 10, 50, 100, 999999, etc.</p><p>Let’s
+ create a new stacking context at the root of our title component and at
+ the root of our tooltip component and see what happens.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.title</span> <span class="token punctuation">{</span>
+  <span class="token property">isolation</span><span class="token punctuation">:</span> isolate<span class="token punctuation">;</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.tooltip-root</span> <span class="token punctuation">{</span>
+  <span class="token property">isolation</span><span class="token punctuation">:</span> isolate<span class="token punctuation">;</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/oNEzooJ">stacking context - isolate</a> by <a href="https://codepen.io/AdrianBece">Adrian Bece</a>.</figcaption></figure><p>And
+ we fixed the issue by isolating the stacking contexts for our two 
+conflicting components without messing around with magic numbers for <code>z-index</code> values.</p><h2 id="render-performance-optimization">Render Performance Optimization</h2><p>When
+ it comes to rendering performance, it’s very rare to run into these 
+issues when working on regular projects. However, in the case of large 
+DOM trees with several thousands of elements or other similar edge 
+cases, we can run into some performance issues related to CSS and 
+rendering. Luckily, we have a direct way of dealing with these 
+performance issues that cause lag, unresponsiveness to user inputs, low 
+FPS, etc.</p><p>This is where <code>contain</code> property comes in. It
+ tells the browser what won’t change in the render cycle, so the browser
+ can safely skip it. This can have consequences on the layout and style,
+ so make sure to test if this property doesn’t introduce any visual 
+bugs.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* child elements won't display outside of this container so only the contents of this container should be rendered*/</span>
+  <span class="token property">contain</span><span class="token punctuation">:</span> paint<span class="token selector">;</span>
+<span class="token punctuation">{</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This property is quite complex, and Rachel Andrew has covered it
+ in great detail in her article. This property is somewhat difficult to 
+demonstrate, as it is most useful in those very specific edge cases. For
+ example, Johan Isaksson covered one of those <a href="https://medium.com/%40johan.isaksson/how-i-made-googles-data-grid-scroll-10x-faster-with-one-line-of-css-78cb1e8d9cb1">examples in his article</a>,
+ where he noticed a major scroll lag on Google Search Console. It was 
+caused by having over 38 000 elements on a page and was fixed by 
+containing property!</p><p>As you can see, <code>contain</code> relies on <strong>the developer knowing exactly which properties won’t change</strong> and knowing how to avoid potential regressions. So, it’s a bit difficult to use this property safely.</p><p>However, there is an option where we can signal the browser to apply the required <code>contain</code> value automatically. We can use the <code>content-visibility</code> property. With <a href="https://web.dev/content-visibility/#skipping-rendering-work-with-content-visibility">this property</a>, we can defer the rendering of off-screen and below-the-fold content. Some even refer to this as “lazy-rendering”.</p><p>Una Kravets and Vladimir Levin covered this property in their <a href="https://web.dev/content-visibility/#example">travel blog example</a>. They apply the following class name to the below-the-fold blog sections.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">.</span>story <span class="token punctuation">{</span>
+  content<span class="token operator">-</span>visibility<span class="token operator">:</span> auto<span class="token punctuation">;</span> <span class="token comment">/* Behaves like overflow: hidden; */</span>
+  contain<span class="token operator">-</span>intrinsic<span class="token operator">-</span>size<span class="token operator">:</span> <span class="token number">100</span>px <span class="token number">1000</span>px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>With <code>contain-intrinsic-size</code>, we can estimate the size of the section that is going to be rendered. Without this property, the size of the content would be <code>0</code>, and page dimensions would keep increasing, as content is loaded.</p><p>Going
+ back to Una Kravets and Vladimir Levin’s travel blog example. Notice 
+how the scrollbar jumps around, as you scroll or drag it. This is 
+because of the difference between the placeholder (estimated) size set 
+with <code>contain-intrinsic-size</code> and the actual render size. If we omit this property, the scroll jumps would be even more jarring.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/jOZMapm">Content-visibility Demo: Base (With Content Visibility)</a> by <a href="https://codepen.io/vmpstr">Vladimir Levin</a>.</figcaption></figure><p>Thijs Terluin covers <a href="https://www.terluinwebdesign.nl/en/css/calculating-contain-intrinsic-size-for-content-visibility/">several ways of calculating</a>
+ this value including PHP and JavaScript. Server-side calculation using 
+PHP is especially impressive, as it can automate the value estimation on
+ larger set of various pages and make it more accurate for a subset of 
+screen sizes.</p><p>Keep in mind that <strong>these properties should be used to fix issues once they happen</strong>, so it’s safe to omit them until you encounter render performance issues.</p><h2 id="conclusion">Conclusion</h2><p>CSS
+ evolves constantly, with more features being added each year. It’s 
+important to keep up with the latest features and best practices, but 
+also keep an eye out on browser support and use progressive enhancement.</p><p>I’m
+ sure there are more CSS properties and selectors that aren’t included 
+here. Feel free to let us know in the comments which properties or 
+selectors are less known or should be used more often, but may be a bit 
+convoluted or there is not enough buzz around them.</p><p>&nbsp;</p>

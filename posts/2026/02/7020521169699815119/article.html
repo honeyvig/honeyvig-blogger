@@ -1,0 +1,219 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">Prescriptive
+ class name conventions are no longer enough to keep CSS maintainable in
+ a world of increasingly complex interfaces. Can the new <code>@scope</code> rule finally give developers the confidence to write CSS that can keep up with modern front ends?</section></div><p>When
+ learning the principles of basic CSS, one is taught to write modular, 
+reusable, and descriptive styles to ensure maintainability. But when 
+developers become involved with real-world applications, it often feels 
+impossible to add UI features without styles leaking into unintended 
+areas.</p><p>This issue often snowballs into a self-fulfilling loop; 
+styles that are theoretically scoped to one element or class start 
+showing up where they don’t belong. This forces the developer to create 
+even more specific selectors to override the leaked styles, which then 
+accidentally override global styles, and so on.</p><p>Rigid class name conventions, such as <a href="https://getbem.com/introduction/">BEM</a>, are one theoretical solution to this issue. The <strong>BEM (Block, Element, Modifier) methodology</strong> is a <a href="https://www.smashingmagazine.com/2012/04/a-new-front-end-methodology-bem/">systematic way of naming CSS classes</a> to ensure reusability and structure within CSS files. Naming conventions like this can <a href="https://www.smashingmagazine.com/2018/06/bem-for-beginners/">reduce cognitive load by leveraging domain language to describe elements and their state</a>, and if implemented correctly, <a href="https://www.smashingmagazine.com/2025/06/css-cascade-layers-bem-utility-classes-specificity-control/">can make styles for large applications easier to maintain</a>.</p><p>In
+ the real world, however, it doesn’t always work out like that. 
+Priorities can change, and with change, implementation becomes 
+inconsistent. Small changes to the HTML structure can require many CSS 
+class name revisions. With highly interactive front-end applications, 
+class names following the BEM pattern can become long and unwieldy 
+(e.g., <code>app-user-overview__status--is-authenticating</code>), and not fully adhering to the naming rules breaks the system’s structure, thereby negating its benefits.</p><p>Given these challenges, it’s no wonder that developers have turned to frameworks, Tailwind being <a href="https://2024.stateofcss.com/en-US/tools/">the most popular CSS framework</a>. Rather than trying to fight what seems like an unwinnable specificity war between styles, it is easier to give up on the <a href="https://css-tricks.com/the-c-in-css-the-cascade/">CSS Cascade</a> and use tools that guarantee complete isolation.</p><h2 id="developers-lean-more-on-utilities">Developers Lean More On Utilities</h2><p>How do we know that some developers are keen on avoiding cascaded styles? It’s the rise of “modern” front-end tooling — like <a href="https://www.smashingmagazine.com/2016/04/finally-css-javascript-meet-cssx/">CSS-in-JS frameworks</a>
+ — designed specifically for that purpose. Working with isolated styles 
+that are tightly scoped to specific components can seem like a breath of
+ fresh air. It removes the need to name things — <a href="https://24ways.org/2014/naming-things/">still one of the most hated and time-consuming front-end tasks</a> — and allows developers to be productive without fully understanding or leveraging the benefits of CSS inheritance.</p><p>But
+ ditching the CSS Cascade comes with its own problems. For instance, 
+composing styles in JavaScript requires heavy build configurations and 
+often leads to styles awkwardly intermingling with component markup or 
+HTML. Instead of carefully considered naming conventions, we allow build
+ tools to autogenerate selectors and identifiers for us (e.g., <code>.jsx-3130221066</code>),
+ requiring developers to keep up with yet another pseudo-language in and
+ of itself. (As if the cognitive load of understanding what all your 
+component’s <code>useEffect</code>s do weren’t already enough!)</p><p>Further
+ abstracting the job of naming classes to tooling means that basic 
+debugging is often constrained to specific application versions compiled
+ for development, rather than leveraging native browser features that 
+support live debugging, such as Developer Tools.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aIt%e2%80%99s%20almost%20like%20we%20need%20to%20develop%20tools%20to%20debug%20the%20tools%20we%e2%80%99re%20using%20to%20abstract%20what%20the%20web%20already%20provides%20%e2%80%94%20all%20for%20the%20sake%20of%20running%20away%20from%20the%20%e2%80%9cpain%e2%80%9d%20of%20writing%20standard%20CSS.%0a&amp;url=https://smashingmagazine.com%2f2026%2f02%2fcss-scope-alternative-naming-conventions%2f">It’s
+ almost like we need to develop tools to debug the tools we’re using to 
+abstract what the web already provides — all for the sake of running 
+away from the “pain” of writing standard CSS.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Luckily,
+ modern CSS features not only make writing standard CSS more flexible 
+but also give developers like us a great deal more power to manage the 
+cascade and make it work for us. <a href="https://www.smashingmagazine.com/2022/01/introduction-css-cascade-layers/">CSS Cascade Layers</a>
+ are a great example, but there’s another feature that gets a surprising
+ lack of attention — although that is changing now that it has recently 
+become <strong>Baseline compatible</strong>.</p><h2 id="the-css-scope-at-rule">The CSS <code>@scope</code> At-Rule</h2><p>I consider the <strong>CSS <code>@scope</code> at-rule</strong>
+ to be a potential cure for the sort of style-leak-induced anxiety we’ve
+ covered, one that does not force us to compromise native web advantages
+ for abstractions and extra build tooling.</p><blockquote>“The <code>@scope</code>
+ CSS at-rule enables you to select elements in specific DOM subtrees, 
+targeting elements precisely without writing overly-specific selectors 
+that are hard to override, and without coupling your selectors too 
+tightly to the DOM structure.”<br /><br />— <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@scope">MDN</a></blockquote><p>In other words, we can work with isolated styles in specific instances <strong>without sacrificing inheritance, cascading, or even the basic separation of concerns</strong> that has been a long-running guiding principle of front-end development.</p><p>Plus, it has <a href="https://caniuse.com/css-cascade-scope">excellent browser coverage</a>. In fact, <a href="https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/146">Firefox 146</a> added support for <code>@scope</code> in December, making it <a href="https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility">Baseline compatible</a> for the first time. Here is a simple comparison between a button using the BEM pattern versus the <code>@scope</code> rule:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- BEM --&gt;</span> 
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button button--primary<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button__text<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Click me<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button__icon<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>→<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">&gt;</span></span><span class="token style"><span class="token language-css">
+  <span class="token selector">.button .button__text</span> <span class="token punctuation">{</span> <span class="token comment">/* button text styles */</span> <span class="token punctuation">}</span>
+  <span class="token selector">.button .button__icon</span> <span class="token punctuation">{</span> <span class="token comment">/* button icon styles */</span> <span class="token punctuation">}</span>
+  <span class="token selector">.button--primary</span> <span class="token punctuation">{</span> primary button styles */ <span class="token punctuation">}</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- @scope --&gt;</span> 
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>primary-button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span><span class="token punctuation">&gt;</span></span>Click me<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span><span class="token punctuation">&gt;</span></span>→<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">&gt;</span></span><span class="token style"><span class="token language-css">
+  <span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>.primary-button<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">span:first-child</span> <span class="token punctuation">{</span> <span class="token comment">/* button text styles */</span> <span class="token punctuation">}</span>
+    <span class="token selector">span:last-child</span> <span class="token punctuation">{</span> <span class="token comment">/* button icon styles */</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>@scope</code> rule allows for <strong>precision with less complexity</strong>.
+ The developer no longer needs to create boundaries using class names, 
+which, in turn, allows them to write selectors based on native HTML 
+elements, thereby eliminating the need for prescriptive CSS class name 
+patterns. By simply removing the need for class name management, <code>@scope</code> can alleviate the fear associated with CSS in large projects.</p><h2 id="basic-usage">Basic Usage&nbsp;</h2><p>To get started, add the <code>@scope</code> rule to your CSS and insert a root selector to which styles will be scoped:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>&lt;selector&gt;<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Styles scoped to the &lt;selector&gt; */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>So, for example, if we were to scope styles to a <code>&lt;nav&gt;</code> element, it may look something like this:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>nav<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token comment">/* Link styles within nav scope */</span> <span class="token punctuation">}</span>
+
+  <span class="token selector">a:active</span> <span class="token punctuation">{</span> <span class="token comment">/* Active link styles */</span> <span class="token punctuation">}</span>
+
+  <span class="token selector">a:active::before</span> <span class="token punctuation">{</span> <span class="token comment">/* Active link with pseudo-element for extra styling */</span> <span class="token punctuation">}</span>
+
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 768px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token comment">/* Responsive adjustments */</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This, on its own, is not a groundbreaking feature. However, a second argument can be added to the scope to create a <strong>lower boundary</strong>, effectively defining the scope’s start and end points.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Any `a` element inside `ul` will not have the styles applied */</span>
+<span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>nav<span class="token punctuation">)</span> to <span class="token punctuation">(</span>ul<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">a</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This practice is called <strong>donut scoping</strong>, and <a href="https://css-tricks.com/solved-by-css-donuts-scopes/">there are several approaches</a> one could use, including a series of similar, highly specific selectors coupled tightly to the DOM structure, a <code>:not</code> pseudo-selector, or assigning specific class names to <code>&lt;a&gt;</code> elements within the <code>&lt;nav&gt;</code> to handle the differing CSS.</p><p>Regardless of those other approaches, the <code>@scope</code>
+ method is much more concise. More importantly, it prevents the risk of 
+broken styles if classnames change or are misused or if the HTML 
+structure were to be modified. Now that <code>@scope</code> is Baseline compatible, we no longer need workarounds!</p><p>We can take this idea further with multiple end boundaries to create a “style figure eight”:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Any &lt;a&gt; or &lt;p&gt; element inside &lt;aside&gt; or &lt;nav&gt; will not have the styles applied */</span>
+<span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>main<span class="token punctuation">)</span> to <span class="token punctuation">(</span>aside<span class="token punctuation">,</span> nav<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">a</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">p</span> <span class="token punctuation">{</span>
+    <span class="token property">line-height</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> darkgrey<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Compare that to a version handled without the <code>@scope</code> rule, where the developer has to “reset” styles to their defaults:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">main a</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">main p</span> <span class="token punctuation">{</span>
+  <span class="token property">line-height</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> darkgrey<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">main aside a,
+main nav a</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span> <span class="token comment">/* or whatever the default should be */</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">main aside p,
+main nav p</span> <span class="token punctuation">{</span>
+  <span class="token property">line-height</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span> <span class="token comment">/* or whatever the default should be */</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span> <span class="token comment">/* or a specific color */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Check out the following example. Do you notice how simple it is to target some nested selectors while exempting others?</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/wBWXggN">@scope example [forked]</a> by <a href="https://codepen.io/blakeeric">Blake Lundquist</a>.</figcaption></figure><p>Consider a scenario where unique styles need to be applied to slotted content within <a href="https://www.smashingmagazine.com/2025/07/web-components-working-with-shadow-dom/">web components</a>.
+ When slotting content into a web component, that content becomes part 
+of the Shadow DOM, but still inherits styles from the parent document. 
+The developer might want to implement different styles depending on 
+which web component the content is slotted into:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- Same &lt;user-card&gt; content, different contexts --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>product-showcase</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>user-card</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>reviewer<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>avatar.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>avatar<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>name<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Jane Doe<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>user-card</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>product-showcase</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>team-roster</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>user-card</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>member<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>avatar.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>avatar<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>name<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Jane Doe<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>user-card</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>team-roster</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>In this example, the developer might want the <code>&lt;user-card&gt;</code> to have distinct styles only if it is rendered inside <code>&lt;team-roster&gt;</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>team-roster<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">user-card</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> inline-flex<span class="token punctuation">;</span>
+    <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+    <span class="token property">gap</span><span class="token punctuation">:</span> 0.5rem<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token selector">user-card img</span> <span class="token punctuation">{</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="more-benefits">More Benefits</h2><p>There are additional ways that <code>@scope</code> can remove the need for class management without resorting to utilities or JavaScript-generated class names. For example, <code>@scope</code> opens up the possibility to easily <strong>target descendants of any selector</strong>, not just class names:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Only div elements with a direct child button are included in the root scope */</span>
+<span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span><span class="token property">div</span><span class="token punctuation">:</span><span class="token function">has</span><span class="token punctuation">(</span>&gt; button<span class="token punctuation">)</span><span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">p</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And they <strong>can be nested</strong>, creating scopes within scopes:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>main<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">p</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> black<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>section<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">p</span> <span class="token punctuation">{</span>
+      <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+      <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>.highlight<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+      <span class="token selector">p</span> <span class="token punctuation">{</span>
+        <span class="token property">background-color</span><span class="token punctuation">:</span> yellow<span class="token punctuation">;</span>
+        <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Plus, the root scope can be easily referenced within the <code>@scope</code> rule:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Applies to elements inside direct child `section` elements of `main`, but stops at any direct `aside` that is a direct chiled of those sections */</span>
+<span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>main &gt; section<span class="token punctuation">)</span> to <span class="token punctuation">(</span><span class="token punctuation">:</span>scope &gt; aside<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">p</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> lightblue<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token comment">/* Applies to ul elements that are immediate siblings of root scope  */</span>
+  <span class="token selector">:scope + ul</span> <span class="token punctuation">{</span>
+    <span class="token property">list-style</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The <code>@scope</code> at-rule also introduces a new <strong>proximity</strong>
+ dimension to CSS specificity resolution. In traditional CSS, when two 
+selectors match the same element, the selector with the higher 
+specificity wins. With <code>@scope</code>, when two elements have equal
+ specificity, the one whose scope root is closer to the matched element 
+wins. This eliminates the need to override parent styles by manually 
+increasing an element’s specificity, since inner components naturally 
+supersede outer element styles.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">&gt;</span></span><span class="token style"><span class="token language-css">
+  <span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>.container<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.title</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> green<span class="token punctuation">;</span> <span class="token punctuation">}</span> 
+  <span class="token punctuation">}</span>
+  &lt;!-- The &lt;h2&gt; is closer to .container than to .sidebar so <span class="token string">"color: green"</span> wins. --&gt;
+  <span class="token atrule"><span class="token rule">@scope</span> <span class="token punctuation">(</span>.sidebar<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.title</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>sidebar<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>container<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Hello<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="conclusion">Conclusion&nbsp;</h2><p>Utility-first
+ CSS frameworks, such as Tailwind, work well for prototyping and smaller
+ projects. Their benefits quickly diminish, however, when used in larger
+ projects involving more than a couple of developers.</p><p>Front-end development has become increasingly overcomplicated in the last few years, and CSS is no exception. While the <code>@scope</code> rule isn’t a cure-all, it can reduce the need for complex tooling. When used in place of, or alongside strategic class naming, <code>@scope</code> can make it easier and more fun to write maintainable CSS.</p><h3 id="further-reading">Further Reading</h3><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@scope">CSS <code>@scope</code></a> (MDN)</li><li>“<a href="https://css-tricks.com/almanac/rules/s/scope/">CSS <code>@scope</code></a>”, Juan Diego Rodríguez (CSS-Tricks)</li><li><a href="https://www.firefox.com/en-US/firefox/146.0/releasenotes/">Firefox 146 Release Notes</a> (Firefox)</li><li><a href="https://caniuse.com/css-cascade-scope">Browser Support</a> (CanIUse)</li><li><a href="https://2024.stateofcss.com/en-US/tools/">Popular CSS Frameworks</a> (State of CSS 2024)</li><li>“<a href="https://css-tricks.com/the-c-in-css-the-cascade/">The “C” in CSS: Cascade</a>”, Thomas Yip (CSS-Tricks)</li><li><a href="https://getbem.com/introduction/">BEM Introduction</a> (Get BEM)</li></ul>

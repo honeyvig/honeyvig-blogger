@@ -1,0 +1,741 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><em>“What? Another “Equal Height Columns” article? Enough already!”</em> If this is what you think, then think again because  this solution is <em>different</em>. It does not rely on any of the usual tricks. It does not use <a href="http://www.alistapart.com/articles/fauxcolumns/" title="Faux columns">images</a>, nor <a href="http://matthewjamestaylor.com/blog/ultimate-multi-column-liquid-layouts-em-and-pixel-widths" title="Ultimate multi-column liquid layouts">extra markup</a>, nor <a href="http://css-tricks.com/fluid-width-equal-height-columns/" title="Doug Neiner Method">CSS3</a>, nor <a href="http://css-tricks.com/fluid-width-equal-height-columns/" title="Nicolas Gallagher Method">pseudo-classes</a>, nor <a href="http://www.paulbellows.com/getsmart/balance_columns/" title="Balance your CSS Columns with JavaScript">Javascript</a>, nor <a href="http://24ways.org/2008/absolute-columns" title="Absolute Columns">absolute positioning</a>. All it uses is <code>border</code> and <code>negative margin</code>. Please note that this article will also demonstrate different construct techniques and will brush up on a few concepts.<br />
+<br />
+<br />
+<h3>1. Centering columns without a wrapper <code>div</code></h3>This layout will be built without a wrapper <code>div</code>:<br />
+<h4>The basics</h4>We use the background of <code>body</code> and the border of one of the columns to create background colors that vertically fill the “row”.<br />
+<h4>The markup</h4><div class="syntaxhighlighter  " id="highlighter_188304"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"header"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Header<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"sidebar"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Sidebar<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"main"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Main<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"footer"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Footer<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div><strong>Tip</strong>: always include links within your dummy text to spot stacking context issues.<br />
+About using body as a wrapper:<br />
+<ul><li>always style <code>html</code> with a background to prevent the background of body from extending beyond its boundaries and be painted across the viewport.</li>
+<li>never style <code>html</code> with <code>height: 100%</code> or the background of body will be painted no taller than the viewport.</li>
+</ul><h4>The CSS</h4><div class="syntaxhighlighter  " id="highlighter_877146"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">80%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">20px</code> <code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#ffe3a6</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#header {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#d4c37b</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">: </code><code class="value">200px</code> <code class="value">solid</code> <code class="value">#d4c37b</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">clear</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>What do these rules do exactly?<br />
+<ul><li>We style <code>html</code> with a background to prevent the browser from painting the background color of <code>body</code> <em>outside</em> our layout.</li>
+<li>We style <code>body</code> with auto margin to center the layout; the width is set using percentage. The background declaration is for <code>#main</code>.</li>
+<li>We style the background of <code>#header</code> to mask the background color of body (the same goes for <code>#footer</code>).</li>
+<li>The background color of <code>#sidebar</code> matches the border color of <code>#main</code>. This is the trick we use to make our columns appear as being of equal height.</li>
+<li>The footer clears any previous float so it stays below the columns, at the bottom of the layout.</li>
+</ul>If you take a look at this first step, you’ll notice that the heading in <code>#sidebar</code> is not vertically aligned with the heading in <code>#main</code> and that we have some gap at the top and bottom of the <code>#sidebar</code>. This is because out of these two containers, only one is a <a href="http://www.tjkdesign.com/articles/block-formatting-contexts_and_hasLayout.asp">block formatting context</a>. So margins do not collapse in <code>#sidebar</code> while they do in <code>#main</code>. This also means that <code>#main</code> will not contain floats and that applying <code>clear:left</code> to any nested element in there will clear <code>#sidebar</code> as well.<br />
+So to prevent any float and margin collapsing issues we make all the main boxes block formatting contexts.<br />
+<div class="syntaxhighlighter  " id="highlighter_85130"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">hidden</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">zoom: </code><code class="value">1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin-right</code><code class="plain">: </code><code class="value">-200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><strong>Note</strong>: if things look a bit different in IE 6 and 7 it is because in these browsers <em>default</em> margins do collapse inside block-formatting contexts. The following should also be considered:<br />
+<ul><li><code>overflow</code> and <code>zoom</code> on <code>#header</code> and <code>#footer</code> make these elements new block formatting contexts.</li>
+<li>For <code>#main</code> we use <code>float</code> rather than <code>overflow</code> to prevent potential issues if we had to offset some nested content.</li>
+<li>The negative margin keeps <code>#main</code> into place because now that it is a float, its border box comes <em>next</em> to the margin box of <code>#sidebar</code> (the negative vlaue must match the dimension of the said box).</li>
+</ul>If you look at the second step, you’ll see that the border of <code>#main</code> hides <code>#sidebar</code>. This is because of the stacking context. In the flow (tree order), <code>#main</code> comes after <code>#sidebar</code> so the former overlaps the latter.<br />
+Positioning #sidebar brings it up in the stack.<br />
+<div class="syntaxhighlighter  " id="highlighter_317625"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><strong>Note:</strong> if you make <code>#main</code> a new containing block you’ll revert to the original stack order. In this case, you’ll need to use <code>z-index</code> to keep <code>#sidebar</code> on top of <code>#main</code>.<br />
+If you look at step three, you’ll see that we are almost there. The last things to do are mostly cosmetic. I’ve inserted a <a href="http://thinkvitamin.com/design/setting-rather-than-resetting-default-styling/">base styles sheet</a>:<br />
+<div class="syntaxhighlighter  " id="highlighter_214334"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet"</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/css"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://tjkdesign.com/ez-css/css/base.css">http://tjkdesign.com/ez-css/css/base.css</a>"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div></div></div>and then added these rules:<br />
+<div class="syntaxhighlighter  " id="highlighter_614332"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#efefef</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#main,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#sidebar,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">padding-bottom</code><code class="plain">: </code><code class="value">2em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><strong>Why do we need these rules?</strong><br />
+<ul><li>We can reset the height on <code>html</code> so the background of <code>#main</code> is not cut-off at the fold (this styling is inherited from the base styles sheet).</li>
+<li>We can draw a border all around the layout.</li>
+<li>Because the base styles sheet only sets top margins, we can create gaps at the bottom of the main boxes via padding.</li>
+</ul><strong>Note:</strong> The rule for <code>html</code> is shown here, but it makes more sense to <em>remove</em> that rule from the base styles sheet rather than overwriting the declaration here.<br />
+This is the last step for this first layout. It relies on these simple rules:<br />
+<div class="syntaxhighlighter  " id="highlighter_540167"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#45473f</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">80%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">20px</code> <code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#ffe3a6</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#efefef</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin-right</code><code class="plain">: </code><code class="value">-200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#d4c37b</code><code class="plain">; </code><code class="comments">/* color must match #main's left border */</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">: </code><code class="value">200px</code> <code class="value">solid</code> <code class="value">#d4c37b</code><code class="plain">; </code><code class="comments">/* color must match #sidebar's background */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">clear</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">hidden</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">zoom: </code><code class="value">1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="plain">#main,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="plain">#sidebar,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">padding-bottom</code><code class="plain">:</code><code class="value">2em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><h3>2. Creating a 2-col-layout with two  borders in between the columns</h3>We’ll build this one with a single wrapper for our two columns, and we want to paint a vertical border between the two columns.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/demos/demo-2/step-3.html" title="Live Demo"><img alt="Two column layout with two vertical borders" height="290" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/11/screenshot-2.png" width="540" /></a><br />
+<h4>The basics</h4>The wrapper <code>div</code> allows us to be a bit more creative  here. The background of the wrapper is used to paint the background of  one column, while its left border is used to paint the background color  of the other column.  The vertical border will be done by overlapping  the right border of the left column with the left border of the right  column.<br />
+<strong>Note:</strong> if you have use a fixed width layout (vs.  fluid like here), then the wrapper can be used to create the two  background colors as well as the vertical border at the same time. This  is done by using the left border for the left column, the right border  for the right column and the background for the vertical border. Yes,  this means the content box is one pixel wide and that negative margins  are used to pull the columns into place.<br />
+<h4>Markup</h4><div class="syntaxhighlighter  " id="highlighter_121794"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"header"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Header<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"wrapper"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"sidebar"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Sidebar<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"main"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Main<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"footer"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Footer<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div><h4>CSS</h4>We start with the generic rules from the previous demo:<br />
+<div class="syntaxhighlighter  " id="highlighter_140060"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#45473f</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">80%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">20px</code> <code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#ffe3a6</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">hidden</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">zoom: </code><code class="value">1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>To which we add <code>position: relative</code>:<br />
+<div class="syntaxhighlighter  " id="highlighter_698367"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#wrapper {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">display</code><code class="plain">: inline-</code><code class="value">block</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">: </code><code class="value">200px</code> <code class="value">solid</code> <code class="value">#d4c37b</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin-left</code><code class="plain">: </code><code class="value">-200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><strong>Note:</strong> there is no need to use <code>clear</code> on the footer since <code>#wrapper</code> <em>contains</em> both floats.<br />
+<ul><li>Rather than using <code>overflow</code>/<code>zoom</code>, we use <code>inline-block</code>  to create a new block formatting context (this declaration also  triggers hasLayout). The left border will paint a background color  behind <code>#sidebar</code>.</li>
+<li>Negative margin is used to bring <code>#sidebar</code> outside the content box of the parent’s container (to make it overlap the border of <code>#wrapper</code>).</li>
+</ul><strong>The case of IE6:</strong> If the above rules use <code>position: relative</code> (twice), it is because of IE 6. It is applied on <code>#wrapper</code> to prevent <code>#sidebar</code> from being clipped outside of its content box. It is also applied on <code>#sidebar</code> to make sure that the elements are “always” painted with the proper offset.<br />
+If you look at this first step,  you’ll see that we have everything working, but the vertical border is  in between the columns. You should also notice that in browsers other  than IE 6 and 7, there is a small gap at the bottom of <code>#sidebar</code> (at the bottom <code>#wrapper</code> actually). This is because <code>#wrapper</code> is styled with <code>inline-block</code>  so it is sitting on the baseline of the line box. The gap you see is  the “descender space” (the space reserved for descenders in lowercase  letters).<br />
+So these are the rules to remove the gap and create the vertical border:<br />
+<div class="syntaxhighlighter  " id="highlighter_969873"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#wrapper {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">vertical-align</code><code class="plain">: </code><code class="value">bottom</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin-right</code><code class="plain">: </code><code class="value">-1px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-right</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#888</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">:</code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#888</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><strong>What do these rules do?</strong><br />
+<ul><li><code>vertical-align: bottom</code> makes <code>#wrapper</code> sit at the bottom of the line box rather than the baseline.</li>
+<li>the two borders (for <code>#sidebar</code> and <code>#main</code>) overlap because of the negative <em>right</em> margin set on <code>#sidebar</code>. This overlap  guarantees that this “common” border will be as tall as the tallest column.</li>
+</ul>If you look at step two, things look much better. The last things to do is to add the <a href="http://thinkvitamin.com/design/setting-rather-than-resetting-default-styling/">base styles sheet</a> and the same rules we used at the end of the first demo:<br />
+<div class="syntaxhighlighter  " id="highlighter_554240"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet"</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/css"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://tjkdesign.com/ez-css/css/base.css">http://tjkdesign.com/ez-css/css/base.css</a>"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div></div></div>and then add these rules:<br />
+<div class="syntaxhighlighter  " id="highlighter_174994"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#efefef</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#main,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#sidebar,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">padding-bottom</code><code class="plain">: </code><code class="value">2em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>This last demo for this layout includes the above rules.<br />
+<h3>3. Creating a three column layout with a border in between the columns</h3>We’ll build a layout with a single <code>#main</code>-wrapper, one containing <strong>all the divs</strong>.  This approach complicates things a bit, but it also allows to tackle  new challenges. Please note that with this layout, the vertical borders  will not show in IE 6 and 7.<br />
+<img alt="Three column layout with vertical borders" height="290" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/11/screenshot-3.png" width="540" /><br />
+<h4>The basics</h4>We use the wrapper to create the background of the three columns. The  left and right borders of the wrapper will be used for the two side  bars while its background will be used for the main content.<br />
+<h4>The markup</h4><div class="syntaxhighlighter  " id="highlighter_506523"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"wrapper"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"header"</code><code class="plain">&gt;&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Header<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;<!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"sidebar"</code><code class="plain">&gt;&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Sidebar<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;<!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"aside"</code><code class="plain">&gt;&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Aside<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;<!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"main"</code><code class="plain">&gt;&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Main<!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;<!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"footer"</code><code class="plain">&gt;&lt;</code><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt;Footer <!--</code--><code class="keyword">a</code><code class="plain">&gt;<!--</code--><code class="keyword">h2</code><code class="plain">&gt;&lt;</code><code class="keyword">p</code><code class="plain">&gt;Lorem ipsum...<!--</code--><code class="keyword">p</code><code class="plain">&gt;<!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div><h4>CSS</h4>We start with the generic rules from the previous demos:<br />
+<div class="syntaxhighlighter  " id="highlighter_731434"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#45473f</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">80%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">20px</code> <code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#ffe3a6</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">hidden</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">zoom: </code><code class="value">1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">#main {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>To which we add:<br />
+<div class="syntaxhighlighter  " id="highlighter_866537"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#wrapper {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">: </code><code class="value">200px</code> <code class="value">solid</code> <code class="value">#D4C37B</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#ffe3a6</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-right</code><code class="plain">: </code><code class="value">200px</code> <code class="value">solid</code> <code class="value">#D4C37B</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>This code sets the background color for the three columns. In the same sequence as the above declarations.<br />
+If you look at this first step,  you’ll see that we have achieved the background effect we are looking  for, but things look pretty broken. Everything shows inside the  wrapper’s content box.<br />
+These next rules should fix the display of the three columns (<code>zoom: 1</code> for the <code>#wrapper</code> and <code>position: relative</code> for <code>#sidebar</code> and <code>#aside</code>):<br />
+<div class="syntaxhighlighter  " id="highlighter_896821"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#wrapper {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">zoom: 1;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">#sidebar {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">margin-left:-200px;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">position: relative;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#aside {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">float: right;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">width: 200px;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">margin-right: -200px;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">position: relative;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>#aside is given a width and floated to the right. The negative  margins pull each side bar over the wrapper’s border — outside of the  content box.<br />
+<strong>Note:</strong>IE 6 and 7 needs <code>#wrapper</code> to have a layout, hence the use of <code>zoom</code>. IE 6 needs the two <code>position</code> declarations for the same reason as in the previous demos.<br />
+If you look at step two, you’ll see that <code>#header</code> does not stretch across the entire layout and that <code>#footer</code> is nowhere to be found.<br />
+These two rules should take care of everything:<br />
+<div class="syntaxhighlighter  " id="highlighter_463039"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin-left</code><code class="plain">: </code><code class="value">-200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin-right</code><code class="plain">: </code><code class="value">-200px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">clear</code><code class="plain">: </code><code class="value">both</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>The negative margin on both sides of <code>#header</code> and <code>#footer</code> stretches the two boxes outside of the wrapper’s content box. <code>clear:both</code> makes the footer clears all the columns. This is step three.<br />
+Once again, the <code>position</code> declaration is for IE 6. Just remember to always position elements that you offset.<br />
+<h4>What’s next?</h4>You know the drill. We insert a base styles sheet in the document:<br />
+<div class="syntaxhighlighter  " id="highlighter_376338"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet"</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/css"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://tjkdesign.com/ez-css/css/base.css">http://tjkdesign.com/ez-css/css/base.css</a>"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div></div></div>and add the usual:<br />
+<div class="syntaxhighlighter  " id="highlighter_192376"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">auto</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#efefef</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#main,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#sidebar,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">padding-bottom</code><code class="plain">: </code><code class="value">2em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Step four shows how things look before we tackle the vertical borders.<br />
+<h4>Adding vertical borders</h4>The following technique is inspired from the <a href="http://www.satzansatz.de/cssd/companions.html">companion columns</a> technique (Ingo Chao) and the <a href="http://css-tricks.com/fluid-width-equal-height-columns/">Nicolas Gallagher method</a>.<br />
+To get the effect we want (two borders touching each other), we use  generated content to which we apply a background color and a border.<br />
+<h4>The CSS</h4><div class="syntaxhighlighter  " id="highlighter_728857"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">html:before {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"."</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">absolute</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">20px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#45473f</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">left</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">right</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">2</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-top</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">#header {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-top</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain">#wrapper {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">#header,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="plain">#footer {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="plain">#wrapper:before,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="plain">#wrapper:after {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"."</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">absolute</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">1px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">2000px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#9c9965</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">bottom</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="plain">#wrapper:before {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">left</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-left</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"><code class="plain">#wrapper:after {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">right</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">border-right</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>48</code></td><td class="content"><code class="plain">body {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>49</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">\</code><code class="value">9</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>50</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>51</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>OK, so what’s going on here?<br />
+<ul><li>The fake borders get out of the container (at the top), so the first  rule paints generated content on top of them. Note that we would not  need this rule if the color of the fake borders was the same as the  page’s background (<code>html</code>), or if there was no gap between the top of the viewport and the layout.</li>
+<li>Because these borders are painted over the border around <code>body</code>, we move the top border from <code>body</code> to <code>#header</code>.</li>
+<li>To properly position the fake borders, we need to make the wrapper the containing block for the generated content.</li>
+<li>We bring <code>#header</code> and <code>#footer</code> above the stack so they hide the fake borders which are painted inside the wrapper (<strong>from bottom to top</strong>).</li>
+<li>This is the generated content we use to create the columns.</li>
+</ul><strong>The case of IE 8:</strong> The last rule is for IE 8. Without  this, IE 8 would not paint the generated content over the borders that  escape the wrapper (at the top). If this declaration is sandboxed via  the “\9″ hack, it is because Gecko browsers would make everything  unclickable/unselectable.<br />
+<strong>Note:</strong> these pseudo-classes are not supported by IE 6 and 7, so in these browsers, there are no borders between the columns.<br />
+<h3>Things to consider</h3>The third layout uses one <em>main</em> wrapper, but it would make more sense to use a <em>inner</em>  wrapper instead to hold only the columns. In case this route was taken  here, then it was only for those of you who are stuck with this type of  construct, but want to implement this solution for equal height columns.<br />
+When absolutely positioning elements inside a containing block with  wide columns like in the last two demos, remember that the reference is  the padding box, so <code>0</code> for <code>right</code> or <code>left</code> may not be the value you would want to use.<br />
+<h3>Further reading</h3><ul><li><a href="http://www.alistapart.com/articles/fauxcolumns/">Faux columns</a></li>
+<li><a href="http://matthewjamestaylor.com/blog/ultimate-multi-column-liquid-layouts-em-and-pixel-widths">Ultimate multi-column liquid layouts</a></li>
+<li><a href="http://css-tricks.com/fluid-width-equal-height-columns/">Doug Neiner Method</a></li>
+<li><a href="http://css-tricks.com/fluid-width-equal-height-columns/">Nicolas Gallagher Method</a></li>
+<li><a href="http://www.paulbellows.com/getsmart/balance_columns/">Balance your CSS Columns with JavaScript</a></li>
+<li><a href="http://24ways.org/2008/absolute-columns">Absolute Columns</a></li>
+<li><a href="http://www.satzansatz.de/cssd/companions.html">Companion columns</a></li>
+</ul></div>

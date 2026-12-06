@@ -1,0 +1,40 @@
+I download FileZilla Server from http://filezilla-project.org/ and I wanted to install it on my Windows Server 2008. I did a basic install, created a user and set a directory for the user. When I tried to access it via the FileZilla client I noticed I could not connect to the FileZilla server. Troubleshooting led to the Windows firewall being the root cause.<br />
+<br />
+In this article I will show you how to configure Windows Firewall to allow FileZilla Server. You can apply this same method for other network services you want to use with Windows Firewall because we are going to set the firewall rules by the application and not by the port.<br />
+<br />
+FileZilla Client error:<br />
+<br />
+Error: Could not connect to the server<br />
+Status: Waiting to retry...<br />
+Status: Resolving address of abc.XYZ.com<br />
+Status: Connection time out<br />
+Status: Could not connect to server<br />
+Status: Waiting to retry...<br />
+<br />
+<br />
+Open "Windows Firewall" from Administrative Tools and select "New Rule"<br />
+<br />
+Select "Program", and then press "Next"<br />
+<br />
+Press "Browse"<br />
+<br />
+Browse to C:\Program Files\FileZilla Server\ and select "FileZilla server.exe". Then press "Open". You can apply this method for almost any program that is having issues connecting through Windows Firewall. The key to configuring Windows Firewall is selecting the right EXE to allow. Sometimes the only way to find the right EXE is trial and error. If I would have selected “FileZilla Server Interface.exe” instead of “FileZilla server.exe” it probably would not have allowed the connection.<br />
+<br />
+Verify that the correct EXE is in the path location and press "Next" to continue<br />
+<br />
+<br />
+Select "Allow the connection", and then press "Next" to continue<br />
+<br />
+Select Domain, Private and Public then press "Next". For most situations you will need to have all of these checked.<br />
+<br />
+Enter a name for the Firewall Rule, in this case we are going name it "FilaZilla FTP Server" so we can easily find it later if we need to change anything<br />
+<br />
+<br />
+Make sure the rule is set to "Enabled". We can now try to connect again using the client<br />
+<br />
+<br />
+After the configuration I was able to connect to the FileZilla FTP Server. In the event you cannot connect to the server check the following:<br />
+<br />
+    * Check the Servers active/passive configuration settings<br />
+    * Check the Clients active/passive configuration settings<br />
+    * Check to see if a router or another firewall is preventing connection both on the client and server side

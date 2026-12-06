@@ -1,0 +1,176 @@
+<p>&nbsp;I have shown how to create Barcodes in Image and PDF dynamically using JAVA.
+</p><ol><li>Project Structure
+<pre><br /></pre>
+</li><li>In this project 3 jars are used,<br />
+1. barcode4j.jar<br />
+2. itextpdf-5.1.0.jar<br />
+3. Mysql connector jar</li><li>Barcode_Image.java
+<pre class="language-java code-toolbar"><code class=" language-java">
+<span class="token keyword">package</span> BARCODE<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>awt<span class="token punctuation">.</span>image<span class="token punctuation">.</span>BufferedImage<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>io<span class="token punctuation">.</span>ByteArrayOutputStream<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>io<span class="token punctuation">.</span>FileOutputStream<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>krysalis<span class="token punctuation">.</span>barcode4j<span class="token punctuation">.</span>impl<span class="token punctuation">.</span>code128<span class="token punctuation">.</span>Code128Bean<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>krysalis<span class="token punctuation">.</span>barcode4j<span class="token punctuation">.</span>output<span class="token punctuation">.</span>bitmap<span class="token punctuation">.</span>BitmapCanvasProvider<span class="token punctuation">;</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">Barcode_Image</span> <span class="token punctuation">{</span>
+	<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+		Barcode_Image<span class="token punctuation">.</span><span class="token function">createImage</span><span class="token punctuation">(</span><span class="token string">"chillyfacts.png"</span><span class="token punctuation">,</span> <span class="token string">"999999999"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"finished"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token punctuation">}</span>
+	<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">createImage</span><span class="token punctuation">(</span>String image_name<span class="token punctuation">,</span>String myString<span class="token punctuation">)</span>  <span class="token punctuation">{</span>
+		<span class="token keyword">try</span> <span class="token punctuation">{</span>
+		Code128Bean code128 <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Code128Bean</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		code128<span class="token punctuation">.</span><span class="token function">setHeight</span><span class="token punctuation">(</span><span class="token number">15f</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		code128<span class="token punctuation">.</span><span class="token function">setModuleWidth</span><span class="token punctuation">(</span><span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		code128<span class="token punctuation">.</span><span class="token function">setQuietZone</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		code128<span class="token punctuation">.</span><span class="token function">doQuietZone</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		ByteArrayOutputStream baos <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ByteArrayOutputStream</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		BitmapCanvasProvider canvas <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">BitmapCanvasProvider</span><span class="token punctuation">(</span>baos<span class="token punctuation">,</span> <span class="token string">"image/x-png"</span><span class="token punctuation">,</span> <span class="token number">300</span><span class="token punctuation">,</span> BufferedImage<span class="token punctuation">.</span>TYPE_BYTE_BINARY<span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		code128<span class="token punctuation">.</span><span class="token function">generateBarcode</span><span class="token punctuation">(</span>canvas<span class="token punctuation">,</span> myString<span class="token punctuation">)</span><span class="token punctuation">;</span>
+		canvas<span class="token punctuation">.</span><span class="token function">finish</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token comment">//write to png file</span>
+		FileOutputStream fos <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">FileOutputStream</span><span class="token punctuation">(</span><span class="token string">"C:\\Users\\HONEYVIG\\Desktop\\honey\\New folder\\"</span><span class="token operator">+</span>image_name<span class="token punctuation">)</span><span class="token punctuation">;</span>
+		fos<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>baos<span class="token punctuation">.</span><span class="token function">toByteArray</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		fos<span class="token punctuation">.</span><span class="token function">flush</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		fos<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> e<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+			<span class="token comment">// TODO: handle exception</span>
+		<span class="token punctuation">}</span>
+	<span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code><div class="toolbar"><div class="toolbar-item"><a>Copy</a></div></div></pre>
+</li><li>The above code will generate png as below,
+<pre><br /></pre>
+</li><li>Barcode_PDF.java
+<pre class="language-java code-toolbar"><code class=" language-java">
+<span class="token keyword">package</span> BARCODE<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>io<span class="token punctuation">.</span>FileOutputStream<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>Document<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>DocumentException<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>Image<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>PageSize<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>pdf<span class="token punctuation">.</span>Barcode128<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>pdf<span class="token punctuation">.</span>BarcodeEAN<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>pdf<span class="token punctuation">.</span>PdfContentByte<span class="token punctuation">;</span>
+<span class="token keyword">import</span> com<span class="token punctuation">.</span>itextpdf<span class="token punctuation">.</span>text<span class="token punctuation">.</span>pdf<span class="token punctuation">.</span>PdfWriter<span class="token punctuation">;</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">Barcode_PDF</span> <span class="token punctuation">{</span>
+	<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+		Barcode_PDF<span class="token punctuation">.</span><span class="token function">createPDF</span><span class="token punctuation">(</span><span class="token string">"chillyfacts.pdf"</span><span class="token punctuation">,</span><span class="token string">"jinujawad"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token punctuation">}</span>
+	<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">createPDF</span><span class="token punctuation">(</span>String pdfFilename<span class="token punctuation">,</span>String myString<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	    Document doc <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Document</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	    PdfWriter docWriter <span class="token operator">=</span> null<span class="token punctuation">;</span>
+	    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+	        docWriter <span class="token operator">=</span> PdfWriter<span class="token punctuation">.</span><span class="token function">getInstance</span><span class="token punctuation">(</span>doc<span class="token punctuation">,</span> <span class="token keyword">new</span> <span class="token class-name">FileOutputStream</span><span class="token punctuation">(</span><span class="token string">"C:\\Users\\MIRITPC\\Desktop\\jas\\New folder\\"</span><span class="token operator">+</span>pdfFilename<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">addAuthor</span><span class="token punctuation">(</span><span class="token string">"jinujawad"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">addCreationDate</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">addProducer</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">addCreator</span><span class="token punctuation">(</span><span class="token string">"honeyvig.com"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">addTitle</span><span class="token punctuation">(</span><span class="token string">"honeyvigBarcode test"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">setPageSize</span><span class="token punctuation">(</span>PageSize<span class="token punctuation">.</span>LETTER<span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        PdfContentByte cb <span class="token operator">=</span> docWriter<span class="token punctuation">.</span><span class="token function">getDirectContent</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+	        Barcode128 code128 <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Barcode128</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        code128<span class="token punctuation">.</span><span class="token function">setCode</span><span class="token punctuation">(</span>myString<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        code128<span class="token punctuation">.</span><span class="token function">setCodeType</span><span class="token punctuation">(</span>Barcode128<span class="token punctuation">.</span>CODE128<span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        Image code128Image <span class="token operator">=</span> code128<span class="token punctuation">.</span><span class="token function">createImageWithBarcode</span><span class="token punctuation">(</span>cb<span class="token punctuation">,</span> null<span class="token punctuation">,</span> null<span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        code128Image<span class="token punctuation">.</span><span class="token function">setAbsolutePosition</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">700</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        code128Image<span class="token punctuation">.</span><span class="token function">scalePercent</span><span class="token punctuation">(</span><span class="token number">125</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>code128Image<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+	        BarcodeEAN codeEAN <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">BarcodeEAN</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        codeEAN<span class="token punctuation">.</span><span class="token function">setCode</span><span class="token punctuation">(</span>myString<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        codeEAN<span class="token punctuation">.</span><span class="token function">setCodeType</span><span class="token punctuation">(</span>BarcodeEAN<span class="token punctuation">.</span>EAN13<span class="token punctuation">)</span><span class="token punctuation">;</span>      
+	        Image codeEANImage <span class="token operator">=</span> code128<span class="token punctuation">.</span><span class="token function">createImageWithBarcode</span><span class="token punctuation">(</span>cb<span class="token punctuation">,</span> null<span class="token punctuation">,</span> null<span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        codeEANImage<span class="token punctuation">.</span><span class="token function">setAbsolutePosition</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">600</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        codeEANImage<span class="token punctuation">.</span><span class="token function">scalePercent</span><span class="token punctuation">(</span><span class="token number">125</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        doc<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>codeEANImage<span class="token punctuation">)</span><span class="token punctuation">;</span>
+	    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">DocumentException</span> dex<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	        dex<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> ex<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	        ex<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	    <span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+	        <span class="token keyword">if</span> <span class="token punctuation">(</span>doc <span class="token operator">!=</span> null<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	            doc<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        <span class="token punctuation">}</span>
+	        <span class="token keyword">if</span> <span class="token punctuation">(</span>docWriter <span class="token operator">!=</span> null<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	            docWriter<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	        <span class="token punctuation">}</span>
+	    <span class="token punctuation">}</span>
+	<span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+</code><div class="toolbar"><div class="toolbar-item"><a>Copy</a></div></div></pre>
+</li><li>The above code will generate chillyfacts.png as below,
+<pre><br /></pre>
+</li><li>
+To create the Barcodes dynamically from MySQL database you can use below class,<br />
+DBConnection.java<p></p>
+<pre class="language-java code-toolbar"><code class=" language-java">
+<span class="token keyword">package</span> com<span class="token punctuation">.</span>chillyfacts<span class="token punctuation">.</span>com<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>sql<span class="token punctuation">.</span>Connection<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>sql<span class="token punctuation">.</span>DriverManager<span class="token punctuation">;</span> 
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">DBConnection</span> <span class="token punctuation">{</span>        
+	<span class="token keyword">public</span> Connection <span class="token function">getConnection</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>          
+		Connection connection<span class="token operator">=</span>null<span class="token punctuation">;</span>                      
+		System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"Connection called"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>                  
+		<span class="token keyword">try</span> <span class="token punctuation">{</span>                                                                  
+			Class<span class="token punctuation">.</span><span class="token function">forName</span><span class="token punctuation">(</span><span class="token string">"com.mysql.jdbc.Driver"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>              
+		connection <span class="token operator">=</span> DriverManager<span class="token punctuation">.</span><span class="token function">getConnection</span><span class="token punctuation">(</span><span class="token string">"jdbc:mysql://localhost:3306/jsp_crud"</span><span class="token punctuation">,</span><span class="token string">"root"</span><span class="token punctuation">,</span> <span class="token string">"root"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">ClassNotFoundException</span> e<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+			e<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> e<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+			e<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span>
+		<span class="token keyword">return</span> connection<span class="token punctuation">;</span>
+	<span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+</code><div class="toolbar"><div class="toolbar-item"><a>Copy</a></div></div></pre>
+<p>Generate_Dynamic_Bar_Code.java</p>
+<pre class="language-java code-toolbar"><code class=" language-java">
+<span class="token keyword">package</span> com<span class="token punctuation">.</span>chillyfacts<span class="token punctuation">.</span>com<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>sql<span class="token punctuation">.</span>Connection<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>sql<span class="token punctuation">.</span>PreparedStatement<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>sql<span class="token punctuation">.</span>ResultSet<span class="token punctuation">;</span>
+<span class="token keyword">import</span> BARCODE<span class="token punctuation">.</span>Barcode_Image<span class="token punctuation">;</span>
+<span class="token keyword">import</span> BARCODE<span class="token punctuation">.</span>Barcode_PDF<span class="token punctuation">;</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">Generate_Dynamic_Bar_Code</span> <span class="token punctuation">{</span>
+	<span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+		 	PreparedStatement ps<span class="token operator">=</span>null<span class="token punctuation">;</span>
+			Connection connection<span class="token operator">=</span>null<span class="token punctuation">;</span>
+			DBConnection obj_DBConnection<span class="token operator">=</span><span class="token keyword">new</span> <span class="token class-name">DBConnection</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+			connection<span class="token operator">=</span>obj_DBConnection<span class="token punctuation">.</span><span class="token function">getConnection</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+			ResultSet rs<span class="token operator">=</span>null<span class="token punctuation">;</span>
+		<span class="token keyword">try</span> <span class="token punctuation">{</span> 
+			String query<span class="token operator">=</span><span class="token string">"select * from user"</span><span class="token punctuation">;</span>
+			ps <span class="token operator">=</span> connection<span class="token punctuation">.</span><span class="token function">prepareStatement</span><span class="token punctuation">(</span>query<span class="token punctuation">)</span><span class="token punctuation">;</span>
+			rs<span class="token operator">=</span>ps<span class="token punctuation">.</span><span class="token function">executeQuery</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+			<span class="token keyword">while</span><span class="token punctuation">(</span>rs<span class="token punctuation">.</span><span class="token function">next</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+				Barcode_Image<span class="token punctuation">.</span><span class="token function">createImage</span><span class="token punctuation">(</span>rs<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"mobile"</span><span class="token punctuation">)</span><span class="token operator">+</span><span class="token string">".png"</span><span class="token punctuation">,</span> rs<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"mobile"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				Barcode_PDF<span class="token punctuation">.</span><span class="token function">createPDF</span><span class="token punctuation">(</span>rs<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"mobile"</span><span class="token punctuation">)</span><span class="token operator">+</span><span class="token string">".pdf"</span><span class="token punctuation">,</span> rs<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"mobile"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span><span class="token string">"Creating Barcode for "</span><span class="token operator">+</span>rs<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"mobile"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+			<span class="token punctuation">}</span>
+		<span class="token punctuation">}</span><span class="token keyword">catch</span><span class="token punctuation">(</span>Exception e<span class="token punctuation">)</span><span class="token punctuation">{</span>
+			e<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span><span class="token keyword">finally</span><span class="token punctuation">{</span>
+			<span class="token keyword">if</span><span class="token punctuation">(</span>connection<span class="token operator">!=</span>null<span class="token punctuation">)</span><span class="token punctuation">{</span>
+				<span class="token keyword">try</span> <span class="token punctuation">{</span>
+						connection<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+					<span class="token punctuation">}</span>
+				 <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> e2<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+					e2<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				<span class="token punctuation">}</span>
+			<span class="token punctuation">}</span>
+			<span class="token keyword">if</span><span class="token punctuation">(</span>ps<span class="token operator">!=</span>null<span class="token punctuation">)</span><span class="token punctuation">{</span>
+				<span class="token keyword">try</span> <span class="token punctuation">{</span>
+					ps<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+					<span class="token punctuation">}</span>
+				 <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token class-name">Exception</span> e2<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+					 e2<span class="token punctuation">.</span><span class="token function">printStackTrace</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				<span class="token punctuation">}</span>
+			<span class="token punctuation">}</span>
+		<span class="token punctuation">}</span>
+		<span class="token punctuation">}</span>	
+<span class="token punctuation">}</span>
+</code></pre></li></ol>

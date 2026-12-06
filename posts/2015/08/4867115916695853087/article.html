@@ -1,0 +1,108 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2 style="text-align: left;">
+VIEW </h2>
+Views provide the user interface as response to an action. In general, 
+when the user hits a URL, it gets mapped to a controller action and the 
+controller action then returns a view which contains the HTML supposed 
+to be rendered by the browser.<br />
+<br />
+When we look at the default Home Controller's Index() 
+method, we see that it simply returns the result of the View() method. <br />
+<br />
+public class HomeController : Controller<br />
+&nbsp;&nbsp;&nbsp; {<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public ActionResult Index()<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return View();<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }<br />
+...<br />
+}<br />
+<br />
+Let's take a look at what happens under the hood.<br />
+<br />
+<h3 style="text-align: left;">
+Controller.View() Method</h3>
+The View() method creates an object of type ViewResult and returns it. 
+This object is responsible for rendering the View. Inside the View() 
+method in controller class, we just simply set the properties like: 
+ViewName, masterName and model. The View method in controller class has 
+multiple overloads for different combinations of the aforementioned 
+three properties. For any of the overloads, if some property is not set,
+ it is simply set to null<br />
+i)&nbsp;&nbsp; View()<br />
+ii)&nbsp; View(object model)<br />
+iii) View(string viewName)<br />
+iv) View(string viewName, object model) <br />
+v)&nbsp; View(string viewName, string masterName)<br />
+vi) View(string viewName, string masterName, object model) <br />
+<br />
+viewName is used to pass the name of the view. model is used to pass the
+ viewmodel i.e. data to be rendered in the view. masterName is used to 
+specify the name of the master page to be rendered.<br />
+Other than these, there are 2 more overloads of the View method which take the IView object and model:<br />
+vii) View(IView view)<br />
+viii) View(IView view, object model)<br />
+<br />
+view parameter is used to specify the view to be rendered.<br />So once these properties are set inside the ViewResult object and 
+returned, the ASP.NET MVC framework calls the ExecuteResult() method of 
+the ViewResult object in order to render it. 
+<br />
+<h4 style="text-align: left;">
+Default View Path</h4>
+About ViewPath, I want to mention one thing i.e. If no view name is 
+passed, by default the MVC framework searches for a view at 
+Views/[Controller]/[Action].cshtml. So for the HomeController's Index 
+Action, we get /Views/Home/Index.cshtml view.<br />
+<br />
+<br />
+<h3 style="text-align: left;">
+ViewBag, ViewData &amp; ViewDataDictionary</h3>
+ViewData is of type ViewDataDictionary which is a specialized 
+dictionary. It is used to pass data between controller and view. Inside 
+the controller action method, we can pass value to the view like this:<br />
+<br />
+ViewData["color"] = "red";<br />
+<br />
+And In the View, we can use that value like this:<br />
+<br />
+@ViewData["color"]<br />
+<br />
+Similarly, we can pass the data in reverse direction as well i.e. from view to controller action.<br />
+<br />
+ViewBag is a dynamic wrapper around ViewData. It's just syntactical sugar which allows us to access the same data like this:<br />
+<br />
+ViewBag.color<br />
+<br />
+They both point to the same data in terms of memory. So we can even set 
+value for ViewData["color"] and access it using ViewBag.color, if we 
+want.<br />
+<br />
+<h3 style="text-align: left;">
+TempData</h3>
+Our discussion won't be complete if we talk about ViewData and don't 
+talk about TempData. This is similar to ViewData in the sense that its 
+also used to send data between controller and view but the key 
+difference is, it is used to send data between current and next HTTP 
+Requests. When we redirect as part of an action method result, a new 
+HTTP request is generated from the browser to the redirected route. In 
+such a case, if we have anything set in the ViewData, it won't be 
+available to us because ViewData is accessible only per request. In such
+ a scenario, we can use TempData. Syntactically, its similar to 
+ViewData.<br />
+<br />
+public ActionResult Index()<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp; TempData["mycolor"] = "black";<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return Redirect("Home/About");<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }<br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+Overall, Controller's View method's various overloads give us control 
+which view to render and the viewmodel to be passed in. MVC provides us 
+with some default convention to follow for organizing our views in the 
+directory but it also allows us to easily override those if needed. 
+Also, in this post we discussed the underlying structure of ViewData and
+ when to use ViewData and TempData.<br />
+<br />
+For future updates to my weekly blog, please subscribe to the blog.</div>

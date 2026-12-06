@@ -1,0 +1,24 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">I was going nuts to find the problem why did the header() function  didn’t redirect my page in some instance and did in others! Luckily I  found this function ‘headers_sent()’ which will tell you if at any given  point any headers were sent. If the headers were sent from some other  file then this function will give you the file name and the line number  from where the unexpected header was sent. Very useful and neat. See the  example below, it is from php.net manual page.<br />
+<code><span class="html">Consider the following scenario,</span></code><br />
+<span class="default"><!--?php<br--> </span><span class="comment">// Sign out<br />
+</span><span class="default">signOut</span><span class="keyword">();</span><br />
+<span class="comment">// Redirect back to the main page<br />
+</span><span class="default">header</span><span class="keyword">(</span><span class="string">“Location: http://toronto.eclassifieds4u.com/main“</span><span class="keyword">);<br />
+</span><span class="default">?&gt;<br />
+</span><br />
+If for some reason, the header() call to redirect is not working, there  won’t be any error messages, making it difficult to debug.  However,  using headers_sent(), you may easily find the source of the problem.<br />
+<span class="default"><!--?php<br--> </span><span class="comment">// Sign out<br />
+</span><span class="default">signOut</span><span class="keyword">();</span><br />
+<span class="comment">/*<br />
+* If headers were already sent for some reason,<br />
+* the upcoming call to header() will not work…<br />
+*/<br />
+</span><span class="keyword">if(</span><span class="default">headers_sent</span><span class="keyword">(</span><span class="default">$file</span><span class="keyword">, </span><span class="default">$line</span><span class="keyword">)){<br />
+</span><span class="comment">// … where were the mysterious headers sent from?<br />
+</span><span class="keyword">echo </span><span class="string">“Headers were already sent in $file on line $line…”</span><span class="keyword">;<br />
+}</span><br />
+<span class="comment">// Redirect back to the main page<br />
+</span><span class="default">header</span><span class="keyword">(</span><span class="string">“Location: http://toronto.eclassifieds4u.com/main“</span><span class="keyword">);<br />
+</span><span class="default">?&gt;<br />
+</span><br />
+As the documentation states, “header() must be called before any actual  output is sent, either by normal HTML tags, blank lines in a file, or  from PHP.”  In the above debugging solution, you will find out exactly  where any of these problematic output or blank lines exist.  You should  then be able to resolve the issues with much more ease than if you  hunted for the problems aimlessly.</div>

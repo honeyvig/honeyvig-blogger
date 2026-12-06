@@ -1,0 +1,158 @@
+<p>&nbsp;</p><p>Forms are an important of web applications. The Forms are used to 
+take user’s input data like user registration form to save user data or 
+user login form. </p>
+<p>Angular 7 is a feature rich language that allow to create user 
+friendly forms with validations. There are two kinds of forms like 
+template driven forms and reactive forms<br />
+are created in Angular 7. </p>
+<p>As in our previous tutorial you have learned how to create <a href="https://webdamn.com/how-to-create-forms-in-angular-7/" rel="noopener noreferrer" target="_blank">Angular 7 Forms</a>. So here in this tutorial you learn how to create <strong>Angular 7 form validation</strong> with both type of forms.</p><p>
+We will cover this tutorial step by step with example to create both type of <strong>Angular 7 Forms (template driven forms and reactive forms) with Validations</strong>.</p><p>&nbsp;</p><h2>1. Template Driven Angular 7 Form Validation</h2>
+<p>Here we will add the validations to the template driven form. We will
+ use the same input validation attribute as we use with the native HTML 
+Form Input validation. The Angular use the directives to match the input
+ attribute with the validator function to validate it. Whenever form 
+input values changes, it runs the validation and generate validation 
+errors. So let’s implement this step by step.</p>
+<h3>Step1: Create Angular 7 Project</h3>
+<p>First we will install the Angular 7 to create the new Angular project. We will create <code>ng7formvalidation</code> project.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="kwd">new</span><span class="pln"> ng7formvalidation</span></pre>
+<p>Now, go inside the <code>ng7formvalidation</code> folder and open the folder.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">cd ng7formvalidation</span></pre>
+<h3>Step2: Install Bootstrap 4 CSS Framework</h3>
+<p>We will install the Bootstrap 4 CSS Framework using the below command.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm install bootstrap </span><span class="pun">--</span><span class="pln">save</span></pre>
+<p>After Bootstrap install, we will include the bootstrap 4 inside the <code>angular.json</code> file inside styles array.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="str">"styles"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="str">"./node_modules/bootstrap/dist/css/bootstrap.min.css"</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">"src/styles.css"</span><span class="pln">
+</span><span class="pun">],</span></pre>
+<h3>Step3: Add FormsModule</h3>
+<p>We will add the <code>FormsModule</code> module inside <code>app.module.ts</code> file.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">BrowserModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/platform-browser'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">NgModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">FormsModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'./app.component'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@NgModule</span><span class="pun">({</span><span class="pln">
+  declarations</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">AppComponent</span><span class="pln">
+  </span><span class="pun">],</span><span class="pln">
+  imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">BrowserModule</span><span class="pun">,</span><span class="pln">
+    </span><span class="typ">FormsModule</span><span class="pln">
+  </span><span class="pun">],</span><span class="pln">
+  providers</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[],</span><span class="pln">
+  bootstrap</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="typ">AppComponent</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppModule</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="pun">}</span></pre>
+<p>We will add the below code to the <code>app.component.ts</code> file. We will send the form data when the form will be submitted.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+  selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+  templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+  styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  data</span><span class="pun">:</span><span class="pln"> any </span><span class="pun">=</span><span class="pln"> </span><span class="pun">{};</span><span class="pln">
+
+  onSubmit</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    console</span><span class="pun">.</span><span class="pln">log</span><span class="pun">(</span><span class="pln">JSON</span><span class="pun">.</span><span class="pln">stringify</span><span class="pun">(</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">data</span><span class="pun">));</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h3>Step4: Create Form and Add Validation in Template </h3>
+<p>Now finally in <code>app.component.ts</code> file, we will add the 
+FORM HTML with input and its attributes to implement form with 
+validations. Here will validate a input for blank value, length and 
+forbidden values.</p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;h2&gt;</span><span class="pln">Angular 7 Template Driven Form Validation</span><span class="tag">&lt;/h2&gt;</span><span class="pln">
+  </span><span class="tag">&lt;form</span><span class="pln"> </span><span class="atn">name</span><span class="pun">=</span><span class="atv">"form"</span><span class="pln"> (</span><span class="atn">ngSubmit</span><span class="pln">)</span><span class="pun">=</span><span class="atv">"f.form.valid &amp;&amp; onSubmit()"</span><span class="pln"> #</span><span class="atn">f</span><span class="pun">=</span><span class="atv">"ngForm"</span><span class="pln"> </span><span class="atn">novalidate</span><span class="tag">&gt;</span><span class="pln">
+    </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">id</span><span class="pun">=</span><span class="atv">"empName"</span><span class="pln"> </span><span class="atn">name</span><span class="pun">=</span><span class="atv">"empName"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-control"</span><span class="pln">
+      </span><span class="atn">required</span><span class="pln"> </span><span class="atn">minlength</span><span class="pun">=</span><span class="atv">"5"</span><span class="pln"> </span><span class="atn">appForbiddenName</span><span class="pun">=</span><span class="atv">"xyz"</span><span class="pln">
+      [(</span><span class="atn">ngModel</span><span class="pln">)]</span><span class="pun">=</span><span class="atv">"data.empName"</span><span class="pln"> #</span><span class="atn">empName</span><span class="pun">=</span><span class="atv">"ngModel"</span><span class="tag">/&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+    </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"empName.invalid &amp;&amp; (empName.dirty || empName.touched)"</span><span class="pln">
+          </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"alert alert-danger"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"empName.errors.required"</span><span class="tag">&gt;</span><span class="pln">
+          Employee name is required.
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+        </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"empName.errors.minlength"</span><span class="tag">&gt;</span><span class="pln">
+          Employee name must be at least 5 characters long.
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+        </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"empName.errors.forbiddenName"</span><span class="tag">&gt;</span><span class="pln">
+          Employee name cannot be xyz.
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+    </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;button</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"btn btn-primary"</span><span class="pln"> [</span><span class="atn">disabled</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"f.form.pristine || f.form.invalid"</span><span class="tag">&gt;</span><span class="pln">Save</span><span class="tag">&lt;/button&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/form&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<p>Now save the code and go to the browser and see the form with validation result.</p>
+<h2>2. Angular 7 Reactive Form Validation</h2>
+<p>The Reactive forms is a technique to create form in Angular 7. The 
+reactive forms enables the reactive style of forms management to manage 
+data flow between non-UI data model and a UI-oriented form model to 
+control the HTML form controls. It enables us to use the reactive 
+programming patterns, testing, and validation. So let’s implement this 
+step by step.</p>
+<h3>Step1:  Import the ReactiveFormsModule</h3>
+<p>First we will import the  <code>ReactiveFormsModule</code> to the <code>app.module.ts</code> file to create reactive forms.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">ReactiveFormsModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">BrowserModule</span><span class="pun">,</span><span class="pln"> </span><span class="typ">ReactiveFormsModule</span><span class="pln">
+</span><span class="pun">],</span></pre>
+<p>Now we will create code for the <code>app.component.ts</code> file. We will also make changes to the  <code>app.component.ts</code> file to import the <code>FormGroup, FormBuilder, Validators</code> modules from <code>@angular/forms</code></p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">FormGroup</span><span class="pun">,</span><span class="pln">  </span><span class="typ">FormBuilder</span><span class="pun">,</span><span class="pln">  </span><span class="typ">Validators</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+  selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+  templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+  styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  angularForm</span><span class="pun">:</span><span class="pln"> </span><span class="typ">FormGroup</span><span class="pun">;</span><span class="pln">
+   </span><span class="kwd">constructor</span><span class="pun">(</span><span class="kwd">private</span><span class="pln"> formbuild</span><span class="pun">:</span><span class="pln"> </span><span class="typ">FormBuilder</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">createForm</span><span class="pun">();</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+   createForm</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">angularForm</span><span class="pun">=</span><span class="pln"> </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">formbuild</span><span class="pun">.</span><span class="kwd">group</span><span class="pun">({</span><span class="pln">
+       empName</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">''</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Validators</span><span class="pun">.</span><span class="pln">required </span><span class="pun">]</span><span class="pln">
+    </span><span class="pun">});</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Here we have used <code>FormBuilder</code> and created a constructor and instantiate the form builder to handle the form validation for form input name <code>empName</code>.</p>
+<h3>Step2: Create Form and Handle Validation</h3>
+<p>Now inside <code>app.component.html file</code> file, we will create the Form HTML with input and attribute to handle form validation. </p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;h2&gt;</span><span class="pln">Angular Reactive Form Validation</span><span class="tag">&lt;/h2&gt;</span><span class="pln">
+  </span><span class="tag">&lt;form</span><span class="pln"> [</span><span class="atn">formGroup</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"angularForm"</span><span class="pln"> </span><span class="atn">novalidate</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;label</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"center-block"</span><span class="tag">&gt;</span><span class="pln">Employee Name:
+          </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-control"</span><span class="pln"> </span><span class="atn">formControlName</span><span class="pun">=</span><span class="atv">"empName"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;/label&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+      </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"angularForm.controls['empName'].invalid &amp;&amp; (angularForm.controls['empName'].dirty || angularForm.controls['empName'].touched)"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"alert alert-danger"</span><span class="tag">&gt;</span><span class="pln">
+          </span><span class="tag">&lt;div</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"angularForm.controls['empName'].errors.required"</span><span class="tag">&gt;</span><span class="pln">
+          Employee name is required.
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+	  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;button</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"submit"</span><span class="pln">
+        [</span><span class="atn">disabled</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"angularForm.pristine || angularForm.invalid"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"btn btn-success"</span><span class="tag">&gt;</span><span class="pln">
+        Save
+      </span><span class="tag">&lt;/button&gt;</span><span class="pln">
+      </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+</span><span class="tag">&lt;/form&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<p>Save the code and go to the browser and see the form with validation.</p>

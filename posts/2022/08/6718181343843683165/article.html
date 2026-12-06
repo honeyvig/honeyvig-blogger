@@ -1,0 +1,162 @@
+<p>&nbsp;When you identify yourself, you are&nbsp;<strong>claiming</strong> that you are someone. But there is no proof of that. Authentication, on the other hand, is <strong>showing proof</strong> that you are what you claim to be, like showing your personal id or typing in your password.
+</p><p>More often than not, the websites need that proof to serve you sensitive resources.</p>
+<p>HTTP has its own authentication mechanisms that allow the servers to 
+issue challenges and get the proof they need. In this article, you are 
+going to learn about what they are and how they work. We’re also going 
+to cover the pros and cons of each one and find out if they are really 
+good enough to use on their own (spoiler: they are not).</p><p>Before venturing deeper into the concrete HTTP authentication mechanisms, let’s explore what the HTTP authentication is.</p>
+<h2><a id="httpauth"></a>How Does the HTTP Authentication Work?</h2>
+<p>Authentication is a way to identify yourself to the Web server. You 
+need to show proof that you have the right to access the requested 
+resources. Usually, this is done by using a combination of username and 
+password (key and secret) which the server validates and then decides if
+ you can access the resource.</p>
+<p>HTTP offers two authentication protocols:</p>
+<ul><li><strong>Basic Authentication</strong></li><li><strong>Digest Authentication</strong></li></ul>
+<p>Before learning more about each one, let’s go through some of the basic concepts.</p>
+<h3><strong>Challenge/Response Authentication Framework</strong></h3>
+<p>What does this mean?</p><div class="code-block code-block-3" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CIHLluPd3PkCFQreaAod2QUKJw" id="codemaze_leaderboard_mid_2" name="codemaze_leaderboard_mid_2">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>It means that when someone sends a request, instead of responding to it immediately, the server sends a <strong>challenge</strong>. It challenges the user to provide proof of identity by entering the secret information (username and password).</p>
+<p>After that, the request is repeated using the provided credentials, 
+and if they are correct, the user gets the expected response. In case 
+the credentials are wrong, the server can reissue the challenge or just 
+send the error message.</p>
+<h3><strong>Authentication Related request/response headers</strong></h3>
+<p>The server issues the challenge by utilizing the <strong>WWW-Authenticate response header.&nbsp;</strong>It contains information about the protocol and the security realm.</p>
+<p>After the client inputs the credentials, the request is sent again. This time with the <strong>Authorization header&nbsp;</strong>containing the algorithm and the username/password combination.</p>
+<p>If the credentials are correct, the server returns the response and additional info in an optional <strong>Authentication-Info response header</strong>.</p><div class="code-block code-block-4" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CILLluPd3PkCFQreaAod2QUKJw" id="codemaze_leaderboard_mid_3" name="codemaze_leaderboard_mid_3">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_3_0__container__" style="border: 0pt none;"></div></div></div>
+
+<h3><strong>Security Realms</strong></h3>
+<p>Security realms provide a <strong>way to associate different access rights to different resource groups</strong> on the server. These are called protection spaces.</p>
+<p>What this means effectively is that depending on the resource you want to access, you might need to enter different credentials.</p>
+<p>The server can have multiple realms. For example, one would be for 
+website statistics information that only website admins can access. 
+Another would be for website images&nbsp;that other users can access and 
+upload images to.</p>
+<p>/admin/statistics/financials.txt -&gt; Realm=”Admin Statistics”</p>
+<p>/images/img1.jpg -&gt; Realm = “Images”</p>
+<p>When you try to access the financials.txt the server will challenge you and the response from would look like this:<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-n0">1.0</span><span class="enlighter-text"> 401 Unauthorized</span></div></div><div class=""><div><span class="enlighter-text">WWW-Authenticate: Basic realm=</span><span class="enlighter-s0">"Admin Statistics"</span></div></div></div></div>
+More about security realms: <a href="https://tools.ietf.org/html/rfc7235#section-2.2" rel="nofollow noopener noreferrer" target="_blank">https://tools.ietf.org/html/rfc7235#section-2.2</a><p></p>
+<h3><strong>Simple HTTP Authentication example</strong></h3>
+<p>Now let’s connect the dots by looking at the simplest HTTP authentication <strong>example</strong> (Basic authentication, explained below):</p>
+<p>1. User Agent -&gt; Server</p><div class="code-block code-block-5" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CIPLluPd3PkCFQreaAod2QUKJw" id="codemaze_incontent_1" name="codemaze_incontent_1">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_1_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>The user requests access to an image on the server.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">GET /gallery/personal/images/image1.</span><span class="enlighter-m3">jpg</span><span class="enlighter-text"> HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Host: www.</span><span class="enlighter-m3">somedomain</span><span class="enlighter-text">.</span><span class="enlighter-m3">com</span></div></div></div></div>
+2. Server -&gt; User Agent<p></p>
+<p>The server sends the challenge to the user.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1 401 Access Denied</span></div></div><div class=""><div><span class="enlighter-text">WWW-Authenticate: Basic realm=</span><span class="enlighter-s0">"gallery"</span></div></div></div></div>
+3. User Agent -&gt; Server<p></p>
+<p>The user identifies itself via form input.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">GET /gallery/personal/images/image1.</span><span class="enlighter-m3">jpg</span><span class="enlighter-text"> HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Authorization: Basic Zm9vOmJhcg==</span></div></div></div></div>
+4. Server -&gt; User Agent<p></p>
+<p>The server checks the credentials and sends the <a href="https://code-maze.com/the-http-reference/#statuscodes" rel="noopener noreferrer" target="_blank">200 OK status code</a> and the image data.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1 200 OK</span></div></div><div class=""><div><span class="enlighter-text">Content-type: image/jpeg</span></div></div><div class=""><div><span class="enlighter-text">...</span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">image data</span><span class="enlighter-g1">&gt;</span></div></div></div></div>
+Not that complicated, right?<p></p>
+<p>Now let’s drill down and look into basic authentication.</p>
+<h2><a id="basicauth"></a>Basic Authentication</h2>
+<p>The most prevalent and supported protocol out there. It has been around since the HTTP/1.0 and every major client implements it.</p>
+<p>The example above depicts how to authenticate by using Basic authentication. It’s <a href="https://www.rdegges.com/2015/why-i-love-basic-auth/" rel="noopener noreferrer" target="_blank">rather simple to implement and use</a>, but it has some security flaws.</p>
+<p>Before going to the security issues, let’s see how the Basic authentication deals with username and password.</p><div class="code-block code-block-6" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CITLluPd3PkCFQreaAod2QUKJw" id="codemaze_incontent_2" name="codemaze_incontent_2">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Basic authentication packs the username and password into one string 
+and separates them using the colon (:). After that, it encodes them 
+using the <a href="https://en.wikipedia.org/wiki/Base64" rel="nofollow noopener noreferrer" target="_blank">Base64 encoding</a>. Despite what it looks like, the scrambled sequence of characters is <strong>not secure</strong> and you can <strong>decode it&nbsp;easily</strong>.</p>
+<p>The purpose of the Base64 encoding is not to encrypt, but to make the
+ username and password HTTP compatible. The main reason for that is 
+because you can’t use international characters in HTTP headers.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">GET /gallery/personal/images/image1.</span><span class="enlighter-m3">jpg</span><span class="enlighter-text"> HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Authorization: Basic Zm9vOmJhcg==</span></div></div></div></div>
+The “Zm9vOmJhcg==” from this example is nothing more than the Base64 encoded “foo:bar” string.<p></p>
+<p>So anyone listening to the requests can easily decode and use the credentials.</p>
+<p>Even worse than that, encoding the username and password wouldn’t help. A malicious&nbsp;third party <strong>could still send the scrambled sequence to achieve the same effect</strong>.</p>
+<p>There is also <strong>no protection against proxies</strong> or any other type of attack that changes the request body and leaves the request headers intact.</p>
+<p>So, as you can see, Basic authentication is less than perfect authentication mechanism.</p>
+<p>Still, despite that, you can use it to prevent accidental access to 
+protected resources, and to it offers a degree of personalization.</p>
+<p>To make it more secure and usable, Basic authentication can be 
+implemented by using HTTPS over SSL which we talk about in part 5 of the
+ series.</p><div class="code-block code-block-7" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CIXLluPd3PkCFQreaAod2QUKJw" id="codemaze_incontent_3" name="codemaze_incontent_3">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_3_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Some would argue it’s only <a href="http://www.skorks.com/2009/08/is-basic-authentication-really-insecure" rel="noopener noreferrer" target="_blank">as secure as your transport mechanism</a>.</p>
+<h2><a id="digestauth"></a>Digest Authentication</h2>
+<p>Digest authentication is a more secure and reliable alternative to simple but insecure Basic authentication.</p>
+<p>So, how does it work?</p>
+<p>Digest authentication uses <strong>MD5 cryptographic hashing&nbsp;</strong>combined with the usage of&nbsp;<strong>nonces.</strong>&nbsp;That way it hides the password information to prevent different kinds of malicious attacks.</p>
+<p>This might sound a bit complicated, but it will get clearer when you see how it works on a simple example.</p>
+<h3><strong>Example</strong></h3>
+<p>1. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">GET /dir/index.</span><span class="enlighter-m3">html</span><span class="enlighter-text"> HTTP/</span><span class="enlighter-n0">1.0</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">Host: localhost</span></div></div></div></div>
+The client sends an unauthenticated request.<p></p>
+<p>2. Server -&gt; User Agent<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-n0">1.0</span><span class="enlighter-text"> 401 Unauthorized</span></div></div><div class=""><div><span class="enlighter-text">WWW-Authenticate: Digest realm=</span><span class="enlighter-s0">"shire@middleearth.com"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                        qop=</span><span class="enlighter-s0">"auth,auth-int"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                        nonce=</span><span class="enlighter-s0">"cmFuZG9tbHlnZW5lcmF0ZWRub25jZQ"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                        opaque=</span><span class="enlighter-s0">"c29tZXJhbmRvbW9wYXF1ZXN0cmluZw"</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">Content-Type: text/html</span></div></div><div class=""><div><span class="enlighter-text">Content-Length: 153</span></div></div><div class=""><div><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">!DOCTYPE html</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">html</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">head</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">    </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">meta charset=</span><span class="enlighter-s0">"UTF-8"</span><span class="enlighter-text"> /</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">    </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">title</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">Error</span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">/title</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">/head</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">body</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">    </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">h1</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">401 Unauthorized.</span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">/h1</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">/body</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">/html</span><span class="enlighter-g1">&gt;</span></div></div></div></div>
+The server challenges the client to authenticate using the Digest 
+authentication and sends the required information to the client.<p></p>
+<p>3. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">GET /dir/index.</span><span class="enlighter-m3">html</span><span class="enlighter-text"> HTTP/</span><span class="enlighter-n0">1.0</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">Host: localhost</span></div></div><div class=""><div><span class="enlighter-text">Authorization: Digest username=</span><span class="enlighter-s0">"Gandalf"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     realm=</span><span class="enlighter-s0">"shire@middleearth.com"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     nonce=</span><span class="enlighter-s0">"cmFuZG9tbHlnZW5lcmF0ZWRub25jZQ"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     uri=</span><span class="enlighter-s0">"/dir/index.html"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     qop=auth,</span></div></div><div class=""><div><span class="enlighter-text">                     nc=</span><span class="enlighter-n4">00000001</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     cnonce=</span><span class="enlighter-s0">"0a4f113b"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     response=</span><span class="enlighter-s0">"5a1c3bb349cf6986abf985257d968d86"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">                     opaque=</span><span class="enlighter-s0">"c29tZXJhbmRvbW9wYXF1ZXN0cmluZw"</span></div></div></div></div>
+The client calculates the response value and sends it together with 
+username, realm, URI, nonce, opaque, qop, nc, and cnonce. A lot of 
+stuff.<p></p><div class="code-block code-block-8" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CIbLluPd3PkCFQreaAod2QUKJw" id="codemaze_incontent_4" name="codemaze_incontent_4">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_4_0__container__" style="border: 0pt none;"></div></div></div>
+
+<h3>Detailed Explanation</h3>
+<p>Let’s define these:</p>
+<ul><li><strong>nonce</strong> and&nbsp;<strong>opaque</strong> – the server defined strings that client returns upon receiving them</li><li><strong>qop (quality of protection)&nbsp;</strong>– one or more of the predefined values (“auth” | “auth-int” | token). These values affect the computation of the digest.</li><li><strong>cnonce</strong> – client nonce, must be generated if qop is set. It is used to avoid <a href="https://en.wikipedia.org/wiki/Chosen-plaintext_attack" rel="nofollow noopener noreferrer" target="_blank">chosen plaintext attacks</a>&nbsp;and to provide message integrity protection.</li><li><strong>nc&nbsp;</strong>– nonce count, must be sent if qop is set.&nbsp; This
+ directive allows the server to detect request replays by maintaining 
+its own copy of this count – if the same nc value appears twice, then 
+the request is a replay.</li></ul>
+<p>The response attribute is calculated in the following way:<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HA1 = </span><span class="enlighter-m0">MD5</span><span class="enlighter-g1">(</span><span class="enlighter-s0">"Gandalf:shire@middleearth.com:Lord Of The Rings"</span><span class="enlighter-g1">)</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">       = </span><span class="enlighter-n0">681028410e804</span><span class="enlighter-text">a5b60f69e894701d4b4</span></div></div><div class=""><div><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">HA2 = </span><span class="enlighter-m0">MD5</span><span class="enlighter-g1">(</span><span class="enlighter-s0">"GET:/dir/index.html"</span><span class="enlighter-g1">)</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">       = 39aff3a2bab6126f332b942af96d3366</span></div></div><div class=""><div><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">Response = </span><span class="enlighter-m0">MD5</span><span class="enlighter-g1">(</span><span class="enlighter-text"> </span><span class="enlighter-s0">"681028410e804a5b60f69e894701d4b4:</span></div></div><div class=""><div><span class="enlighter-s0">                 cmFuZG9tbHlnZW5lcmF0ZWRub25jZQ:</span></div></div><div class=""><div><span class="enlighter-s0">                 00000001:0a4f113b:auth:</span></div></div><div class=""><div><span class="enlighter-s0">                 39aff3a2bab6126f332b942af96d3366"</span><span class="enlighter-text"> </span><span class="enlighter-g1">)</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">         = 5a1c3bb349cf6986abf985257d968d86</span></div></div></div></div>
+If you are interested in learning how to compute the response depending on qop, you can find it in the <a href="https://www.ietf.org/rfc/rfc2617.txt" rel="nofollow noopener noreferrer" target="_blank">RFC 2617</a>.<p></p>
+<p>4. Server -&gt; User Agent<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-n0">1.0</span><span class="enlighter-text"> 200 OK</span></div></div><div class=""><div><span class="enlighter-text">Content-Type: text/html</span></div></div><div class=""><div><span class="enlighter-text">Content-Length: 2345</span></div></div><div class=""><div><span class="enlighter-text">... </span><span class="enlighter-g1">&lt;</span><span class="enlighter-text">content data</span><span class="enlighter-g1">&gt;</span></div></div></div></div>
+The server computes the hash on its own and compares the two. If they match it serves the client with the requested data.<p></p>
+<h3>Short Summary</h3>
+<p>As you can see the Digest authentication is more complicated to understand and implement.</p>
+<p>It is also more secure than Basic authentication, but still vulnerable to a <a href="https://en.wikipedia.org/wiki/Man-in-the-middle_attack" rel="nofollow noopener noreferrer" target="_blank">man-in-the-middle attack</a>. <a href="https://www.ietf.org/rfc/rfc2617.txt" rel="nofollow noopener noreferrer" target="_blank">RFC 2617</a> recommends that <strong>Digest authentication is used instead of the Basic authentication</strong> since it remedies some of its weaknesses. It also doesn’t hide the fact that <strong>Digest authentication is still weak by modern cryptographic standards.</strong>&nbsp;Its strength largely depends on the implementation.</p>
+<p>So in summary digest authentication:</p>
+<ul><li>Does not send plain text passwords over the network</li><li>Prevents replay attacks</li><li>Guards against message tampering</li></ul>
+<p>Some of the weaknesses:</p>
+<ul><li>Vulnerability to the man-in-the-middle attack</li><li>Many of the security options are not required and thus make Digest authentication function in a less secure manner if not set</li><li>Prevents the use of strong password hashing algorithms when storing passwords</li></ul>
+<p>Due to these facts, the Digest authentication still hasn’t gained 
+major traction. The Basic authentication is much simpler and combined 
+with SSL still more secure than the Digest authentication.</p><div class="code-block code-block-9" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CIfLluPd3PkCFQreaAod2QUKJw" id="codemaze_incontent_5" name="codemaze_incontent_5">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_5_0__container__" style="border: 0pt none;"></div></div></div>
+
+<h2>Conclusion</h2>
+<p>This’s it for this part of the HTTP series.</p>
+<p>We’ve gone through different authentication mechanisms that HTTP 
+offers by default and talked about their advantages and disadvantages.</p>
+<p>These concepts are hopefully not just the letters on the screen 
+anymore, and the next time you hear about them you will know precisely 
+what they are and when to apply them.</p>
+You are also aware that there are security risks that haven’t been 
+solved by these authentication mechanisms. That’s why concepts like 
+HTTPS and SSL/TLS exist. <p>&nbsp;</p>

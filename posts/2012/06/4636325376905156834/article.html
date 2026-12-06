@@ -1,0 +1,70 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When installing the Magento 1.3.2.4, you have got this error<br />
+<em>Fatal error: Method Varien_Object::__tostring() cannot take 
+arguments in D:\PamySoft\Study\Magento\Magento132\lib\Varien\Object.php 
+on line 488</em><br />
+
+<strong>Solution to fix: 2 steps</strong><br />
+<em>Step 1)&nbsp; At the file: &lt;magento&gt;/lib/Varien/Object.php (Line 484)</em><br />
+<span style="text-decoration: underline;">Change from</span>:<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_347011">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+<br /></div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">public</code> <code class="php keyword">function</code> <code class="php plain">__toString(</code><code class="php keyword">array</code> <code class="php variable">$arrAttributes</code> <code class="php plain">= </code><code class="php keyword">array</code><code class="php plain">(), </code><code class="php variable">$valueSeparator</code><code class="php plain">=</code><code class="php string">','</code><code class="php plain">)</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<span style="text-decoration: underline;">to</span>:<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_248251">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+<br /></div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">public</code> <code class="php keyword">function</code> <code class="php plain">__invoke(</code><code class="php keyword">array</code> <code class="php variable">$arrAttributes</code> <code class="php plain">= </code><code class="php keyword">array</code><code class="php plain">(), </code><code class="php variable">$valueSeparator</code><code class="php plain">=</code><code class="php string">','</code><code class="php plain">)</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<em>Step 2) At the File &lt;magento&gt;/app/code/core/Mage/Core/Controller/Request/Http.php (Line 274)</em><br />
+<span style="text-decoration: underline;">Change from:</span><br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_709450">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+<br /></div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$host</code> <code class="php plain">= split(</code><code class="php string">':'</code><code class="php plain">, </code><code class="php variable">$_SERVER</code><code class="php plain">[</code><code class="php string">'HTTP_HOST'</code><code class="php plain">]);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<span style="text-decoration: underline;">to:</span><br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_398792">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+<br /></div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$host</code> <code class="php plain">= </code><code class="php functions">explode</code><code class="php plain">(</code><code class="php string">':'</code><code class="php plain">, </code><code class="php variable">$_SERVER</code><code class="php plain">[</code><code class="php string">'HTTP_HOST'</code><code class="php plain">]);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<span style="text-decoration: underline;"><strong>Checked at:</strong></span>&nbsp; Magento 1.3.2.4</div>

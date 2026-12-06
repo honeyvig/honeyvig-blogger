@@ -1,0 +1,63 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In this post, I’ll explain three common approaches to positioning text labels on web forms using&nbsp;CSS:<br />
+<ol>
+<li>top-​​positioned text labels</li>
+<li>left-​​aligned text labels</li>
+<li>right-​​aligned text labels</li>
+</ol>
+<strong>Using Top-​​positioned Text Labels</strong><br />
+Positioning labels at the top of their form elements is probably the easiest layout to achieve, as we only need to tell the <code>label</code> to take up the entire width of its parent element.<br />
+As
+ our form elements/​labels are inside ordered list items (which are 
+block elements), each pair will naturally fall onto a new line, as you 
+can see from Figure 9. All we have to do is get the form elements and 
+labels onto different&nbsp;lines.<br />
+This exercise is easily completed by turning the <code>label</code> elements into block elements, so that they’ll occupy an entire&nbsp;line:<br />
+<code>label {<br /> display: block;<br /> }</code><br />
+It’s a simple change, but one which makes the form much neater, as shown&nbsp;below.<br />
+<img alt="neater" height="397" src="http://i2.sitepoint.com/graphics/forms_neater-399.png" width="399" /><br /> <em><br /> </em><br />
+<strong>Left-​​aligning Text Labels</strong><br />
+When
+ we create a column of text labels to the left of the form elements, 
+we’ll have to do a little bit more work than just to position them at 
+the top. Once we begin floating elements, all hell breaks&nbsp;loose!<br />
+In order to position the labels next to the form elements, we <code>float</code> the <code>label</code> elements to the left and give them an explicit <code>width</code>:<br />
+<code>label {<br /> float: left;<br /> width: 10em;<br /> margin-right: 1em;<br /> }</code><br />
+We also apply a little bit of <code>margin-right</code> to each <code>label</code>, so that the text of the <code>label</code> can never push right up next to the form element. We must define an explicit <code>width</code>
+ on the floated element so that all the form elements will line up in a 
+neat vertical column. The exact width we apply will depend upon the 
+length of the form labels. If possible, the longest form label should be
+ accommodated without wrapping, but there shouldn’t be such a large gap 
+that the smallest label looks like it’s unconnected to its form element.
+ In the latter scenario, it is okay to have a <code>label</code> width that is smaller than the longest <code>label</code>, because the text will wrap naturally anyway, as you can see&nbsp;below.<br />
+<img alt="wrapped-label" height="140" src="http://i2.sitepoint.com/graphics/forms_wrapped-label.png" width="374" /><em><br /> </em><br />
+Once we float the <code>label</code>,
+ however, we run into a problem with its containing list item — the list
+ item will not expand to match the height of the floated element. This 
+problem is highly visible in the image below, where we’ve applied a <code>background-color</code> to the list&nbsp;item.<br />
+<img alt="wrapped-label-floated" height="140" src="http://i2.sitepoint.com/graphics/forms_wrapped-label-floated.png" width="374" /><br />
+<em></em>One
+ markup-​​free solution to ensuring a parent contains any of its floated
+ children is to also float the parent, so that’s what we’ll&nbsp;do:<br />
+<code>left-aligned-labels.css (excerpt)<br /> fieldset li {<br /> float: left;<br /> clear: left;<br /> width: 100%;<br /> padding-bottom: 1em;<br /> }</code><br />
+If the list item is floated, it’ll contain all of its floated children, but its <code>width</code> must then be set to <code>100%</code>, because floated elements try to contract to the smallest width possible. Setting the <code>width</code> of the list item to <code>100%</code> means that it’ll still behave as if it were an unfloated block element. We also throw a <code>clear :left</code> property declaration in there to make sure that we won’t find any unwanted floating of list items around <code>form</code> elements. <code>clear: left</code> means that the list item will always appear beneath any prior left-​​floated elements instead of beside&nbsp;them.<br />
+However, once we float the list item, we find the same unwanted behavior on the <code>fieldset</code> — it won’t expand to encompass the floated list items. So, we have to float the <code>fieldset</code>. This is the main reason that we removed the <code>padding</code> from <code>fieldset</code> earlier — when we set its <code>width</code> to <code>100%</code>, any <code>padding</code> will throw out our dimensions:<br />
+<code>left-aligned-labels.css (excerpt)<br /> fieldset {<br /> float: left;<br /> clear: left;<br /> width: 100%;<br /> margin: 0 0 1.5em 0;<br /> padding: 0;<br /> }</code><br />
+Where will this float madness end? Remain calm. It ends right here, with the submit <code>fieldset</code>. Since it’s the last <code>fieldset</code> in the form, and because it doesn’t need as much special CSS styling as the other <code>fieldset</code>s, we can turn off that floating behavior for&nbsp;good:<br />
+<code>left-aligned-labels.css (excerpt)<br /> fieldset.submit {<br /> float: none;<br /> width: auto;<br /> border: 0 none #FFF;<br /> padding-left: 12em;<br /> }</code><br />
+By turning off floating and setting the <code>width</code> back to <code>auto</code>, the final submit <code>fieldset</code> becomes a normal block element that clears all the other floats. This means the form will grow to encompass all the <code>fieldset</code> elements, and we’re back in the normal flow of the document.<br />
+None of the elements in the submit <code>fieldset</code> are floated, but we want the button to line up with all of the other form elements. To achieve this outcome, we apply <code>padding</code> to the <code>fieldset</code>
+ itself, and this action pushes the submit button across to line up with
+ all the text fields. It’s best to have the button line up with the form
+ elements, because it forms a direct linear path that the user’s eye can
+ follow when he or she is completing the&nbsp;form.<br />
+After all that 
+floating, we now have the layout shown below — a form with a column for 
+the form labels and a column for the form elements.<br />
+<img alt="left-aligned" height="319" src="http://i2.sitepoint.com/graphics/forms_left-aligned-399.png" width="399" /><br />
+<em></em><strong>Right-​​aligning Text Labels</strong><br />
+With all that difficult floating safely out of the way, aligning the <code>input</code> labels to the right is a breeze; simply set the text alignment on the <code>label</code> elements to achieve a form that looks like the image&nbsp;below:<br />
+<code>right-aligned-labels.css (excerpt)<br /> label {<br /> float: left;<br /> width: 10em;<br /> margin-right: 1em;<br /> text-align: right;<br /> }</code><br />
+<img alt="right-aligned" height="322" src="http://i2.sitepoint.com/graphics/forms_right-aligned-399.png" width="399" /><br /> <em></em><br />
+And we’re done! Now you can take your pick of whichever form layout best fits your pages, all by changing a little&nbsp;CSS!<br />
+Which option do you prefer, and why? Let us know in the comments.</div>

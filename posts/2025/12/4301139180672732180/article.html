@@ -1,0 +1,579 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">Debugging
+ controllers can be a real pain. Here’s a deep dive into how CSS helps 
+clean it up and how to build a reusable visual debugger for your own 
+projects.</section></div><p>When you plug in a controller, you mash 
+buttons, move the sticks, pull the triggers… and as a developer, you see
+ none of it. The browser’s picking it up, sure, but unless you’re 
+logging numbers in the console, it’s invisible. That’s the headache with
+ the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API">Gamepad API</a>.</p><p>It’s
+ been around for years, and it’s actually pretty powerful. You can read 
+buttons, sticks, triggers, the works. But most people don’t touch it. 
+Why? Because there’s no feedback. No panel in developer tools. No clear 
+way to know if the controller’s even doing what you think. It feels like
+ flying blind.</p><p>That bugged me enough to build a little tool: <b>Gamepad Cascade Debugger</b>.
+ Instead of staring at console output, you get a live, interactive view 
+of the controller. Press something and it reacts on the screen. And with
+ <a href="https://www.smashingmagazine.com/2022/01/introduction-css-cascade-layers/">CSS Cascade Layers</a>, the styles stay organized, so it’s cleaner to debug.</p><p>In
+ this post, I’ll show you why debugging controllers is such a pain, how 
+CSS helps clean it up, and how you can build a reusable visual debugger 
+for your own projects.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><figure class="video-embed-container"><figcaption>Live Demo of the Gamepad Debugger showing recording, exporting, and ghost replay in action.</figcaption></figure><p>By the end, you’ll know how to:</p><ul><li>Spot the tricky parts of debugging controller input.</li><li>Use Cascade Layers to tame messy CSS.</li><li>Build a live Gamepad debugger.</li><li>Add extra functionalities like recording, replaying, and taking snapshots.</li></ul><p>Alright, let’s dive in.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><br /></div></a></div></aside></div><h2 id="why-debugging-gamepad-input-is-hard">Why Debugging Gamepad Input Is Hard</h2><p>Just
+ the thought of building a game or web app where a player uses a 
+controller instead of a mouse could make you nervous. You need to be 
+able to respond to actions like:</p><ul><li>Did they press <code>A</code> or <code>B</code>?</li><li>Is the joystick tilted halfway or fully?</li><li>How hard is the trigger pulled?</li></ul><p>The <a href="https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API">Gamepad API</a> exposes and displays all of the information you need, but only as arrays of numbers. Each button has a value (e.g., <code>0</code> for not pressed, <code>1</code> for fully pressed, and decimals for pressure-sensitive triggers), and each joystick reports its position on the X and Y axes.</p><p>Here’s what it looks like in raw form:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css">// <span class="token property">Example</span><span class="token punctuation">:</span> Reading the first connected gamepad
+const gamepad = navigator.<span class="token function">getGamepads</span><span class="token punctuation">(</span><span class="token punctuation">)</span>[0]<span class="token punctuation">;</span>
+ 
+console.<span class="token function">log</span><span class="token punctuation">(</span>gamepad.buttons.<span class="token function">map</span><span class="token punctuation">(</span>b =&gt; b.value<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+// [0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 1<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.5<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> ...]
+ 
+console.<span class="token function">log</span><span class="token punctuation">(</span>gamepad.axes<span class="token punctuation">)</span><span class="token punctuation">;</span>
+// [-0.24<span class="token punctuation">,</span> 0.98<span class="token punctuation">,</span> -0.02<span class="token punctuation">,</span> 0.00]
+ </code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Is it useful? Technically, yes. Easy to debug? Not at all.</p><h3 id="problem-1-invisible-state">Problem 1: Invisible State&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#problem-1-invisible-state">#</a></h3><p>When
+ you press a physical button, you feel the click, right? But in your 
+code, nothing moves on screen unless you manually wire up a display. 
+Unlike keyboard events (which show in browser dev tools) or mouse clicks
+ (which fire visible events), gamepad input has no built-in visual 
+feedback.</p><p>To illustrate the difference, here’s how other input methods give you immediate feedback:</p><div class="break-out"><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">// Keyboard events are visible and easy to track
+document.addEventListener('keydown', (e) =&gt;</span> <span class="token punctuation">{</span>
+  console.<span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'Key pressed:'</span><span class="token punctuation">,</span> e.key<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  // <span class="token property">Outputs</span><span class="token punctuation">:</span> <span class="token string">"Key pressed: a"</span>
+  // You can see this in DevTools<span class="token punctuation">,</span> and many tools show keyboard input
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token selector">;
+
+// Mouse clicks provide clear event data
+document.addEventListener('click', (e) =&gt;</span> <span class="token punctuation">{</span>
+  console.<span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'Clicked at:'</span><span class="token punctuation">,</span> e.clientX<span class="token punctuation">,</span> e.clientY<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  // <span class="token property">Outputs</span><span class="token punctuation">:</span> <span class="token string">"Clicked at: 245, 389"</span>
+  // Visual feedback is immediate
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+// But gamepad input? Silent and invisible.
+const gamepad = navigator.<span class="token function">getGamepads</span><span class="token punctuation">(</span><span class="token punctuation">)</span>[0]<span class="token selector">;
+if (gamepad)</span> <span class="token punctuation">{</span>
+  console.<span class="token function">log</span><span class="token punctuation">(</span>gamepad.buttons[0]<span class="token punctuation">)</span><span class="token selector">; 
+  // Outputs: GamepadButton</span> <span class="token punctuation">{</span><span class="token property">pressed</span><span class="token punctuation">:</span> false<span class="token punctuation">,</span> <span class="token property">touched</span><span class="token punctuation">:</span> false<span class="token punctuation">,</span> <span class="token property">value</span><span class="token punctuation">:</span> 0<span class="token punctuation">}</span>
+  // No events<span class="token punctuation">,</span> no DevTools panel<span class="token punctuation">,</span> just polling
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The gamepad doesn’t fire events when buttons are pressed. You have to constantly poll it using <code>requestAnimationFrame</code>, checking values manually. There’s no built-in visualization, no dev tools integration, nothing.</p><p>This
+ forces you to keep going back and forth between your console and your 
+controller just to keep logging values, interpreting numbers, and 
+mentally mapping them back to physical actions.</p><h3 id="problem-2-too-many-inputs">Problem 2: Too Many Inputs&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#problem-2-too-many-inputs">#</a></h3><p>A modern controller can have up to 15+ buttons and 4+ axes. That’s over a dozen values updating at once.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/1-xbox-playstation.jpeg"><img alt="Xbox vs. PlayStation" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/1-xbox-playstation.jpeg" width="800" /></a><figcaption class="op-vertical-bottom">Both
+ Xbox and PlayStation controllers pack 15+ buttons each, and they’re 
+laid out differently. Debugging across platforms means handling all that
+ variety.</figcaption></figure><p>Even if you are able to log them all, you’ll quickly end up with unreadable console spam. For example:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0.5</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token operator">...</span><span class="token punctuation">]</span>
+<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token operator">...</span><span class="token punctuation">]</span>
+<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token operator">...</span><span class="token punctuation">]</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Can
+ you tell what button was pressed? Maybe, but only after straining your 
+eyes and missing a few inputs. So, no, debugging doesn’t come easily 
+when it comes to reading inputs.</p><h3 id="problem-3-lack-of-structure">Problem 3: Lack Of Structure&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#problem-3-lack-of-structure">#</a></h3><p>Even
+ if you throw together a quick visualizer, styles can quickly get messy.
+ Default, active, and debug states can overlap, and without a clear 
+structure, your CSS becomes brittle and hard to extend.</p><p><a href="https://www.smashingmagazine.com/2022/01/introduction-css-cascade-layers/">CSS Cascade Layers</a> can help. They group styles into “layers” that are ordered by priority, so you stop fighting specificity and guessing, <i>“Why isn’t my debug style showing?”</i> Instead, you maintain separate concerns:</p><ul><li><b>Base</b>: The controller’s standard, initial appearance.</li><li><b>Active</b>: Highlights for pressed buttons and moved sticks.</li><li><b>Debug</b>: Overlays for developers (e.g., numeric readouts, guides, and so on).</li></ul><p>If we were to define layers in CSS according to this, we’d have:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token comment">/* lowest to highest priority */</span>
+<span class="token atrule"><span class="token rule">@layer</span> base<span class="token punctuation">,</span> active<span class="token punctuation">,</span> debug<span class="token punctuation">;</span></span>
+
+<span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@layer</span> active</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@layer</span> debug</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Because
+ each layer stacks predictably, you always know which rules win. That 
+predictability makes debugging not just easier, but actually manageable.</p><p>We’ve
+ covered the problem (invisible, messy input) and the approach (a visual
+ debugger built with Cascade Layers). Now we’ll walk through the 
+step-by-step process to build the debugger.</p><h2 id="the-debugger-concept">The Debugger Concept</h2><p>The
+ easiest way to make hidden input visible is to just draw it on the 
+screen. That’s what this debugger does. Buttons, triggers, and joysticks
+ all get a visual.</p><ul><li><b>Press <code>A</code></b>: A circle lights up.</li><li><b>Nudge the stick</b>: The circle slides around.</li><li><b>Pull a trigger halfway</b>: A bar fills halfway.</li></ul><p>Now you’re not staring at 0s and 1s, but actually watching the controller react live.</p><p>Of
+ course, once you start piling on states like default, pressed, debug 
+info, maybe even a recording mode, the CSS starts getting larger and 
+more complex. That’s where cascade layers come in handy. Here’s a 
+stripped-down example:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #222<span class="token punctuation">;</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+ 
+<span class="token atrule"><span class="token rule">@layer</span> active</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button.pressed</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #0f0<span class="token punctuation">;</span> <span class="token comment">/* bright green */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+ 
+<span class="token atrule"><span class="token rule">@layer</span> debug</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button::after</span> <span class="token punctuation">{</span>
+    <span class="token property">content</span><span class="token punctuation">:</span> <span class="token function">attr</span><span class="token punctuation">(</span>data-value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 12px<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The layer order matters: <code>base</code> → <code>active</code> → <code>debug</code>.</p><ul><li><code>base</code> draws the controller.</li><li><code>active</code> handles pressed states.</li><li><code>debug</code> throws on overlays.</li></ul><p>Breaking
+ it up like this means you’re not fighting weird specificity wars. Each 
+layer has its place, and you always know what wins.</p><h2 id="building-it-out">Building It Out</h2><p>Let’s get something on screen first. It doesn’t need to look good — just needs to exist so we have something to work with.</p><div class="break-out"><div class="code-toolbar"><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Gamepad Cascade Debugger<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Main controller container --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>controller<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- Action buttons --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn-a<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>A<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn-b<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>B<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn-x<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>X<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  
+  <span class="token comment">&lt;!-- Pause/menu button (represented as two bars) --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>pause1<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>pause<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>pause2<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>pause<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Toggle button to start/stop the debugger --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>toggle<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Toggle Debug<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Status display for showing which buttons are pressed --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>status<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Debugger inactive<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>That’s literally just boxes. Not exciting yet, but it gives us handles to grab later with CSS and JavaScript.</p><p>Okay, I’m using cascade layers here because it keeps stuff organized once you add more states. Here’s a rough pass:</p><div class="break-out"><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token comment">/* ===================================
+   CASCADE LAYERS SETUP
+   Order matters: base → active → debug
+   =================================== */</span>
+
+<span class="token comment">/* Define layer order upfront */</span>
+<span class="token atrule"><span class="token rule">@layer</span> base<span class="token punctuation">,</span> active<span class="token punctuation">,</span> debug<span class="token punctuation">;</span></span>
+
+<span class="token comment">/* Layer 1: Base styles - default appearance */</span>
+<span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #333<span class="token punctuation">;</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 70px<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 70px<span class="token punctuation">;</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+    <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+    <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token selector">.pause</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 20px<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 70px<span class="token punctuation">;</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #333<span class="token punctuation">;</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> inline-block<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Layer 2: Active states - handles pressed buttons */</span>
+<span class="token atrule"><span class="token rule">@layer</span> active</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button.active</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #0f0<span class="token punctuation">;</span> <span class="token comment">/* Bright green when pressed */</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scale</span><span class="token punctuation">(</span>1.1<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Slightly enlarges the button */</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token selector">.pause.active</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #0f0<span class="token punctuation">;</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scaleY</span><span class="token punctuation">(</span>1.1<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Stretches vertically when pressed */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Layer 3: Debug overlays - developer info */</span>
+<span class="token atrule"><span class="token rule">@layer</span> debug</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button::after</span> <span class="token punctuation">{</span>
+    <span class="token property">content</span><span class="token punctuation">:</span> <span class="token function">attr</span><span class="token punctuation">(</span>data-value<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Shows the numeric value */</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 12px<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The beauty of this approach is that each layer has a clear purpose. The <code>base</code> layer can never override <code>active,</code> and <code>active</code> can never override <code>debug</code>, regardless of specificity. This eliminates the CSS specificity wars that usually plague debugging tools.</p><p>Now it looks like some clusters are sitting on a dark background. Honestly, not too bad.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/2-debugger-initial-state.png"><img alt="The debugger’s initial state showing the button layout (A, B, X, and pause bars)" height="402" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/2-debugger-initial-state.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/2-debugger-initial-state.png">Large preview</a>)</figcaption></figure><h3 id="adding-the-javascript">Adding the JavaScript&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#adding-the-javascript">#</a></h3><p>JavaScript time. This is where the controller actually does something. We’ll build this step by step.</p><h4 id="step-1-set-up-state-management">Step 1: Set Up State Management&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-1-set-up-state-management">#</a></h4><p>First, we need variables to track the debugger’s state:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// STATE MANAGEMENT</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">let</span> running <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span> <span class="token comment">// Tracks whether the debugger is active</span>
+<span class="token keyword">let</span> rafId<span class="token punctuation">;</span> <span class="token comment">// Stores the requestAnimationFrame ID for cancellation</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>These variables control the animation loop that continuously reads gamepad input.</p><h4 id="step-2-grab-dom-references">Step 2: Grab DOM References&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-2-grab-dom-references">#</a></h4><p>Next, we get references to all the HTML elements we’ll be updating:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// DOM ELEMENT REFERENCES</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">const</span> btnA <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"btn-a"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> btnB <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"btn-b"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> btnX <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"btn-x"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> pause1 <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"pause1"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> pause2 <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"pause2"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> status <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Storing these references up front is more efficient than querying the DOM repeatedly.</p><h4 id="step-3-add-keyboard-fallback">Step 3: Add Keyboard Fallback&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-3-add-keyboard-fallback">#</a></h4><p>For testing without a physical controller, we’ll map keyboard keys to buttons:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// KEYBOARD FALLBACK (for testing without a controller)</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">const</span> keyMap <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token string">"a"</span><span class="token operator">:</span> btnA<span class="token punctuation">,</span>
+  <span class="token string">"b"</span><span class="token operator">:</span> btnB<span class="token punctuation">,</span>
+  <span class="token string">"x"</span><span class="token operator">:</span> btnX<span class="token punctuation">,</span>
+  <span class="token string">"p"</span><span class="token operator">:</span> <span class="token punctuation">[</span>pause1<span class="token punctuation">,</span> pause2<span class="token punctuation">]</span> <span class="token comment">// 'p' key controls both pause bars</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This lets us test the UI by pressing keys on a keyboard.</p><h4 id="step-4-create-the-main-update-loop">Step 4: Create The Main Update Loop&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-4-create-the-main-update-loop">#</a></h4><p>Here’s where the magic happens. This function runs continuously and reads gamepad state:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// MAIN GAMEPAD UPDATE LOOP</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">function</span> <span class="token function">updateGamepad</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Get all connected gamepads</span>
+  <span class="token keyword">const</span> gamepads <span class="token operator">=</span> navigator<span class="token punctuation">.</span><span class="token function">getGamepads</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>gamepads<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Use the first connected gamepad</span>
+  <span class="token keyword">const</span> gp <span class="token operator">=</span> gamepads<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>gp<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Update button states by toggling the "active" class</span>
+    btnA<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    btnB<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    btnX<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Handle pause button (button index 9 on most controllers)</span>
+    <span class="token keyword">const</span> pausePressed <span class="token operator">=</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">;</span>
+    pause1<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> pausePressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    pause2<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> pausePressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Build a list of currently pressed buttons for status display</span>
+    <span class="token keyword">let</span> pressed <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    gp<span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">btn<span class="token punctuation">,</span> i</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>btn<span class="token punctuation">.</span>pressed<span class="token punctuation">)</span> pressed<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token string">"Button "</span> <span class="token operator">+</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Update status text if any buttons are pressed</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>pressed<span class="token punctuation">.</span>length <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Pressed: "</span> <span class="token operator">+</span> pressed<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">", "</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// Continue the loop if debugger is running</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>running<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    rafId <span class="token operator">=</span> <span class="token function">requestAnimationFrame</span><span class="token punctuation">(</span>updateGamepad<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>classList.toggle()</code> method adds or removes the <code>active</code> class based on whether the button is pressed, which triggers our CSS layer styles.</p><h4 id="step-5-handle-keyboard-events">Step 5: Handle Keyboard Events&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-5-handle-keyboard-events">#</a></h4><p>These event listeners make the keyboard fallback work:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// KEYBOARD EVENT HANDLERS</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"keydown"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Handle single or multiple elements</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>Array<span class="token punctuation">.</span><span class="token function">isArray</span><span class="token punctuation">(</span>keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">el</span> <span class="token operator">=&gt;</span> el<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+      keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Key pressed: "</span> <span class="token operator">+</span> e<span class="token punctuation">.</span>key<span class="token punctuation">.</span><span class="token function">toUpperCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"keyup"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Remove active state when key is released</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>Array<span class="token punctuation">.</span><span class="token function">isArray</span><span class="token punctuation">(</span>keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">el</span> <span class="token operator">=&gt;</span> el<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">remove</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+      keyMap<span class="token punctuation">[</span>e<span class="token punctuation">.</span>key<span class="token punctuation">]</span><span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">remove</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Key released: "</span> <span class="token operator">+</span> e<span class="token punctuation">.</span>key<span class="token punctuation">.</span><span class="token function">toUpperCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h4 id="step-6-add-start-stop-control">Step 6: Add Start/Stop Control&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-6-add-start-stop-control">#</a></h4><p>Finally, we need a way to toggle the debugger on and off:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// TOGGLE DEBUGGER ON/OFF</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"toggle"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  running <span class="token operator">=</span> <span class="token operator">!</span>running<span class="token punctuation">;</span> <span class="token comment">// Flip the running state</span>
+
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>running<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Debugger running..."</span><span class="token punctuation">;</span>
+    <span class="token function">updateGamepad</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// Start the update loop</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Debugger inactive"</span><span class="token punctuation">;</span>
+    <span class="token function">cancelAnimationFrame</span><span class="token punctuation">(</span>rafId<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// Stop the loop</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>So yeah, press a button and it glows. Push the stick and it moves. That’s it.</p><p>One more thing: raw values. Sometimes you just want to see numbers, not lights.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/3-gamepad-cascade-debugger.jpeg"><img alt="The Gamepad Cascade Debugger in its idle state with no inputs detected (Pressed buttons: 0)." height="387" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/3-gamepad-cascade-debugger.jpeg" width="800" /></a><figcaption class="op-vertical-bottom">The Gamepad Cascade Debugger in its idle state with no inputs detected (Pressed buttons: 0). (<a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/3-gamepad-cascade-debugger.jpeg">Large preview</a>)</figcaption></figure><p>At this stage, you should see:</p><ul><li>A simple on-screen controller,</li><li>Buttons that react as you interact with them, and</li><li>An optional debug readout showing pressed button indices.</li></ul><p>To make this less abstract, here’s a quick demo of the on-screen controller reacting in real time:</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><figure class="video-embed-container break-out"><figcaption>Live demo of the on-screen controller lighting up as buttons are pressed and released.</figcaption></figure><p>That’s the whole foundation. From here, we can start layering in extra stuff, like record/replay and snapshots.</p><h2 id="enhancements-from-toy-to-tool">Enhancements: From Toy To Tool&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#enhancements-from-toy-to-tool">#</a></h2><p>A
+ static visualizer is helpful, but we as developers often need more than
+ a snapshot of the controller’s state. We want history, analysis, and 
+replay. Let’s add those layers on top of our debugger.</p><h3 id="1-recording-stopping-input-logs">1. Recording &amp; Stopping Input Logs&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#1-recording-stopping-input-logs">#</a></h3><p>We can add two buttons:</p><div class="break-out"><div class="code-toolbar"><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>controls<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>start-record<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Start Recording<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stop-record<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span> <span class="token attr-name">disabled</span><span class="token punctuation">&gt;</span></span>Stop Recording<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h4 id="step-1-set-up-recording-state">Step 1: Set Up Recording State&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-1-set-up-recording-state">#</a></h4><p>First, let’s set up the variables we need to track recordings:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// RECORDING STATE</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">let</span> recording <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span> <span class="token comment">// Tracks if we're currently recording</span>
+<span class="token keyword">let</span> frames <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// Array to store captured input frames</span>
+
+<span class="token comment">// Get button references</span>
+<span class="token keyword">const</span> startBtn <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"start-record"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> stopBtn <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"stop-record"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>frames</code> array will store snapshots of the gamepad state at each frame, creating a complete timeline of input.</p><h4 id="step-2-handle-start-recording">Step 2: Handle Start Recording&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-2-handle-start-recording">#</a></h4><p>When the user clicks “Start Recording,” we initialize a new recording session:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// START RECORDING</span>
+<span class="token comment">// ===================================</span>
+
+startBtn<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  frames <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// Clear any previous recording</span>
+  recording <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Update UI: disable start, enable stop</span>
+  stopBtn<span class="token punctuation">.</span>disabled <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+  startBtn<span class="token punctuation">.</span>disabled <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Recording started..."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h4 id="step-3-handle-stop-recording">Step 3: Handle Stop Recording&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-3-handle-stop-recording">#</a></h4><p>To stop recording, we flip the state back and re-enable the Start button:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// STOP RECORDING</span>
+<span class="token comment">// ===================================</span>
+
+stopBtn<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  recording <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Update UI: enable start, disable stop</span>
+  stopBtn<span class="token punctuation">.</span>disabled <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+  startBtn<span class="token punctuation">.</span>disabled <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Recording stopped. Frames captured:"</span><span class="token punctuation">,</span> frames<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h4 id="step-4-capture-frames-during-gameplay">Step 4: Capture Frames During Gameplay&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-4-capture-frames-during-gameplay">#</a></h4><p>Finally, we need to actually capture frames during the update loop. Add this inside the <code>updateGamepad()</code> function:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// CAPTURE FRAMES (add this inside updateGamepad loop)</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span>recording <span class="token operator">&amp;&amp;</span> gp<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Store a snapshot of the current gamepad state</span>
+  frames<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    t<span class="token operator">:</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token comment">// Timestamp for accurate replay</span>
+    buttons<span class="token operator">:</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">b</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> 
+      pressed<span class="token operator">:</span> b<span class="token punctuation">.</span>pressed<span class="token punctuation">,</span> 
+      value<span class="token operator">:</span> b<span class="token punctuation">.</span>value 
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axes<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token operator">...</span>gp<span class="token punctuation">.</span>axes<span class="token punctuation">]</span> <span class="token comment">// Copy the axes array</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Each frame captures the exact state of every button and joystick at that moment in time.</p><p>Once
+ wired up, the interface displays a simple recording panel. You get a 
+Start button to begin logging input, while the recording state, frame 
+count, and duration remain at zero until recording begins. The following
+ figure shows the debugger in its initial idle state.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/4-recording-panel.jpeg"><img alt="Recording panel in its idle state, with only the start button active" height="533" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/4-recording-panel.jpeg" width="800" /></a><figcaption class="op-vertical-bottom">Recording panel in its idle state, with only the start button active.&nbsp;</figcaption></figure><p>Now, pressing <b>Start Recording</b> logs everything until you hit <b>Stop Recording</b>.</p><h3 id="2-exporting-data-to-csv-json">2. Exporting Data to CSV/JSON</h3><p>Once we have a log, we’ll want to save it.</p><div class="break-out"><div class="code-toolbar"><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>controls<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>export-json<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Export JSON<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>export-csv<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Export CSV<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h4 id="step-1-create-the-download-helper">Step 1: Create The Download Helper&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#step-1-create-the-download-helper">#</a></h4><p>First, we need a helper function that handles file downloads in the browser:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// FILE DOWNLOAD HELPER</span>
+<span class="token comment">// ===================================</span>
+
+<span class="token keyword">function</span> <span class="token function">downloadFile</span><span class="token punctuation">(</span>filename<span class="token punctuation">,</span> content<span class="token punctuation">,</span> type <span class="token operator">=</span> <span class="token string">"text/plain"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Create a blob from the content</span>
+  <span class="token keyword">const</span> blob <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Blob</span><span class="token punctuation">(</span><span class="token punctuation">[</span>content<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> type <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> url <span class="token operator">=</span> <span class="token constant">URL</span><span class="token punctuation">.</span><span class="token function">createObjectURL</span><span class="token punctuation">(</span>blob<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Create a temporary download link and click it</span>
+  <span class="token keyword">const</span> a <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span><span class="token string">"a"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  a<span class="token punctuation">.</span>href <span class="token operator">=</span> url<span class="token punctuation">;</span>
+  a<span class="token punctuation">.</span>download <span class="token operator">=</span> filename<span class="token punctuation">;</span>
+  a<span class="token punctuation">.</span><span class="token function">click</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Clean up the object URL after download</span>
+  <span class="token function">setTimeout</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token constant">URL</span><span class="token punctuation">.</span><span class="token function">revokeObjectURL</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ function works by creating a Blob (binary large object) from your data,
+ generating a temporary URL for it, and programmatically clicking a 
+download link. The cleanup ensures we don’t leak memory.</p><h4 id="step-2-handle-json-export">Step 2: Handle JSON Export</h4><p>JSON is perfect for preserving the complete data structure:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// EXPORT AS JSON</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"export-json"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Check if there's anything to export</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>frames<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token string">"No recording available to export."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// Create a payload with metadata and frames</span>
+  <span class="token keyword">const</span> payload <span class="token operator">=</span> <span class="token punctuation">{</span>
+    createdAt<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toISOString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    frames
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Download as formatted JSON</span>
+  <span class="token function">downloadFile</span><span class="token punctuation">(</span>
+    <span class="token string">"gamepad-log.json"</span><span class="token punctuation">,</span> 
+    <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span>payload<span class="token punctuation">,</span> <span class="token keyword">null</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token string">"application/json"</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The
+ JSON format keeps everything structured and easily parseable, making it
+ ideal for loading back into dev tools or sharing with teammates.</p><h4 id="step-3-handle-csv-export">Step 3: Handle CSV Export</h4><p>For CSV exports, we need to flatten the hierarchical data into rows and columns:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// EXPORT AS CSV</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"export-csv"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Check if there's anything to export</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>frames<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token string">"No recording available to export."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// Build CSV header row (columns for timestamp, all buttons, all axes)</span>
+  <span class="token keyword">const</span> headerButtons <span class="token operator">=</span> frames<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">_<span class="token punctuation">,</span> i</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">btn</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>i<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> headerAxes <span class="token operator">=</span> frames<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>axes<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">_<span class="token punctuation">,</span> i</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">axis</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>i<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> header <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"t"</span><span class="token punctuation">,</span> <span class="token operator">...</span>headerButtons<span class="token punctuation">,</span> <span class="token operator">...</span>headerAxes<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">","</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">"\n"</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Build CSV data rows</span>
+  <span class="token keyword">const</span> rows <span class="token operator">=</span> frames<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">f</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> btnVals <span class="token operator">=</span> f<span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">b</span> <span class="token operator">=&gt;</span> b<span class="token punctuation">.</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">[</span>f<span class="token punctuation">.</span>t<span class="token punctuation">,</span> <span class="token operator">...</span>btnVals<span class="token punctuation">,</span> <span class="token operator">...</span>f<span class="token punctuation">.</span>axes<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">","</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">"\n"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Download as CSV</span>
+  <span class="token function">downloadFile</span><span class="token punctuation">(</span><span class="token string">"gamepad-log.csv"</span><span class="token punctuation">,</span> header <span class="token operator">+</span> rows<span class="token punctuation">,</span> <span class="token string">"text/csv"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>CSV
+ is brilliant for data analysis because it opens directly in Excel or 
+Google Sheets, letting you create charts, filter data, or spot patterns 
+visually.</p><p>Now that the export buttons are in, you’ll see two new options on the panel: <b>Export JSON</b> and <b>Export CSV</b>.
+ JSON is nice if you want to throw the raw log back into your dev tools 
+or poke around the structure. CSV, on the other hand, opens straight 
+into Excel or Google Sheets so you can chart, filter, or compare inputs.
+ The following figure shows what the panel looks like with those extra 
+controls.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/5-export-panel.jpeg"><img alt="Export panel with JSON and CSV buttons for saving logs" height="533" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/5-export-panel.jpeg" width="800" /></a><figcaption class="op-vertical-bottom">Export panel with JSON and CSV buttons for saving logs.&nbsp;</figcaption></figure><h3 id="3-snapshot-system">3. Snapshot System&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#3-snapshot-system">#</a></h3><p>Sometimes you don’t need a full recording, just a quick “screenshot” of input states. That’s where a <b>Take Snapshot</b> button helps.</p><div class="code-toolbar"><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>controls<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>snapshot<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Take Snapshot<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And the JavaScript:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// TAKE SNAPSHOT</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"snapshot"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Get all connected gamepads</span>
+  <span class="token keyword">const</span> pads <span class="token operator">=</span> navigator<span class="token punctuation">.</span><span class="token function">getGamepads</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> activePads <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">// Loop through and capture the state of each connected gamepad</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> gp <span class="token keyword">of</span> pads<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>gp<span class="token punctuation">)</span> <span class="token keyword">continue</span><span class="token punctuation">;</span> <span class="token comment">// Skip empty slots</span>
+    
+    activePads<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      id<span class="token operator">:</span> gp<span class="token punctuation">.</span>id<span class="token punctuation">,</span> <span class="token comment">// Controller name/model</span>
+      timestamp<span class="token operator">:</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      buttons<span class="token operator">:</span> gp<span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">b</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> 
+        pressed<span class="token operator">:</span> b<span class="token punctuation">.</span>pressed<span class="token punctuation">,</span> 
+        value<span class="token operator">:</span> b<span class="token punctuation">.</span>value 
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      axes<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token operator">...</span>gp<span class="token punctuation">.</span>axes<span class="token punctuation">]</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token comment">// Check if any gamepads were found</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>activePads<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token string">"No gamepads connected for snapshot."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">"No controller detected!"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token comment">// Log and notify user</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Snapshot:"</span><span class="token punctuation">,</span> activePads<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">alert</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Snapshot taken! Captured </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>activePads<span class="token punctuation">.</span>length<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> controller(s).</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Snapshots freeze the exact state of your controller at one moment in time.</p><h3 id="4-ghost-input-replay">4. Ghost Input Replay&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/11/css-gamepad-api-visual-debugging-css-layers/#4-ghost-input-replay">#</a></h3><p>Now
+ for the fun one: ghost input replay. This takes a log and plays it back
+ visually as if a phantom player was using the controller.</p><div class="break-out"><div class="code-toolbar"><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>controls<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>replay<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>btn<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Replay Last Recording<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>JavaScript for replay:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ===================================</span>
+<span class="token comment">// GHOST REPLAY</span>
+<span class="token comment">// ===================================</span>
+
+document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"replay"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Ensure we have a recording to replay</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>frames<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">"No recording to replay!"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Starting ghost replay..."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">// Track timing for synced playback</span>
+  <span class="token keyword">let</span> startTime <span class="token operator">=</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> frameIndex <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">// Replay animation loop</span>
+  <span class="token keyword">function</span> <span class="token function">step</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> now <span class="token operator">=</span> performance<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> elapsed <span class="token operator">=</span> now <span class="token operator">-</span> startTime<span class="token punctuation">;</span>
+    
+    <span class="token comment">// Process all frames that should have occurred by now</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>frameIndex <span class="token operator">&lt;</span> frames<span class="token punctuation">.</span>length <span class="token operator">&amp;&amp;</span> frames<span class="token punctuation">[</span>frameIndex<span class="token punctuation">]</span><span class="token punctuation">.</span>t <span class="token operator">&lt;=</span> elapsed<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> frame <span class="token operator">=</span> frames<span class="token punctuation">[</span>frameIndex<span class="token punctuation">]</span><span class="token punctuation">;</span>
+      
+      <span class="token comment">// Update UI with the recorded button states</span>
+      btnA<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> frame<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      btnB<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> frame<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      btnX<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">toggle</span><span class="token punctuation">(</span><span class="token string">"active"</span><span class="token punctuation">,</span> frame<span class="token punctuation">.</span>buttons<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>pressed<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      
+      <span class="token comment">// Update status display</span>
+      <span class="token keyword">let</span> pressed <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+      frame<span class="token punctuation">.</span>buttons<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">btn<span class="token punctuation">,</span> i</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>btn<span class="token punctuation">.</span>pressed<span class="token punctuation">)</span> pressed<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token string">"Button "</span> <span class="token operator">+</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>pressed<span class="token punctuation">.</span>length <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Ghost: "</span> <span class="token operator">+</span> pressed<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">", "</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+      
+      frameIndex<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    
+    <span class="token comment">// Continue loop if there are more frames</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>frameIndex <span class="token operator">&lt;</span> frames<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token function">requestAnimationFrame</span><span class="token punctuation">(</span>step<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+      console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Replay finished."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      status<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token string">"Replay complete"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token comment">// Start the replay</span>
+  <span class="token function">step</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To
+ make debugging a bit more hands-on, I added a ghost replay. Once you’ve
+ recorded a session, you can hit replay and watch the UI act it out, 
+almost like a phantom player is running the pad. A new <b>Replay Ghost</b> button shows up in the panel for this.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/6-ghost-replay-mode.jpeg"><img alt="Ghost replay mode with a session playing back on the debugger." height="533" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-gamepad-api-visual-debugging-css-layers/6-ghost-replay-mode.jpeg" width="800" /></a><figcaption class="op-vertical-bottom">Ghost replay mode with a session playing back on the debugger.</figcaption></figure><p>Hit <b>Record</b>,
+ mess around with the controller a bit, stop, then replay. The UI just 
+echoes everything you did, like a ghost following your inputs.</p><p>Why bother with these extras?</p><ul><li><b>Recording/export</b> makes it easy for testers to show exactly what happened.</li><li><b>Snapshots</b> freeze a moment in time, super useful when you’re chasing odd bugs.</li><li><b>Ghost replay</b> is great for tutorials, accessibility checks, or just comparing control setups side by side.</li></ul><p>At this point, it’s not just a neat demo anymore, but something you could actually put to work.</p><h2 id="real-world-use-cases">Real-World Use Cases</h2><p>Now
+ we’ve got this debugger that can do a lot. It shows live input, records
+ logs, exports them, and even replays stuff. But the real question is: 
+who actually cares? Who’s this useful for?</p><h3 id="game-developers">Game Developers</h3><p>Controllers are part of the job, but debugging them? Usually a pain. Imagine you’re testing a fighting game combo, like <code>↓ →</code> + <code>punch</code>. Instead of praying, you pressed it the same way twice, you record it once, and replay it. Done. Or you swap <code>JSON</code> logs with a teammate to check if your multiplayer code reacts the same on their machine. That’s huge.</p><h3 id="accessibility-practitioners">Accessibility Practitioners</h3><p>This
+ one’s close to my heart. Not everyone plays with a “standard” 
+controller. Adaptive controllers throw out weird signals sometimes. With
+ this tool, you can see exactly what’s happening. Teachers, researchers,
+ whoever. They can grab logs, compare them, or replay inputs 
+side-by-side. Suddenly, invisible stuff becomes obvious.</p><h3 id="quality-assurance-testing">Quality Assurance Testing</h3><p>Testers
+ usually write notes like “I mashed buttons here and it broke.” Not very
+ helpful. Now? They can capture the exact presses, export the log, and 
+send it off. No guessing.</p><h3 id="educators">Educators</h3><p>If
+ you’re making tutorials or YouTube vids, ghost replay is gold. You can 
+literally say, “Here’s what I did with the controller,” while the UI 
+shows it happening. Makes explanations way clearer.</p><h3 id="beyond-games">Beyond Games</h3><p>And
+ yeah, this isn’t just about games. People have used controllers for 
+robots, art projects, and accessibility interfaces. Same issue every 
+time: what is the browser actually seeing? With this, you don’t have to 
+guess.</p><h2 id="conclusion">Conclusion</h2><p>Debugging
+ a controller input has always felt like flying blind. Unlike the DOM or
+ CSS, there’s no built-in inspector for gamepads; it’s just raw numbers 
+in the console, easily lost in the noise.</p><p>With a few hundred lines of HTML, CSS, and JavaScript, we built something different:</p><ul><li><b>A visual debugger</b> that makes invisible inputs visible.</li><li><b>A layered CSS system</b> that keeps the UI clean and debuggable.</li><li><b>A set of enhancements</b> (recording, exporting, snapshots, ghost replay) that elevate it from demo to developer tool.</li></ul><p>This project shows how far you can go by mixing the Web Platform’s power with a little creativity in CSS Cascade Layers.</p><p>The tool I just explained in its entirety is open-source. You can <a href="https://github.com/BboyGT/gamepad-cascade-debugger/tree/main/gamepad-cascade-debugger-final">clone the GitHub repo</a> and try it for yourself.</p><p>But
+ more importantly, you can make it your own. Add your own layers. Build 
+your own replay logic. Integrate it with your game prototype. Or even 
+use it in ways I haven’t imagined. For teaching, accessibility, or data 
+analysis.</p><p>At the end of the day, this isn’t just about debugging gamepads. It’s about <b>shining a light on hidden inputs</b>, and giving developers the confidence to work with hardware that the web still doesn’t fully embrace.</p><p>So,
+ plug in your controller, open up your editor, and start experimenting. 
+You might be surprised at what your browser and your CSS can truly 
+accomplish.</p>

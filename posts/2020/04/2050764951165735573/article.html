@@ -1,0 +1,403 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In this article, we’ll look at error boundaries in React. We’ll learn
+ what they are and how to use them to deliver a better user experience, 
+even when something breaks in our app. We’ll also learn how to integrate
+ with Sentry for realtime error monitoring.<br />
+This tutorial is aimed at React developers of every level who wants to start using error boundaries in their react apps.<br />
+The only prerequisite is that you have some familiarity with React class components.<br />
+I
+ will be using Yarn as my package manager for this project. You’ll find 
+installation instructions for your specific operating system over <a href="https://classic.yarnpkg.com/en/docs/install">here</a>.<br />
+<h3 id="what-is-an-error-boundary-and-why-do-we-need-it">
+What Is An Error Boundary And Why Do We Need It?</h3>
+A
+ picture, they say, is worth a thousand words. For that reason, I’d like
+ to talk about error boundaries using — you guessed it — pictures.<br />
+The
+ illustration below shows the component tree of a simple React app. It 
+has a header, a sidebar on the left, and the main component, all of 
+which is wrapped by a root <code>&lt;App /&gt;</code> component.<br />
+<br />
+<br />
+In an ideal world, we would expect to see the app rendered this way 
+every single time. But, unfortunately, we live in a non-ideal world. 
+Problems, (bugs), can surface in the frontend, backend, developer’s end,
+ and a thousand other ends. The problem could happen in either of our 
+three components above. When this happens, our beautifully crafted app 
+comes crashing down like a house of cards.<br />
+React encourages 
+thinking in terms of components. Composing multiple smaller components 
+is better than having a single giant component. Working this way helps 
+us think about our app in simple units. But aside from that won’t it be 
+nice if we could contain any errors that might happen in any of the 
+components? Why should a failure in a single component bring down the 
+whole house?<br />
+<br />
+<br />
+In the early days of React, this was very much the case. And worse, 
+sometimes you couldn’t even figure out what the problem was. The React 
+repository on Github has some of such notable errors <a href="https://github.com/facebook/react/issues/4026">here</a>, <a href="https://github.com/facebook/react/issues/6895">here</a>, and <a href="https://github.com/facebook/react/issues/8579">here</a>.<br />
+React
+ 16 came to the rescue with the concept of an “error boundary”. The idea
+ is simple. Erect a fence around a component to keep any fire in that 
+component from getting out.<br />
+The illustration below shows a component tree with an <code>&lt;ErrorBoundary /&gt;</code> component wrapping the <code>&lt;Main /&gt;</code> component. Note that we could certainly wrap the other components in an error boundary if we wanted. We could even wrap the <code>&lt;App /&gt;</code> component in an error boundary.<br />
+<br />
+As we discussed earlier, this red line keeps any errors that occur in the <code>&lt;Main /&gt;</code> component from spilling out and crashing both the <code>&lt;Header /&gt;</code> and <code>&lt;LeftSideBar /&gt;</code> components. This is why we need an error boundary.<br />
+Now that we have a conceptual understanding of an error boundary, let’s now get into the technical aspects.<br />
+<h3 id="what-makes-a-component-an-error-boundary">
+What Makes A Component An Error Boundary?</h3>
+As we can see from our component tree, the error boundary itself is a React component. According to the docs,<br />
+<blockquote>
+A class component becomes an error boundary if it defines either (or both) of the lifecycle methods <code>static getDerivedStateFromError()</code> or <code>componentDidCatch()</code>.</blockquote>
+There
+ are two things to note here. Firstly, only a class component can be 
+used as an error boundary. Even if you’re writing all your components as
+ function, you still have to make use of a class component if you want 
+to have an error boundary. Secondly, it must define either (or both) of <a href="https://reactjs.org/docs/react-component.html#static-getderivedstatefromerror"><code>static getDerivedStateFromError()</code></a> or <a href="https://reactjs.org/docs/react-component.html#componentdidcatch"><code>componentDidCatch()</code></a>. Which one(s) you define depends on what you want to accomplish with your error boundary.<br />
+<h3 id="functions-of-an-error-boundary">
+Functions Of An Error Boundary</h3>
+An
+ error boundary isn’t some dumb wall whose sole purpose in life is to 
+keep a fire in. Error boundaries do actual work. For starters, they 
+catch javascript errors. They can also log those errors, and display a 
+fallback UI. Let’s go over each of \these functions one after the other.<br />
+<h3 id="catch-javascript-errors">
+Catch JavaScript Errors</h3>
+When
+ an error is thrown inside a component, the error boundary is the first 
+line of defense. In our last illustration, if an error occurs while 
+rendering the <code>&lt;Main /&gt;</code> component, the error boundary catches this error and prevents it from spreading outwards.<br />
+<h4 id="logs-those-errors">
+Logs Those Errors</h4>
+This
+ is entirely optional. You could catch the error without logging it. It 
+is up to you. You can do whatever you want with the errors thrown. Log 
+them, save them, send them somewhere, show them to your users (you 
+really don’t want to do this). It’s up to you.<br />
+But to get access to the errors you have to define the <code>componentDidCatch()</code> lifecycle method.<br />
+<h4 id="render-a-fallback-ui">
+Render A Fallback UI</h4>
+This,
+ like logging the errors, is entirely optional. But imagine you had some
+ important guests, and the power supply was to go out. I’m sure you 
+don’t want your guests groping in the dark, so you invent a technology 
+to light up the candles instantaneously. Magical, hmm. Well, your users 
+are important guests, and you want to afford them the best experience in
+ all situations.
+You can render a fallback UI with <code>static getDerivedStateFromError()</code> after an error has been thrown.<br />
+It is important to note that error boundaries do not catch errors for the following situations:<br />
+<ol>
+<li>Errors inside event handlers.</li>
+<li>Errors in asynchronous code (e.g. <code>setTimeout</code> or <code>requestAnimationFrame</code> callbacks).</li>
+<li>Errors that happen when you’re doing some server-side rendering.</li>
+<li>Errors
+ are thrown in the error boundary itself (rather than its children). You
+ could have another error boundary catch this error, though.</li>
+</ol>
+<br />
+<h3 id="working-with-error-boundaries">
+Working With Error Boundaries</h3>
+Let’s now dive into our code editor. To follow along, you need to clone the <a href="https://github.com/chidimo/React-Error-Boundary">repo</a>.
+After cloning the repo, check out the <a href="https://github.com/chidimo/React-Error-Boundary/tree/01-initial-setup">01-initial-setup</a> branch. Once that is done, run the following commands to start the app.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># install project dependencies
+yarn install
+
+# start the server
+yarn start</code></pre>
+</div>
+When started, the app renders to what we have <br />
+<br />
+<br />
+The app currently has a header and two columns. Clicking on <strong>Get images</strong> in the left column makes an API call to the URL <code>https://picsum.photos/v2/list?page=0&amp;limit=2</code> and displays two pictures. On the right column, we have some description texts and two buttons.<br />
+When we click the <code>Replace string with object</code> button, we’ll replace the text <code>{"function":"I live to crash"}</code>, which has been <code>stringified</code>,
+ with the plain JavaScript object. This will trigger an error as React 
+does not render plain JavaScript objects. This will cause the whole page
+ to crash and go blank. We’ll have to refresh the page to get back our 
+view.<br />
+Try it for yourself.<br />
+Now refresh the page and click the <code>Invoke event handler</code> button. You’ll see an error screen popup, with a little <code>X</code>
+ at the top right corner. Clicking on it removes the error screen and 
+shows you the rendered page, without any need to refresh. In this case, 
+React still knows what to display even though an error is thrown in the 
+event handler. In a production environment, this error screen won’t show
+ up at all and the page will remain intact. You can only see that 
+something has gone wrong if you look in the developer console.<br />
+<br />
+<br />
+<strong>Note</strong>: <em>To run the app in production mode requires that you install <a href="https://www.npmjs.com/package/serve">serve</a> globally. After installing the server, build the app, and start it with the below command.</em><br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># build the app <span class="token keyword">for</span> production
+yarn build
+
+# serve the app <span class="token keyword">from</span> the build folder
+serve <span class="token operator">-</span>s build</code></pre>
+</div>
+Having
+ seen how React handles two types of errors, (rendering error, and event
+ handler error), let’s now write an error boundary component.<br />
+Create a new <code>ErrorBoundary.js</code> file inside the <code>/src</code> folder and let’s build the error boundary component piece by piece.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Component <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> PropTypes <span class="token keyword">from</span> <span class="token string">'prop-types'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">class</span> <span class="token class-name">ErrorBoundary</span> <span class="token keyword">extends</span> <span class="token class-name">Component</span> <span class="token punctuation">{</span>
+  state <span class="token operator">=</span> <span class="token punctuation">{</span>
+    error<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+    errorInfo<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+    hasError<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token keyword">static</span> <span class="token function">getDerivedStateFromError</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> hasError<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> error <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">componentDidCatch</span><span class="token punctuation">(</span><span class="token parameter">error<span class="token punctuation">,</span> errorInfo</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// eslint-disable-next-line no-console</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token punctuation">{</span> error<span class="token punctuation">,</span> errorInfo <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> errorInfo <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// next code block goes here</span>
+  <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>props<span class="token punctuation">.</span>children<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+ErrorBoundary<span class="token punctuation">.</span>propTypes <span class="token operator">=</span> <span class="token punctuation">{</span>
+  children<span class="token operator">:</span> PropTypes<span class="token punctuation">.</span><span class="token function">oneOfType</span><span class="token punctuation">(</span><span class="token punctuation">[</span> PropTypes<span class="token punctuation">.</span>object<span class="token punctuation">,</span> PropTypes<span class="token punctuation">.</span>array <span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>isRequired<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+We
+ define both of the two lifecycle methods that make a component an error
+ boundary. Whenever an error occurs inside the error boundary’s child 
+component, both of our lifecycle methods are activated.<br />
+<ol>
+<li><code>static getDerivedStateFromError()</code> receives the error and updates the state variables, <code>error</code> and <code>hasError</code>.</li>
+<li><code>componentDidCatch()</code> receives the <code>error</code>, which represents the error that was thrown and <code>errorInfo</code> which is an object with a <code>componentStack</code> key containing information about which component threw the error. Here we logged the error and also update the state with the <code>errorInfo</code>. It’s totally up to you what you want to do with these two.</li>
+</ol>
+Then in the render method, we return <code>this.props.children</code>, which represents whatever component that this error boundary encloses.<br />
+Let’s add the final piece of code. Copy the following code and paste it inside the <code>render()</code> method.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token punctuation">{</span> hasError<span class="token punctuation">,</span> errorInfo <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span>hasError<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"card my-5"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"card-header"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>
+          There was an error <span class="token keyword">in</span> loading <span class="token keyword">this</span> page<span class="token punctuation">.</span><span class="token punctuation">{</span><span class="token string">' '</span><span class="token punctuation">}</span>
+          <span class="token operator">&lt;</span>span
+            style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> cursor<span class="token operator">:</span> <span class="token string">'pointer'</span><span class="token punctuation">,</span> color<span class="token operator">:</span> <span class="token string">'#0077FF'</span> <span class="token punctuation">}</span><span class="token punctuation">}</span>
+            onClick<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+              window<span class="token punctuation">.</span>location<span class="token punctuation">.</span><span class="token function">reload</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span><span class="token punctuation">}</span>
+          <span class="token operator">&gt;</span>
+            Reload <span class="token keyword">this</span> page
+          <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token string">' '</span><span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"card-body"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>details className<span class="token operator">=</span><span class="token string">"error-details"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>summary<span class="token operator">&gt;</span>Click <span class="token keyword">for</span> error details<span class="token operator">&lt;</span><span class="token operator">/</span>summary<span class="token operator">&gt;</span>
+          <span class="token punctuation">{</span>errorInfo <span class="token operator">&amp;&amp;</span> errorInfo<span class="token punctuation">.</span>componentStack<span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>details<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+In the <code>render()</code> method, we check if <code>hasError</code> is true. If it is, then we render the <code>&lt;div className="card my-5"&gt;&lt;/div&gt;</code>
+ div, which is our fallback UI. Here, we’re showing information about 
+the error and an option to reload the page. However, in a production 
+environment, it is not advised to show the error to the user. Some other
+ message would be fine.<br />
+Let’s now make use of our <code>ErrorBoundary</code> component. Open up <code>App.js</code>, import <code>ErrorBoundary</code> and render <code>ColumnRight</code> inside it.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># <span class="token keyword">import</span> the error boundary
+<span class="token keyword">import</span> ErrorBoundary <span class="token keyword">from</span> <span class="token string">'./ErrorBoundary'</span><span class="token punctuation">;</span>
+
+# wrap the right column <span class="token keyword">with</span> the error boundary
+<span class="token operator">&lt;</span>ErrorBoundary<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>ColumnRight <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>ErrorBoundary<span class="token operator">&gt;</span></code></pre>
+</div>
+Now click on <code>Replace string with object</code>.
+ This time, the right column crashes and the fallback UI is displayed. 
+We’re showing a detailed report about where the error happened.<br />
+<br />
+<br />
+We can see that everything else remains in place. Click on <code>Get images</code> to confirm that it still works as expected.<br />
+At
+ this point, I want to mention that with error boundaries, you can go as
+ granular as you want. This means that you can use as many as necessary.
+ You could even have multiple error boundaries in a single component.<br />
+With our current use of <code>Error Boundary</code>, clicking <code>Replace string with object</code> crashes the whole right column. Let’s see how we can improve on this.<br />
+Open up <code>src/columns/ColumnRight.js</code>, import <code>ErrorBoundary</code> and render the second <code>&lt;p&gt;</code> block inside it. This is the paragraph that crashes the <code>&lt;ColumnRight /&gt;</code> component.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># <span class="token keyword">import</span> the component
+<span class="token keyword">import</span> ErrorBoundary <span class="token keyword">from</span> <span class="token string">'../ErrorBoundary'</span><span class="token punctuation">;</span>
+
+# render the erring paragraph inside it<span class="token punctuation">.</span>
+<span class="token operator">&lt;</span>ErrorBoundary<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>
+  Clicking <span class="token keyword">this</span> button will replace the stringified object<span class="token punctuation">,</span><span class="token punctuation">{</span><span class="token string">' '</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span>code<span class="token operator">&gt;</span><span class="token punctuation">{</span>text<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>code<span class="token operator">&gt;</span><span class="token punctuation">,</span> <span class="token keyword">with</span> the original object<span class="token punctuation">.</span> This will result <span class="token keyword">in</span> a
+  rendering error<span class="token punctuation">.</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>ErrorBoundary<span class="token operator">&gt;</span></code></pre>
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&nbsp;</span></code></pre>
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&nbsp;</span></code></pre>
+</div>
+</div>
+Now click on <code>Replace string with object</code>.<br />
+This time, we still have most of the page intact. Only the second paragraph is replaced with our fallback UI.<br />
+Click around to make sure everything else is working.<br />
+If you’d like to check out my code at this point you should check out the <a href="https://github.com/chidimo/React-Error-Boundary/tree/02-create-eb">02-create-eb</a> branch.<br />
+In
+ case you’re wondering if this whole error boundary thing is cool, let 
+me show you what I captured on Github a few days ago. Look at the red 
+outline<br />
+<br />
+I’m not certain about what is happening here, but it sure looks like an error boundary.<br />
+Error
+ boundaries are cool, but we don’t want errors in the first place. So, 
+we need to monitor errors as they occur so we can get a better idea of 
+how to fix them. In this section, we’ll learn how Sentry can help us in 
+that regard.<br />
+<br />
+<br />
+<br />
+I’m not certain about what is happening here, but it sure looks like an error boundary.<br />
+Error
+ boundaries are cool, but we don’t want errors in the first place. So, 
+we need to monitor errors as they occur so we can get a better idea of 
+how to fix them. In this section, we’ll learn how Sentry can help us in 
+that regard.<br />
+<h3 id="integrating-with-sentry">
+Integrating With Sentry</h3>
+As I opened the <a href="https://sentry.io/welcome/">Sentry</a> homepage while writing this line, I was greeted by this message.<br />
+<blockquote>
+Software errors are inevitable. Chaos is not.<br />Sentry
+ provides self-hosted and cloud-based error monitoring that helps all 
+software teams discover, triage, and prioritize errors in real-time.</blockquote>
+Sentry
+ is a commercial error reporting service. There are many other companies
+ that provide similar services. My choice of Sentry for this article is 
+because it has a free developer plan that lets me log up to 5,000 events
+ per month across all my projects (<a href="https://sentry.io/pricing/">pricing docs</a>).
+ An event is a crash report (also known as an exception or error). For 
+this tutorial, we will be making use of the free developer plan.<br />
+You can integrate Sentry with a lot of web frameworks. Let’s go over the steps to integrate it into our React project.<br />
+<ol>
+<li>Visit the <a href="https://sentry.io/welcome/">Sentry</a> website and create an account or login if you already have one.</li>
+<li>Click on <code>Projects</code> in the left navigation. Then, click on <code>Create Project</code> to start a new project.</li>
+<li>Under <code>Choose a platform</code>, select React.</li>
+<li>Under <code>Set your default alert settings</code> check <code>Alert me on every new issue</code>.</li>
+<li>Give your project a name and click <code>Create project</code>. This will create the project and redirect you to the configuration page.</li>
+</ol>
+Let’s install the Sentry browser SDK.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># install Sentry
+yarn add @sentry<span class="token operator">/</span>browser</code></pre>
+</div>
+On the configuration page, copy the browser SDK initialization code and paste it into your <code>index.js</code> file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Sentry <span class="token keyword">from</span> <span class="token string">'@Sentry/browser'</span><span class="token punctuation">;</span>
+
+# Initialize <span class="token keyword">with</span> Data Source <span class="token function">Name</span> <span class="token punctuation">(</span>dsn<span class="token punctuation">)</span>
+Sentry<span class="token punctuation">.</span><span class="token function">init</span><span class="token punctuation">(</span><span class="token punctuation">{</span> dsn<span class="token operator">:</span> <span class="token string">'dsn-string'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+</div>
+And that is enough for Sentry to start sending error alerts. It says in the <a href="https://docs.sentry.io/platforms/javascript/react/">docs</a>,<br />
+<strong>Note</strong>: <em>On its own, <code>@Sentry/browser</code> will report any uncaught exceptions triggered from your application.</em><br />
+Click on <code>Got it! Take me to the issue stream</code>
+ to proceed to the issues dashboard. Now return to your app in the 
+browser and click on the red buttons to throw some error. You should get
+ email alerts for each error (Sometimes the emails are delayed). Refresh
+ your issues dashboard to see the errors.<br />
+<br />
+The
+ Sentry dashboard provides a lot of information about the error it 
+receives. You can see information such as a graph of the frequency of 
+occurrence of each error event type. You can also assign each error to a
+ team member. There’s a ton of information. Do take some time to explore
+ them to see what is useful to you.<br />
+You can click on each issue to see more detailed information about the error event.<br />
+Now let’s use Sentry to report errors that are caught by our error boundary. Open <code>ErrorBoundary.js</code> and update the following pieces of code.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># <span class="token keyword">import</span> Sentry
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> Sentry <span class="token keyword">from</span> <span class="token string">'@sentry/browser'</span>
+
+# add eventId to state
+state <span class="token operator">=</span> <span class="token punctuation">{</span>
+  error<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+  eventId<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span> <span class="token comment">// add this to state</span>
+  errorInfo<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+  hasError<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+# update componentDidCatch
+<span class="token function">componentDidCatch</span><span class="token punctuation">(</span><span class="token parameter">error<span class="token punctuation">,</span> errorInfo</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// eslint-disable-next-line no-console</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token punctuation">{</span> error<span class="token punctuation">,</span> errorInfo <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  Sentry<span class="token punctuation">.</span><span class="token function">withScope</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">scope</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    scope<span class="token punctuation">.</span><span class="token function">setExtras</span><span class="token punctuation">(</span>errorInfo<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> eventId <span class="token operator">=</span> Sentry<span class="token punctuation">.</span><span class="token function">captureException</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> eventId<span class="token punctuation">,</span> errorInfo <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+With this setup, Sentry sends all errors captured by our error boundary to our issue dashboard using the <code>Sentry.captureException</code> method.<br />
+Sentry
+ also gives us a tool to collect user feedback. Let’s add the feedback 
+button as part of our fallback UI inside our error boundary.<br />
+Open <code>ErrorBoundary.js</code> and add the feedback button just after the <code>div</code> with a className of <code>card-body</code>. You could place this button anywhere you like.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"card-body"</span><span class="token operator">&gt;</span>
+  <span class="token operator">...</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+
+# add the Sentry button
+<span class="token operator">&lt;</span>button
+  className<span class="token operator">=</span><span class="token string">"bg-primary text-light"</span>
+  onClick<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+    Sentry<span class="token punctuation">.</span><span class="token function">showReportDialog</span><span class="token punctuation">(</span><span class="token punctuation">{</span> eventId<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>eventId <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token operator">&gt;</span>
+  Report feedback
+<span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+</code></pre>
+</div>
+Now, whenever our fallback UI is rendered, the <code>Report feedback</code> button is displayed. Clicking on this button opens a dialog that the user can fill to provide us with feedback.<br />
+<br />
+Go ahead and trigger an error, then, fill and submit the feedback form. Now go to your Sentry dashboard and click on <code>User Feedback</code> in the left navigation. You should see your reported feedback.<br />
+<br />
+Currently, we get alerts for every error, even those that happen 
+during development. This tends to clog our issue stream. Let’s only 
+report errors that happen in production.<br />
+On the left navigation click on <code>Settings</code>. Underneath the <code>ORGANIZATION</code> menu, click on <code>Projects</code>. In that list, click on your error boundary project. From <code>Project Settings</code> on the lefthand side, click on <code>Inbound Filters</code>. Look for <code>Filter out events coming from localhost</code>
+ and enable it. This is just one of the numerous configurations that are
+ available in Sentry. I encourage you to have a look around to see what 
+might be useful for your project.<br />
+<br />
+<br />
+<h3 id="conclusion">
+Conclusion</h3>
+If you haven’t been using error 
+boundaries in your React app, you should immediately add one at the top 
+level of your app. Also, I encourage you to integrate an error reporting
+ service into your project. We’ve seen how easy it is to get started 
+with Sentry for free.<br />
+<br />
+<br />
+<h4 id="related-resources">
+Related Resources</h4>
+<ul>
+<li><a href="https://docs.sentry.io/platforms/javascript/react/">React</a>, Sentry</li>
+<li><a href="https://reactjs.org/docs/error-boundaries.html">Error Boundaries</a></li>
+<li><a href="https://react-error-boundary.netlify.app/">Error Boundaries In React</a></li>
+</ul>
+<br />
+<br />
+<br />
+</div>

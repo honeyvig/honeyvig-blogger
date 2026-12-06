@@ -1,0 +1,138 @@
+<p>&nbsp;<span style="color: black; font-weight: 400;">There’s nothing more 
+frustrating for customers than finding an item they love online, and 
+when they go to buy it, a “sold out” notification pops up. If you’re 
+running a large store, and items move quickly, it doesn’t look good to 
+have many products displayed in your store that are not actually 
+available.&nbsp;</span></p><h2><span style="color: black; font-weight: 400;">Hide Sold-Out Products Shopify</span></h2>
+<p><span style="color: black; font-weight: 400;">Did you know that 
+with a little bit of code, you can make the sold-out variant disappear? 
+That is, your customers won't see the “sold out” sign for items you 
+don't have in stock. The item will simply not be there. In Shopify, hide
+ sold-out variants with ease.</span></p>
+<p><span style="color: black; font-weight: 400;">For example, if 
+you're selling a sweater, and the customer needs a size large, but all 
+the larges are gone, that size large variant will just not be there 
+instead of saying “out of stock.”&nbsp;</span></p>
+<p><span style="color: black; font-weight: 400;">This sold-out 
+variants Shopify tutorial, courtesy of Ecomexperts will help you hide 
+sold-out variants so your customers won't have that maddening experience
+ of a “sold out” sign glaring them in the face.</span></p>
+<p><span style="color: black; font-weight: 400;">In Shopify, how to hide sold-out items is easy. Follow these next easy steps to achieve your goal.</span></p>
+<h2><span style="color: black; font-weight: 400;">How to Hide Sold-Out Variants Shopify</span></h2>
+<p><span style="color: black; font-weight: 400;">This Shopify development tutorial for beginners will help you hide variants Shopify.</span></p>
+<p><span style="color: black;"><b>Step 1: Duplicate your current live theme</b></span></p>
+<p><span style="color: black;"><span style="font-weight: 400;">From your Shopify admin go to the </span><i><span style="font-weight: 400;">Online Store </span></i><span style="font-weight: 400;">and then click </span><i><span style="font-weight: 400;">Themes</span></i><span style="font-weight: 400;">. To be secure, we recommend you make a duplicate of your current live theme.&nbsp;</span></span></p>
+<div style="text-align: left;"><br /></div>
+<p><span style="color: black;"><span style="font-weight: 400;">Click </span><i><span style="font-weight: 400;">actions, </span></i><span style="font-weight: 400;">and from the drop-down menu choose </span><i><span style="font-weight: 400;">duplicate</span></i><span style="font-weight: 400;">. Once the duplicate is made, click on </span><i><span style="font-weight: 400;">Actions again, </span></i><span style="font-weight: 400;">but this time choose </span><i><span style="font-weight: 400;">Edit code</span></i><span style="font-weight: 400;">.&nbsp;</span></span></p>
+<p><span style="color: black;"><b>Step 2: Sections directory</b></span></p>
+<p><span style="color: black;"><span style="font-weight: 400;">From the navigation menu to the left, scroll down to the </span><i><span style="font-weight: 400;">Sections directory</span></i><span style="font-weight: 400;">. Click on </span><span style="font-weight: 400;">product-template.liquid</span><span style="font-weight: 400;">, and a new file should appear on the right side of the code editor.&nbsp;</span></span></p>
+<div style="text-align: left;"><br /></div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p><span style="color: black; font-weight: 400;">At the bottom of the file, paste the following code:</span></p>
+<div class="code_sec">
+<p><em><span style="font-weight: 400;">{% if product.options.size == 1 %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&lt;script&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var product_variants_removed = [</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- for variant in product.variants -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- unless variant.available -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`{{ variant.title }}`,&nbsp;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- endunless -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- endfor -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;];</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&lt;/script&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">{% endif %}</span></em></p>
+<p><em><span style="color: black; font-weight: 400;">&nbsp;</span></em></p>
+<p><em><span style="font-weight: 400;">{% if product.options.color == 1 %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&lt;script&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var product_variants_removed = [</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- for variant in product.variants -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- unless variant.available -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`{{ variant.title }}`,</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- endunless -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{%- endfor -%}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;];</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&lt;/script&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">{% endif&nbsp;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;%}</span></em></p>
+<div class="shw_all_wrpr"><div class="shw_all_wrpr"><div class="show_lexx">Show Less</div></div></div></div>
+<p><span style="color: black;"><b>Step 3: Assets directory</b></span></p>
+<p><span style="color: black;"><span style="font-weight: 400;">From the navigation menu to the left, scroll down to the </span><i><span style="font-weight: 400;">Assets directory</span></i><span style="font-weight: 400;">. Click on </span><span style="font-weight: 400;">theme.js</span><span style="font-weight: 400;"> or </span><span style="font-weight: 400;">custom.js,</span><span style="font-weight: 400;"> and a new file should appear on the right side of the code editor</span><span style="font-weight: 400;">.&nbsp;</span></span></p>
+<div style="text-align: left;"><img alt="" class="" data-src="https://cdn.shopify.com/s/files/1/0038/3084/1457/files/EB9NE3A.png?v=1616766411" src="https://cdn.shopify.com/s/files/1/0038/3084/1457/files/EB9NE3A.png?v=1616766411" style="float: none;" /></div>
+<p><strong><span style="color: black;">If you use a free theme from 
+Shopify, other than Brooklyn or Narrative, then at the bottom of the 
+file, paste the following code:</span></strong></p>
+<div class="code_sec">
+<br />
+<p><i><span style="font-weight: 400;">$( document ).ready(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;if( typeof product_variants_removed != undefined ) {&nbsp; // was there items to be removed?</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var $addToCartForm = $('form[action="/cart/add"]');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if (window.MutationObserver &amp;&amp; $addToCartForm.length) {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (typeof observer === 'object' &amp;&amp; typeof observer.disconnect === 'function') {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.disconnect();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var config = { childList: true, subtree: true };</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var observer = new MutationObserver(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;product_variants_removed.forEach(function(item){</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.single-option-selector option').filter(function() { return $(this).text() === item; }).remove();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.disconnect();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});&nbsp;&nbsp;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.observe($addToCartForm[0], config);</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.single-option-selector').trigger('change');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">});</span></i></p>
+<div class="shw_all_wrpr"><div class="shw_all_wrpr"><div class="show_lexx">Show Less</div></div></div></div>
+<p><strong>If you use Brooklyn, then at the bottom of the file paste the following code:</strong></p>
+<div class="code_sec">
+<br />
+<p><i><span style="font-weight: 400;">$( document ).ready(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;$('single-option-selector__radio').trigger('change');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;if( typeof product_variants_removed != undefined ) {&nbsp; // was there items to be removed?</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var $addToCartForm = $('form[action="/cart/add"]');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if (window.MutationObserver &amp;&amp; $addToCartForm.length) {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (typeof observer === 'object' &amp;&amp; typeof observer.disconnect === 'function') {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.disconnect();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var config = { childList: true, subtree: true };</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var observer = new MutationObserver(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;product_variants_removed.forEach(function(item){</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('#ProductSelect-option-size-'+item).remove();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('label[for=ProductSelect-option-size-'+item+']').remove();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.disconnect();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});&nbsp;&nbsp;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observer.observe($addToCartForm[0], config);</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.single-option-selector__radio').trigger('change');&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">});</span></i></p>
+<div class="shw_all_wrpr"><div class="shw_all_wrpr"><div class="show_lexx">Show Less</div></div></div></div>
+<p><strong>If you use Narrative, then at the bottom of the custom.js file paste the following code:</strong></p>
+<div class="code_sec">
+<br />
+<p><i><span style="font-weight: 400;">$( document ).ready(function() {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;if( typeof product_variants_removed != undefined ) {&nbsp; // was there items to be removed?</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var $addToCartForm = $('form[action="/cart/add"]');</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if (window.MutationObserver &amp;&amp; $addToCartForm.length) {</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var config = { childList: true, subtree: true };</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;product_variants_removed.forEach(function(item){</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.single-option-selector option').filter(function() { return $(this).text() === item; }).remove();</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});&nbsp;&nbsp;&nbsp;&nbsp;</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">&nbsp;&nbsp;}</span></i></p>
+<p><i><span style="font-weight: 400;">});</span></i></p>
+<div class="shw_all_wrpr"><div class="shw_all_wrpr"><div class="show_lexx">Show Less</div></div></div></div>
+<p><span style="font-weight: 400;">Click </span><i><span style="font-weight: 400;">Save</span></i><span style="font-weight: 400;">.</span></p>
+<br />
+<p><b>Step 4: Check if everything is working properly</b></p>
+<br />
+<p><span style="font-weight: 400;">Go to your store and give yourself a big pat on the back.</span></p>
+<br />
+<h2><span style="color: black; font-weight: 400;">Auto Hide Sold Out Variants, No App</span></h2>
+<p><span style="color: black; font-weight: 400;">Now you should have 
+auto-hide on your sold-out variants and you can keep your customers 
+happy while making your store look fuller. The best part is that you now
+ know how to auto-hide sold-out variants free; no need to spend your 
+money on an app.</span></p><p><span style="color: black; font-weight: 400;"></span></p>

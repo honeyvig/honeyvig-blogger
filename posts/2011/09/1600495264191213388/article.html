@@ -1,0 +1,87 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Magento is a bit complex. Sometime it takes so much time to find the 
+existing model on Magento to retrieve data with complex query. So you 
+will think about how to run SQL anywhere you want. Please check the 
+below code to find the solution<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_389146">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$db</code> <code class="php plain">= Mage::getModel(</code><code class="php string">'core/resource'</code><code class="php plain">)-&gt;getConnection(</code><code class="php string">'core_write'</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$table_prefix</code> <code class="php plain">= Mage::getConfig()-&gt;getTablePrefix();</code></div>
+<div class="line number3 index2 alt2">
+<code class="php variable">$result</code> <code class="php plain">= </code><code class="php variable">$db</code><code class="php plain">-&gt;query(</code><code class="php string">"SELECT `entity_id` FROM `{$table_prefix}catalog_product_entity`"</code><code class="php plain">);</code></div>
+<div class="line number4 index3 alt1">
+<code class="php keyword">if</code><code class="php plain">(!</code><code class="php variable">$result</code><code class="php plain">) {</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php plain">false;</code></div>
+<div class="line number6 index5 alt1">
+<code class="php plain">}</code></div>
+<div class="line number7 index6 alt2">
+&nbsp;</div>
+<div class="line number8 index7 alt1">
+<code class="php keyword">while</code> <code class="php plain">(</code><code class="php variable">$row</code> <code class="php plain">= </code><code class="php variable">$result</code><code class="php plain">-&gt;fetch(PDO::FETCH_ASSOC)) {</code></div>
+<div class="line number9 index8 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">print_r(</code><code class="php variable">$row</code><code class="php plain">); </code><code class="php comments">// process the row data here</code></div>
+<div class="line number10 index9 alt1">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<strong>Reference</strong>: at class Zend_Db<br />
+
+<div style="text-align: left;">
+Controls how the next row will be returned 
+to the caller. This value must be one of the PDO::FETCH_* constants, 
+defaulting to value of PDO::ATTR_DEFAULT_FETCH_MODE (which defaults to 
+PDO::FETCH_BOTH).</div>
+<ul>
+<li>PDO::FETCH_ASSOC: returns an array indexed by column name as returned in your result set</li>
+<li>PDO::FETCH_BOTH (default): returns an array indexed by both column 
+name and 0-indexed column number as returned in your result set</li>
+<li>PDO::FETCH_BOUND: returns TRUE and assigns the values of the columns
+ in your result set to the PHP variables to which they were bound with 
+the PDOStatement::bindColumn() method</li>
+<li>PDO::FETCH_CLASS: returns a new instance of the requested class, 
+mapping the columns of the result set to named properties in the class. 
+If fetch_style includes PDO::FETCH_CLASSTYPE (e.g. PDO::FETCH_CLASS | 
+PDO::FETCH_CLASSTYPE) then the name of the class is determined from a 
+value of the first column.</li>
+<li>PDO::FETCH_INTO: updates an existing instance of the requested 
+class, mapping the columns of the result set to named properties in the 
+class</li>
+<li>PDO::FETCH_LAZY: combines PDO::FETCH_BOTH and PDO::FETCH_OBJ, creating the object variable names as they are accessed</li>
+<li>PDO::FETCH_NUM: returns an array indexed by column number as returned in your result set, starting at column 0</li>
+<li>PDO::FETCH_OBJ: returns an anonymous object with property names that correspond to the column names returned in your result set</li>
+</ul>
+<strong>Checked at:</strong><br />
+
+<ul>
+<li>Magento 1.5.1</li>
+</ul>
+</div>

@@ -1,0 +1,277 @@
+<p>&nbsp;</p><p>A lot of traffic between users and your site comes from the static content you’re using to set up the user interface, namely layout graphics, Stylesheets and Javascript files.</p><p>This article shows a method to improve the providing of static content for a web platform. Further, it will show you a way to <strong>automate the deployment</strong> of these files, so you can deliver them with least effort but with maximum performance.</p><p>This tutorial will take some time to set it up, but it’s going to <strong>save you hours</strong> of work in the future and will improve your page speed significantly.</p><h2 id="1-why-do-i-need-this">1. Why do I need this?&nbsp;</h2><p>There are several approaches to optimize the delivery of contents.
+Some use on-the-fly compression via the server itself or a scripting language, which costs performance and does not optimize the structure and content of the files.</p><p>The method shown here prepares the files once and also merges and optimizes the code of CSS and Javascript files <strong>before</strong> the files are compressed, which makes the delivery of them even faster.</p><ul><li>Most browsers download only two files from a source <a href="https://kb.mozillazine.org/Network.http.max-persistent-connections-per-server">at once</a>. If a page needs to load more files from one domain, they get queued.</li><li>More files to transfer mean more requests to the server, more traffic and more usage of the server’s performance. For the users of the platform, this means longer loading times.</li><li>The more steps you need to deploy these files, the more space for mistakes is given.</li><li><strong>Deployment is boring.</strong> It’s far more exciting to invest some time once, to set up a reusable automation, than wasting time doing the same copy/paste/upload actions over and over again.</li></ul><p>Compare this two screenshots that show the same content before and after the optimization.
+The apricot colored parts of the bars stand for the status “in queue” while loading the page.</p><p><img alt="Before optimization" height="339" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/01dbeaef-67c1-4587-9542-9c78ade62233/firebug-not-optimized.jpg" width="500" /><br /><em>The “in queue” status means nothing less than: Wasted time of the user.</em></p><p>In this example, the loading time was reduced by <strong>33%</strong>, the transferred data size was reduced by <strong>65%</strong> and the number of requests to the server even by <strong>80%</strong>.</p><p><img alt="After optimization" height="67" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/ee0a17ea-795c-49cd-9ef4-c3a8d4052877/firebug-optimized.jpg" width="500" /><br /><em>By using CSS sprites and merged CSS and Javascript files, there is no queue for the loading of the basic static content.</em></p><h2 id="2-how-to-improve-your-static-content">2. How to improve your static content&nbsp;</h2><p>Besides caching, there are some principles to make the whole setup of static content more efficient right from the start of development.</p><ul><li>Use <a href="https://www.smashingmagazine.com/2009/04/27/the-mystery-of-css-sprites-techniques-tools-and-tutorials/">CSS sprites</a> for your layout graphics. It not only saves you a lot of traffic and loading time. If you got used to maintain your graphics like this, you’ll notice that it can be much more comfortable to have your layout elements e.g. in a single Photoshop file.</li><li>Don’t blow up the loading time with your CSS and Javascript files. Combine the files of each kind into <strong>one single file</strong>, minimize them (e.g. by removing line breaks and other unnecessary characters) and compress them using GZip to get the load even smaller. This is covered in this tutorial.<p></p></li></ul><h2 id="3-automating-the-deployment-using-ruby">3. Automating the deployment using Ruby&nbsp;</h2><p>This automation is written in the <a href="https://www.ruby-lang.org">Ruby language</a>. So you need to have Ruby installed on your development computer. The installation is pretty simple on Windows and Mac OS X even ships with Ruby.</p><p><strong>Please keep in mind:</strong> The scripts are completely independent from the language you’re using to run your site! You can also use them to deploy content e.g. for a <strong>PHP</strong> project.</p><p>If you’re not used to work on the command line, the next steps might look cryptic to you. Don’t hesitate, clench your teeth and take care that you always pass the correct path of the files to deal with. You only have to go through this once. When you’re finished, all you need to do is to type <strong>one single command</strong> to start the whole process.</p><p>To make it easier for you, this is the folder structure used for this tutorial:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">+ css/
+- fonts.css
+- grids.css
+- layout.css
+- reset.css
+- static.min.css (generated)
+- static.min.css.gz (generated)
+
++ js/
+- framework.js
+- gallery.js
+- plugin1.js
+- plugin2.js
+- start.js
+- static.min.js (generated)
+- static.min.js.gz (generated)
+
++ deploy/
+- batch
+- ftp.rb
+- gzip.rb
+
+index.php (or something similar)</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><h3 id="requirements-for-this-tutorial">Requirements for this tutorial&nbsp;</h3><p>Don’t worry, besides Ruby you won’t need anything, that you don’t probably already have:</p><ul><li>A simple text editor to save the source code.</li><li>A command line tool, like Windows cmd.exe or Mac OS X Terminal to call the scripts.</li><li>A FTP account to try out the upload script.</li><li>A project to enhance.</li><li><em>Optional:</em> The Firefox add-on <a href="https://getfirebug.com/">Firebug</a> (or something similar for other browsers), to see the enhancements afterwards.<p></p></li></ul><h3 id="juicer">Juicer&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2009/07/how-to-automate-optimization-and-deployment-of-static-content/#juicer">#</a></h3><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="partners__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="325" />
+        </picture>
+      </a></ul></div><p>Christian Johansen created a tool called Juicer which enables you to merge and minimize CSS and Javascript files. To install it on <strong>Windows</strong>, simply type</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">gem install juicer</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>in the command line. When you’re using <strong>Mac OS X</strong> use</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">sudo gem install juicer</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>After the successful install, Juicer will ask you to extend it with <a href="https://developer.yahoo.com/yui/compressor/">YUI Compressor</a> and <a href="https://www.jslint.com/">JSLint</a> for Javascript compression and verification. You do this by typing</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">juicer install yui_compressor</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>and after that</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">juicer install jslint</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>in the command line.</p><h3 id="preparing-your-files">Preparing your files&nbsp;</h3><p>The good thing is, you don’t have to change anything in your present files. But to make sure, the files are merged in the order you want to, you need to set up two additional files.</p><p>Let’s assume you have four CSS files and five Javascript files:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-xml language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>./css/reset.css<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text/css<span class="token punctuation">"</span></span> <span class="token attr-name">media</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>screen<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>./css/fonts.css<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text/css<span class="token punctuation">"</span></span> <span class="token attr-name">media</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>screen<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>./css/grids.css<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text/css<span class="token punctuation">"</span></span> <span class="token attr-name">media</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>screen<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>./css/layout.css<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text/css<span class="token punctuation">"</span></span> <span class="token attr-name">media</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>screen<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>application/javascript<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>js/framework.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>application/javascript<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>js/plugin1.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>application/javascript<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>js/plugin2.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>application/javascript<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>js/gallery.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>        
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>application/javascript<span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>js/start.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Create a new Javascript file, called <code>static.js</code> with the following content:</p><pre class="js">/**
+ * @depends framework.js
+ * @depends plugin1.js
+ * @depends plugin2.js
+ * @depends gallery.js
+ * @depends start.js
+ */
+</pre><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true"></div><p>After that, create a CSS file <code>static.css</code> with this content:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@import</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"reset.css"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span></span>
+<span class="token atrule"><span class="token rule">@import</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"fonts.css"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span></span>
+<span class="token atrule"><span class="token rule">@import</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"grids.css"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span></span>
+<span class="token atrule"><span class="token rule">@import</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"layout.css"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span></span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Now you’re ready to run Juicer in your command line.</p><p>For Javascript:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">juicer merge -i --force ./js/static.js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>The parameter <code>-i</code> means that the merging process won’t be cancelled, if JSLint thinks you have errors in your Javascript code. The parameter <code>–force</code> means older versions of the minified file will be overwritten.</p><p>For CSS:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">juicer merge --force ./css/static.css</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>As a result you will see two new generated files named <code>static.min.js</code> and <code>static.min.css</code>. You probably want to know if they still work for your site, so go ahead and test it, by replacing the old bunch of <code>link</code> and <code>script</code> tags in your html header with the two new ones.</p><h3 id="gzip-compression">GZip Compression&nbsp;</h3><p>When your minified files work fine, you can go on to compression. If you get Javascript errors or your CSS layout looks weird, you should <strong>re-check the order</strong> of the files to merge.</p><p>Below you see a small Ruby script that saves a gzipped copy of a file.</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">require 'zlib'
+
+file_to_zip = ARGV[0]
+
+puts "Gzipping #{file_to_zip}..."
+
+base_name = File.basename(file_to_zip)
+
+file_name_zip = "#{file_to_zip}.gz"
+
+base_name_zip = "zip_#{base_name}"
+
+File.open(file_name_zip, 'w') do |f|
+
+  gz = Zlib::GzipWriter.new(f)
+
+  IO.foreach(file_to_zip) {|x| 
+    gz.write x
+  }   
+
+  gz.close
+
+end
+
+puts "Gzipped version saved as #{file_name_zip}"</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it as <code>gzip.rb</code> and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby gzip.rb ../js/static.min.js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>When you look at your folder, you’ll notice a new file called <code>static.min.js.gz</code>. Now do the same for the CSS file:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby gzip.rb ../css/static.min.css</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p><strong>Important:</strong> Make sure that your server provides the right content encoding and content type information to the clients, so they understand that this files are gzipped content.
+You can do this in many ways. For Apache, an example for the <code>.htaccess</code> file would be:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>FilesMatch</span> <span class="token attr-name">".(js.gz)$"</span><span class="token punctuation">&gt;</span></span>
+AddType text/javascript .gz
+AddEncoding x-gzip .gz
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>FilesMatch</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>FilesMatch</span> <span class="token attr-name">".(css.gz)$"</span><span class="token punctuation">&gt;</span></span>
+AddType text/css .gz
+AddEncoding x-gzip .gz
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>FilesMatch</span><span class="token punctuation">&gt;</span></span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><h3 id="ftp-upload">FTP-Upload&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2009/07/how-to-automate-optimization-and-deployment-of-static-content/#ftp-upload">#</a></h3><p>You’re on the home stretch. Now you have all improved files together and need to upload them to your host. Again, here’s a little Ruby script that does exactly that for you.</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">require 'net/ftp'
+
+ftp_host = ARGV[0]
+ftp_user = ARGV[1]
+ftp_password = ARGV[2]
+
+localfile = ARGV[3] #e.g. "../js/static.min.js.gz"
+remote_dir = ARGV[4] #e.g. "www/js"
+
+ftp = Net::FTP.open(ftp_host, ftp_user, ftp_password) 
+
+puts "FTP - Status: #{ftp.status}."
+
+puts "FTP - Go to directory: #{remote_dir}."
+ftp.chdir(remote_dir)
+puts "FTP - Uploading file: #{localfile}..."
+ftp.putbinaryfile(localfile)
+
+files = ftp.list puts "FTP - Your file was uploaded here:" puts files
+
+ftp.close</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it as <code>upload.rb</code>, put in the credentials of your host, eventually change the destination directory and then call it like that:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Which stands for:
+<code>ruby ftp.rb ftp-host ftp-user ftp-password file-to-upload ftp-destination-folder</code></p><p>The minified Javascript file should be uploaded now. Repeat this for the CSS file and the gzipped versions of both.</p><p><strong>Please note</strong> that the folders on the ftp server, where the files are copied to, must already exist.</p><h3 id="putting-it-all-together">Putting it all together&nbsp;</h3><p>You got all the pieces of this puzzle and now you can finally put them together, by grouping the commands in a batch file. On <strong>Windows</strong> it would look like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">@echo off
+
+echo -------- MERGING JS FILES --------
+call juicer merge -i --force ../js/static.js 
+
+echo -------- FINISHED MERGING JS FILES --------
+echo -------- MERGING CSS FILES --------
+call juicer merge --force ../css/static.css
+
+echo -------- FINISHED MERGING CSS FILES --------
+echo -------- COMPRESSING FILES --------
+ruby gzip.rb ../js/static.min.js
+
+ruby gzip.rb ../css/static.min.css
+
+echo -------- FINSISHED COMPRESSING FILES --------
+echo -------- UPLOADING FILES --------
+ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js
+
+ruby ftp.rb example.org admin mysecret ../js/static.min.js.gz www/js
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css www/css
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css.gz www/css
+
+echo -------- FINISHED UPLOADING FILES --------</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it in a file called e.g. <code>batch.bat</code>, insert your FTP credentials and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">cd deploy //switch to subdirectory
+batch.bat</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>On <strong>OS X</strong> you can do it like that:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">#!/bin/bash
+
+echo -------- MERGING JS FILES --------
+juicer merge -i --force ../js/static.js 
+
+echo -------- FINISHED MERGING JS FILES --------
+echo -------- MERGING CSS FILES --------
+juicer merge --force ../css/static.css
+
+echo -------- FINISHED MERGING CSS FILES --------
+echo -------- COMPRESSING FILES --------
+ruby gzip.rb ../js/static.min.js
+
+ruby gzip.rb ../css/static.min.css
+
+echo -------- FINSISHED COMPRESSING FILES --------
+echo -------- UPLOADING FILES --------
+ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js
+
+ruby ftp.rb example.org admin mysecret ../js/static.min.js.gz www/js
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css www/css
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css.gz www/css
+
+echo -------- FINISHED UPLOADING FILES --------</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it in a file called e.g. <code>batch</code>, insert your FTP credentials and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">cd deploy //switch to subdirectory
+sh batch</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>And the content gets merged, minified, compressed and uploaded <strong>in one rush.</strong>
+Additionally to the CSS and Javascript files, it would be a good idea, if the graphics file for the CSS sprites would be uploaded too? Just add an additional call of the upload script in the batch file. It can be used with any filetype.</p><h2 id="4-in-your-template">4. In your template&nbsp;</h2><p>Further development and bug fixing is hard to do in a minified file. But you can add an <code>if</code>-clause in your templates to vary the referencing of your files, depending on your environment.</p><p>Take the original files for your local development and the minified for your online version. Additionally you should check if the users browser supports gzipped content (most modern browsers do).</p><p>An example for <strong>PHP</strong>:</p><div class="code-toolbar"><pre class="  language-php"><code class="  language-php"><span class="token keyword">if</span><span class="token punctuation">(</span><span class="token variable">$_SERVER</span><span class="token punctuation">[</span><span class="token double-quoted-string string">"SERVER_NAME"</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token double-quoted-string string">"localhost"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">//local development server - load all files</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">substr_count</span><span class="token punctuation">(</span><span class="token variable">$_SERVER</span><span class="token punctuation">[</span><span class="token single-quoted-string string">'HTTP_ACCEPT_ENCODING'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token single-quoted-string string">'gzip'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">//production system - client accepts gzip     </span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    <span class="token comment">//production system - client does not accept gzip</span>
+  <span class="token punctuation">}</span> 
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>And an example for <strong>Ruby on Rails</strong>:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">&lt;% if RAILS_ENV == 'development' %&gt;
+  &lt;%# local development server - load all files %&gt;
+&lt;% else %&gt;
+  &lt;% if self.request.env['HTTP_ACCEPT_ENCODING'].match(/gzip/) %&gt;
+    &lt;%# production system - client accepts gzip %&gt;
+  &lt;% else %&gt;
+    &lt;%# production system - client does not accept gzip %&gt;
+  &lt;% end %&gt;
+&lt;% end %&gt;</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><h2 id="5-get-even-faster-with-subdomains">5. Get even faster with subdomains&nbsp;</h2><p>Like mentioned before, most browsers only download two files per host simultaneously. You can bypass that rule by creating some subdomains for your static content and referencing the files through them.</p><p>For example, create a subdomain on your web hosting account, that’s called <code>img.example.org</code>, which points to <code>example.org/img</code>.</p><p>Do this for all of your folders, containing static content and use the subdomains to reference your resources:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">img.example.org/sprites.jpg
+css.example.org/static.min.css
+js.example.org/static.min.js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>This way, the rule won’t be applied and all files can be downloaded at the same time.</p><h2 id="6-conclusion">6. Conclusion&nbsp;</h2><p>If you got all of this working for one of your projects, you surely recognized the advantages for you as a developer and for the users as the consumers of your content.</p><p>file_to_zip = ARGV[0]</p><p>puts “Gzipping #{file_to_zip}…”</p><p>base_name = File.basename(file_to_zip)</p><p>file_name_zip = “#{file_to_zip}.gz”</p><p>base_name<em>zip = “zip</em>#{base_name}”</p><p>File.open(file_name_zip, ‘w’) do |f|</p><p>gz = Zlib::GzipWriter.new(f)</p><p>IO.foreach(file_to_zip) {|x|
+gz.write x
+}</p><p>gz.close</p><p>end</p><p>puts “Gzipped version saved as #{file_name_zip}”</p><p>Save it as <code>gzip.rb</code> and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby gzip.rb ../js/static.min.js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>When you look at your folder, you’ll notice a new file called <code>static.min.js.gz</code>. Now do the same for the CSS file:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby gzip.rb ../css/static.min.css</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p><strong>Important:</strong> Make sure that your server provides the right content encoding and content type information to the clients, so they understand that this files are gzipped content.
+You can do this in many ways. For Apache, an example for the <code>.htaccess</code> file would be:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>FilesMatch</span> <span class="token attr-name">".(js.gz)$"</span><span class="token punctuation">&gt;</span></span>
+AddType text/javascript .gz
+AddEncoding x-gzip .gz
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>FilesMatch</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>FilesMatch</span> <span class="token attr-name">".(css.gz)$"</span><span class="token punctuation">&gt;</span></span>
+AddType text/css .gz
+AddEncoding x-gzip .gz
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>FilesMatch</span><span class="token punctuation">&gt;</span></span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><h3 id="ftp-upload-1">FTP-Upload&nbsp;</h3><p>You’re on the home stretch. Now you have all improved files together and need to upload them to your host. Again, here’s a little Ruby script that does exactly that for you.</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">require 'net/ftp'
+
+ftp_host = ARGV[0]
+ftp_user = ARGV[1]
+ftp_password = ARGV[2]
+
+localfile = ARGV[3] #e.g. "../js/static.min.js.gz"
+remote_dir = ARGV[4] #e.g. "www/js"
+
+ftp = Net::FTP.open(ftp_host, ftp_user, ftp_password) 
+
+puts "FTP - Status: #{ftp.status}."
+
+puts "FTP - Go to directory: #{remote_dir}."
+ftp.chdir(remote_dir)
+puts "FTP - Uploading file: #{localfile}..."
+ftp.putbinaryfile(localfile)
+
+files = ftp.list puts "FTP - Your file was uploaded here:" puts files
+
+ftp.close</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it as <code>upload.rb</code>, put in the credentials of your host, eventually change the destination directory and then call it like that:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Which stands for:
+<code>ruby ftp.rb ftp-host ftp-user ftp-password file-to-upload ftp-destination-folder</code></p><p>The minified Javascript file should be uploaded now. Repeat this for the CSS file and the gzipped versions of both.</p><p><strong>Please note</strong> that the folders on the ftp server, where the files are copied to, must already exist.</p><h3 id="putting-it-all-together-1">Putting it all together&nbsp;</h3><p>You got all the pieces of this puzzle and now you can finally put them together, by grouping the commands in a batch file. On <strong>Windows</strong> it would look like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">@echo off
+
+echo -------- MERGING JS FILES --------
+call juicer merge -i --force ../js/static.js 
+
+echo -------- FINISHED MERGING JS FILES --------
+echo -------- MERGING CSS FILES --------
+call juicer merge --force ../css/static.css
+
+echo -------- FINISHED MERGING CSS FILES --------
+echo -------- COMPRESSING FILES --------
+ruby gzip.rb ../js/static.min.js
+
+ruby gzip.rb ../css/static.min.css
+
+echo -------- FINSISHED COMPRESSING FILES --------
+echo -------- UPLOADING FILES --------
+ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js
+
+ruby ftp.rb example.org admin mysecret ../js/static.min.js.gz www/js
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css www/css
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css.gz www/css
+
+echo -------- FINISHED UPLOADING FILES --------</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it in a file called e.g. <code>batch.bat</code>, insert your FTP credentials and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">cd deploy //switch to subdirectory
+batch.bat</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>On <strong>OS X</strong> you can do it like that:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">#!/bin/bash
+
+echo -------- MERGING JS FILES --------
+juicer merge -i --force ../js/static.js 
+
+echo -------- FINISHED MERGING JS FILES --------
+echo -------- MERGING CSS FILES --------
+juicer merge --force ../css/static.css
+
+echo -------- FINISHED MERGING CSS FILES --------
+echo -------- COMPRESSING FILES --------
+ruby gzip.rb ../js/static.min.js
+
+ruby gzip.rb ../css/static.min.css
+
+echo -------- FINSISHED COMPRESSING FILES --------
+echo -------- UPLOADING FILES --------
+ruby ftp.rb example.org admin mysecret ../js/static.min.js www/js
+
+ruby ftp.rb example.org admin mysecret ../js/static.min.js.gz www/js
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css www/css
+
+ruby ftp.rb example.org admin mysecret ../css/static.min.css.gz www/css
+
+echo -------- FINISHED UPLOADING FILES --------</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>Save it in a file called e.g. <code>batch</code>, insert your FTP credentials and call it like this:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">cd deploy //switch to subdirectory
+sh batch</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>And the content gets merged, minified, compressed and uploaded <strong>in one rush.</strong>
+Additionally to the CSS and Javascript files, it would be a good idea, if the graphics file for the CSS sprites would be uploaded too? Just add an additional call of the upload script in the batch file. It can be used with any filetype.</p><h2 id="4-in-your-template-1">4. In your template&nbsp;</h2><p>Further development and bug fixing is hard to do in a minified file. But you can add an <code>if</code>-clause in your templates to vary the referencing of your files, depending on your environment.</p><p>Take the original files for your local development and the minified for your online version. Additionally you should check if the users browser supports gzipped content (most modern browsers do).</p><p>An example for <strong>PHP</strong>:</p><div class="code-toolbar"><pre class="  language-php"><code class="  language-php"><span class="token keyword">if</span><span class="token punctuation">(</span><span class="token variable">$_SERVER</span><span class="token punctuation">[</span><span class="token double-quoted-string string">"SERVER_NAME"</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token double-quoted-string string">"localhost"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">//local development server - load all files</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">substr_count</span><span class="token punctuation">(</span><span class="token variable">$_SERVER</span><span class="token punctuation">[</span><span class="token single-quoted-string string">'HTTP_ACCEPT_ENCODING'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token single-quoted-string string">'gzip'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">//production system - client accepts gzip     </span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    <span class="token comment">//production system - client does not accept gzip</span>
+  <span class="token punctuation">}</span> 
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>And an example for <strong>Ruby on Rails</strong>:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">&lt;% if RAILS_ENV == 'development' %&gt;
+  &lt;%# local development server - load all files %&gt;
+&lt;% else %&gt;
+  &lt;% if self.request.env['HTTP_ACCEPT_ENCODING'].match(/gzip/) %&gt;
+    &lt;%# production system - client accepts gzip %&gt;
+  &lt;% else %&gt;
+    &lt;%# production system - client does not accept gzip %&gt;
+  &lt;% end %&gt;
+&lt;% end %&gt;</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><h2 id="5-get-even-faster-with-subdomains-1">5. Get even faster with subdomains&nbsp;</h2><p>Like mentioned before, most browsers only download two files per host simultaneously. You can bypass that rule by creating some subdomains for your static content and referencing the files through them.</p><p>For example, create a subdomain on your web hosting account, that’s called <code>img.example.org</code>, which points to <code>example.org/img</code>.</p><p>Do this for all of your folders, containing static content and use the subdomains to reference your resources:</p><div class="code-toolbar"><pre class=" language-markup"><code class=" tmp-ruby language-markup">img.example.org/sprites.jpg
+css.example.org/static.min.css
+js.example.org/static.min.js</code></pre><div class="toolbar"><div class="toolbar-item"><button type="button">Copy</button></div></div></div><p>This way, the rule won’t be applied and all files can be downloaded at the same time.</p><h2 id="6-conclusion-1">6. Conclusion&nbsp;</h2><p>If you got all of this working for one of your projects, you surely recognized the advantages for you as a developer and for the users as the consumers of your content.</p><p>These examples don’t claim to be perfect. But if you didn’t approach to automate recurring tasks in your daily workflow as a developer, you hopefully have an idea now, how it could look like.</p><p>Always keep in mind, that computers were invented to spare you the boredom of repeating, simple tasks. So save your time for more important things.</p><p>Of course, this doesn’t have to be the end of the line. If you’re interested in the automatic deployment of whole applications, you should have a look at Capistrano. Again, it’s written in Ruby, but you can also use it for <strong>PHP platforms</strong>.</p><h2 id="further-resources">Further Resources&nbsp;</h2><ul><li><a href="https://developer.yahoo.com/performance/rules.html">Yahoo! Best Practices for Speeding Up Your Web Site</a> Lots of best practices, how to enhance content delivery.</li><li><a href="https://developer.yahoo.com/yslow/">Yahoo! YSlow</a> A Firebug add-on to test sites against the best practices above.</li><li><a href="https://developers.google.com/speed/pagespeed/insights/">Google Page Speed</a> Another Firebug add-on to test the loading performance of pages.</li><li><a href="https://betterexplained.com/articles/how-to-optimize-your-site-with-gzip-compression">How To Optimize Your Site With GZIP Compression</a> Another approach for the delivery of gzipped contents.</li></ul><div class="category__related--alt"><span class="italic grey mrs mbm block">Expl</span></div>

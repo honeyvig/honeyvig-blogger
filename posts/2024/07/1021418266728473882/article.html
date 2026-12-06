@@ -1,0 +1,165 @@
+<p>&nbsp;Custom
+ properties and CSS variables are often used interchangeably when 
+describing placeholder values in CSS despite the fact that they are 
+different but related concepts. Preethi Sam walks through an example 
+that demonstrates where custom properties are more suitable than 
+variables while showcasing the greater freedom and flexibility that 
+custom properties provide for designing complex, refined animations.</p><p>We
+ generally use a CSS variable as a placeholder for some value we plan to
+ reuse — to avoid repeating the same value and to easily update that 
+value across the board if it needs to be updated.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span> 
+  <span class="token property">--mix</span><span class="token punctuation">:</span> <span class="token function">color-mix</span><span class="token punctuation">(</span>in srgb<span class="token punctuation">,</span> #8A9B0F<span class="token punctuation">,</span> #fff 25%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">div</span> <span class="token punctuation">{</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 0 15px 25px <span class="token function">var</span><span class="token punctuation">(</span>--mix<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can register <em>custom</em> properties in CSS using <code>@property</code>. The most common example you’ll likely find demonstrates how <code>@property</code> can <a href="https://css-tricks.com/interpolating-numeric-css-variables/">animate the colors of a gradient</a>,
+ something we’re unable to do otherwise since a CSS variable is 
+recognized as a string and what we need is a number format that can 
+interpolate between two numeric values. That’s where <code>@property</code> allows us to define not only the variable’s <em>value</em> but its <em>syntax,</em> <em>initial value</em>, and <em>inheritance</em>, just like you’ll find documented in CSS specifications.</p><p>For example, here’s how we register a custom property called <code>--circleSize</code>, which is formatted as a percentage value that is set to <code>10%</code> by default and is not inherited by child elements.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@property</span> --circleSize</span> <span class="token punctuation">{</span>
+  <span class="token property">syntax</span><span class="token punctuation">:</span> <span class="token string">"&lt;percentage&gt;"</span><span class="token punctuation">;</span>
+  <span class="token property">inherits</span><span class="token punctuation">:</span> false<span class="token punctuation">;</span>
+  <span class="token property">initial-value</span><span class="token punctuation">:</span> 10%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">div</span> <span class="token punctuation">{</span> <span class="token comment">/* red div */</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> <span class="token function">circle</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--circleSize<span class="token punctuation">)</span> at center bottom<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> --circleSize 300ms linear<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">section:hover div</span> <span class="token punctuation">{</span> 
+  <span class="token property">--circleSize</span><span class="token punctuation">:</span> 125%<span class="token punctuation">;</span> 
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>In this example, a <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/basic-shape/circle"><code>circle()</code></a> function is used to clip the <code>&lt;div&gt;</code> element into — you guessed it — a circle. The size value of the <code>circle()</code>’s radius is set to the registered custom property, <code>--circleSize</code>, which is then independently changed on hover using a <code>transition</code>. The result is something close to <a href="https://m3.material.io/foundations/interaction/states/applying-states#d8d475ac-672e-4692-ae60-eb557c4990bc">Material Design’s ripple effect</a>, and we can do it because we’ve told CSS to treat the custom property as a percentage value rather than a string:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/PovwepK">CSS @property [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aThe%20freedom%20to%20define%20and%20spec%20our%20own%20CSS%20properties%20gives%20us%20new%20animating%20superpowers%20that%20were%20once%20only%20possible%20with%20JavaScript,%20like%20transitioning%20the%20colors%20of%20a%20gradient.%0a&amp;url=https://smashingmagazine.com%2f2024%2f05%2ftimes-need-custom-property-instead-css-variable%2f">The
+ freedom to define and spec our own CSS properties gives us new 
+animating superpowers that were once only possible with JavaScript, like
+ transitioning the colors of a gradient.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Here’s
+ an idea I have that uses the same basic idea as the ripple, only it 
+chains multiple custom properties together that are formatted as colors,
+ lengths, and angle degrees for a more complex animation where text 
+slides up the container as the text changes colors.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/rNgavyb">Text animation with @property [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>Let’s use this demo as an exercise to learn more about defining custom properties with the <code>@property</code> at-rule, combining what we just saw in the ripple with the concept of interpolating gradient values.</p><h2 id="the-html">The HTML</h2><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>scrolling-text<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-container<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ruby</span><span class="token punctuation">&gt;</span></span>壹<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>rt</span><span class="token punctuation">&gt;</span></span>one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>rt</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ruby</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ruby</span><span class="token punctuation">&gt;</span></span>蜀<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>rt</span><span class="token punctuation">&gt;</span></span>two<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>rt</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ruby</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ruby</span><span class="token punctuation">&gt;</span></span>兩<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>rt</span><span class="token punctuation">&gt;</span></span>three<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>rt</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ruby</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The HTML contains Chinese characters we’re going to animate. These Chinese characters are marked up with <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/ruby"><code>&lt;ruby&gt;</code></a> tags so that their English translations can be supplied in <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/rt"><code>&lt;rt&gt;</code></a> tags. The idea is that <code>.scrolling-text</code>
+ is the component’s parent container and, in it, is a child element 
+holding the sliding text characters that allow the characters to slide 
+in and out of view.</p><h2 id="vertical-sliding">Vertical Sliding&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/05/times-need-custom-property-instead-css-variable/#vertical-sliding">#</a></h2><p>In
+ CSS, let’s make the characters slide vertically on hover. What we’re 
+making is a container with a fixed height we can use to clip the 
+characters out of view when they overflow the available space.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.scrolling-text</span> <span class="token punctuation">{</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 1lh<span class="token punctuation">;</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> hidden<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> min-content<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.text-container:has(:hover, :focus) .text</span> <span class="token punctuation">{</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-2lh<span class="token punctuation">)</span> <span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.text</span> <span class="token punctuation">{</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> transform 2.4s ease-in-out<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/pomvVPx">Vertical text transition [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>Setting the <code>.scrolling-text</code> container’s width to <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/min-content"><code>min-content</code></a> gives the characters a tight fit, stacking them vertically in a single column. The container’s height is set <code>1lh</code>. And since we’ve set <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/overflow"><code>overflow: hidden</code></a> on the container, only one character is shown in the container at any given point in time.</p><blockquote><strong>Tip</strong>: You can also use the HTML <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/pre"><code>&lt;pre&gt;</code></a> element or either the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/white-space"><code>white-space</code></a> or <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/text-wrap"><code>text-wrap</code></a> properties to control how text wraps.</blockquote><p>On hover, the text moves <code>-2lh</code>,
+ or double the height of a single text character in the opposite, or up,
+ direction. So, basically, we’re sliding things up by two characters in 
+order to animate from the first character to the third character when 
+the container holding the text is in a hovered state.</p><br /><h2 id="applying-gradients-to-text">Applying Gradients To Text</h2><p>Here’s a fun bit of styling:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.text</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>
+    180deg<span class="token punctuation">,</span> 
+    <span class="token function">rgb</span><span class="token punctuation">(</span>224<span class="token punctuation">,</span> 236<span class="token punctuation">,</span> 236<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">rgb</span><span class="token punctuation">(</span>224<span class="token punctuation">,</span> 236<span class="token punctuation">,</span> 236<span class="token punctuation">)</span> 5px<span class="token punctuation">,</span> 
+    <span class="token function">rgb</span><span class="token punctuation">(</span>92<span class="token punctuation">,</span> 198<span class="token punctuation">,</span> 162<span class="token punctuation">)</span> 5px<span class="token punctuation">,</span> 
+    <span class="token function">rgb</span><span class="token punctuation">(</span>92<span class="token punctuation">,</span> 198<span class="token punctuation">,</span> 162<span class="token punctuation">)</span> 6px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">background-clip</span><span class="token punctuation">:</span> text<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> transparent<span class="token punctuation">;</span> <span class="token comment">/* to show the background underneath */</span>
+  <span class="token property">background-size</span><span class="token punctuation">:</span> 20% 20%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>How
+ often do you find yourself using repeating gradients in your work? The 
+fun part, though, is what comes after it. See, we’re setting a <code>transparent</code> color on the text and that allows the <code>repeating-linear-gradient()</code> to show through it. <a href="https://css-tricks.com/the-css-box-model/">But since text is a box like everything else in CSS</a>, we clip the background at the text itself to make it look like the text is cut out of the gradient.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/BaeyxZJ">A gradient text (Note: View in Safari or Chrome) [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>Pretty neat, right? Now, it looks like our text characters have a striped pattern painted on them.</p><h2 id="animating-the-gradient">Animating The Gradient</h2><p>This
+ is where we take the same animated gradient concept covered in other 
+tutorials and work it into what we’re doing here. For that, we’ll first 
+register some of the <code>repeating-linear-gradient()</code> values as 
+custom properties. But unlike the other implementations, ours is a bit 
+more complex because we will animate several values rather than, say, 
+updating the hue.</p><p>Instead, we’re animating two colors, a length, and an angle.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@property</span> --c1</span> <span class="token punctuation">{</span>
+  <span class="token property">syntax</span><span class="token punctuation">:</span> <span class="token string">"&lt;color&gt;"</span><span class="token punctuation">;</span>
+  <span class="token property">inherits</span><span class="token punctuation">:</span> false<span class="token punctuation">;</span>
+  <span class="token property">initial-value</span><span class="token punctuation">:</span> <span class="token function">rgb</span><span class="token punctuation">(</span>224<span class="token punctuation">,</span> 236<span class="token punctuation">,</span> 236<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@property</span> --c2</span> <span class="token punctuation">{</span>
+  <span class="token property">syntax</span><span class="token punctuation">:</span> <span class="token string">"&lt;color&gt;"</span><span class="token punctuation">;</span>
+  <span class="token property">inherits</span><span class="token punctuation">:</span> false<span class="token punctuation">;</span>
+  <span class="token property">initial-value</span><span class="token punctuation">:</span> <span class="token function">rgb</span><span class="token punctuation">(</span>92<span class="token punctuation">,</span> 198<span class="token punctuation">,</span> 162<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@property</span> --l</span> <span class="token punctuation">{</span>
+  <span class="token property">syntax</span><span class="token punctuation">:</span> <span class="token string">"&lt;length&gt; | &lt;percentage&gt;"</span><span class="token punctuation">;</span>
+  <span class="token property">inherits</span><span class="token punctuation">:</span> false<span class="token punctuation">;</span>
+  <span class="token property">initial-value</span><span class="token punctuation">:</span> 5px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@property</span> --angle</span> <span class="token punctuation">{</span>
+  <span class="token property">syntax</span><span class="token punctuation">:</span> <span class="token string">"&lt;angle&gt;"</span><span class="token punctuation">;</span>
+  <span class="token property">inherits</span><span class="token punctuation">:</span> false<span class="token punctuation">;</span>
+  <span class="token property">initial-value</span><span class="token punctuation">:</span> 180deg<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.text</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>
+    <span class="token function">var</span><span class="token punctuation">(</span>--angle<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c1<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c1<span class="token punctuation">)</span> 5px<span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">var</span><span class="token punctuation">(</span>--l<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> 6px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ want to update the values of our registered custom properties when the 
+container that holds the text is hovered or in focus. All that takes is 
+re-declaring the properties with the updated values.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.text-container:has(:hover, :focus) .text</span> <span class="token punctuation">{</span>
+  <span class="token property">--c1</span><span class="token punctuation">:</span> pink<span class="token punctuation">;</span>
+  <span class="token property">--c2</span><span class="token punctuation">:</span> transparent<span class="token punctuation">;</span>  
+  <span class="token property">--l</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">--angle</span><span class="token punctuation">:</span> 90deg<span class="token punctuation">;</span>
+
+  <span class="token property">background-size</span><span class="token punctuation">:</span> 50% 100%<span class="token punctuation">;</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span>  <span class="token function">translateY</span><span class="token punctuation">(</span>-2lh<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To be super clear about what’s happening, these are the custom properties and values that update on hover:</p><ul><li><code>--c1</code>: Starts with a color value of <code>rgb(224, 236, 236)</code> and updates to <code>pink</code>.</li><li><code>--c2</code>: Starts with a color value of <code>rgb(92, 198, 162)</code> and updates to <code>transparent</code>.</li><li><code>--l</code>: Starts with length value <code>5px</code> and updates to <code>100%</code>.</li><li><code>--a</code>: Starts with an angle value of <code>180deg</code> and updates to <code>90deg</code>.</li></ul><p>So,
+ the two colors used in the gradient transition into other colors while 
+the overall size of the gradient increases and rotates. It’s as though 
+we’re choreographing a short dance routine for the gradient.</p><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="partners__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="refining-the-transition">Refining The Transition</h2><p>All the while, the <code>.text</code>
+ element containing the characters slides up to reveal one character at a
+ time. The only thing is that we have to tell CSS what will <code>transition</code> on hover, which we do directly on the <code>.text</code> element:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.text</span> <span class="token punctuation">{</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> --l<span class="token punctuation">,</span> --angle<span class="token punctuation">,</span> --c1<span class="token punctuation">,</span> --c2<span class="token punctuation">,</span> background-size<span class="token punctuation">,</span> transform 2.4s ease-in-out<span class="token punctuation">;</span>
+  <span class="token property">transition-duration</span><span class="token punctuation">:</span> 2s<span class="token punctuation">;</span> 
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Yes, I could just as easily have used the <code>all</code>
+ keyword to select all of the transitioning properties. But I prefer 
+taking the extra step of declaring each one individually. It’s a little 
+habit to keep the browser from having to watch for too many things, 
+which could slow things down even a smidge.</p><h2 id="final-demo">Final Demo&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/05/times-need-custom-property-instead-css-variable/#final-demo">#</a></h2><p>Here’s the final outcome once again:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBGEYXO">Text animation with @property [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>I
+ hope this little exercise not only demonstrates the sorts of fancy 
+things we can make with CSS custom properties but also helps clarify the
+ differences between custom properties and standard variables. Standard 
+variables are excellent placeholders for more maintainable code (and a 
+few <a href="https://css-tricks.com/the-css-custom-property-toggle-trick/">fancy tricks of their own</a>)
+ but when you find yourself needing to update one value in a property 
+that supports multiple values — such as colors in a gradient — the <code>@property</code>
+ at-rule is where it’s at because it lets us define variables with a 
+custom specification that sets the variable’s syntax, initial value, and
+ inheritance behavior.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aWhen%20we%20get%20to%20amend%20values%20individually%20and%20independently%20with%20a%20promise%20of%20animation,%20it%20both%20helps%20streamline%20the%20code%20and%20opens%20up%20new%20possibilities%20for%20designing%20elaborate%20animations%20with%20relatively%20nimble%20code.%0a&amp;url=https://smashingmagazine.com%2f2024%2f05%2ftimes-need-custom-property-instead-css-variable%2f">When
+ we get to amend values individually and independently with a promise of
+ animation, it both helps streamline the code and opens up new 
+possibilities for designing elaborate animations with relatively nimble 
+code.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>That’s why <code>@property</code>
+ is a useful CSS standard to keep in mind and keep ready to use when you
+ are thinking about animations that involve isolated value changes.</p>

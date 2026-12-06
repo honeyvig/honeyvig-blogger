@@ -1,0 +1,82 @@
+<p>&nbsp;</p><p><em>(Looking for how to set up a Samba share in Linux? See one of my previous posts&nbsp;for setting up Samba shares with Ubuntu)&nbsp;</em></p>
+<p>Before I start, this article assumes that&nbsp;you already have a Samba 
+share you want to access and that you are running Windows (XP, 7, 8 its 
+all kind of similar).&nbsp;It’s quite a straightforward guide and I’ll go 
+into how you can apply a Group Policy to map a drive automatically at 
+login.</p>
+<h2>Map the share – GUI</h2>
+<ul><li>First of all, you should be able to connect directly to the share by
+ navigating to&nbsp;\\x.x.x.x\share-name\, although you might not be 
+authenticated to view it if there are permissions applied to it.</li></ul>
+<p><br /></p>
+<ul><li>To map the drive in your list of drives in Windows, right click&nbsp;<em>My Computer</em> and select&nbsp;<em>Map network drive</em> <br /></li><li>Next, give it a drive letter and put the share’s address in. Note that this is whatever you named the share heading in<em>&nbsp;/etc/samba/smb.conf </em>and not necessarily its absolute path on the server.</li><li>If you want the drive to be&nbsp;<em>persistent</em>, IE appear when you next log in, keep “Reconnect at sign-in” checked.</li><li>If the drive requires authentication from specific users, click 
+“Connect using different credentials”. If this is on a different domain,
+ make sure the username is in the format of <em>domain\username&nbsp;</em>and
+ that you check the box to remember your details, otherwise you’ll have 
+to keep typing in your password every time you want it to connect.</li><li>Your drive should now be mounted and reconnect when you logon!</li></ul>
+<h2>&nbsp;Map the share – command line</h2>
+<ul><li>You can use&nbsp;<em>net use</em> to map a share in the same way by typing:
+<ul><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1</span></li></ul>
+</li><li>For shares requiring authentication as a different account other 
+than the one currently logged in, you can connect using specific 
+credentials as above, for user Troliver (and, if you want, on a domain 
+called myDomain) with:
+<ul><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1&nbsp;/user troliver password1</span></li><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1&nbsp;/user myDomain\troliver password1</span></li></ul>
+</li><li>You can then keep the drives in your list every time you log in with the /p[ersistent] switch:
+<ul><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1 /p:yes</span></li><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1 /persistent:yes</span></li></ul>
+</li><li>Now, if you want to the share to be persistent and use the same 
+credentials (and store them), you have to use a different syntax, which 
+will then ask you to input your details;
+<ul><li><span class="lang:ps decode:true  crayon-inline">net use z: \\10.1.1.1\test1 /persistent:yes /savecred&nbsp;</span></li></ul>
+</li><li>And if you want to delete a share, or all shares, you can use the following:
+<ul><li><span class="lang:ps decode:true  crayon-inline">net use * /delete</span></li><li><span class="lang:ps decode:true  crayon-inline">net use z: /delete</span></li></ul>
+</li></ul>
+<h2>Map the share – Group policy</h2>
+<p>Going on from the command line mapping, you can also map drives this 
+way through using Active Directory Group Policies. For this, you need to
+ have permission to create Group Policies on your domain controller.</p>
+<ul><li>Firstly, open up Group Policy Management</li><li>Next, right click on the OU with the computers in that you want to 
+apply to Group Policy to and select the option to make a new GP and to 
+link it here.</li></ul>
+<p><br /></p>
+<ul><li>Edit the policy to the level of&nbsp;<em>User Configuration</em>&nbsp;<i>&gt; Policies &gt; Windows Settings &gt; Scripts (Logon/Logoff).</i></li><li>We can add scripts here that we want to execute at user logon. Right
+ click “Logon”, select properties, click “Add” and create a new file 
+named <em>mountingscript.bat</em> file in the folder for your GP.</li><li>You can get this script here to do anything you want, but this one will just be used for mapping shared drives:</li></ul>
+<pre class="lang:default decode:true" style="padding-left: 60px;">net use x: /d 
+net use x: \\storageserver.troliver.com\documents /persistent:no 
+net use w: /d 
+net use w: \\storageserver.troliver.com\resources /persistent:no 
+net use p: /d 
+net use p: \\storageserver.troliver.com\shared /persistent:no</pre>
+<ul><li>This will map three shares&nbsp;to three different drive letters.&nbsp;<em>persistent:no&nbsp;</em>is
+ also added so that the drive isn’t saved between logons. This is 
+optional, but a good idea to include because the drives might end up 
+being changed remotely, later.&nbsp;Additionally, you might want to delete 
+the drives in case somebody else has mapped them already, with <em>net use [drive] /d(elete)&nbsp;</em>before each drive.</li></ul>
+<p style="padding-left: 30px;"><br /></p>
+<ul><li>The changes should be saved immediately when you click apply, 
+although they make take some time to propagate through to the different 
+domain controllers. You can verify the settings in the&nbsp;<em>Settings</em> tab.</li></ul>
+<p><br /></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<ul><li>One final thing you can do is to restrict which groups this policy 
+applies to. Up until now, there hasn’t really been a reason to use the 
+default&nbsp;<em>Lab Policy<strong>&nbsp;</strong></em>that already exists for the
+ same OUs. But we can target specific users – such as a technical team –
+ by making a new policy which has its&nbsp;Security Filtering only apply the 
+GP to specific users and groups. For this, you will want to remove 
+“Authenticated Users” and replace it with a group (or groups) of your 
+choice. Its important to remove “Authenticated Users”, otherwise you’ll 
+not have restricted it at all!</li></ul>
+<p><br /></p>
+<p>&nbsp;</p>
+<ul><li>If you’ve configured it correctly, you should now get a drive (or 
+drives) show up at logon for any domain user who’s logged onto the OU 
+that the Group Policy applies to.</li></ul>
+<p>I hope this manages to help people to mount their Samba shares 
+seamlessly with the rest of their Windows Network. There’s very little 
+to really talk about with the Linux side as, once it is set up, it 
+should appear to the user no different from a Windows Server share.</p>
+<p>If you have any questions or comments, please do get in touch or leave a comment below and I’ll try to help!</p>

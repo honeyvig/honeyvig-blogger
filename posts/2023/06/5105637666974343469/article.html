@@ -1,0 +1,226 @@
+<p>&nbsp;Imagine
+ being able to unlock the emotional essence of audio. Dive into an 
+article where you will build an app that evaluates audio files for 
+positive and negative sentiments. The idea is that you will create an 
+interface for uploading an audio file, then transcribe the contents into
+ text before analyzing the text and assigning it a positive or negative 
+score for how the tone is perceived. There are a few moving pieces you 
+need to cobble together, including machine learning, natural language 
+processing, speech-to-text conversion, and a UI framework.</p><p>I
+ don’t know if you’ve ever used Grammarly’s service for writing and 
+editing content. But if you have, then you no doubt have seen the 
+feature that detects the tone of your writing.</p><p>It’s an extremely 
+helpful tool! It can be hard to know how something you write might be 
+perceived by others, and this can help affirm or correct you. Sure, it’s
+ some algorithm doing the work, and we know <a href="https://www.theatlantic.com/technology/archive/2022/12/chatgpt-openai-artificial-intelligence-writing-ethics/672386/">that not all AI-driven stuff is perfectly accurate</a>. But as a gut check, it’s really useful.</p><figure><a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-grammarly.png"><img alt="Grammarly tone detector" height="413" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-grammarly.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-grammarly.png">Large preview</a>)</figcaption></figure><p>Now
+ imagine being able to do the same thing with audio files. How neat 
+would it be to understand the underlying sentiments captured in audio 
+recordings? Podcasters especially could stand to benefit from a tool 
+like that, not to mention customer service teams and many other fields.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aAn%20audio%20sentiment%20analysis%20has%20the%20potential%20to%20transform%20the%20way%20we%20interact%20with%20data.%0a&amp;url=https://smashingmagazine.com%2f2023%2f06%2fai-detect-sentiment-audio-files%2f">An audio sentiment analysis has the potential to transform the way we interact with data.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>That’s what we are going to accomplish in this article.</p><figure><a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-ui.png"><img alt="A screenshot of the audio sentiment analyzer built in this tutorial" height="381" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-ui.png" width="800" /></a><figcaption class="op-vertical-bottom">A screenshot of the audio sentiment analyzer we are building together in this tutorial. (<a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-ui.png">Large preview</a>)</figcaption></figure><p>The idea is fairly straightforward:</p><ul><li>Upload an audio file.</li><li>Convert the content from speech to text.</li><li>Generate a score that indicates the type of sentiment it communicates.</li></ul><p>But
+ how do we actually build an interface that does all that? I’m going to 
+introduce you to three tools and show how they work together to create 
+an audio sentiment analyzer.</p><h2 id="but-first-why-audio-sentiment-analysis">But First: Why Audio Sentiment Analysis?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#but-first-why-audio-sentiment-analysis">#</a></h2><p>By harnessing the capabilities of an audio sentiment analysis tool, developers and data professionals can <strong>uncover valuable insights from audio recordings, revolutionizing the way we interpret emotions and sentiments</strong>
+ in the digital age. Customer service, for example, is crucial for 
+businesses aiming to deliver personable experiences. We can surpass the 
+limitations of text-based analysis to get a better idea of the feelings 
+communicated by verbal exchanges in a variety of settings, including:</p><ul><li><strong>Call centers</strong><br />Call
+ center agents can gain real-time insights into customer sentiment, 
+enabling them to provide personalized and empathetic support.</li><li><strong>Voice assistants</strong><br />Companies can improve their natural language processing algorithms to deliver more accurate responses to customer questions.</li><li><strong>Surveys</strong><br />Organizations
+ can gain valuable insights and understand customer satisfaction levels,
+ identify areas of improvement, and make data-driven decisions to 
+enhance overall customer experience.</li></ul><p>And that is just the 
+tip of the iceberg for one industry. Audio sentiment analysis offers 
+valuable insights across various industries. Consider healthcare as 
+another example. Audio analysis could enhance patient care and improve 
+doctor-patient interactions. Healthcare providers can gain a deeper 
+understanding of patient feedback, identify areas for improvement, and 
+optimize the overall patient experience.</p><p>Market research is 
+another area that could benefit from audio analysis. Researchers can 
+leverage sentiments to gain valuable insights into a target audience’s 
+reactions that could be used in everything from competitor analyses to 
+brand refreshes with the use of audio speech data from interviews, focus
+ groups, or even social media interactions where audio is used.</p><p>I 
+can also see audio analysis being used in the design process. Like, 
+instead of asking stakeholders to write responses, how about asking them
+ to record their verbal reactions and running those through an audio 
+analysis tool? The possibilities are endless!</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Touch Design for Mobile Interfaces</a></strong>, Steven Hoober’s brand-new guide on <strong>designing for mobile</strong> with proven, universal, human-centric guidelines. <strong>400 pages</strong>, jam-packed with in-depth user research and <strong>best practices</strong>.</p><a class="btn btn--green btn--large" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Jump to table of contents&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/"><div class="feature-panel-image"><picture><source type="image/avif"></source><img alt="Feature Panel" class="feature-panel-image-img" height="697" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/b14658fc-bb2d-41a6-8d1a-70eaaf1b8ec8/touch-design-book-shop-opt.png" width="480" /></picture></div></a></div></aside></div><h2 id="the-technical-foundations-of-audio-sentiment-analysis">The Technical Foundations Of Audio Sentiment Analysis&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#the-technical-foundations-of-audio-sentiment-analysis">#</a></h2><p>Let’s explore the technical foundations that underpin audio sentiment analysis. We will delve into machine learning for <strong>natural language processing (NLP)</strong>
+ tasks and look into Streamlit as a web application framework. These 
+essential components lay the groundwork for the audio analyzer we’re 
+making.</p><h3 id="natural-language-processing">Natural Language Processing&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#natural-language-processing">#</a></h3><p>In our project, we leverage the Hugging Face <a href="https://huggingface.co/docs/transformers/index">Transformers</a>
+ library, a crucial component of our development toolkit. Developed by 
+Hugging Face, the Transformers library equips developers with a vast 
+collection of pre-trained models and advanced techniques, enabling them 
+to extract valuable insights from audio data.</p><figure><a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-transformers.png"><img alt="A screenshot of a pre-trained model from Hugging Face called Transformers" height="574" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-transformers.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/ai-detect-sentiment-audio-files/ai-audio-transformers.png">Large preview</a>)</figcaption></figure><p>With
+ Transformers, we can supply our audio analyzer with the ability to 
+classify text, recognize named entities, answer questions, summarize 
+text, translate, and generate text. Most notably, it also provides <strong>speech recognition</strong> and <strong>audio classification capabilities.</strong>
+ Basically, we get an API that taps into pre-trained models so that our 
+AI tool has a starting point rather than us having to train it 
+ourselves.</p><h3 id="ui-framework-and-deployments">UI Framework And Deployments&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#ui-framework-and-deployments">#</a></h3><p><a href="https://streamlit.io/">Streamlit</a>
+ is a web framework that simplifies the process of building interactive 
+data applications. What I like about it is that it provides a <a href="https://streamlit.io/components">set of predefined components</a>
+ that works well in the command line with the rest of the tools we’re 
+using for the audio analyzer, not to mention we can deploy directly to 
+their service to preview our work. It’s not required, as there may be 
+other frameworks you are more familiar with.</p><h2 id="building-the-app">Building The App&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#building-the-app">#</a></h2><p>Now that we’ve established the two core components of our technical foundation, we will next explore implementation, such as</p><ol><li>Setting up the development environment,</li><li>Performing sentiment analysis,</li><li>Integrating speech recognition,</li><li>Building the user interface, and</li><li>Deploying the app.</li></ol><h3 id="initial-setup">Initial Setup&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#initial-setup">#</a></h3><p>We begin by importing the libraries we need:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> os
+<span class="token keyword">import</span> traceback
+<span class="token keyword">import</span> streamlit <span class="token keyword">as</span> st
+<span class="token keyword">import</span> speech_recognition <span class="token keyword">as</span> sr
+<span class="token keyword">from</span> transformers <span class="token keyword">import</span> pipeline
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We import <code>os</code> for system operations, <code>traceback</code> for error handling, <code>streamlit</code> (<code>st</code>) as our UI framework and for deployments, <code>speech_recognition</code> (<code>sr</code>) for audio transcription, and <code>pipeline</code> from Transformers to perform sentiment analysis using pre-trained models.</p><p>The project folder can be a pretty simple single directory with the following files:</p><ul><li><code>app.py</code>: The main script file for the Streamlit application.</li><li><code>requirements.txt</code>: File specifying project dependencies.</li><li><code>README.md</code>: Documentation file providing an overview of the project.</li></ul><h3 id="creating-the-user-interface">Creating The User Interface&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#creating-the-user-interface">#</a></h3><p>Next, we set up the layout, courtesy of Streamlit’s framework. We can create a spacious UI by <a href="https://docs.streamlit.io/library/get-started/main-concepts">calling a <code>wide</code> layout</a>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">st<span class="token punctuation">.</span><span class="token function">set_page_config</span><span class="token punctuation">(</span>layout<span class="token operator">=</span><span class="token string">"wide"</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This ensures that the user interface provides ample space for displaying results and interacting with the tool.</p><p>Now let’s add some elements to the page using Streamlit’s functions. We can <a href="https://docs.streamlit.io/library/api-reference/text/st.title">add a title</a> and <a href="https://docs.streamlit.io/library/api-reference/write-magic/st.write">write some text</a>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+st<span class="token punctuation">.</span><span class="token function">title</span><span class="token punctuation">(</span><span class="token string">"🎧 Audio Analysis 📝"</span><span class="token punctuation">)</span>
+st<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span><span class="token string">"[Joas](https://huggingface.co/Pontonkid)"</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I’d
+ like to add a sidebar to the layout that can hold a description of the 
+app as well as the form control for uploading an audio file. We’ll use 
+the main area of the layout to display the audio transcription and 
+sentiment score.</p><p>Here’s how we <a href="https://docs.streamlit.io/library/api-reference/layout/st.sidebar">add a sidebar</a> with Streamlit:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+st<span class="token punctuation">.</span>sidebar<span class="token punctuation">.</span><span class="token function">title</span><span class="token punctuation">(</span><span class="token string">"Audio Analysis"</span><span class="token punctuation">)</span>
+st<span class="token punctuation">.</span>sidebar<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span><span class="token string">"The Audio Analysis app is a powerful tool that allows you to analyze audio files and gain valuable insights from them. It combines speech recognition and sentiment analysis techniques to transcribe the audio and determine the sentiment expressed within it."</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And here’s how we <a href="https://docs.streamlit.io/library/api-reference/widgets/st.file_uploader">add the form control for uploading an audio file</a>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+st<span class="token punctuation">.</span>sidebar<span class="token punctuation">.</span><span class="token function">header</span><span class="token punctuation">(</span><span class="token string">"Upload Audio"</span><span class="token punctuation">)</span>
+audio_file <span class="token operator">=</span> st<span class="token punctuation">.</span>sidebar<span class="token punctuation">.</span><span class="token function">file_uploader</span><span class="token punctuation">(</span><span class="token string">"Browse"</span><span class="token punctuation">,</span> type<span class="token operator">=</span><span class="token punctuation">[</span><span class="token string">"wav"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+upload_button <span class="token operator">=</span> st<span class="token punctuation">.</span>sidebar<span class="token punctuation">.</span><span class="token function">button</span><span class="token punctuation">(</span><span class="token string">"Upload"</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Notice that I’ve set up the <code>file_uploader()</code>
+ so it only accepts WAV audio files. That’s just a preference, and you 
+can specify the exact types of files you want to support. Also, notice 
+how I <a href="https://docs.streamlit.io/library/api-reference/widgets/st.button">added an Upload button</a> to initiate the upload process.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_angular" href="https://bit.ly/kendo_ui_angular">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://files.smashing.media/partners/progress/kendoui-angular.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">It has never been more accessible to have a Data Grid ready in a day.</div>
+            </div>
+            <span class="sponsors--cta">Try Our Grid</span>
+          </a>
+          
+        </li></ul></div><h3 id="analyzing-audio-files">Analyzing Audio Files&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#analyzing-audio-files">#</a></h3><p>Here’s
+ the fun part, where we get to extract text from an audio file, analyze 
+it, and calculate a score that measures the sentiment level of what is 
+said in the audio.</p><p>The plan is the following:</p><ol><li>Configure the tool to utilize a pre-trained NLP model fetched from the Hugging Face models hub.</li><li>Integrate Transformers’ <code>pipeline</code> to perform sentiment analysis on the transcribed text.</li><li>Print the transcribed text.</li><li>Return a score based on the analysis of the text.</li></ol><p>In the first step, we configure the tool to leverage a pre-trained model:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">perform_sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token operator">:</span>
+  model_name <span class="token operator">=</span> <span class="token string">"distilbert-base-uncased-finetuned-sst-2-english"</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This points to a model in the hub called <a href="https://huggingface.co/docs/transformers/v4.29.1/en/model_doc/distilbert#overview">DistilBERT</a>.
+ I like it because it’s focused on text classification and is pretty 
+lightweight compared to some other models, making it ideal for a 
+tutorial like this. But there are <a href="https://huggingface.co/models?sort=downloads">plenty of other models available in Transformers</a> out there to consider.</p><p>Now we integrate <a href="https://huggingface.co/docs/transformers/main/en/quicktour#pipeline">the <code>pipeline()</code> function</a> that does the sentiment analysis:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">perform_sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token operator">:</span>
+  model_name <span class="token operator">=</span> <span class="token string">"distilbert-base-uncased-finetuned-sst-2-english"</span>
+  sentiment_analysis <span class="token operator">=</span> <span class="token function">pipeline</span><span class="token punctuation">(</span><span class="token string">"sentiment-analysis"</span><span class="token punctuation">,</span> model<span class="token operator">=</span>model_name<span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We’ve set that up to perform a sentiment analysis based on the DistilBERT model we’re using.</p><p>Next up, define a variable for the text that we get back from the analysis:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">perform_sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token operator">:</span>
+  model_name <span class="token operator">=</span> <span class="token string">"distilbert-base-uncased-finetuned-sst-2-english"</span>
+  sentiment_analysis <span class="token operator">=</span> <span class="token function">pipeline</span><span class="token punctuation">(</span><span class="token string">"sentiment-analysis"</span><span class="token punctuation">,</span> model<span class="token operator">=</span>model_name<span class="token punctuation">)</span>
+  results <span class="token operator">=</span> <span class="token function">sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>From there, we’ll assign variables for the score label and the score itself before returning it for use:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">perform_sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span><span class="token operator">:</span>
+  model_name <span class="token operator">=</span> <span class="token string">"distilbert-base-uncased-finetuned-sst-2-english"</span>
+  sentiment_analysis <span class="token operator">=</span> <span class="token function">pipeline</span><span class="token punctuation">(</span><span class="token string">"sentiment-analysis"</span><span class="token punctuation">,</span> model<span class="token operator">=</span>model_name<span class="token punctuation">)</span>
+  results <span class="token operator">=</span> <span class="token function">sentiment_analysis</span><span class="token punctuation">(</span>text<span class="token punctuation">)</span>
+  sentiment_label <span class="token operator">=</span> results<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'label'</span><span class="token punctuation">]</span>
+  sentiment_score <span class="token operator">=</span> results<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'score'</span><span class="token punctuation">]</span>
+  <span class="token keyword">return</span> sentiment_label<span class="token punctuation">,</span> sentiment_score
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>That’s our complete <code>perform_sentiment_analysis()</code> function!</p><h3 id="transcribing-audio-files">Transcribing Audio Files&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#transcribing-audio-files">#</a></h3><p>Next, we’re going to transcribe the content in the audio file into plain text. We’ll do that by defining a <code>transcribe_audio()</code> function that uses the <a href="https://pypi.org/project/SpeechRecognition/"><code>speech_recognition</code></a> library to transcribe the uploaded audio file:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">transcribe_audio</span><span class="token punctuation">(</span>audio_file<span class="token punctuation">)</span><span class="token operator">:</span>
+  r <span class="token operator">=</span> sr<span class="token punctuation">.</span><span class="token function">Recognizer</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">with</span> sr<span class="token punctuation">.</span><span class="token function">AudioFile</span><span class="token punctuation">(</span>audio_file<span class="token punctuation">)</span> <span class="token keyword">as</span> source<span class="token operator">:</span>
+    audio <span class="token operator">=</span> r<span class="token punctuation">.</span><span class="token function">record</span><span class="token punctuation">(</span>source<span class="token punctuation">)</span>
+    transcribed_text <span class="token operator">=</span> r<span class="token punctuation">.</span><span class="token function">recognize_google</span><span class="token punctuation">(</span>audio<span class="token punctuation">)</span>
+  <span class="token keyword">return</span> transcribed_text
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We initialize a recognizer object (<code>r</code>) from the <code>speech_recognition</code> library and open the uploaded audio file using the <a href="https://github.com/Uberi/speech_recognition/blob/master/examples/audio_transcribe.py"><code>AudioFile</code> function</a>. We then record the audio using <code>r.record(source)</code>. Finally, we use the <a href="https://cloud.google.com/speech-to-text/">Google Speech Recognition API</a> through <code>r.recognize_google(audio)</code> to transcribe the audio and obtain the transcribed text.</p><p>In a <code>main()</code>
+ function, we first check if an audio file is uploaded and the upload 
+button is clicked. If both conditions are met, we proceed with audio 
+transcription and sentiment analysis.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+def <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span>
+  <span class="token keyword">if</span> audio_file and upload_button<span class="token operator">:</span>
+    <span class="token keyword">try</span><span class="token operator">:</span>
+      transcribed_text <span class="token operator">=</span> <span class="token function">transcribe_audio</span><span class="token punctuation">(</span>audio_file<span class="token punctuation">)</span>
+      sentiment_label<span class="token punctuation">,</span> sentiment_score <span class="token operator">=</span> <span class="token function">perform_sentiment_analysis</span><span class="token punctuation">(</span>transcribed_text<span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h3 id="integrating-data-with-the-ui">Integrating Data With The UI&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#integrating-data-with-the-ui">#</a></h3><p>We
+ have everything we need to display a sentiment analysis for an audio 
+file in our app’s interface. We have the file uploader, a language model
+ to train the app, a function for transcribing the audio into text, and a
+ way to return a score. All we need to do now is hook it up to the app!</p><p>What
+ I’m going to do is set up two headers and a text area from Streamlit, 
+as well as variables for icons that represent the sentiment score 
+results:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+st<span class="token punctuation">.</span><span class="token function">header</span><span class="token punctuation">(</span><span class="token string">"Transcribed Text"</span><span class="token punctuation">)</span>
+st<span class="token punctuation">.</span><span class="token function">text_area</span><span class="token punctuation">(</span><span class="token string">"Transcribed Text"</span><span class="token punctuation">,</span> transcribed_text<span class="token punctuation">,</span> height<span class="token operator">=</span><span class="token number">200</span><span class="token punctuation">)</span>
+st<span class="token punctuation">.</span><span class="token function">header</span><span class="token punctuation">(</span><span class="token string">"Sentiment Analysis"</span><span class="token punctuation">)</span>
+negative_icon <span class="token operator">=</span> <span class="token string">"👎"</span>
+neutral_icon <span class="token operator">=</span> <span class="token string">"😐"</span>
+positive_icon <span class="token operator">=</span> <span class="token string">"👍"</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Let’s
+ use conditional statements to display the sentiment score based on 
+which label corresponds to the returned result. If a sentiment label is 
+empty, we use <a href="https://docs.streamlit.io/library/api-reference/layout/st.empty"><code>st.empty()</code></a> to leave the section blank.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+<span class="token keyword">if</span> sentiment_label <span class="token operator">==</span> <span class="token string">"NEGATIVE"</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>f<span class="token string">"{negative_icon} Negative (Score: {sentiment_score})"</span><span class="token punctuation">,</span> unsafe_allow_html<span class="token operator">=</span>True<span class="token punctuation">)</span>
+<span class="token keyword">else</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token keyword">if</span> sentiment_label <span class="token operator">==</span> <span class="token string">"NEUTRAL"</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>f<span class="token string">"{neutral_icon} Neutral (Score: {sentiment_score})"</span><span class="token punctuation">,</span> unsafe_allow_html<span class="token operator">=</span>True<span class="token punctuation">)</span>
+<span class="token keyword">else</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token keyword">if</span> sentiment_label <span class="token operator">==</span> <span class="token string">"POSITIVE"</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>f<span class="token string">"{positive_icon} Positive (Score: {sentiment_score})"</span><span class="token punctuation">,</span> unsafe_allow_html<span class="token operator">=</span>True<span class="token punctuation">)</span>
+<span class="token keyword">else</span><span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Streamlit has a handy <a href="https://docs.streamlit.io/library/api-reference/status/st.info"><code>st.info()</code> element</a>
+ for displaying informational messages and statuses. Let’s tap into that
+ to display an explanation of the sentiment score results:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+st<span class="token punctuation">.</span><span class="token function">info</span><span class="token punctuation">(</span>
+  <span class="token string">"The sentiment score measures how strongly positive, negative, or neutral the feelings or opinions are."</span>
+  <span class="token string">"A higher score indicates a positive sentiment, while a lower score indicates a negative sentiment."</span>
+<span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We
+ should account for error handling, right? If any exceptions occur 
+during the audio transcription and sentiment analysis processes, they 
+are caught in an <code>except</code> block. We display an error message using Streamlit’s <a href="https://docs.streamlit.io/library/api-reference/status/st.error"><code>st.error()</code> function</a> to inform users about the issue, and we also print the exception traceback using <code>traceback.print_exc()</code>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+except Exception <span class="token keyword">as</span> ex<span class="token operator">:</span>
+  st<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">"Error occurred during audio transcription and sentiment analysis."</span><span class="token punctuation">)</span>
+  st<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token function">str</span><span class="token punctuation">(</span>ex<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  traceback<span class="token punctuation">.</span><span class="token function">print_exc</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This code block ensures that the app’s <code>main()</code> function is executed when the script is run as the main program:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// app.py</span>
+<span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">"__main__"</span><span class="token operator">:</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It’s
+ common practice to wrap the execution of the main logic within this 
+condition to prevent it from being executed when the script is imported 
+as a module.</p><h3 id="deployments-and-hosting">Deployments And Hosting&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#deployments-and-hosting">#</a></h3><p>Now
+ that we have successfully built our audio sentiment analysis tool, it’s
+ time to deploy it and publish it live. For convenience, I am using the <a href="https://docs.streamlit.io/streamlit-community-cloud">Streamlit Community Cloud</a>
+ for deployments since I’m already using Streamlit as a UI framework. 
+That said, I do think it is a fantastic platform because it’s free and 
+allows you to share your apps pretty easily.</p><p>But before we proceed, there are a few prerequisites:</p><ul><li><strong>GitHub account</strong><br />If you don’t already have one, <a href="https://github.com/">create a GitHub account</a>.
+ GitHub will serve as our code repository that connects to the Streamlit
+ Community Cloud. This is where Streamlit gets the app files to serve.</li><li><strong>Streamlit Community Cloud account</strong><br /><a href="https://streamlit.io/cloud">Sign up for a Streamlit Cloud</a> so you can deploy to the cloud.</li></ul><p>Once you have your accounts set up, it’s time to dive into the deployment process:</p><ol><li><strong>Create a GitHub repository.</strong><br />Create a new repository on GitHub. This repository will serve as a central hub for managing and collaborating on the codebase.</li><li><strong>Create the Streamlit application.</strong><br />Log
+ into Streamlit Community Cloud and create a new application project, 
+providing details like the name and pointing the app to the GitHub 
+repository with the app files.</li><li><strong>Configure deployment settings.</strong><br />Customize the deployment environment by specifying a Python version and defining environment variables.</li></ol><p>That’s
+ it! From here, Streamlit will automatically build and deploy our 
+application when new changes are pushed to the main branch of the GitHub
+ repository. You can see a working example of the audio analyzer I 
+created: <a href="https://coding-audio-sentiment.streamlit.app">Live Demo</a>.</p><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/ai-detect-sentiment-audio-files/#conclusion">#</a></h2><p>There
+ you have it! You have successfully built and deployed an app that 
+recognizes speech in audio files, transcribes that speech into text, 
+analyzes the text, and assigns a score that indicates whether the 
+overall sentiment of the speech is positive or negative.</p><p>We used a
+ tech stack that only consists of a language model (Transformers) and a 
+UI framework (Streamlit) that has integrated deployment and hosting 
+capabilities. That’s really all we needed to pull everything together!</p><p>So,
+ what’s next? Imagine capturing sentiments in real time. That could open
+ up new avenues for instant insights and dynamic applications. It’s an 
+exciting opportunity to push the boundaries and take this audio 
+sentiment analysis experiment to the next level.</p>

@@ -1,0 +1,254 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">The flexible box layout module — or “flexbox,” to use its popular  nickname — is an interesting part of the W3C Working Draft. The <strong>flexbox specification</strong>  is still a draft and subject to change, so keep your eyes on the W3C,  but it is part of a new arsenal of properties that will revolutionize  how we lay out pages. At least it will be when cross-browser support  catches up.<br />
+In the meantime, we can experiment with flexbox and even use it on  production websites where fallbacks will still render the page  correctly. It may be a little while until we consider it as mainstream  as, say, <code>border-radius</code>, but our job is to investigate new  technologies and use them where possible. That said, when it comes to  something as fundamental as page layout, we need to tread carefully.<br />
+<br />
+<br />
+<h3>The Display Property</h3>So what <em>is</em> flexbox, and why was it created? First, let’s look at how we currently lay out pages and some of the problems with that model.<br />
+Until last year, most of us were using tables to lay out our pages.  Okay, maybe not last year! But I suspect that many of you reading this  have been guilty of relying on tables at some point in your career. At  the same time, it actually made a lot of sense. And let’s face it: it  worked… to a point. However, we all then faced the reality that tables  were semantically dubious and incredibly inflexible. And through the  haze of this mark-up hangover, we caught a glimpse of the future: the  CSS box model. Hurray!<br />
+The CSS box model allowed us to tell the browser how to display a  piece of content, and in particular how to display it as a box. We  floated left and right, we tried to understand what <code>inline-block</code> meant, and we read countless articles about <code>clearfix</code>, before just copying and pasting the <code>clearfix</code> hack-du-jour into our CSS.<br />
+For those of us testing our websites back to IE6, we had to grapple with <code>hasLayout</code> and triggering it with the following or some similar fix:<br />
+<pre class="brush: css">* html #element {
+height: 1%;
+}</pre>The box model worked, and in most cases it worked well. But as the  Web entered its teenage years, it demanded more complex ways of laying  out content and — thanks to a certain Mr. Ethan Marcotte — of responding  to the size of the browser and/or device.<br />
+<h4>Percentage + Padding + Border = Trouble</h4>Here’s another problem with the current box model: absolute values  for padding, margin and border all affect the width of a box. Take the  following:<br />
+<pre class="brush: css">#element {
+width: 50%;
+border 1px solid #000;
+padding: 0 5px;
+}</pre>This will <em>not</em> give us a box that is 50% of its parent. It will actually render an element that is 50% of the parent’s width <em>plus</em>  12 pixels (2-pixel border + 10-pixel padding). You could set the  padding as a percentage value (although not for input elements in  Firefox!), but adding percentage values of widths to the pixel values of  borders can cause mathematical problems.<br />
+There are two ways to fix this problem. The first is to use the new CSS3 <code>box-sizing</code> property, and setting it to <code>border-box</code>:<br />
+<pre class="brush: css">#element {
+box-sizing: border-box;
+width: 50%;
+border 1px solid #000;
+padding: 0 5px;
+}</pre>This new CSS3 panacea effectively tells the browser to render the element at the specified width, <em>including</em> the border width and padding.<br />
+The second way to fix this problem is to use flexbox.<br />
+<h4>Many Problems, Many Solutions</h4>The W3C responded with a suite of answers: the flexible box model, columns, templates, positioned floats and the grid. Adobe <a href="http://labs.adobe.com/technologies/cssregions/">added regions</a> to the mix, but they are <a href="http://dev.w3.org/csswg/css3-regions/">not yet supported</a> by any browser.<br />
+The <a href="http://www.w3.org/TR/CSS2/visuren.html#display-prop"><code>display</code> property</a> already has no less than a staggering 16 values: <code>inline</code>, <code>block</code>, <code>list-item</code>, <code>inline-block</code>, <code>table</code>, <code>inline-table</code>, <code>table-row-group</code>, <code>table-header-group</code>, <code>table-footer-group</code>, <code>table-row</code>, <code>table-column-group</code>, <code>table-column</code>, <code>table-cell</code>, <code>table-caption</code>, <code>none</code> and <code>inherit</code>.<br />
+And now we can add a 17th: <code>box</code>.<br />
+<h3>Living In A Box</h3>Let’s take a look at flexbox, which brings with it a brand new value for the display property (<code>box</code>) and no less than 8 new properties. Here’s how the W3C defines the new module:<br />
+<blockquote>In this new box model, the children of a box are laid out  either horizontally or vertically, and unused space can be assigned to a  particular child or distributed among the children by assignment of <code>flex</code>  to the children that should expand. Nesting of these boxes (horizontal  inside vertical, or vertical inside horizontal) can be used to build  layouts in two dimensions.</blockquote>Sounds exciting! The Working Draft expands on this a little:<br />
+<blockquote>Flexbox… lacks many of the more complex text or  document-formatting properties that can be used in block layout, such as  “float” and “columns,” but in return it gains more simple and powerful  tools for aligning its contents in ways that Web apps and complex Web  pages often need.</blockquote>Now this is beginning to sound interesting. The flexbox model picks  up where the box model leaves off, and the W3C reveals its motivation by  noting that “Web apps and complex Web pages” need a better layout  model. Here’s a list of the new flexbox properties:<br />
+<ul><li><code>box-orient</code>,</li>
+<li><code>box-pack</code>,</li>
+<li><code>box-align</code>,</li>
+<li><code>box-flex</code>,</li>
+<li><code>box-flex-group</code>,</li>
+<li><code>box-ordinal-group</code>,</li>
+<li><code>box-direction</code>,</li>
+<li><code>box-lines</code>.</li>
+</ul>For the sake of brevity, I will use only the official spec’s  properties and values, but do remember to add the vendor prefixes to  your work. (See the section on “Vendor Prefixes and Cross-Browser  Support” below.)<br />
+You might also want to check out <a href="http://prefixr.com/">Prefixr</a> from Jeffrey Way, which can help generate some of the CSS for you. However, I found that it incorrectly generated the <code>display: box</code> property, so check all of its code.<br />
+<h4>Everything Will Change</h4>If you take the time to read or even browse the latest Working Draft  (from 22 March 2011), you’ll notice a lot of red ink, and with good  reason. This spec has issues and is still changing; we are in  unchartered waters.<br />
+It’s worth noting that the syntax used in this article, and by all <em>current</em>  browsers, is already out of date. The Working Draft has undergone  changes to much of the syntax used in the flexbox model. For example:<br />
+<pre class="brush: css">display: box;</pre>This will become:<br />
+<pre class="brush: css">display: flexbox;</pre>Other changes include some properties being split (<code>box-flex</code> will become <code>flex-grow</code> and <code>flex-shrink</code>), while others will be combined (<code>box-orient</code> and <code>box-direction</code> will become <code>flex-direction</code>). Indeed, anything that starts <code>box-</code> will be changed to <code>flex-</code>. So, keep your eyes on <a href="http://www.w3.org/TR/css3-flexbox/">the spec</a> and on browser implementations. (<a href="http://caniuse.com/#search=flex">CanIUse</a> helps, but it doesn’t cover all of the properties.)<br />
+<h4>PaRappa the Wrapper</h4>Using flexbox often requires an extra div or two, because the parent of any flexbox element needs to have <code>display</code> set to <code>box</code>. Before, you could get away with the following:<br />
+<pre class="brush: html"><div style="float: left; width: 250px;">Content here </div><div style="float: right; width: 250px;">Content here </div></pre>Now with flexbox, you’ll need:<br />
+<pre class="brush: html"><div style="display: box;"><div style="width: 250px;">Content here </div><div style="width: 250px;">Content here </div></div></pre>Many of you have already turned away, insulted by this extra mark-up  that is purely for presentation. That’s understandable. But here’s the  thing: once you master the CSS, this extra containing div becomes a  small price to pay. Indeed, you’ll often already have a containing  element (not necessarily a div) to add <code>display: box</code> to, so there won’t be a trade-off at all.<br />
+On a broader note, sometimes you <em>need</em> presentational  mark-up. It’s just the way it goes. I’ve found that, particularly when  working on cross-browser support for a page, I have to add  presentational mark-up for browsers such as IE6. I’m not saying to  contract “div-itis,” but because we all use HTML5 elements in our  mark-up, we find that sections often need div containers. That’s fine,  as long as it’s kept to a minimum.<br />
+With this in mind, let’s get busy with some code. I’ve put together a <a href="http://richardshepherd.com/smashing/css-flexbox/">demo page</a>, and you can download all of the <a href="https://github.com/richardshepherd/CSS3-Flexbox-Tutorial">source files</a>.<br />
+<img alt="screenshot" height="400" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/FruitBlog.jpg" title="Our fictional Fruit Blog" width="550" /><br />
+Over the next few paragraphs, we’ll use the new flexbox model to  create a basic home page for a blog. You might want to launch a  latest-generation browser, though, because we’re now coding at the  cutting edge. And it’s an exciting place to be.<br />
+<h4>box-flex</h4>Let’s start with the basics: <code>box-flex</code>. Without <code>box-flex</code>,  very little can be achieved. Simply put, it tells the browser how to  resize an element when the element is too big or small for its parent.<br />
+Consider the following classic problem. You have a container with  three children that you want to position side by side. In other words,  you float them left. If the total width of these boxes is wider than  that of the parent — perhaps because of padding, margin or a border —  then you need to either specify exact widths in pixels (which is not  flexible) or work in percentages (and the sometimes mind-bending  calculations that come with them!).<br />
+Here’s the problem we have on our Fruit Blog, with three  320-pixel-wide asides (plus padding and margin) inside a 920-pixel-wide  container:<br />
+<img alt="screenshot" height="138" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/asidespreflexbox.png" title="Without flexbox" width="550" /><br />
+As you can see, the content is wider than the parent. However, if we set set the parent to <code>display: box</code> and each of these asides to <code>box-flex: 1</code>, then the browser takes care of the math and renders the following:<br />
+<img alt="screenshot" height="166" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/asidespostflexbox.png" title="With flexbox" width="550" /><br />
+So, what exactly has happened here?<br />
+The <code>box-flex</code> property refers to how the browser will treat the width of the box — or, more specifically, the <strong>unused space</strong>  (even if that space is negative — i.e. even if the rendered boxes are  too big for the container) — after the box has rendered. The value (<code>1</code> in our example) is the <em>ratio</em>. So, with each aside set to a ratio of <code>1</code>, each box is scaled in exactly the same way.<br />
+In the first instance, each aside was 320 pixels + 20 pixels of  padding on the left and right. This gave us a total width of 360 pixels;  and for three asides, the width was 1080 pixels. This is 160 pixels <em>wider</em> than the parent container.<br />
+Telling the browser that each box is flexible (with <code>box-flex</code>) will make it shrink the <em>width</em> of each box — i.e. it will not change the padding. This calculation is a fairly easy one:<br />
+<blockquote>160 pixels ÷ 3 asides = 53.333 pixels to be taken off each aside.<br />
+320 pixels – 53.333 = 266.667 pixels</blockquote>And, if we look in Chrome Developer tools, we will see this is  exactly how wide the box now is (rounded up to the nearest decimal):<br />
+<img alt="screenshot" height="69" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/267px.png" title="267px wide" width="174" /><br />
+The same would be true if each aside had a width of 100 pixels. The browser would expand each element until it filled the <strong>unused space</strong>, which again would result in each aside having a width of 266.667 pixels.<br />
+This is invaluable for flexible layouts, Because it means that your  padding, margin and border values will always be honored; the browser  will simply change the width of the elements until they fit the parent.  If the parent changes in size, so will the flexible boxes within it.<br />
+Of course, you can set <code>box-flex</code> to a different number on  each element, thus creating different ratios. Let’s say you have three  elements side by side, each 100 pixels wide, with 20 pixels padding,  inside a 920-pixel container. It looks something like this:<br />
+<img alt="screenshot" height="143" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/asides100px.png" title="100px wide" width="550" /><br />
+Now, let’s set the <code>box-flex</code> ratios:<br />
+<pre class="brush: css">.box1 { box-flex: 2; }
+.box2 { box-flex: 1; }
+.box3 { box-flex: 1; }</pre>Here’s what it looks like:<br />
+<img alt="screenshot" height="161" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/flexbox2to1.png" title="Flexbox with 2:1:1 ratio" width="550" /><br />
+What just happened?!<br />
+Well, each aside started off as 140-pixels wide (100 pixels + 40  pixels padding), or 420 pixels in total. This means that 500 pixels were  left to fill once we’d made them flexible boxes.<br />
+However, rather than split the 500 pixels three ways, we told the browser to assign the first aside with a <code>box-flex</code> of <code>2</code>. This would grow it by 2 pixels for every 1 pixel that the other two boxes grow, until the parent is full.<br />
+Perhaps the best way to think of this is that our ratio is 2:1:1. So,  the first element will take up 2/4 of the unused space, while the other  two elements will take up 1/4 of the unused space (2/4 + 1/4 + 1/4 =  1).<br />
+2/4 of 500 pixels is 250, and 1/4 is 125 pixels. The final widths, therefore, end up as:<br />
+<blockquote><code>.box1</code> = <strong>350px (100px + <em>250px</em>)</strong> + 40px padding<br />
+<code>.box2</code> = <strong>225px<strong> (100px + <em>125px</em>)</strong></strong> + 40px padding<br />
+<code>.box3</code> = <strong>225px<strong> (100px + <em>125px</em>)</strong></strong> + 40px padding</blockquote>Add all of these values up and you reach the magic number of 920 pixels, the width of our parent.<br />
+An important distinction to make is that the ratio refers to how the additional pixels (or unused space) are calculated, <em>not</em> the widths of the boxes themselves. This is why the widths are 350:225:225 pixels, and not 460:230:230 pixels.<br />
+The wonderful thing about the flexbox model is that you don’t have to  remember — or even particularly understand — much of the math. While  the Working Draft goes into detail on the calculation and distribution  of free space, you can work safe in the knowledge that the browser will  take care of this for you.<br />
+<h4>Animating Flexible Boxes</h4>A simple and elegant effect is already at your fingertips. By making the <code>li</code> elements in a navigation bar flexible, and specifying their width on <code>:hover</code>, you can create a nice effect whereby the highlighted <code>li</code> element expands and all the other elements shrink. Here’s the CSS for that:<br />
+<pre class="brush: css">nav ul {
+display: box;
+width: 880px;
+}
+
+nav ul li {
+padding: 2px 5px;
+box-flex: 1;
+-webkit-transition: width 0.5s ease-out;
+min-width: 100px;
+}
+
+nav ul li:hover {
+width: 200px;
+}</pre><img alt="screenshot" height="121" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/expandingmenus1.jpg" title="Expanding Menus" width="550" /><br />
+You’ll spot a <code>min-width</code> on the <code>li</code> element, which is used to fix a display bug in Chrome.<br />
+<h4>Equal-Height Columns: The Happy Accident!</h4>As we’ll see, all flexbox elements inherit a default value of <code>box-align: stretch</code>. This means they will all stretch to fill their container.<br />
+For example, two flexbox columns in a parent with <code>display: box</code> will always be the same height. This has been the subject of CSS and JavaScript hacks for years now.<br />
+There are a number of practical implementations of this fortunate  outcome, not the least of which is that sidebars can be made the same  height as the main content. Now, a <code>border-left</code> on a right-hand sidebar will stretch the full length of the content. Happy days!<br />
+<h4>box-orient and box-direction</h4>The <code>box-orient</code> property defines how boxes align within their parent. The default state is <code>horizontal</code> or, more specifically, <code>inline-axis</code>, which is horizontal and left-to-right in most Western cultures. Likewise, <code>vertical</code> is the same as <code>block-axis</code>. This will make sense if you think about how the browser lays out inline and block elements.<br />
+You can change the <code>box-orient</code> value to <code>vertical</code> to make boxes stack on top of each other. This is what we’ll do with the featured articles on our fruit blog.<br />
+Here is what our articles look like with <code>box-orient</code> set to its default setting:<br />
+<img alt="screenshot" height="109" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/articleshorizontal.png" title="box-orient: horizontal" width="550" /><br />
+Ouch! As you can see, the articles are stacking next to each other  and so run off the side of the page. It also means that they sit on top  of the sidebar. But by quickly setting the parent div to <code>box-orient: vertical</code>, the result is instant:<br />
+<img alt="screenshot" height="268" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/articles213.png" title="box-orient: vertical" width="550" /><br />
+A related property is <code>box-direction</code>, which specifies the direction in which the boxes are displayed. The default value is <code>normal</code>, which means the boxes will display as they appear in the code. But if you change this value to <code>reverse</code>, it will reverse the order, and so the last element in the code will appear first, and the first last.<br />
+While <code>box-orient</code> and <code>box-direction</code> are  essential parts of the model, they will not likely appear in the final  specification, because they are being merged into the <a href="http://www.w3.org/TR/css3-flexbox/#flex-direction"><code>flex-direction</code> property</a>, which will take the following values: <code>lr</code>, <code>rl</code>, <code>tb</code>, <code>bt</code>, <code>inline</code>, <code>inline-reverse</code>, <code>block</code> and <code>block-reverse</code>. Most of these are self-explanatory, but as yet they don’t work in any browser.<br />
+<h4>box-ordinal-group</h4>Control over the order in which boxes are displayed does not stop at <code>normal</code> and <code>reverse</code>. You can specify the exact order in which each box is placed.<br />
+The value of <code>box-ordinal-group</code> is set as a positive integer. The lower the number (<code>1</code> being the lowest), the higher the layout priority. So, an element with <code>box-ordinal-group: 1</code> will be rendered before one with <code>box-ordinal-group: 2</code>. If elements share the same <code>box-ordinal-group</code>, then they will be rendered in the order that they appear in the HTML.<br />
+Let’s apply this to a classic blog scenario: the sticky post (i.e.  content that you want to keep at the top of the page). Now we can tag  sticky posts with a <code>box-ordinal-group</code> value of <code>1</code> and all other posts with a <code>box-ordinal-group</code> of <code>2</code> or lower. It might look something like this:<br />
+<pre class="brush: css">article {
+box-ordinal-group: 2;
+}
+
+article.sticky {
+box-ordinal-group: 1;
+}</pre>So, any article with <code>class="sticky"</code> is moved to the top  of the list, without the need for any front-end or back-end jiggering.  That’s pretty impressive and incredibly useful.<br />
+We’ve used this code in our example to stick a recent blog post to the top of the home page:<br />
+<img alt="screenshot" height="375" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/articles213closeup.png" title="box-ordinal-group changes the order" width="550" /><br />
+<h4>box-pack and box-align</h4>The <code>box-pack</code> and <code>box-align</code> properties help us position boxes on the page.<br />
+The default value for <code>box-align</code> is <code>stretch</code>, and this is what we’ve been using implicitly so far. The <code>stretch</code>  value stretches the box to fit the container (together with any other  siblings that are flexible boxes), and this is the behavior we’ve seen  so far. But we can also set <code>box-align</code> to <code>center</code> and, depending on the <code>box-orient</code> value, the element will be centered either vertically or horizontally.<br />
+For example, if a parent inherits the default <code>box-align</code> value of <code>horizontal</code> (<code>inline-axis</code>), then any element with <code>box-align</code> set to <code>center</code> will be centered vertically.<br />
+We can use this in our blog example to vertically center the search box in the header. Here’s the mark-up:<br />
+<pre class="brush: html"><header>
+  <form id="search"><label for="searchterm">Search</label>
+    <input name="searchterm" placeholder="What’s your favourite fruit…" type="search" />
+    <button type="submit">Search!</button>
+  </form></header></pre>And to vertically center the search box, we need just one line of CSS:<br />
+<pre class="brush: css">header {
+display: box; box-align: center;
+}
+
+header #search {
+display: box; box-flex: 1;
+}</pre>The height of <code>#search</code> has not been set and so depends on the element’s content. But no matter what the height of <code>#search</code>, it will always be vertically centered within the header. No more CSS hacks for you!<br />
+<img alt="screenshot" height="192" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/09/fifth-sixth-link.jpg" title="Centered Search" width="400" /><br />
+The other three properties of <code>box-align</code> are <code>start</code>, <code>end</code> and <code>baseline</code>.<br />
+When <code>box-orient</code> is set to <code>horizontal</code> (<code>inline-axis</code>), an element with <code>box-align</code> set to <code>start</code> will appear on the left, and one with <code>box-align</code> set to <code>end</code> will appear on the right. Likewise, when <code>box-orient</code> is set to <code>vertical</code> (<code>block-axis</code>), an element with <code>box-align</code> set to <code>start</code> will appear at the top, and one with <code>box-align</code> set to <code>end</code> will move to the bottom. However, <code>box-direction: reverse</code> will flip all of these rules on their head, so be warned!<br />
+Finally, we have <code>baseline</code>, which is best explained by the specification:<br />
+<blockquote>Align all flexbox items so that their baselines line up,  then distribute free space above and below the content. This only has an  effect on flexbox items with a horizontal baseline in a horizontal  flexbox, or flexbox items with a vertical baseline in a vertical  flexbox. Otherwise, alignment for that flexbox item proceeds as if <code>flex-align: auto</code> had been specified.</blockquote>Another property helps us with alignment: <code>box-pack</code>. This  enables us to align elements on the axis that is perpendicular to the  axis they are laid out on. So, as in the search-bar example, we have  vertically aligned objects whose parent have <code>box-orient</code> set to <code>horizontal</code>.<br />
+But what if we want to horizontally center a box that is already horizontally positioned? For this tricky task, we need <code>box-pack</code>.<br />
+If you look at the navigation on our fruit blog, you’ll see that it’s  only 880 pixels wide, and so it naturally starts at the left of the  container.<br />
+<img alt="screenshot" height="75" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/09/left-of-the-container.jpg" title="The nav bar on the left" width="552" /><br />
+We can reposition this <code>ul</code> by applying <code>box-pack</code> to its parent. If we apply <code>box-pack: center</code> to the navigation element, then the navigation moves nicely to the center of the container.<br />
+<img alt="screenshot" height="71" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/09/centre-of-the-rotation.jpg" title="Nav bar centered" width="552" /><br />
+This behaves much like <code>margin: 0 auto</code>. But with the  margin trick, you must specify an explicit width for the element. Also,  we can do more than just center the navigation with <code>box-pack</code>. There are three other values: <code>start</code>, <code>end</code> and <code>justify</code>. The <code>start</code> and <code>end</code> values do what they do for <code>box-align</code>. But <code>justify</code> is slightly different.<br />
+The <code>justify</code> value acts the same as <code>start</code> if there is only one element. But if there is more than one element, then it does the following:<br />
+<ul><li>It adds no additional space in front of the first element,</li>
+<li>It adds no additional space after the last element,</li>
+<li>It divides the remaining space between each element evenly.</li>
+</ul><h4>box-flex-group and box-lines</h4>The final two properties have limited and/or no support in browsers, but they are worth mentioning for the sake of thoroughness.<br />
+Perhaps the least helpful is <code>box-flex-group</code>, which  allows you to specify the priority in which boxes are resized. The lower  the value (as a positive integer), the higher the priority. But I have  yet to see an implementation of this that is either useful or  functional. If you know different, please say so in the comments.<br />
+On the other hand, <code>box-lines</code> is a bit more practical, if still a little experimental. By default, <code>box-lines</code> is set to <code>single</code>, which means that all of your boxes will be forced onto one row of the layout (or onto one column, depending on the <code>box-orient</code> value). But if you change it to <code>box-lines: multiple</code> whenever a box is wider or taller than its parent, then any subsequent boxes will be moved to a new row or column.<br />
+<h3>Vendor Prefixes and Cross-Browser Support</h3>It will come as no surprise to you that Internet Explorer does not (yet) support the flexbox model. Here’s how <a href="http://caniuse.com/#search=flexbox">CanIUse</a> sees the current browser landscape for flexbox:<br />
+<img alt="screenshot" height="317" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/CanIUser.png" title="CanIUse.com" width="550" /><br />
+The good news is that Internet Explorer 10 is coming to the party. Download the <a href="http://ie.microsoft.com/testdrive/Info/Downloads/Default.html">platform preview</a>.<br />
+Also, we need to add a bunch of vendor prefixes to guarantee the  widest possible support among other “modern” browsers. In a perfect  world, we could rely on the following:<br />
+<pre class="brush: css">#parent {
+display: box;
+}
+
+#child {
+flex-box: 1;
+}</pre>But in the real world, we need to be more explicit:<br />
+<pre class="brush: css">#parent {
+display: -webkit-box;
+display: -moz-box;
+display: -o-box;
+display: box;
+}
+
+#child {
+-webkit-flex-box: 1;
+-moz-flex-box: 1;
+-o-flex-box: 1;
+flex-box: 1;
+}</pre><h4>Helper Classes</h4>A shortcut to all of these vendor prefixes — and any page that relies  on the flexbox model will have many of them — is to use helper classes.  I’ve included them in the source code that accompanies this article.  Here’s an example:<br />
+<pre class="brush: css">.box {
+display: -webkit-box;
+display: -moz-box;
+display: -o-box;
+display: box;
+}
+
+.flex1 {
+-webkit-flex-box: 1;
+-moz-flex-box: 1;
+-o-flex-box: 1;
+flex-box: 1;
+}
+
+.flex2 {
+-webkit-flex-box: 2;
+-moz-flex-box: 2;
+-o-flex-box: 2;
+flex-box: 2;
+}</pre>This allows us to use this simple HTML:<br />
+<pre class="brush: html"><div class="box"><div class="flex2" id="main"><!-- Content here -->
+ </div><div "="" class="flex1" css3-flexbox-helper-classes="" http:="" id="side”&gt;
+    &lt;!-- Content here --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/pre&gt;
+&lt;p&gt;Using non-semantic &lt;a href=" richardshepherd.com="">helper classes
+ is considered bad practice by many; but with so many vendor prefixes, 
+the shortcut can probably be forgiven. You might also consider using a 
+“mixin” with <a href="http://sass-lang.com/">Sass</a> or <a href="http://lesscss.org/">Less</a>, which will do the same job. This is something that Twitter sanctions in its <em>preboot.less</em> file.
+<h4>Flexie.js</h4>For those of you who want to start experimenting with flexbox now but
+ are worried about IE support, a JavaScript polyfill is available to 
+help you out.
+<a href="http://flexiejs.com/">Flexie.js</a>, by <a href="http://doctyper.com/">Richard Herrera</a>, is a plug-and-play file that you simply need to include in your HTML (download it on <a href="https://github.com/doctyper/flexie">GitHub</a>).
+ It will then search through your CSS files and make the necessary 
+adjustments for IE — no small feat given that it is remapping much of 
+the layout mark-up on the page.
+<img alt="screenshot" height="497" src="http://media.smashingmagazine.com/wp-content/uploads/2011/08/flexie.png" title="Flexie.js" width="550" />
+<h4>A Word on Firefox</h4>The flexbox model was, at least originally, based on a syntax that Mozilla used in its products. That syntax, called <a href="https://developer.mozilla.org/En/XUL">XUL</a>, is a mark-up language designed for user interfaces.
+The irony here is that Firefox is still catching up, and its 
+rendering of some flexbox properties can be buggy. Below are some issues
+ to watch out for, which future releases of Firefox will fix. Credit 
+here must go to the uber-smart <a href="http://twitter.com/#%21/stopsatgreen">Peter Gasston</a> and <a href="http://twitter.com/#%21/boblet">Oli Studholme</a>, giants on whose shoulders I stand.
+<ul><li>Flexbox ignores <code>overflow: hidden</code> and expands the flexbox child when the content is larger than the child’s width.</li>
+<li>The setting <code>display: box</code> is treated as <code>display: inline-box</code> if there is no width.</li>
+<li>The outline on flexbox children is padded as if by a transparent border of the same width.</li>
+<li>The setting <code>box-align: justify</code> does not work in Firefox.</li>
+<li>If you set <code>box-flex</code> to <code>0</code>, Firefox forces the element to act like it’s using the quirks-mode box model.</li>
+</ul><h3>Summary</h3>The flexbox model is another exciting development in the CSS3 
+specification, but the technology is still very much cutting-edge. With 
+buggy support in Firefox and no support in Internet Explorer until 
+version 10 moves beyond the platform preview, it is perhaps of limited 
+use in the mainstream.
+Nevertheless, the spec is still a working document. So, by 
+experimenting with these new techniques now, you can actively contribute
+ to its development.
+It’s hard to recommend the flexbox model for production websites, but
+ envelopes need pushing, and it might well be the perfect way to lay out
+ a new experimental website or idea that you’ve been working on.
+Offering a range of new features that help us break free of the 
+float, the flexbox model is another step forward for the layout of 
+modern Web pages and applications. It will be interesting to see how the
+ specification develops and what other delights for laying out pages 
+await the Web design community in the near future.
+<h4>Further Reading</h4>From floats to flexbox, here’s everything else you need to know:
+<ul><li>“<a href="http://www.quirksmode.org/css/display.html">The Display Declaration</a>,” QuirksMode  A breakdown of all the display property values.</li>
+<li>“<a href="http://www.quirksmode.org/css/clearing.html">Clearing Floats</a>,” QuirksMode  Everything you forgot you knew.</li>
+<li>“<a href="http://coding.smashingmagazine.com/2007/05/01/css-float-theory-things-you-should-know/">CSS Float Theory: Things You Should Know</a>,” Smashing Magazine</li>
+<li>“<a href="http://www.ie7nomore.com/fun/flexiblenav/">Nice Flexible Navigation Menus</a>,” Raphael Goetter  More on flexible menus.</li>
+<li>“<a href="http://www.html5rocks.com/en/tutorials/flexbox/quick/">Quick Hits With the Flexible Box Model</a>,” HTML5 Rocks  Stephen Hay and Paul Irish drop science on the flexbox model.</li>
+<li>“<a href="http://hacks.mozilla.org/2010/04/the-css-3-flexible-box-model/">The CSS3 Flexible Box Model</a>,” hacks.mozilla.org  Explains flexbox and the Firefox implementation.</li>
+<li>“<a href="http://www.netmagazine.com/tutorials/css3-flexible-box-model-explained">The CSS3 Flexible Box Model Explained</a>,” .net  Peter Gasston talks through his thoughts and experience. A great read.</li>
+</ul></div></div></pre></div>

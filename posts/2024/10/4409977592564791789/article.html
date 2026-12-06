@@ -1,0 +1,579 @@
+<p>&nbsp;Handling translations for multilingual websites is famously difficult 
+and, yet, crucial for many companies and organizations that serve a 
+global audience. Thankfully, modern tooling abstracts away a great deal 
+of the work, allowing for seamless translations that dynamically update 
+the rendered content on a page, as demonstrated in this step-by-step 
+tutorial.</p><p>&nbsp;</p><p>Internationalization, often abbreviated as i18n, is the process of 
+designing and developing software applications in a way that they can be
+ easily adapted to various spoken languages like English, German, 
+French, and more without requiring substantial changes to the codebase. 
+It involves <strong>moving away from hardcoded strings and techniques</strong> for translating text, formatting dates and numbers, and handling different character encodings, among other tasks.</p><p>Internationalization can <strong>give users the choice</strong>
+ to access a given website or application in their native language, 
+which can have a positive impression on them, making it crucial for 
+reaching a global audience.</p><h2 id="what-we-re-making">What We’re Making</h2><p>In
+ this tutorial, we’re making a website that puts these i18n pieces 
+together using a combination of libraries and a UI framework. You’ll 
+want to have intermediate proficiency with JavaScript, Vue, and Nuxt to 
+follow along. Throughout this article, we will <strong>learn by examples</strong> and incrementally <strong>build a multilingual Nuxt website</strong>.
+ Together, we will learn how to provide i18n support for different 
+languages, lazy-load locale messages, and switch locale on runtime.</p><p>After that, we will explore features like interpolation, pluralization, and date/time translations.</p><p>And
+ finally, we will fetch dynamic localized content from an API server 
+using Hygraph as our API server to get localized content. If you do not 
+have a Hygraph account <a href="https://hygraph.com/">please create one for free</a> before jumping in.</p><p>As a final detail, we will use <a href="https://vuetifyjs.com/en/">Vuetify</a>
+ as our UI framework, but please feel free to use another framework if 
+you want. The final code for what we’re building is published in a <a href="https://github.com/hygraph/hygraph-examples/tree/master/with-nuxtjs-i18n">GitHub repository</a> for reference. And finally, you can also take a look at the final result <a href="https://nuxtjs-i18n.withheadlesscms.com/">in a live demo</a>.</p><h2 id="the-nuxt-i18n-library">The <code>nuxt-i18n</code> Library</h2><p><a href="https://i18n.nuxtjs.org/"><code>nuxt-i18n</code></a>
+ is a library for implementing internationalization in Nuxt.js 
+applications, and it’s what we will be using in this tutorial. The 
+library is built on top of <a href="https://vue-i18n.intlify.dev/">Vue I18n</a>, which, again, is the de facto standard library for implementing i18n in Vue applications.</p><p>What makes <code>nuxt-i18n</code>
+ ideal for our work is that it provides the comprehensive set of 
+features included in Vue I18n while adding more functionalities that are
+ specific to Nuxt, like lazy loading locale messages, route generation 
+and redirection for different locales, SEO metadata per locale, 
+locale-specific domains, and more.</p><h2 id="initial-setup">Initial Setup</h2><p>Start
+ a new Nuxt.js project and set it up with a UI framework of your choice.
+ Again, I will be using Vue to establish the interface for this 
+tutorial.</p><p>Let us add a basic layout for our website and set up some sample Vue templates.</p><p>First, a “Blog” page:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages/blog.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        Home
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        This is the home page description
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next, an “About” page:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages/about.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        About
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        This is the about page description
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This gives us a bit of a boilerplate that we can integrate our i18n work into.</p><h2 id="translating-plain-text">Translating Plain Text</h2><p>The
+ page templates look good, but notice how the text is hardcoded. As far 
+as i18n goes, hardcoded content is difficult to translate into different
+ locales. That is where the <code>nuxt-i18n</code> library comes in, providing the language-specific strings we need for the Vue components in the templates.</p><p>We’ll start by installing the library via the command line:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">npx nuxi@latest module <span class="token function">add</span> i18n
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Inside the <code>nuxt.config.ts</code> file, we need to ensure that we have <code>@nuxtjs/i18n</code> inside the <code>modules</code> array. We can use the <code>i18n</code> property to provide module-specific configurations.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// nuxt.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineNuxtConfig</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token comment">// ...</span>
+  modules<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token operator">...</span>
+    <span class="token string">"@nuxtjs/i18n"</span><span class="token punctuation">,</span>
+    <span class="token comment">// ...</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+  i18n<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token comment">// nuxt-i18n module configurations here</span>
+  <span class="token punctuation">}</span>
+  <span class="token comment">// ...</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Since the <code>nuxt-i18n</code>
+ library is built on top of the Vue I18n library, we can utilize its 
+features in our Nuxt application as well. Let us create a new file, <code>i18n.config.ts</code>, which we will use to provide all <code>vue-i18n</code> configurations.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// i18n.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineI18nConfig</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  legacy<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  locale<span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+  messages<span class="token operator">:</span> <span class="token punctuation">{</span>
+    en<span class="token operator">:</span> <span class="token punctuation">{</span>
+      homePage<span class="token operator">:</span> <span class="token punctuation">{</span>
+        title<span class="token operator">:</span> <span class="token string">"Home"</span><span class="token punctuation">,</span>
+        description<span class="token operator">:</span> <span class="token string">"This is the home page description."</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      aboutPage<span class="token operator">:</span> <span class="token punctuation">{</span>
+        title<span class="token operator">:</span> <span class="token string">"About"</span><span class="token punctuation">,</span>
+        description<span class="token operator">:</span> <span class="token string">"This is the about page description."</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Here, we have specified internationalization configurations, like using the <code>en</code> locale, and added messages for the <code>en</code> locale. These messages can be used inside the markup in the templates we made with the help of a <code>$t</code> function from Vue I18n.</p><p>Next, we need to link the <code>i18n.config.ts</code> configurations in our Nuxt config file.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// nuxt.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineNuxtConfig</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token operator">...</span>
+  i18n<span class="token operator">:</span> <span class="token punctuation">{</span>
+    vueI18n<span class="token operator">:</span> <span class="token string">"./i18n.config.ts"</span>
+  <span class="token punctuation">}</span>
+  <span class="token operator">...</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, we can use the <code>$t</code> function in our components — as shown below — to parse strings from our internationalization configurations.</p><p><strong>Note</strong>: <em>There’s no need to import <code>$t</code> since we have Nuxt’s default auto-import functionality.</em></p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- i18n.config.ts --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("homePage.title") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        {{ $t("homePage.description") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span></code></pre></div><h2 id="lazy-loading-translations">Lazy Loading Translations</h2><p>We
+ have the title and description served from the configurations. Next, we
+ can add more languages to the same config. For example, here’s how we 
+can establish translations for English (<code>en</code>), French (<code>fr</code>) and Spanish (<code>es</code>):</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// i18n.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineI18nConfig</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  legacy<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  locale<span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+  messages<span class="token operator">:</span> <span class="token punctuation">{</span>
+    en<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token comment">// English</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    fr<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token comment">// French</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    es<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token comment">// Spanish</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>For
+ a production website with a lot of content that needs translating, it 
+would be unwise to bundle all of the messages from different locales in 
+the main bundle. Instead, we should use the <code>nuxt-i18</code> lazy 
+loading feature asynchronously load only the required language rather 
+than all of them at once. Also, having messages for all locales in a 
+single configuration file can become difficult to manage over time, and 
+breaking them up like this makes things easier to find.</p><p>Let’s set up the lazy loading feature in <code>nuxt.config.ts</code>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// etc.</span>
+  i18n<span class="token operator">:</span> <span class="token punctuation">{</span>
+    vueI18n<span class="token operator">:</span> <span class="token string">"./i18n.config.ts"</span><span class="token punctuation">,</span>
+    lazy<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+    langDir<span class="token operator">:</span> <span class="token string">"locales"</span><span class="token punctuation">,</span>
+    locales<span class="token operator">:</span> <span class="token punctuation">[</span>
+      <span class="token punctuation">{</span>
+        code<span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+        file<span class="token operator">:</span> <span class="token string">"en.json"</span><span class="token punctuation">,</span>
+        name<span class="token operator">:</span> <span class="token string">"English"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token punctuation">{</span>
+        code<span class="token operator">:</span> <span class="token string">"es"</span><span class="token punctuation">,</span>
+        file<span class="token operator">:</span> <span class="token string">"es.json"</span><span class="token punctuation">,</span>
+        name<span class="token operator">:</span> <span class="token string">"Spanish"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token punctuation">{</span>
+        code<span class="token operator">:</span> <span class="token string">"fr"</span><span class="token punctuation">,</span>
+        file<span class="token operator">:</span> <span class="token string">"fr.json"</span><span class="token punctuation">,</span>
+        name<span class="token operator">:</span> <span class="token string">"French"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    defaultLocale<span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+    strategy<span class="token operator">:</span> <span class="token string">"no_prefix"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+<span class="token comment">// etc.</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This enables lazy loading and specifies the <code>locales</code> directory that will contain our locale files. The <code>locales</code> array configuration specifies from which files Nuxt.js should pick up messages for a specific language.</p><p>Now, we can create individual files for each language. I’ll drop all three of them right here:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">
+<span class="token comment">// locales/en.json</span>
+<span class="token punctuation">{</span>
+  <span class="token string">"homePage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Home"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"This is the home page description."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"aboutPage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"About"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"This is the about page description."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"selectLocale"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"label"</span><span class="token operator">:</span> <span class="token string">"Select Locale"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"navbar"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"homeButton"</span><span class="token operator">:</span> <span class="token string">"Home"</span><span class="token punctuation">,</span>
+    <span class="token string">"aboutButton"</span><span class="token operator">:</span> <span class="token string">"About"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// locales/fr.json</span>
+<span class="token punctuation">{</span>
+  <span class="token string">"homePage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Bienvenue sur la page d'accueil"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"Ceci est la description de la page d'accueil."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"aboutPage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"À propos de nous"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"Ceci est la description de la page à propos de nous."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"selectLocale"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"label"</span><span class="token operator">:</span> <span class="token string">"Sélectionner la langue"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"navbar"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"homeButton"</span><span class="token operator">:</span> <span class="token string">"Accueil"</span><span class="token punctuation">,</span>
+    <span class="token string">"aboutButton"</span><span class="token operator">:</span> <span class="token string">"À propos"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// locales/es.json</span>
+<span class="token punctuation">{</span>
+  <span class="token string">"homePage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Bienvenido a la página de inicio"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"Esta es la descripción de la página de inicio."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"aboutPage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Sobre nosotros"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"Esta es la descripción de la página sobre nosotros."</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"selectLocale"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"label"</span><span class="token operator">:</span> <span class="token string">"Seleccione el idioma"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token string">"navbar"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"homeButton"</span><span class="token operator">:</span> <span class="token string">"Inicio"</span><span class="token punctuation">,</span>
+    <span class="token string">"aboutButton"</span><span class="token operator">:</span> <span class="token string">"Acerca de"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We
+ have set up lazy loading, added multiple languages to our application, 
+and moved our locale messages to separate files. The user gets the right
+ locale for the right message, and the locale messages are kept in a 
+maintainable manner inside the code base.</p><h2 id="switching-between-languages">Switching Between Languages</h2><p>We
+ have different locales, but to see them in action, we will build a 
+component that can be used to switch between the available locales.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- components/select-locale.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">setup</span><span class="token punctuation">&gt;</span></span><span class="token script"><span class="token language-javascript">
+<span class="token keyword">const</span> <span class="token punctuation">{</span> locale<span class="token punctuation">,</span> locales<span class="token punctuation">,</span> setLocale <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useI18n</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> language <span class="token operator">=</span> <span class="token function">computed</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token function-variable function">get</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> locale<span class="token punctuation">.</span>value<span class="token punctuation">,</span>
+  <span class="token function-variable function">set</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token parameter">value</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">setLocale</span><span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-select</span>
+    <span class="token attr-name">:label</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>$t(<span class="token punctuation">'</span>selectLocale.label<span class="token punctuation">'</span>)<span class="token punctuation">"</span></span>
+    <span class="token attr-name">variant</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>outlined<span class="token punctuation">"</span></span>
+    <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>primary<span class="token punctuation">"</span></span>
+    <span class="token attr-name">density</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>compact<span class="token punctuation">"</span></span>    
+    <span class="token attr-name">:items</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>locales<span class="token punctuation">"</span></span>
+    <span class="token attr-name">item-title</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>name<span class="token punctuation">"</span></span>
+    <span class="token attr-name">item-value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>code<span class="token punctuation">"</span></span>
+    <span class="token attr-name">v-model</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>language<span class="token punctuation">"</span></span>
+  <span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-select</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This component uses the <code>useI18n</code> hook provided by the Vue I18n library and a computed property <code>language</code> to get and set the global locale from a <code>&lt;select&gt;</code>
+ input. To make this even more like a real-world website, we’ll include a
+ small navigation bar that links up all of the website’s pages.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- components/select-locale.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-app-bar</span> <span class="token attr-name">app</span> <span class="token attr-name">:elevation</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>2<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>px-2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-btn</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span> <span class="token attr-name">to</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("navbar.homeButton") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-btn</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-btn</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span> <span class="token attr-name">to</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/about<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("navbar.aboutButton") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-btn</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-spacer</span> <span class="token punctuation">/&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mr-4 mt-6<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>SelectLocale</span> <span class="token punctuation">/&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-app-bar</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That’s it! Now, we can switch between languages on the fly.</p><p>We
+ have a basic layout, but I thought we’d take this a step further and 
+build a playground page we can use to explore more i18n features that 
+are pretty useful when building a multilingual website.</p><h2 id="interpolation-and-pluralization">Interpolation and Pluralization</h2><p>Interpolation
+ and pluralization are internationalization techniques for handling 
+dynamic content and grammatical variations across different languages. <strong>Interpolation</strong> allows developers to insert dynamic variables or expressions into translated strings. <strong>Pluralization</strong>
+ addresses the complexities of plural forms in languages by selecting 
+the appropriate grammatical form based on numeric values. With the help 
+of interpolation and pluralization, we can create more natural and 
+accurate translations.</p><p>To use pluralization in our Nuxt app, we’ll first add a configuration to the English locale file.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// locales/en.json</span>
+<span class="token punctuation">{</span>
+  <span class="token comment">// etc.</span>
+  <span class="token string">"playgroundPage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"pluralization"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Pluralization"</span><span class="token punctuation">,</span>
+      <span class="token string">"apple"</span><span class="token operator">:</span> <span class="token string">"No Apple | One Apple | {count} Apples"</span><span class="token punctuation">,</span>
+      <span class="token string">"addApple"</span><span class="token operator">:</span> <span class="token string">"Add"</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token comment">// etc.</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The pluralization configuration set up for the key <code>apple</code> defines an output — <code>No Apple</code> — if a count of 0 is passed to it, a second output — <code>One Apple</code> — if a count of 1 is passed, and a third — <code>2 Apples</code>, <code>3 Apples</code>, and so on — if the count passed in is greater than 1.</p><p>Here
+ is how we can use it in your component: Whenever you click on the add 
+button, you will see pluralization in action, changing the strings.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages/playground.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">setup</span><span class="token punctuation">&gt;</span></span><span class="token script"><span class="token language-javascript">
+<span class="token keyword">let</span> appleCount <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">addApple</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  appleCount<span class="token punctuation">.</span>value <span class="token operator">+=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-container</span> <span class="token attr-name">fluid</span><span class="token punctuation">&gt;</span></span>
+    <span class="token comment">&lt;!-- PLURALIZATION EXAMPLE  --&gt;</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("playgroundPage.pluralization.title") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        {{ $t("playgroundPage.pluralization.apple", { count: appleCount }) }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-actions</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-btn</span>
+          <span class="token attr-name">@click</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>addApple<span class="token punctuation">"</span></span>
+          <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>primary<span class="token punctuation">"</span></span>
+          <span class="token attr-name">variant</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>outlined<span class="token punctuation">"</span></span>
+          <span class="token attr-name">density</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>comfortable<span class="token punctuation">"</span></span>
+          <span class="token punctuation">&gt;</span></span>{{ $t("playgroundPage.pluralization.addApple") }}<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-btn</span>
+        <span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-actions</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-container</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>To use interpolation in our Nuxt app, first, add a configuration in the English locale file:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// locales/en.json</span>
+<span class="token punctuation">{</span>
+  <span class="token operator">...</span>
+  <span class="token string">"playgroundPage"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token operator">...</span> 
+    <span class="token string">"interpolation"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"Interpolation"</span><span class="token punctuation">,</span>
+      <span class="token string">"sayHello"</span><span class="token operator">:</span> <span class="token string">"Hello, {name}"</span><span class="token punctuation">,</span>
+      <span class="token string">"hobby"</span><span class="token operator">:</span> <span class="token string">"My favourite hobby is {0}."</span><span class="token punctuation">,</span>
+      <span class="token string">"email"</span><span class="token operator">:</span> <span class="token string">"You can reach out to me at {account}{'@'}{domain}.com"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token comment">// etc. </span>
+  <span class="token punctuation">}</span>
+  <span class="token comment">// etc.</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The message for <code>sayHello</code> expects an object passed to it having a key <code>name</code> when invoked — a process known as <a href="https://vue-i18n.intlify.dev/guide/essentials/syntax#named-interpolation">named interpolation</a>.</p><p>The message <code>hobby</code> expects an array to be passed to it and will pick up the 0<sup>th</sup> element, which is known as <a href="https://vue-i18n.intlify.dev/guide/essentials/syntax#list-interpolation">list interpolation</a>.</p><p>The message <code>email</code> expects an object with keys <code>account</code>, and <code>domain</code> and joins both with a literal string <code>"@"</code>. This is known as <a href="https://vue-i18n.intlify.dev/guide/essentials/syntax#literal-interpolation">literal interpolation</a>.</p><p>Below is an example of how to use it in the Vue components:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages/playground.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-container</span> <span class="token attr-name">fluid</span><span class="token punctuation">&gt;</span></span>
+    <span class="token comment">&lt;!-- INTERPOLATION EXAMPLE  --&gt;</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("playgroundPage.interpolation.title") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>
+          {{
+            $t("playgroundPage.interpolation.sayHello", {
+              name: "Jane",
+            })
+          }}
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>
+          {{
+            $t("playgroundPage.interpolation.hobby", ["Football", "Cricket"])
+          }}
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>
+          {{
+            $t("playgroundPage.interpolation.email", {
+              account: "johndoe",
+              domain: "hygraph",
+            })
+          }}
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-container</span><span class="token punctuation">&gt;</span></span></code></pre></div></div><h2 id="date-time-translations">Date &amp; Time Translations</h2><p>Translating
+ dates and times involves translating date and time formats according to
+ the conventions of different locales. We can use Vue I18n’s features 
+for formatting date strings, handling time zones, and translating day 
+and month names for managing date time translations. We can give the 
+configuration for the same using the <code>datetimeFormats</code> key inside the <code>vue-i18n</code> config object.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// i18n.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineI18nConfig</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  fallbackLocale<span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+  datetimeFormats<span class="token operator">:</span> <span class="token punctuation">{</span>
+    en<span class="token operator">:</span> <span class="token punctuation">{</span>
+      short<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      long<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        weekday<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        hour<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        minute<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        hour12<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    fr<span class="token operator">:</span> <span class="token punctuation">{</span>
+      short<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      long<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        weekday<span class="token operator">:</span> <span class="token string">"long"</span><span class="token punctuation">,</span>
+        hour<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        minute<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        hour12<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    es<span class="token operator">:</span> <span class="token punctuation">{</span>
+      short<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      long<span class="token operator">:</span> <span class="token punctuation">{</span>
+        year<span class="token operator">:</span> <span class="token string">"2-digit"</span><span class="token punctuation">,</span>
+        month<span class="token operator">:</span> <span class="token string">"short"</span><span class="token punctuation">,</span>
+        day<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        weekday<span class="token operator">:</span> <span class="token string">"long"</span><span class="token punctuation">,</span>
+        hour<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        minute<span class="token operator">:</span> <span class="token string">"numeric"</span><span class="token punctuation">,</span>
+        hour12<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Here, we have set up <code>short</code> and <code>long</code>
+ formats for all three languages. If you are coding along, you will be 
+able to see available configurations for fields, like month and year, 
+thanks to TypeScript and Intellisense features provided by your code 
+editor. To display the translated dates and times in components, we 
+should use the <code>$d</code> function and pass the format to it.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages.playground.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-container</span> <span class="token attr-name">fluid</span><span class="token punctuation">&gt;</span></span>
+    <span class="token comment">&lt;!-- DATE TIME TRANSLATIONS EXAMPLE  --&gt;</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        {{ $t("playgroundPage.dateTime.title") }}
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Short: {{ (new Date(), $d(new Date(), "short")) }}<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Long: {{ (new Date(), $d(new Date(), "long")) }}<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-container</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out article__image"><a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/5-default-date-time.png"><img alt="Showing a default date and time." height="337" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/5-default-date-time.png" width="800" /></a><figcaption class="op-vertical-bottom">Showing a default date and time. (<a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/5-default-date-time.png">Large preview</a>)</figcaption></figure><figure class="break-out article__image"><a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/6-date-time-translated-spanish.png"><img alt="Showing the date and time translated in Spanish." height="338" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/6-date-time-translated-spanish.png" width="800" /></a><figcaption class="op-vertical-bottom">Showing the date and time translated in Spanish. (<a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/6-date-time-translated-spanish.png">Large preview</a>)</figcaption></figure><h2 id="localization-on-the-hygraph-side">Localization On the Hygraph Side&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/08/how-build-multilingual-website-nuxt-i18n/#localization-on-the-hygraph-side">#</a></h2><p>We
+ saw how to implement localization with static content. Now, we’ll 
+attempt to understand how to fetch dynamic localized content in Nuxt.</p><p>We
+ can build a blog page in our Nuxt App that fetches data from a server. 
+The server API should accept a locale and return data in that specific 
+locale.</p><p>Hygraph has a flexible localization API that allows you to
+ publish and query localized content. If you haven’t created a free 
+Hygraph account yet, <a href="https://hygraph.com/">you can do that on the Hygraph website</a> to continue following along.</p><p>Go to <strong>Project Settings</strong> → <strong>Locales</strong> and add locales for the API.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/7-hygraph-studio-locales.png"><img alt="Showing Locales on the Hygraph website" height="409" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/7-hygraph-studio-locales.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/7-hygraph-studio-locales.png">Large preview</a>)</figcaption></figure><p>We have added two locales: English and French. Now we need aq <code>localized_post</code> model in our schema that only two fields: <code>title</code> and <code>body.</code> Ensure to make these “Localized” fields while creating them.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/8-hygraph-studio-schema.png"><img alt="Showing Schema, which has title and body fields, on the Htygraph website" height="331" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/8-hygraph-studio-schema.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/8-hygraph-studio-schema.png">Large preview</a>)</figcaption></figure><p>Add permissions to consume the localized content, go to <strong>Project settings</strong> → <strong>Access</strong> → <strong>API Access</strong> → <strong>Public Content API</strong>, and assign <strong>Read</strong> permissions to the <code>localized_post</code> model.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/9-hygraph-studio-permissions.png"><img alt="Project settings on the Htygraph website with Public Content API and an assigned Read permission" height="394" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/9-hygraph-studio-permissions.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/how-build-multilingual-website-nuxtjs/9-hygraph-studio-permissions.png">Large preview</a>)</figcaption></figure><p>Now, we can go to the <a href="https://hygraph.com/docs/api-reference/basics/api-playground">Hygrapgh API playground</a>
+ and add some localized data to the database with the help of GraphQL 
+mutations. To limit the scope of this example, I am simply adding data 
+from the Hygraph API playground. In an ideal world, a create/update 
+mutation would be triggered from the front end after receiving user 
+input.</p><p>Run this mutation in the Hygraph API playground:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">mutation createLocalizedPost <span class="token punctuation">{</span>
+  <span class="token function">createLocalizedPost</span><span class="token punctuation">(</span>
+    data<span class="token operator">:</span> <span class="token punctuation">{</span>
+      title<span class="token operator">:</span> <span class="token string">"A Journey Through the Alps"</span><span class="token punctuation">,</span> 
+      body<span class="token operator">:</span> <span class="token string">"Exploring the majestic mountains of the Alps offers a thrilling experience. The stunning landscapes, diverse wildlife, and pristine environment make it a perfect destination for nature lovers."</span><span class="token punctuation">,</span> 
+      localizations<span class="token operator">:</span> <span class="token punctuation">{</span>
+        create<span class="token operator">:</span> <span class="token punctuation">[</span>
+          <span class="token punctuation">{</span>locale<span class="token operator">:</span> fr<span class="token punctuation">,</span> data<span class="token operator">:</span> <span class="token punctuation">{</span>title<span class="token operator">:</span> <span class="token string">"Un voyage à travers les Alpes"</span><span class="token punctuation">,</span> body<span class="token operator">:</span> <span class="token string">"Explorer les majestueuses montagnes des Alpes offre une expérience palpitante. Les paysages époustouflants, la faune diversifiée et l'environnement immaculé en font une destination parfaite pour les amoureux de la nature."</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token punctuation">]</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    id
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The mutation above creates a post with the <code>en</code> locale and includes a <code>fr</code> version of the same post. Feel free to add more data to your model if you want to see things work from a broader set of data.</p><h2 id="putting-things-together">Putting Things Together</h2><p>Now
+ that we have Hygraph API content ready for consumption let’s take a 
+moment to understand how it’s consumed inside the Nuxt app.</p><p>To do this, we’ll install <a href="https://nuxt.com/modules/graphql-client">nuxt-graphql-client</a>
+ to serve as the app’s GraphQL client. This is a minimal GraphQL client 
+for performing GraphQL operations without having to worry about complex 
+configurations, code generation, typing, and other setup tasks.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">npx nuxi@latest module <span class="token function">add</span> graphql-client
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// nuxt.config.ts</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">defineNuxtConfig</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  modules<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token comment">// ...</span>
+    <span class="token string">"nuxt-graphql-client"</span>
+    <span class="token comment">// ...</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+  runtimeConfig<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token keyword">public</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token constant">GQL_HOST</span><span class="token operator">:</span> <span class="token string">'ADD_YOUR_GQL_HOST_URL_HERE_OR_IN_.env'</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next, let’s add our GraphQL queries in <code>graphql/queries.graphql</code>.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">query <span class="token function">getPosts</span><span class="token punctuation">(</span><span class="token parameter">$locale<span class="token operator">:</span> <span class="token punctuation">[</span>Locale<span class="token operator">!</span><span class="token punctuation">]</span><span class="token operator">!</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">localizedPosts</span><span class="token punctuation">(</span><span class="token parameter">locales<span class="token operator">:</span> $locale</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    title
+    body
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The GraphQL client will automatically scan <code>.graphql</code> and <code>.gql</code> files and generate client-side code and typings in the <code>.nuxt/gql</code>
+ folder. All we need to do is stop and restart the Nuxt application. 
+After restarting the app, the GraphQL client will allow us to use a <code>GqlGetPosts</code> function to trigger the query.</p><p>Now, we will build the Blog page where by querying the Hygraph server and showing the dynamic data.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// pages/blog.vue</span>
+<span class="token operator">&lt;</span>script lang<span class="token operator">=</span><span class="token string">"ts"</span> setup<span class="token operator">&gt;</span>
+  <span class="token keyword">import</span> type <span class="token punctuation">{</span> GetPostsQueryVariables <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"#gql"</span><span class="token punctuation">;</span>
+  <span class="token keyword">import</span> type <span class="token punctuation">{</span> PostItem<span class="token punctuation">,</span> Locale <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../types/types"</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> locale <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useI18n</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> posts <span class="token operator">=</span> ref<span class="token operator">&lt;</span>PostItem<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> isLoading <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> isError <span class="token operator">=</span> <span class="token function">ref</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">fetchPosts</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter">localeValue<span class="token operator">:</span> Locale</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+      isLoading<span class="token punctuation">.</span>value <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> variables<span class="token operator">:</span> GetPostsQueryVariables <span class="token operator">=</span> <span class="token punctuation">{</span>
+        locale<span class="token operator">:</span> <span class="token punctuation">[</span>localeValue<span class="token punctuation">]</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">GqlGetPosts</span><span class="token punctuation">(</span>variables<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      posts<span class="token punctuation">.</span>value <span class="token operator">=</span> data<span class="token operator">?.</span>localizedPosts <span class="token operator">??</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>err<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Fetch Error, Something went wrong"</span><span class="token punctuation">,</span> err<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      isError<span class="token punctuation">.</span>value <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+      isLoading<span class="token punctuation">.</span>value <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Fetch posts on component mount</span>
+  <span class="token function">onMounted</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">fetchPosts</span><span class="token punctuation">(</span>locale<span class="token punctuation">.</span>value <span class="token keyword">as</span> Locale<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Watch for locale changes</span>
+  <span class="token function">watch</span><span class="token punctuation">(</span>locale<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">newLocale</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">fetchPosts</span><span class="token punctuation">(</span>newLocale <span class="token keyword">as</span> Locale<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This code fetches only the current locale from the <code>useI18n</code> hook and sends it to the <code>fetchPosts</code> function when the Vue component is mounted. The <code>fetchPosts</code>
+ function will pass the locale to the GraphQL query as a variable and 
+obtain localized data from the Hygraph server. We also have a watcher on
+ the <code>locale</code> so that whenever the global locale is changed 
+by the user we make an API call to the server again and fetch posts in 
+that locale.</p><p>And, finally, let’s add markup for viewing our fetched data!</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- pages/blog.vue --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-container</span> <span class="token attr-name">fluid</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-overline<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Blogs<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">v-if</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>isLoading<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-skeleton-loader</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card<span class="token punctuation">"</span></span> <span class="token attr-name">v-for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>n in 2<span class="token punctuation">"</span></span> <span class="token attr-name">:key</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>n<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mb-4<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">v-else-if</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>isError<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Something went wrong while getting blogs please check the logs.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">v-else</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span>
+        <span class="token attr-name">v-for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>(post, index) in posts<span class="token punctuation">"</span></span>
+        <span class="token attr-name">:key</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>post.title || index<span class="token punctuation">"</span></span>
+        <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>mb-4<span class="token punctuation">"</span></span>
+      <span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card</span> <span class="token attr-name">color</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>cardBackground<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+          <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-title</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text-h6<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>{{ post.title }}<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-title</span><span class="token punctuation">&gt;</span></span>
+          <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>v-card-text</span><span class="token punctuation">&gt;</span></span>{{ post.body }}<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card-text</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-card</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>v-container</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Awesome! If all goes according to plan, then your app should look something like the one in the following video.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><h2 id="wrapping-up">Wrapping Up</h2><p>Check that out — we just made the <strong>functionality for translating content for a multilingual website</strong>!
+ Now, a user can select a locale from a list of options, and the app 
+fetches content for the selected locale and automatically updates the 
+displayed content.</p><p>Did you think that translations would require 
+more difficult steps? It’s pretty amazing that we’re able to cobble 
+together a couple of libraries, hook them up to an API, and wire 
+everything up to render on a page.</p><p>Of course, there are other 
+libraries and resources for handling internationalization in a 
+multilingual context. The exact tooling is less the point than it is 
+seeing what pieces are needed to handle dynamic translations and how 
+they come together.</p>

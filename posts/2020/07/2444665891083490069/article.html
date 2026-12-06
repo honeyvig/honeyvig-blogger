@@ -1,0 +1,284 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+It’s not enough to optimize an application. You need to prevent 
+performance from degradation, and the first step to do it is to make 
+performance changes visible.<br />
+<br />
+<br />
+Performance degradation is a problem we face on a daily basis. We 
+could put effort to make the application blazing fast, but we soon end 
+up where we started. It’s happening because of new features being added 
+and the fact that we sometimes don’t have a second thought on packages 
+that we constantly add and update, or think about the complexity of our 
+code. It’s generally a small thing, but it’s still all about the small 
+things.<br />
+We can’t afford to have a slow app. Performance is a 
+competitive advantage that can bring and retain customers. We can’t 
+afford regularly spending time optimizing apps all over again. It’s 
+costly, and complex. And that means that despite all of the benefits of 
+performance from a business perspective, it’s hardly profitable. As a 
+first step in coming up with a solution for any problem, we need to make
+ the problem visible. This article will help you with exactly that.<br />
+<strong>Note</strong>: <em>If you have a basic understanding of <a href="https://www.smashingmagazine.com/category/node.js">Node.js</a>,
+ a vague idea about how your CI/CD works, and care about the performance
+ of the app or business advantages it can bring, then we are good to go.</em><br />
+<h3 id="how-to-create-a-performance-budget-for-a-project">
+How To Create A Performance Budget For A Project</h3>
+The first questions we should ask ourselves are:<br />
+<blockquote>
+“What is the performant project?”<br /><br />“Which metrics should I use?”<br /><br />“Which values of these metrics are acceptable?”</blockquote>
+The
+ metrics selection is outside of the scope of this article and depends 
+highly on the project context, but I recommend that you start by reading
+ <a href="https://developers.google.com/web/fundamentals/performance/user-centric-performance-metrics">User-centric Performance Metrics</a> by <a href="https://developers.google.com/web/resources/contributors/philipwalton">Philip Walton</a>.<br />
+From
+ my perspective, it’s a good idea to use the size of the library in 
+kilobytes as a metric for the npm package. Why? Well, it’s because if 
+other people are including your code in their projects, they would 
+perhaps want to minimize the impact of your code on their application’s 
+final size.<br />
+For the site, I would consider <a href="https://web.dev/time-to-first-byte/">Time To First Byte (TTFB)</a>
+ as a metric. This metric shows how much time it takes for the server to
+ respond with something. This metric is important, but quite vague 
+because it can include anything — starting from server rendering time 
+and ending up with latency problems. So it’s nice to use it in 
+conjunction with <a href="https://www.w3.org/TR/server-timing/">Server Timing</a> or <a href="https://opentracing.io/">OpenTracing</a> to find out what it exactly consists of.<br />
+You should also consider such metrics as <a href="https://web.dev/tti/">Time to Interactive (TTI)</a> and <a href="https://web.dev/first-meaningful-paint/">First Meaningful Paint</a> (the latter will soon be replaced with <a href="https://web.dev/lcp/">Largest Contentful Paint (LCP)</a>). I think both of these are most important — from the perspective of perceived performance.<br />
+But bear in mind: <strong>metrics are always context-related</strong>, so please don’t just take this for granted. Think about what is important in your specific case.<br />
+The
+ easiest way to define desired values for metrics is to use your 
+competitors — or even yourself. Also, from time to time, tools such as <a href="https://www.performancebudget.io/">Performance Budget Calculator</a> may come handy — just play around with it a little.<br />
+<blockquote class="pull-quote">
+<a aria-label="Share on Twitter" class="pull-quote__link" href="http://twitter.com/share?text=Performance%20degradation%20is%20a%20problem%20we%20face%20daily.%20We%20could%20put%20effort%20to%20make%20the%20application%20blazing%20fast,%20but%20soon%20we%20end%20up%20where%20we%20started.%0a&amp;url=https://smashingmagazine.com%2f2020%2f05%2fperformance-visible-hoodoo-gitlab-artifacts%2f">Performance
+ degradation is a problem we face daily. We could put effort to make the
+ application blazing fast, but soon we end up where we started.</a><br />
+<div class="pull-quote__quotation">
+<div class="pull-quote__bg">
+<span class="pull-quote__symbol">“</span></div>
+</div>
+</blockquote>
+<h4 id="use-competitors-for-your-benefit">
+Use Competitors For Your Benefit</h4>
+If
+ you ever happened to run away from an ecstatically overexcited bear, 
+then you already know, that you don’t need to be an Olympic champion in 
+running to get out of this trouble. You just need to be a little bit 
+faster than the other guy.<br />
+So make a competitors list. If these 
+are projects of the same type, then they usually consist of page types 
+similar to each other. For example, for an internet shop, it may be a 
+page with a product list, product details page, shopping cart, checkout,
+ and so on.<br />
+<ol>
+<li>Measure the values of your selected metrics on each type of page for your competitor’s projects;</li>
+<li>Measure the same metrics on your project;</li>
+<li>Find
+ the closest better than your value for each metric in the competitor’s 
+projects. Adding 20% to them and set as your next goals.</li>
+</ol>
+Why
+ 20%? This is a magic number that supposedly means the difference will 
+be noticeable to the bare eye. You can read more about this number in 
+Denys Mishunov’s article “<a href="https://www.smashingmagazine.com/2015/09/why-performance-matters-the-perception-of-time/#the-need-for-performance-optimization-the-20-rule">Why Perceived Performance Matters, Part 1: The Perception Of Time</a>”.<br />
+<h4 id="a-fight-with-a-shadow">
+A Fight With A Shadow</h4>
+Do
+ you have a unique project? Don’t have any competitors? Or you are 
+already better than any of them in all possible senses? It’s not an 
+issue. You can always compete with the only worthy opponent, i.e. 
+yourself. Measure each performance metric of your project on each type 
+of page and then make them better by the same 20%.<br />
+<h3 id="synthetic-tests">
+Synthetic Tests</h3>
+There are two ways of measuring performance:<br />
+<ul>
+<li><strong>Synthetic</strong> (in a controlled environment)</li>
+<li><strong>RUM</strong> (Real User Measurements)<br />Data is being collected from real users in production.</li>
+</ul>
+In
+ this article, we will use synthetic tests and assume that our project 
+uses GitLab with its built-in CI for project deployment.<br />
+<h4 id="library-and-its-size-as-a-metric">
+Library And Its Size As A Metric</h4>
+Let’s
+ assume that you’ve decided to develop a library and publish it to NPM. 
+You want to keep it light — much lighter than competitors — so it has 
+less impact on the resulting project’s end size. This saves clients 
+traffic — sometimes traffic which the client is paying for. It also 
+allows the project to be loaded faster, which is pretty important in 
+regards to the growing mobile share and new markets with slow connection
+ speeds and fragmented internet coverage.<br />
+<h4 id="package-for-measuring-library-size">
+Package For Measuring Library Size</h4>
+To
+ keep the size of the library as small as possible, we need to carefully
+ watch how it changes over development time. But how can you do it? 
+Well, we could use package <a href="https://github.com/ai/size-limit/">Size Limit</a> created by <a href="https://sitnik.ru/">Andrey Sitnik</a> from <a href="https://evilmartians.com/">Evil Martians</a>.<br />
+Let’s install it.<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> i -D size-limit @size-limit/preset-small-lib
+</code></pre>
+</div>
+Then, add it to <code>package.json</code>.<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">"scripts": {
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line"> "size": "size-limit",
+</span></span><span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> "test": "jest &amp;&amp; eslint ."
+</span></span>},
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line"> "size-limit": [
+</span><span class="token prefix inserted">+</span><span class="token line">   {
+</span><span class="token prefix inserted">+</span><span class="token line">     "path": "index.js"
+</span><span class="token prefix inserted">+</span><span class="token line">   }
+</span><span class="token prefix inserted">+</span><span class="token line"> ],
+</span></span></code></pre>
+</div>
+The <code>"size-limit":[{},{},…]</code> block contains a list of the size of the files of which we want to check. In our case, it’s just one single file: <code>index.js</code>.<br />
+NPM script <code>size</code> just runs the <code>size-limit</code> package, which reads the configuration block <code>size-limit</code> mentioned before and checks the size of the files listed there. Let’s run it and see what happens:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> run size</code></pre>
+</div>
+We can see the size of the file, but this size is not actually under control. Let’s fix that by adding <code>limit</code> to <code>package.json</code>:<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">"size-limit": [
+<span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> {
+</span></span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line">   "limit": "2 KB",
+</span></span><span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line">   "path": "index.js"
+</span><span class="token prefix unchanged"> </span><span class="token line"> }
+</span></span>],
+</code></pre>
+</div>
+Now if we run the script it will be validated against the limit we set.<br />
+<figure><figcaption class="op-vertical-bottom">A screenshot of the terminal; the size of the file is less than the limit and is shown as green. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/c3a0ac0b-f7d5-4ab1-94e4-d42720e4faf2/performance-hoodoo-gitlab-size-limit-2.png">Large preview</a>)</figcaption></figure>In
+ the case that new development changes the file size to the point of 
+exceeding the defined limit, the script will complete with non-zero 
+code. This, aside from other things, means that it will stop the 
+pipeline in the GitLab CI.<br />
+Now we can use <a href="https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks">git hook</a> to check the file size against the limit before every commit. We may even use the <a href="https://www.npmjs.com/package/husky">husky</a> package to make it in a nice and simple way.<br />
+Let’s install it.<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> i -D husky
+</code></pre>
+</div>
+Then, modify our <code>package.json</code>.<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">"size-limit": [
+<span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> {
+</span><span class="token prefix unchanged"> </span><span class="token line">   "limit": "2 KB",
+</span><span class="token prefix unchanged"> </span><span class="token line">   "path": "index.js"
+</span><span class="token prefix unchanged"> </span><span class="token line"> }
+</span></span>],
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line">  "husky": {
+</span><span class="token prefix inserted">+</span><span class="token line">    "hooks": {
+</span><span class="token prefix inserted">+</span><span class="token line">      "pre-commit": "npm run size"
+</span><span class="token prefix inserted">+</span><span class="token line">    }
+</span><span class="token prefix inserted">+</span><span class="token line">  },
+</span></span></code></pre>
+</div>
+And now before each commit automatically would be executed <code>npm run size</code> command and if it will end with non-zero code then commit would never happen.<br />
+But there are many ways to skip hooks (intentionally or even by accident), so we shouldn’t rely on them too much.<br />
+Also,
+ it’s important to note that we shouldn’t need to make this check 
+blocking. Why? Because it’s okay that the size of the library grows 
+while you are adding new features. We need to make the changes visible, 
+that’s all. This will help to avoid an accidental size increase because 
+of introducing a helper library that we don’t need. And, perhaps, give 
+developers and product owners a reason to consider whether the feature 
+being added is worth the size increase. Or, maybe, whether there are 
+smaller alternative packages. <a href="https://bundlephobia.com/">Bundlephobia</a> allows us to find an alternative for almost any NPM package.<br />
+So
+ what should we do? Let’s show the change in the file size directly in 
+the merge request! But you don’t push to master directly; you act like a grown-up developer, right?<br />
+<h4 id="running-our-check-on-gitlab-ci">
+Running Our Check On GitLab CI</h4>
+Let’s add a <a href="https://docs.gitlab.com/ee/ci/yaml/README.html#artifacts">GitLab artifact</a> of the <a href="https://docs.gitlab.com/ee/ci/yaml/README.html#artifactsreportsmetrics-premium">metrics</a>
+ type. An artifact is a file, which will «live» after the pipeline 
+operation is finished. This specific type of artifact allows us to show 
+an additional widget in the merge request, showing any change in the 
+value of the metric between artifact in the master and the feature 
+branch. The format of the <code>metrics</code> artifact is a <a href="https://prometheus.io/docs/instrumenting/exposition_formats/">text Prometheus format</a>.
+ For GitLab values inside the artifact, it’s just text. GitLab doesn’t 
+understand what it is that has exactly changed in the value — it just 
+knows that the value is different. So, what exactly should we do?<br />
+<ol>
+<li>Define artifacts in the pipeline.</li>
+<li>Change the script so that it creates an artifact on the pipeline.</li>
+</ol>
+To create an artifact we need to change <code>.gitlab-ci.yml</code> this way:<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">image: node:latest
+
+stages:
+<span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> - performance
+</span></span>
+sizecheck:
+<span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> stage: performance
+</span><span class="token prefix unchanged"> </span><span class="token line"> before_script:
+</span><span class="token prefix unchanged"> </span><span class="token line">   - npm ci
+</span><span class="token prefix unchanged"> </span><span class="token line"> script:
+</span><span class="token prefix unchanged"> </span><span class="token line">   - npm run size
+</span></span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line">  artifacts:
+</span><span class="token prefix inserted">+</span><span class="token line">    expire_in: 7 days
+</span><span class="token prefix inserted">+</span><span class="token line">    paths:
+</span><span class="token prefix inserted">+</span><span class="token line">      - metric.txt
+</span><span class="token prefix inserted">+</span><span class="token line">    reports:
+</span><span class="token prefix inserted">+</span><span class="token line">      metrics: metric.txt
+</span></span></code></pre>
+</div>
+<ol>
+<li value="3"><br />The artifact will have the type <code>reports:metrics</code></li>
+</ol>
+Now let’s make Size Limit generate a report. To do so we need to change <code>package.json</code>:<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">"scripts": {
+<span class="token deleted-sign deleted"><span class="token prefix deleted">-</span><span class="token line">  "size": "size-limit",
+</span></span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line">  "size": "size-limit --json &gt; size-limit.json",
+</span></span><span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> "test": "jest &amp;&amp; eslint ."
+</span></span>},
+</code></pre>
+</div>
+<code>size-limit</code> with key <code>--json</code> will output data in json format:<br />
+<figure><figcaption class="op-vertical-bottom"><br /></figcaption></figure>And redirection <code>&gt; size-limit.json</code> will save JSON into file <code>size-limit.json</code>.<br />
+Now we need to create an artifact out of this. Format boils down to <code>[metrics name][space][metrics value]</code>. Let’s create the script <code>generate-metric.js</code>:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> report <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'./size-limit.json'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+process<span class="token punctuation">.</span>stdout<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">size </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token punctuation">(</span>report<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>size<span class="token operator">/</span><span class="token number">1024</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toFixed</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">Kb</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+process<span class="token punctuation">.</span><span class="token function">exit</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+And add it to <code>package.json</code>:<br />
+<div class="code-toolbar">
+<pre class=" language-diff"><code class=" language-diff">"scripts": {
+<span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> "size": "size-limit --json &gt; size-limit.json",
+</span></span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span><span class="token line">  "postsize": "node generate-metric.js &gt; metric.txt",
+</span></span><span class="token unchanged"><span class="token prefix unchanged"> </span><span class="token line"> "test": "jest &amp;&amp; eslint ."
+</span></span>},
+</code></pre>
+</div>
+Because we have used the <code>post</code> prefix, the <code>npm run size</code> command will run the <code>size</code> script first, and then, automatically, execute the <code>postsize</code> script, which will result in the creation of the <code>metric.txt</code> file, our artifact.<br />
+As a result, when we merge this branch to master, change something and create a new merge request<br />
+<figure class="break-out article__image"><figcaption class="op-vertical-bottom"><br /></figcaption></figure>In the widget that appears on the page we, first, see the name of the metric (<code>size</code>) followed by the value of the metric in the feature branch as well as the value in the master within the round brackets.<br />
+Now we can actually see how to change the size of the package and make a reasonable decision whether we should merge it or not..<br />
+<h5 id="resume">
+Resume</h5>
+OK!
+ So, we’ve figured out how to handle the trivial case. If you have 
+multiple files, just separate metrics with line breaks. As an 
+alternative for Size Limit, you may consider <a href="https://www.npmjs.com/package/bundlesize">bundlesize</a>. If you are using WebPack, you may get all sizes you need by building with the <code>--profile</code> and <code>--json</code> flags:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">webpack --profile --json <span class="token operator">&gt;</span> stats.json
+</code></pre>
+</div>
+If you are using next.js, you can use the <a href="https://www.npmjs.com/package/@next/bundle-analyzer">@next/bundle-analyzer</a> plugin. It’s up to you!<br />
+<li><code>expire_in: 7 days</code> — artifact will exist for 7 days.</li>
+<li><div class="code-toolbar">
+<pre class="  language-yaml"><code class="  language-yaml"><span class="token key atrule">paths</span><span class="token punctuation">:</span>
+  metric.txt</code></pre>
+</div>
+</li>
+<li><br />It will be saved in the root catalog. If you skip this option then it wouldn’t be possible to download it.</li>
+<li><div class="code-toolbar">
+<pre class="  language-yaml"><code class="  language-yaml"><span class="token key atrule">reports</span><span class="token punctuation">:</span>
+  <span class="token key atrule">metrics</span><span class="token punctuation">:</span> metric.txt
+</code></pre>
+</div>
+</li>
+</div>

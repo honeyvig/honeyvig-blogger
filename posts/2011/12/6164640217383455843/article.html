@@ -1,0 +1,124 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">HTML5 is here to turn the web from a web of hacks into a web of  applications – and we are well on the way to this goal. The coming year  will be totally and utterly awesome if you are excited about web  technologies.<br />
+This year the HTML5 revolution started and there is no stopping it.  For the first time all the browser vendors are rallying together to make  a technology work. The new browser war is fought over implementation of  the HTML5 standard and not over random additions. We live in exciting  times.<br />
+<h3>Starting with a bang</h3>As with every revolution there is a lot of noise with bangs and  explosions, and that’s the stage we’re at right now. HTML5 showcases are  often CSS3 showcases, web font playgrounds, or video and canvas  examples.<br />
+This is great, as it gets people excited and it gives the media  something to show. There is much more to HTML5, though. Let’s take a  look at one of the less sexy, but amazingly useful features of HTML5 (it  was in the HTML5 specs, but grew at such an alarming rate that it  warranted its <a href="http://dev.w3.org/html5/webstorage/">own spec</a>): storing information on the client-side.<br />
+<h3>Why store data on the client-side?</h3>Storing information in people’s browsers affords us a few options that every application should have:<br />
+<ul><li><strong>You can retain the state of an application</strong> – when  the user comes back after closing the browser, everything will be as  she left it. That’s how ‘real’ applications work and this is how the web  ones should, too.</li>
+<li><strong>You can cache data</strong> – if something doesn’t change then there is no point in loading it over the Internet if local access is so much faster</li>
+<li><strong>You can store user preferences</strong> – without needing to keep that data on your server at all.</li>
+</ul>In the past, storing local data wasn’t much fun.<br />
+<h3>The pain of hacky browser solutions</h3>In the past, all we had were cookies. I don’t mean the yummy things you get with your coffee, endorsed by the <a href="http://www.google.co.uk/images?q=cookie+monster">blue, furry junkie in Sesame Street</a>, but the other, digital ones. <a href="http://lcamtuf.blogspot.com/2010/10/http-cookies-or-how-not-to-design.html">Cookies suck</a> – it isn’t fun to have an unencrypted <span class="caps">HTTP</span>  overhead on every server request for storing four kilobytes of data in a  cryptic format. It was OK for 1994, but really neither an easy nor a  beautiful solution for the task of storing data on the client.<br />
+Then came a plethora of solutions by different vendors – from Microsoft’s <a href="http://msdn.microsoft.com/en-us/library/ms531424%28VS.85%29.aspx">userdata</a> to Flash’s <a href="http://en.wikipedia.org/wiki/Local_Shared_Object"><span class="caps">LSO</span></a>, and from Silverlight <a href="http://www.silverlight.net/learn/quickstarts/isolatedstorage/">isolated storage</a> to <a href="http://gears.google.com/">Google’s Gears</a>. If you want to know just how many crazy and convoluted ways there are to store a bit of information, check out <a href="http://samy.pl/evercookie/">Samy’s evercookie</a>.<br />
+Clearly, we needed an easier and standardised way of storing local data.<br />
+<h3>Keeping it simple – local storage</h3>And, lo and behold, we have one. The local storage <span class="caps">API</span>  (or session storage, with the only difference being that session data  is lost when the window is closed) is ridiculously easy to use. All you  do is call a few methods on the <code>window.localStorage</code> object – or even just set the properties directly using the square bracket notation:<br />
+<ol class="code"><li><code> if('localStorage' in window &amp;&amp; window['localStorage'] !== null){</code></li>
+<li class="tab1"><code>var store = window.localStorage;</code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><span></span>/<span></span>/ valid, API way</code></li>
+<li class="tab2"><code>store.setItem('cow','moo');</code></li>
+<li class="tab2"><code>console.log(</code></li>
+<li class="tab2"><code>store.getItem('cow')</code></li>
+<li class="tab1"><code>); <span></span>/<span></span>/ =&gt; 'moo'</code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><span></span>/<span></span>/ shorthand, breaks at keys with spaces</code></li>
+<li class="tab2"><code>store.sheep = 'baa' </code></li>
+<li class="tab2"><code>console.log(</code></li>
+<li class="tab2"><code>store.sheep </code></li>
+<li class="tab1"><code>); <span></span>/<span></span>/ 'baa'</code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><span></span>/<span></span>/ shorthand for all</code></li>
+<li class="tab2"><code>store['dog'] = 'bark'</code></li>
+<li class="tab2"><code>console.log(</code></li>
+<li class="tab2"><code>store['dog']</code></li>
+<li class="tab1"><code>); <span></span>/<span></span>/ =&gt; 'bark'</code></li>
+<li>&nbsp;</li>
+<li><code>}</code></li>
+</ol>Browser support is actually pretty good: Chrome 4+; Firefox 3.5+;  IE8+; Opera 10.5+; Safari 4+; plus iPhone 2.0+; and Android 2.0+. That  should cover most of your needs. Of course, you should check for support  first (or use a wrapper library like <a href="http://developer.yahoo.com/yui/storage/"><span class="caps">YUI</span> Storage Utility</a> or <a href="http://www.yuiblog.com/blog/2010/02/23/gallery-storage-lite/"><span class="caps">YUI</span> Storage Lite</a>).<br />
+The data is stored on a per domain basis and you can store up to five megabytes of data in <code>localStorage</code> for each domain.<br />
+<h3>Strings attached</h3>By default, <code>localStorage</code> only supports strings as  storage formats. You can’t store results of JavaScript computations that  are arrays or objects, and every number is stored as a string. This  means that long, floating point numbers eat into the available memory  much more quickly than if they were stored as numbers.<br />
+<ol class="code"><li><code> var cowdesc = "the cow is of the bovine ilk, "+</code></li>
+<li class="tab2"><code>"one end is for the moo, the "+</code></li>
+<li class="tab2"><code>"other for the milk";</code></li>
+<li>&nbsp;</li>
+<li><code>var cowdef = {</code></li>
+<li class="tab1"><code>"ilk":"bovine",</code></li>
+<li class="tab1"><code>"legs":4,</code></li>
+<li class="tab1"><code>"udders":4,</code></li>
+<li class="tab1"><code>"purposes":{</code></li>
+<li class="tab2"><code>"front":"moo",</code></li>
+<li class="tab2"><code>"end":"milk"</code></li>
+<li class="tab1"><code>}</code></li>
+<li><code>};</code></li>
+<li>&nbsp;</li>
+<li><code>window.localStorage.setItem('describecow',cowdesc);</code></li>
+<li><code>console.log(</code></li>
+<li class="tab1"><code>window.localStorage.getItem('describecow')</code></li>
+<li><code>); <span></span>/<span></span>/ =&gt; the cow is of the bovine... </code></li>
+<li>&nbsp;</li>
+<li><code>window.localStorage.setItem('definecow',cowdef);</code></li>
+<li><code>console.log(</code></li>
+<li class="tab1"><code>window.localStorage.getItem('definecow')</code></li>
+<li><code>); <span></span>/<span></span>/ =&gt; [object Object] = bad!</code></li>
+</ol>This limits what you can store quite heavily, which is why it makes sense to use <span class="caps">JSON</span> to encode and decode the data you store:<br />
+<ol class="code"><li><code> var cowdef = {</code></li>
+<li class="tab1"><code>"ilk":"bovine",</code></li>
+<li class="tab1"><code>"legs":4,</code></li>
+<li class="tab1"><code>"udders":4,</code></li>
+<li class="tab1"><code>"purposes":{</code></li>
+<li class="tab1"><code>"front":"moo",</code></li>
+<li class="tab1"><code>"end":"milk"</code></li>
+<li class="tab1"><code>}</code></li>
+<li><code>};</code></li>
+<li>&nbsp;</li>
+<li><code>window.localStorage.setItem('describecow',JSON.stringify(cowdef));</code></li>
+<li><code>console.log(</code></li>
+<li class="tab1"><code>JSON.parse(</code></li>
+<li class="tab2"><code>window.localStorage.getItem('describecow')</code></li>
+<li class="tab1"><code>)</code></li>
+<li><code>); <span></span>/<span></span>/ =&gt;  Object { ilk="bovine",  more...}</code></li>
+</ol>You can also come up with your own formatting solutions like <span class="caps">CSV</span>, or pipe | or tilde ~ separated formats, but <span class="caps">JSON</span> is very terse and has native browser support.<br />
+<h3>Some use case examples</h3>The simplest use of <code>localStorage</code> is, of course, storing  some data: the current state of a game; how far through a multi-form  sign-up process a user is; and other things we traditionally stored in  cookies. Using <span class="caps">JSON</span>, though, we can do cooler things.<br />
+<h4>Speeding up web service use and avoiding exceeding the quota</h4>A lot of web services only allow you a certain amount of hits per hour or day, and can be very slow. By using <code>localStorage</code> with a time stamp, you can cache results of web services locally and only access them after a certain time to refresh the data.<br />
+I used this technique in my An Event Apart 10K entry, <a href="http://10k.aneventapart.com/Entry/185">World Info</a>,  to only load the massive dataset of all the world information once, and  allow for much faster subsequent visits to the site. The following <a href="http://screenr.com/hO4">screencast</a> shows the difference:<br />
+For use with <a href="http://developer.yahoo.com/yql"><span class="caps">YQL</span></a> (remember <a href="http://24ways.org/2009/the-web-is-your-cms">last year’s 24 ways entry</a>?), I’ve built a small script called <a href="https://github.com/codepo8/yql-localcache/"><span class="caps">YQL</span> localcache</a> that wraps <code>localStorage</code> around the <span class="caps">YQL</span> data call. An example would be the following:<br />
+<ol class="code"><li><code> yqlcache.get({</code></li>
+<li class="tab1"><code>yql: 'select * from flickr.photos.search where text="santa"',</code></li>
+<li class="tab1"><code>id: 'myphotos',</code></li>
+<li class="tab1"><code>cacheage: ( 60*60*1000 ),</code></li>
+<li class="tab1"><code>callback: function(data) {</code></li>
+<li class="tab2"><code>console.log(data);</code></li>
+<li class="tab1"><code>}</code></li>
+<li><code>});</code></li>
+</ol>This loads photos of Santa from Flickr and stores them for an hour in the key <code>myphotos</code> of <code>localStorage</code>. If you call the function at various times, you receive an object back with the <span class="caps">YQL</span> results in a <code>data</code> property and a <code>type</code> property which defines where the data came from – <code>live</code> is live data, <code>cached</code> means it comes from cache, and <code>freshcache</code>  indicates that it was called for the first time and a new cache was  primed. The cache will work for an hour (60×60×1,000 milliseconds) and  then be refreshed. So, instead of hitting the <span class="caps">YQL</span> endpoint over and over again, you hit it once per hour.<br />
+<h4>Caching a full interface</h4>Another use case I found was to retain the state of a whole interface of an application by caching the <code>innerHTML</code> once it has been rendered. I use this in the Yahoo Firehose search interface, and you can get the full story about local storage and how it is used in <a href="http://screenr.com/JHr">this screencast</a>:<br />
+The stripped down code is incredibly simple (JavaScript with <span class="caps">PHP</span> embed):<br />
+<ol class="code"><li><code> <span></span>/<span></span>/ test for localStorage support</code></li>
+<li><code>if(('localStorage' in window) &amp;&amp; window['localStorage'] !== null){</code></li>
+<li>&nbsp;</li>
+<li><code>var f = document.getElementById('mainform');</code></li>
+<li><code><span></span>/<span></span>/ test with PHP if the form was sent (the submit button has the name "sent")</code></li>
+<li><code><!--?php if(isset($_POST['sent']))){?--></code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><span></span>/<span></span>/ get the HTML of the form and cache it in the property "state"</code></li>
+<li class="tab1"><code>localStorage.setItem('state',f.innerHTML);</code></li>
+<li><code> </code></li>
+<li><code><span></span>/<span></span>/ if the form hasn't been sent...</code></li>
+<li><code><!--?php }else{ ?--></code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><span></span>/<span></span>/ check if a state property exists and write back the HTML cache</code></li>
+<li class="tab1"><code>if('state' in localStorage){</code></li>
+<li class="tab2"><code>f.innerHTML = localStorage.getItem('state');  </code></li>
+<li class="tab1"><code>}</code></li>
+<li>&nbsp;</li>
+<li class="tab1"><code><!--?php } ?--></code></li>
+<li>&nbsp;</li>
+<li><code>}</code></li>
+</ol><h4>Other ideas</h4>In essence, you can use local storage every time you need to speed  up access. For example, you could store image sprites in base-64 encoded  datasets instead of loading them from a server. Or you could store <span class="caps">CSS</span> and JavaScript libraries on the client. Anything goes – have a play.<br />
+<h3>Issues with local and session storage</h3>Of course, not all is rainbows and unicorns with the <code>localStorage</code> <span class="caps">API</span>.  There are a few niggles that need ironing out. As with anything, this  needs people to use the technology and raise issues. Here are some of  the problems:<br />
+<ul><li><strong>Inadequate information about storage quota</strong> – if you try to add more content to an already full store, you get a <code>QUOTA_EXCEEDED_ERR</code> and that’s it. There’s a <a href="http://arty.name/localstorage.html">great explanation and test suite for localStorage quota</a> available.</li>
+<li><strong>Lack of automatically expiring storage</strong> – a feature that cookies came with. <a href="http://otherfancystuff.blogspot.com/2010/10/lscache-localstorage-based-memcache.html">Pamela Fox has a solution</a> (also available as <a href="http://github.com/pamelafox/lscache">source code</a>)</li>
+<li><strong>Lack of encrypted storage</strong> – right now, everything is stored in readable strings in the browser.</li>
+</ul><h3>Bigger, better, faster, more!</h3>As cool as the local and session storage <span class="caps">API</span>s  are, they are not quite ready for extensive adoption – the storage  limits might get in your way, and if you really want to go to town with  accessing, filtering and sorting data, real databases are what you’ll  need. And, as we live in a world of client-side development, people are  moving from heavy server-side databases like MySQL to <a href="http://nosql-database.org/">NoSQL</a> environments.<br />
+On the web, there is also a lot of work going on, with Ian Hickson of Google proposing the <a href="http://www.w3.org/TR/webdatabase/">Web <span class="caps">SQL</span> database</a>,  and Nikunj Mehta, Jonas Sicking (Mozilla), Eliot Graff (Microsoft) and  Andrei Popescu (Google) taking the idea beyond simply replicating MySQL  and instead offering <a href="http://www.w3.org/TR/IndexedDB">Indexed DB</a> as an even faster alternative.<br />
+On the mobile front, a really important feature is to be able to  store data to use when you are offline (mobile coverage and roaming data  plans anybody?) and you can use the <a href="http://www.w3.org/TR/offline-webapps/">Offline Webapps <span class="caps">API</span></a> for that.<br />
+As I mentioned at the beginning, we have a very exciting time ahead –  let’s make this web work faster and more reliably by using what  browsers offer us. For more on local storage, check out <a href="http://www.diveintohtml5.org/storage.html">the chapter on Dive into HTML5</a>.</div>

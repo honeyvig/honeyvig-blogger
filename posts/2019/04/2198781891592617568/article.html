@@ -1,0 +1,231 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Constructing an equivalent experience may mean changing the way you 
+think about development and design, and potentially reevaluating your 
+existing work. In this article, we’ll address common accessibility 
+issues, and how to best go about improving them so everyone can 
+effortlessly access your content.<br />
+<br />
+&nbsp;In this article, I will discuss learning how to embrace an equivalent, 
+inclusive mindset. I will also provide practical, robust ways to improve
+ your websites and web apps by providing solutions to common, everyday 
+barriers cited by the people<br />
+<br />
+<h3 id="setting-a-standard">
+Setting A Standard</h3>
+<a href="https://www.w3.org/WAI/standards-guidelines/wcag/">The Web Content Accessibility Guidelines (WCAG)</a>
+ outlines in painstaking detail how to craft accessible digital 
+experiences. While a long and dense document, it is incredibly 
+comprehensive — to the point where it’s been <a href="https://www.iso.org/standard/58625.html">codified as an international standard</a>. For over 10 years, we’ve had a globally agreed upon, canonical definition of what constitutes as usable.<br />
+<h4 id="how-would-i">
+How Would I?</h4>
+If
+ you need a little help constructing the initial mental framework the 
+WCAG gets at, a question I always ask myself when making something is, 
+“How would I use this if…” It’s a question that gets you to check <a href="https://en.m.wikipedia.org/wiki/List_of_cognitive_biases">all the biases</a> that might be affecting you in the moment.<br />
+Examples could be:<br />
+<ul>
+<li>How would I use this if...</li>
+<ul>
+<li>...I can’t see the screen?</li>
+<li>...I can’t move my arms?</li>
+<li>...I’m sensitive to flashing and strobing animation?</li>
+<li>...English isn’t my primary language?</li>
+<li>...I have a limited budget for bandwidth?</li>
+<li>...I’ve set a large default type size?</li>
+<li>...and so on.</li>
+</ul>
+</ul>
+<h4 id="a-gentle-introduction">
+A Gentle Introduction</h4>
+If you’re looking for a more approachable resource for how to dig into what the WCAG covers, the <a href="https://inclusivedesignprinciples.org/">Inclusive Design Principles</a> would be a great place to start. The seven principles it describes all map back to <a href="https://www.w3.org/WAI/WCAG21/Understanding/conformance#levels">WCAG success criterion</a>.<br />
+<br />
+<h3 id="learn-from-the-people-who-actually-use-it">
+Learn From The People Who Actually Use It</h3>
+You don’t have to take my word for it. Here are some common issues cited by the people I interviewed, and how to fix them:<br />
+<h4 id="wayfinding">
+Wayfinding</h4>
+<h5 id="headings">
+Headings</h5>
+Heading elements are incredibly important for maintaining an equivalent, accessible experience.<br />
+When <a href="https://webdesign.tutsplus.com/articles/the-importance-of-heading-levels-for-assistive-technology--cms-31753">constructed with skill and care</a>,
+ heading elements allow screen reader users to quickly determine the 
+contents of a page or view and navigate to content relevant to their 
+interests. This is equivalent to <a href="https://www.nngroup.com/articles/how-people-read-online/">how someone might quickly flit around</a>, scrolling until something that looks pertinent comes into view.<br />
+<br />
+alone.<br />
+<a href="https://webaim.org/projects/screenreadersurvey8/#finding">WebAIM’s screen reader survey</a>
+ cites headings as the most important way to find information. This 
+survey is well-worth paying attention to, as it provides valuable 
+insight into how disabled people actually use assistive technology.<br />
+<h5 id="landmarks">
+Landmarks</h5>
+In addition to heading elements, another way to determine the overall structure and layout are <a href="https://www.scottohara.me/blog/2018/03/03/landmarks.html">landmarks</a>. Landmarks are roles implicitly described by <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element#Content_sectioning">HTML sectioning elements</a>, used to help describe the overall composition of the main page or view areas.<br />
+<br />
+Here’s what Justin has to say:<br />
+<blockquote>
+“If I’m just trying to find the main content, I’ll first try the <kbd>Q</kbd> JAWS shortcut key to see if a <code>main</code> region’s set up. If not, I’m just more or less stuck trying to scan the page to find it arrowing through the page.”</blockquote>
+Much as how we might use a layer group name of “primary nav” in our design file, or a class name of <code>c-nav-primary</code> in our CSS, it’s important we also use a <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/nav"><code>nav</code> sectioning element</a> to describe our main site navigation (as well as any other navigation the page or view contains).<br />
+Doing
+ so ensures intent is carried all the way through from conception, to 
+implementation, to use. The same notion carries through for <a href="https://www.w3.org/TR/wai-aria-practices/examples/landmarks/HTML5.html">the other HTML sectioning elements that create landmarks</a> for assistive technology.<br />
+<h4 id="labeled-controls">
+Labeled Controls</h4>
+<a href="https://twitter.com/bmoore123">Brian Moore</a> tells us about “form fields with no label or at least one that isn’t programmatically associated so it doesn’t read anything.”<br />
+It’s another <a href="https://webaim.org/projects/million/#labels">frustratingly common problem</a>.<br />
+Providing a valid <code>for</code>/<code>id</code> attribute pairing creates a programmatic association between <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element#Forms">form inputs</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label">the label that describes what it does</a>. And when I say <code>label</code>, I mean the <code>label</code> element. Not a clickable <code>div</code>, a <a href="https://www.smashingmagazine.com/2018/06/placeholder-attribute/">placeholder</a>, <code>aria-label</code>, or some other <a href="https://www.matsuko.ca/blog/stop-using-material-design-text-fields/">brittle and/or overwrought solution</a>. <code>label</code> elements are a tried-and-true solution that enjoys <a href="https://a11ysupport.io/tech/html/label_element">wide and deep support</a> for accessibility.<br />
+In addition, a <code>label</code>
+ element should not be used by itself, say for a label on a diagram. 
+This might seem counter-intuitive at first, but please bear with me.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css">&lt;!-- Please do this --&gt;
+&lt;label for=<span class="token string">"your-name"</span>&gt;Your name&lt;/label&gt;
+&lt;input type=<span class="token string">"text"</span> id=<span class="token string">"your-name"</span> name=<span class="token string">"your-name"</span> autocomplete=<span class="token string">"name"</span>&gt;
+
+&lt;!-- Don’t do this --&gt;
+&lt;label for=<span class="token string">"eye"</span>&gt;Cornea&lt;/label&gt;
+&lt;label for=<span class="token string">"eye"</span>&gt;Pupil&lt;/label&gt;
+&lt;label for=<span class="token string">"eye"</span>&gt;Lens&lt;/label&gt;
+&lt;label for=<span class="token string">"eye"</span>&gt;Retina&lt;/label&gt;
+&lt;label for=<span class="token string">"eye"</span>&gt;Optic Nerve&lt;/label&gt;
+&lt;img id=<span class="token string">"eye"</span> alt=<span class="token string">"A diagram of the human eye."</span> src=<span class="token string">"parts-of-the-eye.png"</span> /&gt;
+</code></pre>
+</div>
+</div>
+The
+ same kinds of assistive technology that let a person jump to headings 
+and landmarks also allow them to jump to input labels. Because of this, 
+there is the expectation that when a <code>label</code> element is present, there is also a corresponding input it is associated with.<br />
+<h4 id="alternative-descriptions">
+Alternative Descriptions</h4>
+If you have low or no vision, and/or have difficulty understanding an image, <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#attr-alt">HTML’s alt attribute</a> (and not <a href="https://developer.paciellogroup.com/blog/2013/01/using-the-html-title-attribute-updated/">the title attribute</a>)
+ provides a mechanism to understand what the image is there for. The 
+same principle applies for providing captions for video and audio 
+content like <a href="https://thisten.co/">podcasts</a>.<br />
+<a href="https://twitter.com/hittsjunk">Kenny Hitt</a> mentions that when:<br />
+<blockquote>
+“…someone
+ posts something on Twitter, if it’s just an unlabeled image, I don’t 
+even take the time to participate in the conversation. When you start 
+every conversation by asking what’s in the picture, it really derails 
+things.”</blockquote>
+<a href="https://twitter.com/TwitterA11y/status/1265689579371323392">Up until last week</a>, the only way for Twitter to <a href="https://adrianroselli.com/2016/03/twitter-has-alt-text-with-some-caveats.html">provide alternative descriptions for its images</a> was to enable an option buried away in the subsection of a preference menu. Compare this to a platform like <a href="https://joinmastodon.org/">Mastodon</a>, where the feature is enabled by default.<br />
+<br />
+<div id="ytmp4-overlay" style="height: 15px; left: 0px; line-height: 15px; position: absolute; text-align: right; top: 455px; width: 1005px;">
+<img src="moz-extension://792c11d4-b6a8-4dce-8815-36d550ed2d65/data/download-white.png" style="border: none; cursor: pointer; height: 15px; line-height: 15px; margin: 0 3px 0 0; padding: 0; width: 15px;" /></div>
+<a href="https://linktr.ee/uxicorn">Soren Hamby</a>, mentions <a href="https://www.stitcher.com/">Stitcher</a>,
+ a popular podcast app. “The onboarding was a lot of themed graphics, 
+but the alt text for each one was ‘unselected’ and for the same image 
+with a check over it was selected. I think it would be reasonable for 
+them to say ‘sci-fi genre selected’ […] it’s such a small thing but it 
+makes all the difference.”<br />
+Ensuring that alternate description content is concise and descriptive is just as important as including the ability to add it. <a href="https://twitter.com/danielgoransson">Daniel Göransson</a>, a developer for <a href="https://axesslab.com/">Axess Lab</a>, has a <a href="https://axesslab.com/alt-texts/">great article on how to write them effectively</a>.<br />
+Robust,
+ accessible features can also be part of evaluation criteria, as well as
+ a great method for building customer loyalty. Soren mentions that they 
+are “often the deciding factor, especially between services.” In 
+particular, they cite Netflix’s audio descriptions.<br />
+<h4 id="aria">
+ARIA</h4>
+One
+ topic Daniel Göransson’s article on alternative descriptions mentions 
+is to not over-describe things. This includes information like that it 
+is an image, who the photographer is, and keyword stuffing.<br />
+The same principle applies for <a href="https://www.w3.org/WAI/standards-guidelines/aria/">Accessible Rich Internet Applications (ARIA)</a>.
+ ARIA is a set of attributes designed to extend HTML to fill in the gaps
+ between interactive content and assistive technology. When ARIA is used
+ to completely replace HTML, it oftentimes leads to an over-described 
+experience.<br />
+Brian explains: “There seems to be a perception that 
+more ARIA fixes accessibility and it can help, but too much either reads
+ wrong things or just talks way too much. If on screen text of one or 
+two words is good enough for everyone else, it is good enough for screen
+ reader users too. We don’t need whole sentence or two descriptions of 
+buttons or links i.e ‘link privacy policy’ is far better than something 
+like ‘this link will open our privacy policy, this link will open in a 
+new window’ when the on screen link text is ‘privacy policy.’”<br />
+<a href="https://www.w3.org/TR/using-aria/#rule1">The First Rule of ARIA Use</a> advises us to only use it when a native element won’t suffice. <a href="https://adrianroselli.com/2019/10/stop-giving-control-hints-to-screen-readers.html">You don’t need to describe what your interactive component is</a> or how it works, the same way you don’t need to include the word “image” in your alternative description.<br />
+Provided
+ that you use the appropriate native HTML element, assistive technology 
+will handle all of that for you. Do more, more robustly, with less 
+effort? Sounds great to me!<br />
+<br />
+Unlike most of HTML, CSS, and JS, the success of implemented ARIA is 
+contextual, variable, and largely invisible. In spite of this, we seem 
+to be <a href="https://css-tricks.com/aria-spackle-not-rebar/">slathering ARIA onto everything</a> without bothering to check not only if it actually works, but also <a href="https://www.gatsbyjs.org/blog/2019-07-11-user-testing-accessible-client-routing/">what the people who actually use it think of it</a>.<br />
+<a href="https://a11ysupport.io/">Support for ARIA</a>
+ is fragmented across operating systems, browsers, and assistive 
+technology offerings, all their respective versions, and every possible 
+permutation of all three. Simply put, writing ARIA and trusting it will 
+work as intended isn’t enough.<br />
+If misconfigured and/or over-applied, <a href="https://a11yproject.com/posts/aria-has-perfect-support/">ARIA can break</a>.
+ It may not report actual functionality, announce the wrong 
+functionality, and (accurately or inaccurately) over-describe 
+functionality. Obviously, these experiences aren’t equivalent.<br />
+<a href="https://en.m.wikipedia.org/wiki/Nothing_About_Us_Without_Us">Representation matters</a>.
+ To get a better understanding of how the ARIA code you wrote actually 
+works, I recommend hiring people to tell you. Here are four such 
+services that do exactly that:<br />
+<ul>
+<li><a href="https://accessible360.com/">Accessible360</a></li>
+<li><a href="https://access-works.com/">AccessWorks (by Knowbility)</a></li>
+<li><a href="https://www.makeitfable.com/">Fable Tech Labs</a></li>
+<li><a href="https://www.perkins.org/services/other">Perkins School For The Blind</a></li>
+</ul>
+<h4 id="contrast">
+Contrast</h4>
+<h5 id="color-contrast">
+Color Contrast</h5>
+Color
+ contrast is another common issue, one whose severity often seems to be 
+downplayed. If I could wager a guess, it’s because it’s easy to forget 
+that other people’s vision might be different than your own. Regardless,
+ it is a concern that affects <a href="https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment">a wide swath of the global population</a>, and we should treat the issue with the seriousness it deserves.<br />
+The
+ Click-Away Pound Survey tells us that out of the top issues faced by 
+users with access needs, contrast and legibility weighs in as the fifth 
+most significant issue. On top of that, it has <em>increased</em> as a concern, going from 44% of respondents in 2016 to 55% in 2019.<br />
+We live in an age where there’s more color contrast checking resources than I can count. Products like <a href="https://www.getstark.co/">Stark</a> can help designers audit their designs before it is translated into code. Tools like <a href="http://contrast-grid.eightshapes.com/">Eightshape’s Contrast Grid</a> and <a href="https://toolness.github.io/accessible-color-matrix/">Atul Varma’s Accessible color palette builder</a> let you craft your design systems with robust, accessible color combinations out of the gate.<br />
+<br />
+The somewhat ironic thing about color contrast is how, ah, visible it
+ is. While some of the previous accessibility issues are 
+invisible—hidden away as the underlying code—contrast is a pretty 
+straightforward issue.<br />
+Mostly, contrast is a binary scenario, in 
+that you either can or cannot see content. So, the next time you check 
+your website or webapp with an automated accessibility checker such as <a href="https://www.deque.com/axe/">Deque’s axe</a>, don’t be so quick to downplay the color contrast errors it reports.<br />
+<h5 id="high-contrast">
+High Contrast</h5>
+There are technology solutions for situations where even satisfactory color contrast ratios isn’t sufficient—namely, <a href="https://a11yproject.com/posts/operating-system-and-browser-accessibility-display-modes/#inverted-colors-mode">inverted colors mode</a> and <a href="https://a11yproject.com/posts/operating-system-and-browser-accessibility-display-modes/#high-contrast-mode">High Contrast Mode</a>. Many participants I interviewed mentioned using these display modes during their daily computer use.<br />
+Provided you use semantic HTML, both of these modes <a href="https://www.gwhitworth.com/blog/2017/04/how-to-use-ms-high-contrast/">don’t need much effort on the development end of things</a>
+ to work well. The important bit is to check out what you’re building in
+ these two modes to make sure everything is working as intended.<br />
+<h3 id="striving-for-perfection">
+Striving For Perfection</h3>
+To quote <a href="https://tink.uk/">Léonie Watson</a>,<br />
+<blockquote>
+“Accessibility doesn’t have to be perfect, it just needs to be a little bit better than yesterday.”</blockquote>
+By
+ understanding both why, and how to improve your digital accessibility 
+experiences in ways that directly address common barriers, you’re able 
+to provide meaningful and enjoyable experiences to all.<br />
+<h4 id="further-reading">
+Further Reading</h4>
+<ul>
+<li><a href="https://accessibility-for-teams.com/">Accessibility For Teams</a> (a project by <a href="https://twitter.com/petervangrieken">Peter van Grieken</a>)</li>
+<li>“<a href="https://www.matuzo.at/blog/testing-with-tab/">One Of My Favourite Accessibility Testing Tools: The Tab Key</a>,” Manuel Matuzović</li>
+<li>“<a href="https://thenextweb.com/syndication/2020/03/14/these-are-the-web-accessibility-standards-designers-need-to-know-syndication/">These Are The Web Accessibility Standards Designers Need To Know</a>,” Yichen He, The Next Web</li>
+<li>“<a href="https://uxdesign.cc/web-accessibility-standards-an-overview-for-designers-1a4d39f2fe5e">Web Accessibility Standards: An Overview For Designers</a>,” Yichen He, UX Collective</li>
+<li>“<a href="https://www.24a11y.com/2019/what-a-year-of-learning-and-teaching-accessibility-taught-me/">What A Year Of Learning And Teaching Accessibility Taught Me</a>,” Sara Soueidan , 24 Accessibility</li>
+</ul>
+<em>Thank
+ you to Brian Moore, Damien Senger, Jim Kiely, Justin Yarbrough, Kenny 
+Hitt, and Soren Hamby for sharing their insights and experiences.</em><br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+</div>

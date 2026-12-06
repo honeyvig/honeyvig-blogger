@@ -1,0 +1,53 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<strong>Problem</strong><a href="http://www.collaboration133.com/wp-content/uploads/2012/11/magento-logo.gif" rel="lightbox[2190]"><img alt="" class="alignright size-full wp-image-2216" height="294" src="http://www.collaboration133.com/wp-content/uploads/2012/11/magento-logo.gif" title="magento-logo" width="250" /></a><br />
+There is a bug in Magento that prevents Zip+4 tax codes from accurately 
+being calculated. If a customer enters their zip code during Magento 
+checkout in the Zip+4 format (XXXXX-XXXX) or makes a typo during entry, 
+i.e. includes an extra or non-digit character, any applicable taxes are 
+not calculated by Magento. This causes headaches for orders where tax 
+should have been collected: following up with customers, running 
+additional charges, and keeping track of these manual tax collections is
+ an inconvenience for business owners and customers alike.<br />
+
+Since the solution to this problem is not well-documented by the 
+Magento community, we have posted it below for others to refer to. Plus 
+note that the instructions are for Magento 1.7.x (see the bottom of the 
+post for info about applying this fix in Magento 1.4.x):<br />
+
+<strong>Solution</strong><br />
+To fix the Magento Zip+4 tax calculation problem please take the follow steps:<br />
+
+<ol>
+<li>Access the site via an FTP Client</li>
+<li>Download app/code/core/Mage/Tax/Model/Resource/Calculation.php</li>
+<li>Create a new folder in the <strong>local</strong> section (this will preserve the fix during Magento upgrades): app/code/local/Mage/Tax/Model/Resource/</li>
+<li>Find the following code in Calculation.php (it should be around line 235):<div class="syntaxhighlighter " id="highlighter_846335">
+<div class="lines">
+<div class="line alt1">
+<code class="number">1.</code><span class="content"><span class="block" style="margin-left: 0px !important;"><code class="variable">$postcode</code> <code class="plain">= </code><code class="variable">$request</code><code class="plain">-&gt;getPostcode();</code></span></span></div>
+</div>
+</div>
+and replace it with<br />
+<div class="syntaxhighlighter " id="highlighter_665649">
+<div class="lines">
+<div class="line alt1">
+<code class="number">1.</code><span class="content"><span class="block" style="margin-left: 0px !important;"><code class="variable">$postcode</code> <code class="plain">= </code><code class="functions">substr</code><code class="plain">(</code><code class="variable">$request</code><code class="plain">-&gt;getPostcode(),0,5);</code></span></span></div>
+</div>
+</div>
+</li>
+<li>Save Calculation.php and upload it to the new folder created in Step 3 app/code/local/Mage/Tax/Model/Resource/</li>
+</ol>
+Once the file has been uploaded the Magento zip+4 tax calculation 
+issue should be fixed, remember to test checkout with a taxable address 
+to verify that it is indeed working.<br />
+
+<strong>Fixing the Zip+4 Tax Calculation Issue in Magento 1.4x</strong><br />
+The file structure in Magento 1.4.x differs from 1.7.x, so for the above steps you will need to:<br />
+
+<ol>
+<li>Locate Calculation.php in /app/code/core/Mage/Tax/Model/Mysql4</li>
+<li>Replace the /Resource/ directory with the /Mysql14/ directory</li>
+</ol>
+If you have any questions regarding this Magento tax+4 (or tax4) 
+calculation issue, please leave a comment on this post and we will 
+respond.</div>

@@ -1,0 +1,72 @@
+<p>&nbsp;In this tutorial, we will help you set up your Visual Studio Code environment and write a program to request Live Forex data from TraderMade's REST API, parse that data, and output it to the console. If you already have your visual studio setup you can skip the first section of this tutorial and jump to the coding section or <span style="background-color: transparent;">download a version of the code pre-populated with your API key</span>. This tutorial covers the live endpoint but could be adapted to work for any of the endpoints with a few small adjustments.</p> <p></p> <p><strong style="background-color: transparent; color: black;">First Up, We need to set up the environment</strong></p> <p></p> <p><span style="background-color: transparent; color: black;">First up, download and install .NET Core SDK and then install Visual Studio Code. Now we need to set up and install the extension for c# to work in Visual Studio Code. Open visual studio code and select View-&gt;Extensions in the search box enter c#. There are lots of extension options but for this example, we will use the OmniSharp one. Click the install button.</span></p><p><strong style="background-color: transparent; color: black;">Initialize you project</strong></p> <p></p> <p><span style="background-color: transparent; color: black;">Now we can build the project to pull the live Forex data - In windows explorer create a new directory in your location of choice you can call this we are going to call this “crest” as this is a C# REST Example. Now in VSCode click the explorer tab and select the folder you just created.</span></p><p><span style="background-color: transparent; color: black;">Once this folder is loaded into VSCode we need to initialize a .net skeleton - this will create a project definition file (.csproj) and the main file (.cs) into which we create our code.&nbsp;</span></p> <p></p> <p><strong style="background-color: transparent; color: black;">Click View-&gt;Terminal</strong><span style="background-color: transparent; color: black;"> and type the following command</span></p> <p></p> <pre class="ql-syntax" spellcheck="false">Dotnet new console&nbsp;</pre><p><span style="background-color: transparent; color: black;">As standard, you will get a “Hello World” example. You may also get prompted to download any other assets that are needed to run the program, select ‘Yes’.</span></p> <p></p> <p><strong style="background-color: transparent; color: black;">Install the NuGet</strong></p> <p></p> <p><span style="background-color: transparent; color: black;">For this project we need to install a third-party NuGet to help with JSON parsing, First, we need to install the NuGet package manager. Select the extensions tab then enter NuGet into the search box and then click install.</span></p><p><span style="background-color: transparent;">Now we have the NuGet package manager installed we can install our helper libs. Press ‘F1’ to bring up the VS Command pallet. Now we can type ‘NuGet and you will see the command “NuGet Package Manager Add Package”&nbsp;</span></p><p><span style="background-color: transparent;">This will then prompt for a package name, we are going to use “Newtonsoft.Json” type this press enter to select the matching package and then the latest version.</span></p><p><strong style="background-color: transparent; color: black;">Get your API key</strong></p> <p></p> <p><span style="background-color: transparent; color: black;">The last thing you need for this program is your TraderMade API Key if you don’t have one you can register from </span><a href="https://marketdata.tradermade.com/signup" style="background-color: white;" target="_blank">signup page</a> <span style="background-color: transparent; color: black;">then you can copy it from your dashboard&nbsp;once you log in.</span></p> <p></p> <p><strong style="background-color: transparent; color: black;">Ok, Let’s write some code.</strong></p> <p></p> <p><span style="background-color: transparent; color: black;">First, we need to add some using statements, the first being the standard system the second System.Net.Http is for the call to the REST server and the 3rd Newtonsoft.Json is a helper lib for parsing the JSON data returned.</span></p> <p></p> <pre class="ql-syntax" spellcheck="false">using System;
+Using System.Net.Http;
+Using Newtonsoft.Json;
+</pre> <p></p> <p><span style="background-color: transparent; color: black;">Now we create an HttpClient for our call to the server and make a call to the REST service for live data.</span></p> <p></p> <pre class="ql-syntax" spellcheck="false">HttpClient client = new HttpClient();
+HttpResponseMessage response = await client.GetAsync("https://marketdata.tradermade.com/api/v1/live?currency=EURUSD,GBPUSD&amp;api_key=ENTER_YOUR_API_KEY");
+response.EnsureSuccessStatusCode();
+var responseBody = await response.Content.ReadAsStringAsync();
+</pre> <p></p> <p><span style="background-color: transparent; color: black;">The output from this code is a JSON string containing our data, now we can use Newtonsoft to parse this.</span></p> <p></p> <p><span style="background-color: transparent; color: black;">The data returned from the server contains request information and then an array of market data so we need 2 classes to parse the returned data.</span></p> <p></p> <p>The CurrencyDetails class</p> <pre class="ql-syntax" spellcheck="false">public class CurrencyDetails
+{
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public string endpoint { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public quotes[] quotes { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public string requested_time { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public long timestamp { get; set; }
+}
+</pre> <p></p> <p>The quote class;</p> <pre class="ql-syntax" spellcheck="false">public class quotes
+{
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public double ask { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public double bid { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public string base_currency { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public double mid { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public string quote_currency { get; set; }
+}
+</pre> <p></p> <p><span style="background-color: transparent; color: black;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p> <p><span style="background-color: transparent; color: black;">Once we have these classes defined we can parse the data into an easy-to-use object. In the following code, we parse the data and iterate through the result, and output the data for the quotes.</span></p> <p></p> <pre class="ql-syntax" spellcheck="false">var result = JsonConvert.DeserializeObject(responseBody);
+foreach (var item in result.quotes)
+{
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Console.WriteLine(" Result: " +&nbsp; item.base_currency + "/" +&nbsp; item.quote_currency + " " + item.mid);
+}
+</pre> <p></p> <p>and now we can put it all together</p> <p></p> <pre class="ql-syntax" spellcheck="false">using System;
+using System.Net.Http;
+using Newtonsoft.Json;
+
+namespace crest
+{
+    class Program
+    {
+        static async System.Threading.Tasks.Task Main(string[] args)
+        {
+            HttpClient client = new HttpClient();
+            HttpResponseMessage response = await client.GetAsync("https://marketdata.tradermade.com/api/v1/live?currency=EURUSD,GBPUSD&amp;api_key=ENTER_YOUR_API_KEY");
+            response.EnsureSuccessStatusCode();
+            var responseBody = await response.Content.ReadAsStringAsync();
+            var result = JsonConvert.DeserializeObject(responseBody);
+            foreach (var item in result.quotes)
+            {
+                            Console.WriteLine(" Result: " +  item.base_currency + "/" +  item.quote_currency + " " + item.mid);
+
+            }
+        }
+
+        public class CurrencyDetails
+        {
+                public string endpoint { get; set; }
+                public quotes[] quotes { get; set; }
+                public string requested_time { get; set; }
+                public long timestamp { get; set; }
+
+        }
+
+        public class quotes
+        {
+            public double ask { get; set; }
+            public double bid { get; set; }
+            public string base_currency { get; set; }
+            public double mid { get; set; }
+            public string quote_currency { get; set; }
+        }
+
+
+
+    }
+}
+</pre> <p></p> <p><span style="background-color: transparent; color: black;">And that's it! you now have a c# program that can request live forex rates from the TraderMade REST service.</span></p><p><span style="background-color: transparent;">&nbsp;</span></p><p><span style="background-color: transparent;">&nbsp;</span></p><p><span style="background-color: transparent; color: black;">&nbsp;</span></p><pre class="ql-syntax" spellcheck="false">&nbsp;</pre><p><span style="background-color: transparent; color: black;">&nbsp;</span></p><p><span style="background-color: transparent; color: black;">&nbsp;</span></p>

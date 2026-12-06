@@ -1,0 +1,535 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<img alt="User interface design for Android apps" class="imagecache imagecache-featured_main" height="325" src="http://media.netmagazine.com/files/imagecache/featured_main/articles/tutorials/2011/11/scale9editor1.jpg" title="User interface design for Android apps" width="595" /><br />
+It’s sometimes the case that Android apps don’t seem to receive as much 
+love and attention from a designer as they deserve. But Android provides
+ an excellent mechanism for styling, skinning and theming your user 
+interfaces. So with that in mind, let’s take a look at how to make your 
+app stand out. The best bit, almost all of this can be done using just 
+XML and PNG files.<br />
+<br />
+<h2>
+
+Applying a background Drawable</h2>
+Drawable is the base class for
+ just about anything that can be drawn on screen. We’re talking images, 
+colours, gradients and a few more complex types that just affect other 
+drawables they are wrapped around (for example, clipping and rotation). 
+Drawables usually come in the form of image files, XML files, or are 
+created through code.<br />
+<br />
+To get a better idea of how a drawable is 
+used, we’ll take a look at specifying a PNG for the background property 
+of a button widget. This will change the button from the default Android
+ style, to our own custom style.<br />
+<br />
+To start, import the 
+“Backgrounds” project into Eclipse by choosing the Import option from 
+the File menu. You’ll need to have downloaded the Android 2.2 SDK via 
+the Android SDK Manager in order to run the project. If this is your 
+first time using the Android SDK with the ADT and Eclipse, please follow
+ the instructions on the following page to get up and running: <a href="http://developer.android.com/sdk/eclipse-adt.html" rel="nofollow">developer.android.com/sdk/eclipse-adt.html</a>.<br />
+<br />
+<figure class="captioned-image" style="width: 420px;"><img alt="" src="http://media.netmagazine.com/files/images/2011/11/green_button.png" style="height: 204px; width: 400px;" /></figure>If
+ you run the project you’ll see a standard grey button, and also a shiny
+ green button. Here’s how we specify a different background to use for 
+the button:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-0">
+<li class="view-code" id="view-code-0">View source</li>
+<li class="copy-code" id="copy-code-0">Copy code</li>
+</ul>
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sy0">&lt;</span>Button</div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; android<span class="sy0">:</span>layout_width<span class="sy0">=</span><span class="st0">"wrap_content"</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; android<span class="sy0">:</span>layout_height<span class="sy0">=</span><span class="st0">"wrap_content"</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; android<span class="sy0">:</span>text<span class="sy0">=</span><span class="st0">"Green Button"</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; android<span class="sy0">:</span>background<span class="sy0">=</span><span class="st0">"@drawable/btn_green"</span> <span class="sy0">/&gt;</span></div>
+</li>
+</ol>
+</div>
+</div>
+Any time you use “<b>@drawable/</b>filename” Android will look at all the “<i>drawables</i>”
+ folders in your project until it finds the best match for the device 
+it’s running on. Notice that when you press down on the button we no 
+longer see a different pushed state. We’ll look at how to supply 
+different states later in <i>Selectors</i>.<br />
+<h2>
+
+9-Patch</h2>
+Some
+ platforms have the concept of splicing a single image up to be applied 
+to a larger element in such a way that only the middle is stretched. 
+This means the corners, which may be rounded, do not stretch and look 
+blurry or pixelated. In CSS3 this is called border-image, and in Flash, 
+9-slice.<br />
+<br />
+Android has an advanced version of this called 
+“9-Patch”.&nbsp; Let’s take a look at our green button being scaled up both 
+with and without using 9-patch.<br />
+<br />
+<figure class="captioned-image" style="width: 220px;"><img alt="" src="http://media.netmagazine.com/files/images/2011/11/9-patch.png" style="height: 120px; width: 200px;" /></figure>There’s an app called draw9patch that can be found with the SDK designed to help with creating these.<br />
+<br />
+<figure class="captioned-image" style="width: 635px;"><img alt="" src="http://media.netmagazine.com/files/images/2011/11/scale9editor.png" style="height: 450px; width: 615px;" /><figcaption>The draw9patch app</figcaption></figure>On
+ the left you can see a zoomed-in version of our PNG with black lines 
+around the border. You can also see a cross-section where the overlaid 
+light-green lines overlap; this is the part of the image that will 
+scale. In this case it’s just a single pixel. On the right we see 
+various scaled versions of the PNG. Notice how the corners don’t stretch
+ and distort, that’s down to the single green pixel being stretched to 
+fill the space.<br />
+<br />
+To use 9-patch just add a 1-pixel transparent 
+border around your image. Then draw solid black lines that run along the
+ top and left edges to dictate which parts should stretch, and two more 
+black lines right and bottom to indicate where content can sit (make 
+sure you turn off anti-aliasing when drawing these lines, it will 
+complain if any pixel in the border is not 100% black or transparent). 
+Finally, save the file with a “.9.png” extension. Android will 
+automatically assume it is a 9-patch based on the extension.<br />
+<br />
+This
+ means for a button we can use a single PNG to define both how it looks 
+and where content (such as text or icons) appear within it! The ability 
+to define the content area also means you can create an off-centre 
+region for content that ignores say, a drop-shadow, when centering 
+content.<br />
+<h2>
+
+Multiple PPI-screens</h2>
+The screen you’re looking at
+ is probably running at something like 100 PPI (for the sake of 
+argument, when you read PPI, pixels-per-inch, we can treat it pretty 
+much as DPI, dots-per-inch). So at 100 PPI, if you get right in close to
+ your screen, you can pretty easily see the individual dots. With a 
+Samsung Galaxy Nexus we’re up to 316 PPI; pixels are densely packed into
+ a much smaller space to give it that crisp print-like quality, but that
+ brings with it a challenge.<br />
+<br />
+DPI independence is a key concept 
+when designing for screen; be it phone, computer, tablet or TV. If an 
+icon is 48x48 pixels on your laptop screen, it may physically measure as
+ half an inch wide. On a high DPI (HDPI) phone, the pixels are crammed 
+that much tighter that this same icon would appear less than a quarter 
+of an inch wide. You can imagine that an icon appearing as a tiny square
+ is harder to press, so how do we cater for this wide range of screens?<br />
+<br />
+<figure class="captioned-image" style="width: 229px;"><img alt="A range of icons that will appear the same physical size on low, medium and high-density screens" src="http://media.netmagazine.com/files/images/2011/11/icons%281%29.png" style="height: 96px; width: 209px;" /><figcaption>A range of icons that will appear the same physical size on low, medium and high-density screens</figcaption></figure>Instead
+ of using pixels or “px” to specify the widths and heights of elements 
+on screen, it’s better to use the “dip” (Device Independent Pixel) unit.
+ This is similar to CSS’ px units which are scaled automatically 
+depending on the DPI of the device. As you may have experienced on your 
+phone, this is why some images can look blurry. Along with text, phone 
+browsers scale px measurements of images up to twice the original width 
+and height to help make existing web pages work without additional 
+effort.<br />
+<br />
+Open up the project “UsingDIPs” to see how we specify <i>dip</i> units for widths and heights in the main.xml layout file.<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-1">
+<li class="view-code" id="view-code-1">View source</li>
+<li class="copy-code" id="copy-code-1">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"> <span class="re0">version</span>=<span class="st0">"1.0"</span> <span class="re0">encoding</span>=<span class="st0">"utf-8"</span><span class="re2">?&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><linearlayout< span=""> <span class="re0">xmlns:android</span>=<span class="st0">"http://schemas.android.com/apk/res/android"</span></linearlayout<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:layout_width</span>=<span class="st0">"fill_parent"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:layout_height</span>=<span class="st0">"fill_parent"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:orientation</span>=<span class="st0">"vertical"</span> <span class="re2">&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+</div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><button< span=""></button<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_width</span>=<span class="st0">"200dip"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_height</span>=<span class="st0">"wrap_content"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:text</span>=<span class="st0">"I'm 200 dips wide"</span> <span class="re2">/&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+</div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+In this layout we have a single button with a width of “200dip” 
+(that’s 200px on a MDPI screen, 1.5x or 300px on a HDPI screen). If you 
+open up the layout in the visual editor you’ll see a dropdown box with 
+“3.7in WVGA (Nexus One)” or similar in the top left. You can switch to 
+various other phone screens here, from LDPI to HDPI. Notice how the 
+button width remains the same proportion of the entire screen. Using 
+DIPs we can make sure that this button is the same physical size across 
+devices, and it doesn’t just apply to buttons, any container or widget 
+can accept DIP sizing. The other key property for building scalable 
+layouts is <i>layout_weight</i>, which acts as a kind of 
+percentage-based layout by sharing available space amongst children 
+based on their “weights”, but that is outside of the scope of this 
+article.<br />
+<h2>
+
+Multiple DPI assets</h2>
+This subject can cause 
+confusion between designers and developers. So to summarise: the DPI 
+property in Photoshop is not important unless you’re printing… all that 
+matters are the width and height in pixels. As a rule, you multiple by 
+1.5 to go from medium to high to extra-high DPI; so a 48x48px icon 
+should be designed at 72x72 pixels to appear the same physical size on a
+ HDPI phone (eg Galaxy S2), and at 96x96px for XHDPI (eg Galaxy Nexus).<br />
+<br />
+You tell Android what assets to use by putting the files in the relevant drawables folder… <i>drawable-mdpi</i>, <i>drawable-hdpi</i> and so on.<br />
+<br />
+<figure class="captioned-image" style="width: 300px;"><img alt="Android’s resource folders let you include assets for various device profiles" src="http://media.netmagazine.com/files/images/2011/11/project_outline.png" style="height: 275px; width: 280px;" /><figcaption>Android’s resource folders let you include assets for various device profiles</figcaption></figure>Before
+ you worry about having to design three versions of all your assets, 
+Android will automatically attempt to scale up or down assets for you 
+from whichever sizes you provide. Creating larger HDPI versions of 
+assets will simply improve and crisp up existing assets on high-res 
+screens (you may want to focus on enhancing key assets like buttons, and
+ save on file size for things like background textures by not making 
+super high-res versions as this may not be perceivable).<br />
+<h2>
+
+Selectors: The StateListDrawable and ColorStateList</h2>
+We’re
+ just starting to dig deeper into the power of the Android platform’s 
+graphical abilities. Next up we’ll look at selectors. These are XML 
+files that tell the UI to use a different drawable depending on the 
+state of a widget. For example whether the user is pressing it, whether 
+it is disabled, selected and so on.<br />
+<br />
+We’ll take another widget, 
+the Checkbox. If you want to import the “Selectors” project you can run 
+the demo and see how we can style a CheckBox across multiple states: 
+checked, un-checked, pressed while checked and of course pressed whilst 
+un-checked. There are a few other possible states such as enabled,&nbsp; 
+selected or focussed (tabbed-to), but for now these four are enough for 
+our purpose.<br />
+<br />
+<figure class="captioned-image" style="width: 200px;"><img alt="A wood-style checkbox" src="http://media.netmagazine.com/files/images/2011/11/checkbox.png" style="height: 65px; width: 180px;" /><figcaption>A wood-style checkbox</figcaption></figure>Along with <i>android:background</i>, the CheckBox widget has another attribute called <i>android:button</i>. Like the background, this can be set to a drawable. In this case, we’re not specifying just one PNG file, we’re specifying a <i>StateListDrawable</i> XML file.<br />
+Our checkbox <i>StateListDrawable</i>:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-2">
+<li class="view-code" id="view-code-2">View source</li>
+<li class="copy-code" id="copy-code-2">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"> <span class="re0">version</span>=<span class="st0">"1.0"</span> <span class="re0">encoding</span>=<span class="st0">"utf-8"</span><span class="re2">?&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><selector< span=""> <span class="re0">xmlns:android</span>=<span class="st0">"http://schemas.android.com/apk/res/android"</span><span class="re2">&gt;</span></selector<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc-1"></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">android:state_pressed</span>=<span class="st0">"true"</span> <span class="re0">android:state_checked</span>=<span class="st0">"true"</span></item<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:drawable</span>=<span class="st0">"@drawable/btn_check_on_pressed"</span><span class="re2">/&gt;</span></span> </div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc-1"></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">android:state_pressed</span>=<span class="st0">"true"</span> <span class="re0">android:state_checked</span>=<span class="st0">"false"</span></item<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:drawable</span>=<span class="st0">"@drawable/btn_check_off_pressed"</span><span class="re2">/&gt;</span></span> </div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc-1"></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">android:state_checked</span>=<span class="st0">"true"</span></item<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:drawable</span>=<span class="st0">"@drawable/btn_check_on"</span><span class="re2">/&gt;</span></span> </div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc-1"></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">android:drawable</span>=<span class="st0">"@drawable/btn_check_off"</span> <span class="re2">/&gt;</span></item<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+You may notice that the text also changes colour when we press the checkbox. This is down to a <i>ColorStateList</i>, which you can find in the /res/color/ folder. We simply set the <i>android:textColor</i> property to “@color/checkbox_text_color” instead of a simple hex value and it does the rest.<br />
+The wooden checkbox as it appears in code:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-3">
+<li class="view-code" id="view-code-3">View source</li>
+<li class="copy-code" id="copy-code-3">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"> <span class="re0">version</span>=<span class="st0">"1.0"</span> <span class="re0">encoding</span>=<span class="st0">"utf-8"</span><span class="re2">?&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><linearlayout< span=""> <span class="re0">xmlns:android</span>=<span class="st0">"http://schemas.android.com/apk/res/android"</span></linearlayout<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:layout_width</span>=<span class="st0">"fill_parent"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:layout_height</span>=<span class="st0">"fill_parent"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:orientation</span>=<span class="st0">"vertical"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+</div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp;<span class="re0">android:background</span>=<span class="st0">"#ffffffff"</span> <span class="re2">&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><checkbox< span=""></checkbox<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:id</span>=<span class="st0">"@+id/checkBox1"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_width</span>=<span class="st0">"wrap_content"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_height</span>=<span class="st0">"wrap_content"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:text</span>=<span class="st0">"CheckBox"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:button</span>=<span class="st0">"@drawable/checkbox_button"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:textColor</span>=<span class="st0">"@color/checkbox_text_color"</span> <span class="re2">/&gt;</span></span> </div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+<h2>
+
+Styles and themes</h2>
+Along with drawables we have the concept of
+ styles and themes. This should be familiar to people that have used 
+CSS, but in Android we use XML to define styles, and styles can inherit 
+from other “parent” styles. Styles apply to widgets and themes apply to 
+activities or apps, a theme is a collection of styles.<br />
+<br />
+Open up 
+the “Styles” project to see the code for this one. We start by creating a
+ “styles.xml” file in the /res/values folder. Android will look in here 
+for our styles.<br />
+Our <i>WarningTextView</i> style:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-4">
+<li class="view-code" id="view-code-4">View source</li>
+<li class="copy-code" id="copy-code-4">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"> <span class="re0">version</span>=<span class="st0">"1.0"</span> <span class="re0">encoding</span>=<span class="st0">"utf-8"</span><span class="re2">?&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><resources<span class="re2">&gt;</resources<span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><style< span=""> <span class="re0">name</span>=<span class="st0">"WarningTextView"</span> <span class="re0">parent</span>=<span class="st0">"@android:style/Widget.TextView"</span><span class="re2">&gt;</span></style<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:background"</span><span class="re2">&gt;</span></item<></span>#ffff00<span class="sc3"><span class="re1">&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:textColor"</span><span class="re2">&gt;</span></item<></span>#ff0000<span class="sc3"><span class="re1">&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:textSize"</span><span class="re2">&gt;</span></item<></span>40sp<span class="sc3"><span class="re1">&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:padding"</span><span class="re2">&gt;</span></item<></span>10dip<span class="sc3"><span class="re1">&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+In the XML we define a single style called <i>WarningTextView</i>, and we inherit from the parent built-in Android style <i>Widget.TextView</i>.
+ We then set about overriding four attributes including the background, 
+the text colour and size, and the inside padding. It’s easy to apply 
+this style to any widget by using the style attribute (notice the style 
+attribute isn’t prefixed with “android:”).<br />
+Applying the custom style to a TextView:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-5">
+<li class="view-code" id="view-code-5">View source</li>
+<li class="copy-code" id="copy-code-5">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><textview< span=""></textview<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">style</span>=<span class="st0">"@style/WarningTextView"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_width</span>=<span class="st0">"fill_parent"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:layout_height</span>=<span class="st0">"wrap_content"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:text</span>=<span class="st0">"Some SERIOUS words"</span> <span class="re2">/&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+With the style hooked up, here’s how it looks, in all its gaudy glory.<br />
+<br />
+<figure class="captioned-image" style="width: 441px;"><img alt="Comparing a standard TextView with a custom-styled TextView" src="http://media.netmagazine.com/files/images/2011/11/some_serious_words.png" style="height: 257px; width: 421px;" /><figcaption>Comparing a standard TextView with a custom-styled TextView</figcaption></figure>With
+ styles you can override almost any property and apply it to multiple 
+widgets in order to save you time and effort. Additionally you can 
+override all instances of a component by setting the default style for a
+ widget in an activity.<br />
+<br />
+To do this we need to specify a theme. In the “Themes” project you’ll find a couple of styles defined in styles.xml this time.<br />
+Defining a theme to style all buttons in an app:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-6">
+<li class="view-code" id="view-code-6">View source</li>
+<li class="copy-code" id="copy-code-6">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"> <span class="re0">version</span>=<span class="st0">"1.0"</span> <span class="re0">encoding</span>=<span class="st0">"utf-8"</span><span class="re2">?&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><resources<span class="re2">&gt;</resources<span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><style< span=""> <span class="re0">name</span>=<span class="st0">"MyTheme"</span> <span class="re0">parent</span>=<span class="st0">"@android:style/Theme.Black"</span><span class="re2">&gt;</span></style<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:buttonStyle"</span><span class="re2">&gt;</span></item<></span>@style/MyButton<span class="sc3"><span class="re1">&gt;</span></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1"><style< span=""> <span class="re0">name</span>=<span class="st0">"MyButton"</span> <span class="re0">parent</span>=<span class="st0">"@android:style/Widget.Button"</span><span class="re2">&gt;</span></style<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span class="sc3"><span class="re1"><item< span=""> <span class="re0">name</span>=<span class="st0">"android:background"</span><span class="re2">&gt;</span></item<></span>@drawable/btn_green<span class="sc3"><span class="re1">&gt;</span></span></span> &nbsp; &nbsp; &nbsp; &nbsp;</div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; <span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+This theme specifies a button style to use for all buttons. In order 
+to apply this theme to our app, we must edit the project’s 
+AndroidManifest.xml and specify a theme attribute for either the 
+application tag, or a single <i>activity</i>.<br />
+Applying a theme to a whole application:<br />
+<div class="geshifilter">
+<ul class="src-btn-list" id="src-btn-list-container-7">
+<li class="view-code" id="view-code-7">View source</li>
+<li class="copy-code" id="copy-code-7">Copy code</li>
+</ul>
+<div class="xml geshifilter-xml">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc3"><span class="re1"><application< span=""></application<></span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:icon</span>=<span class="st0">"@drawable/ic_launcher"</span></span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc3"> &nbsp; &nbsp; &nbsp; &nbsp;<span class="re0">android:label</span>=<span class="st0">"@string/app_name"</span> <span class="re0">android:theme</span>=<span class="st0">"@style/MyTheme"</span><span class="re2">&gt;</span></span></div>
+</li>
+</ol>
+</div>
+</div>
+<h2>
+
+Wrapping up</h2>
+We’ve seen how 9-patch can make for scalable 
+graphics, but it’s a little known fact that 9-patch actually supports 25
+ slices! You just add two black lines on each side and it allows two 
+regions to scale. This means you can have an icon in the centre of the 
+image that is unaffected by scaling, reducing the complexity of your 
+layout and increasing the performance of your apps.<br />
+<br />
+If you really
+ want to get a feel for how Android uses drawables to skin its widgets, 
+dive into the Android SDK folder you extracted onto your machine and 
+look for the <i>SDK/platforms/android-8/data/res/drawable-hdpi</i> 
+folder (8 is the SDK version, Android 2.2 in this case). Find the file 
+named “btn_default_normal.9.png”, this is the default button we replaced
+ earlier. Remember the HDPI folder contains higher-res versions of 
+everything in the MDPI folder. Either way these files provide a valuable
+ starting point for creating your own skins.<br />
+<br />
+From here you may 
+want to also look at the styles.xml and themes.xml files inside the 
+Android SDK res folders. These provide valuable information about how 
+the standard widgets are all styled. Additionally we have the fonts. By 
+default the “typeface” attribute only has a few limited options, but 
+through code you can load and use custom font files with a combination 
+of <i>TypeFace.createFromAsset()</i> and <i>TextView.setTypeface()</i>.<br />
+<br />
+In
+ the past Android has been plagued by device manufacturers adding their 
+own custom themes which can make your apps look unpredictable, from 
+HTC's white buttons to Samsung's black buttons. With Android 4.0 
+developers can specify the new Holo theme and know that it will not 
+change across devices regardless of the manufacturer’s custom theme. 
+Either way if you have decided you want to customise the style of your 
+widgets, you should go the whole hog, this way you know it will look 
+exactly as you want and really stand out from standard looking apps.</div>

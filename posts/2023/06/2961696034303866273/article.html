@@ -1,0 +1,166 @@
+<p>&nbsp;This
+ article covers common problems using CSS floats and how to solve them 
+using a block formatting context (BFC). By understanding the 
+disadvantages of using BFCs and how to minimize them, you can ensure 
+that your content is displayed correctly. Whether you are a beginner or 
+an experienced web developer, you will learn valuable insights and 
+practical solutions for dealing with CSS float issues.</p><p>Let’s imagine we’re making a small component. It can be anything, really, but let’s use a media object as an example. <a href="https://front-end.social/@stubbornella">Nicole Sullivan</a> had a solid <a href="http://www.stubbornella.org/content/2010/06/25/the-media-object-saves-hundreds-of-lines-of-code/">definition of media objects</a>
+ from way back in 2010, and you probably already know the pattern well: 
+some form of media (often an image) on the left and text beside it on 
+the right. The media could be an image or a video, for example.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/WNaGKNo">Media Object Sample [forked]</a> by <a href="https://codepen.io/drprime01">Shoyombo Gabriel Ayomide</a>.</figcaption></figure><p>A media object is a mini layout. The most popular and easy-to-implement layout approaches these days involve <a href="https://www.smashingmagazine.com/2016/11/css-grids-flexbox-box-alignment-new-layout-standard/">CSS Flexbox and Grid</a>. Once upon a time, long ago, some developers might have gone for a <a href="https://thehistoryoftheweb.com/tables-layout-absurd/">table display method</a> instead.</p><p>Although
+ it was created to achieve a newspaper or magazine media display on 
+websites, floats were the gold standard for creating layouts before 
+Flexbox and Grid were introduced, even if it wasn’t specifically 
+designed for that use. Again, not the easiest — or the best — way to 
+approach a layout, even for something as small as a media object.</p><p><em>Why are we talking about floats in 2023?</em>
+ Flexbox and Grid are well-suited for the task of a media object, after 
+all. It’s really a matter of preference, but one reason to use floats in
+ media objects is that they can be <strong>more lightweight and require less markup</strong>
+ compared to other layout methods. The goal here is not to convince you 
+that floats are the single best approach for laying out media objects 
+but to help work around the challenges of using floats in a situation 
+like this. When a media element, like an image or video, interacts with 
+text, floats are a valid option.</p><p>Often, developers encounter <strong>content-wrapping issues</strong>
+ while using floats, and that’s especially true for media objects where 
+one element is on one side and text is supposed to sit beside it on the 
+other. For example, what if the text on the right is super long? It will
+ naturally wrap around the element on the left if it exceeds that 
+element’s height. Or it can overflow the container that contains it.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLRaqyz">Untitled [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>While
+ some developers may see this kind of behavior as a bug, it is not. 
+That’s just the float behaving as it should. In this article, we will 
+discuss the concept of block formatting contexts in CSS and <em>how</em> to use it to eliminate media object float issues.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Workshops</a></strong> on <strong>front-end &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. On design systems, UX, web performance and CSS/JS. With Brad Frost, Christine Vallaure and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="block-formatting-contexts">Block Formatting Contexts&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#block-formatting-contexts">#</a></h2><p>A <a href="https://developer.mozilla.org/en-US/docs/Web/Guide/CSS/Block_formatting_context">block formatting context</a>
+ (BFC) can be defined with or without respect to floats. Following the 
+breakdown of the term into individual words, a BFC is a region (context)
+ in which <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Block-level_elements">block-level elements</a> are laid out (format). Referencing floats, a BFC is a section of a web page layout that <strong>restricts the positioning and clearing attributes of floated items to the containing block</strong>.
+ This means that floated elements are contained within the block 
+formatting context and will not interfere with other elements outside.</p><p>Several ways exist to create a block formatting context, some of which include:</p><ul><li>Using the <code>float</code> property with a value other than <code>none</code>.</li><li>Using the <code>overflow</code> property values other than <code>visible</code> or <code>clip</code>.</li><li>Block containers with a <code>display</code> property value of <code>flex</code>, <code>inline-flex</code>, <code>grid</code>, <code>inline-grid</code>, <code>inline-block</code>, <code>table-cell</code>, or <code>table-caption</code>.</li><li><a href="https://www.smashingmagazine.com/2019/01/css-multiple-column-layout-multicol/">Multi-column containers</a> with values not set to <code>auto</code>.</li><li>Elements with a <code>contain</code> value of <code>content</code>, <code>paint</code>, or <code>layout</code>.</li><li>Elements with the <code>position</code> property assigned to <code>absolute</code> or <code>fixed</code>.</li><li>Elements with a <code>display</code> value of <code>flow-root</code>.</li></ul><p>Using
+ any of the above CSS methods creates a block formatting context that 
+contains floats within the container. Floats are merely one of them.</p><h2 id="common-float-related-issues">Common Float-Related Issues</h2><p>Going
+ back to our example of a media object, we can get a good idea of the 
+sorts of “issues” that come up when working with floats. In this case, 
+let’s use a grid of testimonial cards as an example since all we really 
+need in each card is an image and a block of text.</p><figure><a href="https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/1-grid-testimonial-cards.png"><img alt="A two-by-two grid of cards. Each card contains a square image floated to the left and text on the right" height="477" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/1-grid-testimonial-cards.png" width="800" /></a><figcaption class="op-vertical-bottom">The images in this testimonial example are randomly generated using <a href="https://picsum.photos/">picsum.photos</a>. So, if you do not see a proper headshot in the demos, that’s why. (<a href="https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/1-grid-testimonial-cards.png">Large preview</a>)</figcaption></figure><p>This is the basic HTML for the layout, minimized for brevity:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>section</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>container<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>float-left<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://picsum.photos/100<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>I've never had to cook or clean since I discovered Xyz. They perform all my tasks for me. I recommend them.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span>Dan Somore<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token comment">&lt;!-- more articles --&gt;</span>
+ 
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>section</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This HTML gives us a <code>&lt;section&gt;</code> element that is the container for four <code>&lt;article&gt;</code> elements, where each one is a testimonial container that holds an <code>&lt;img&gt;</code> and a <code>&lt;div&gt;</code> with a block of text — our media objects.</p><p>Let’s apply some light styling in CSS:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Give the parent container breathing room */</span>
+<span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 20px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* 
+  Styles for each testimonial container 
+  Each container is floated left
+*/</span>
+<span class="token selector">.float-left</span> <span class="token punctuation">{</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 2px solid blue<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> transparent<span class="token punctuation">;</span>
+  <span class="token property">float</span><span class="token punctuation">:</span> left<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 45%<span class="token punctuation">;</span>
+  <span class="token property">min-height</span><span class="token punctuation">:</span> 150px<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 20px<span class="token punctuation">;</span>
+  <span class="token property">margin-right</span><span class="token punctuation">:</span> 20px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Testimonial images are floated left */</span>
+<span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">float</span><span class="token punctuation">:</span> left<span class="token punctuation">;</span>
+  <span class="token property">margin-right</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ code is by no means perfect. In fact, it introduces the wrapping and 
+overflow issues we’re about to discuss. We will look at these issues 
+together before getting into solutions.</p><h3 id="issue-1-height-collapsing">Issue 1: Height Collapsing&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#issue-1-height-collapsing">#</a></h3><p>When
+ an element is floated in its container, it exits its normal document 
+flow and into a floated position, making no contributions to the 
+container’s height. In a container of many floated media objects, the 
+container element’s height is collapsed to contain only non-floated 
+elements. The collapsed height might be inconspicuous in containers 
+without a border or non-floated elements and could disrupt the layout of
+ other elements after a media object container. However, this issue can 
+be easily discovered if there is a non-floated element in the container,
+ among other floated elements.</p><p>Let’s add a <code>border</code> to the parent container to see the height-collapsing effect.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/MWPjBQX">Float Issue: Height Collapse [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>Yikes! The parent container that holds all of the testimonials isn’t actually tall enough to fit all of the testimonials.</p><h3 id="issue-2-overlapping-content">Issue 2: Overlapping Content&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#issue-2-overlapping-content">#</a></h3><p>Since
+ floats are removed from the document’s normal flow, they can overlap 
+with other elements on the page. This can cause unexpected spacing and 
+layout issues which, in turn, lead to broken interactions with the 
+element behind the floated element.</p><p>I’ve added a red border to the <code>&lt;h2&gt;</code> element that comes after the testimonials to see the issue more clearly.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/bGmwjvR">Float Issue: Overlapping Elements [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>Imagine
+ if that was a form instead of a heading. Clicking on a media object 
+would actually put focus on the form instead of the media object! That 
+can be an annoying experience.</p><h3 id="issue-3-text-wrapping">Issue 3: Text Wrapping&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#issue-3-text-wrapping">#</a></h3><p>It’s
+ weird to call this an “issue” because wrapping around media elements is
+ exactly what floats are designed to do. But, hey, having two elements 
+sit side-by-side is a <a href="https://css-tricks.com/how-do-you-make-a-layout-with-pictures-down-one-side-of-a-page-matched-up-with-paragraphs-on-the-other-side/">super common layout pattern</a>.
+ This is where I’d advise you to look at Flexbox or Grid instead of 
+using floats, but we’ll press ahead because I know this comes up, 
+regardless of best practices.</p><p>Let’s add more text to the text content container and watch it wrap around the image.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/LYgRBmP">Floats: Text Wrapping [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>Again, the markup is pretty straightforward. It basically goes like this:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h3</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h3</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ image is floated left in the CSS, and you can see how the text wraps 
+around it. Again, this is how floats are expected to behave. But we’re 
+calling it an “issue” here for the sake of illustration.</p><h2 id="common-solutions-for-float-issues">Common Solutions For Float Issues</h2><p>All
+ of the issues we’ve looked at are due to the fact that we introduced a 
+block formatting context by placing floats on the testimonial cards and 
+the images in them. The funny thing about that is we actually need to 
+create another block formatting context in order to fix the issues in 
+other block formatting contexts.</p><p>There are classic and popular ways to go about it, as well as a better way that we’ll get into.</p><h3 id="the-classic-solution-the-clearfix-hack">The Classic Solution: The “Clearfix” Hack&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#the-classic-solution-the-clearfix-hack">#</a></h3><p>It is possible to resolve this issue using the <a href="https://css-tricks.com/clearfix-a-lesson-in-web-development-evolution/">clearfix hack</a>, which is like <strong>resetting the float</strong>.
+ By “clearing” an element, it does not participate in the flow of the 
+float but rather adheres to the document flow. This could be achieved by
+ creating an empty <code>&lt;div&gt;</code> element at the end of the media objects and setting it to <code>clear: both</code>.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/LYgRBBP">Removed Overflow [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>That’s the “classic” clearfix pattern, but another way to do it is with the parent container’s <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::after"><code>::after</code></a> pseudo-element. This way, there’s no need to add that empty <code>&lt;div&gt;</code> to the markup.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css">
+<span class="token selector">.container::after</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">clear</span><span class="token punctuation">:</span> both<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/zYmKLLb">Removed Overflow [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><h3 id="the-popular-solution-removing-overflow">The Popular Solution: Removing Overflow</h3><p>OK,
+ we just looked at one way to solve the floating issues. Let’s look at 
+another, perhaps the most widely used way to go about it. But let’s also
+ tweak the situation a bit just to make things more interesting.</p><p>This
+ time, we’ll focus on float issues within the individual testimonial 
+media objects. Our testimonial media object has a floated image that’s 
+sized taller than the text surrounding it. The floated image exits the 
+container flow and, as a result, is no longer contained.</p><p>Let’s give the <code>&lt;img&gt;</code> element an explicit height of <code>300px</code> and a width of <code>100px</code>.
+ This restricts the media object’s container height to make the float 
+issue more apparent. You can clearly see how the floated image overflows
+ the testimonial media object’s container and runs into other 
+testimonials.</p><figure><a href="https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/2-two-by-two-grid-cards.png"><img alt="A two-by-two grid of cards containing a square image floated to the left and text on the right. Each image overflows the bottom of its container." height="452" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/2-two-by-two-grid-cards.png" width="800" /></a><figcaption class="op-vertical-bottom">Images overflow the media object container. (<a href="https://files.smashing.media/articles/media-object-float-issues-css-block-formatting-contexts/2-two-by-two-grid-cards.png">Large preview</a>)</figcaption></figure><p>The
+ height of the content is what influences the height of the testimonial 
+container. If the image were in the container’s flow, it would be taller
+ than the text, and the container would adjust to it. But, alas, that’s 
+not the case since we introduced a block formatting context when 
+floating the image.</p><p>The popular solution with a single line of CSS on the testimonial’s parent container:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css">
+<span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> auto<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ BFC this generates establishes a new document flow within the page’s 
+root element, containing all the container’s child elements, including 
+floated media objects. It effectively prevents the testimonial elements 
+from being displaced beyond the parent container’s borders — no extra <code>div</code>s or pseudo-elements are needed like the clearfix approach.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/jOeMpJx">Float Solutions: overflow: auto [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>That certainly gets the job done! But I want to show you <em>one more way</em> to do this because I believe it’s the best of the bunch.</p><h3 id="the-best-solution-display-flow-root">The Best Solution: <code>display: flow-root</code></h3><p><code>display: flow-root</code> was introduced to address inconsistencies associated with using <code>overflow</code> for generating BFCs. In fact, <code>display: flow-root</code> was explicitly designed to produce BFC, while the <code>overflow</code> property is designed to manage content that surpasses its container. Consequently, <code>overflow</code> can induce unintended side effects, from unwanted scrollbars to <a href="https://www.smashingmagazine.com/2019/09/overflow-data-loss-css/">data loss</a>.</p><p>That’s why I recommend using <code>display: flow-root</code>. It is meant to create a BFC when you need it, whereas the other solutions are more like workarounds.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="conclusion">Conclusion</h2><p>CSS
+ block formatting contexts are great because they allow you to leave the
+ main document flow, allowing elements to interact differently in a 
+layout. But, of course, those different interactions can feel like buggy
+ behavior if you’re unaware that you’re actually working in a different 
+formatting context.</p><p>This is exactly why we have modern layout 
+techniques like Flexbox and Grid. Before we had them, floats were a nice
+ trick for faking columns. But the BFC they created wasn’t so nice. 
+Hence clever workarounds like the clearfix to create a BFC to wrangle 
+the other BFC.</p><p>Perhaps the bigger takeaway from all this, though, is to <strong>evaluate your layout strategy</strong>.
+ If you’re reaching for a float, is it really the best option for what 
+you’re trying to do? Because if so, you may as well embrace the natural 
+text-wrapping behavior rather than trying to fight it. And if you don’t 
+want to fight it, that’s a sure sign you ought to reach for a more 
+modern layout technique, like Flexbox or Grid.</p><h3 id="resources">Resources&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/05/media-object-float-issues-css-block-formatting-contexts/#resources">#</a></h3><ul><li><a href="https://www.manning.com/books/css-in-depth"><em>CSS in Depth</em></a>, Keith J. Grant</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/Guide/CSS/Block_formatting_context">Block formatting context</a> (Mozilla Developer Network)</li></ul>

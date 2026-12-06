@@ -1,0 +1,316 @@
+<p>&nbsp;In this tutorial we
+ are going to learn how to do scaling the independent variable data 
+using python. In data processing, it is also called as<b> data normalization</b>.<br />
+</p><h4 style="text-align: left;">
+What is the use of feature scaling in Machine Learning?&nbsp;</h4>
+&nbsp; &nbsp; The range of values of raw data varies widely, in some machine 
+learning algorithms, objective functions will not work properly without 
+normalization. For example, the majority of classifiers calculate the 
+distance between two points by the <b>Euclidean distance</b>. If one of 
+the features has a broad range of values, the distance will be governed 
+by this particular feature. Therefore, the range of all features should 
+be normalized so that each feature contributes approximately 
+proportionately to the final distance.<br />
+<br />
+Another reason why feature scaling is applied is that <b>gradient descent</b> converges much faster with feature scaling than without it.<br />
+<br />
+We can do the feature scaling in many ways. As of now we are going to look the <b>Min-Max Normalization and Mean Normalization.</b><br />
+<h4 style="text-align: left;">
+<b>Min-Max Normalization:</b></h4>
+<div>
+&nbsp; &nbsp; This is simplest method and consists in rescaling the range of 
+features to scale the range in [0, 1] or [−1, 1]. Selecting the target 
+range depends on the nature of the data. The general formula is given 
+below,</div>
+<div class="separator" style="clear: both; text-align: center;">
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi8EbGtPxGzcje_rEobyJ1l1xExhWmOYUD9ZO_1KXoyjv5KhrwofPEC_tLR_995-2V0QyLfAmCITyY5haJVGJTTFNSkynkBhN1eUHjieUnvKVGkq2OpDLR6QOgp3fzfoXKHuA8lRONxkAk/s1600/file+%25281%2529.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="39" data-original-width="140" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi8EbGtPxGzcje_rEobyJ1l1xExhWmOYUD9ZO_1KXoyjv5KhrwofPEC_tLR_995-2V0QyLfAmCITyY5haJVGJTTFNSkynkBhN1eUHjieUnvKVGkq2OpDLR6QOgp3fzfoXKHuA8lRONxkAk/s1600/file+%25281%2529.png" /></a></div>
+<h4 style="text-align: left;">
+Mean&nbsp; Normalization:</h4>
+<div>
+&nbsp; &nbsp;This method&nbsp; rescaling the range of features using the mean . The general formula is given below,</div>
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg-sPwuTlPV8nuXuLNW8SEcdZoq9MP9EFxqeeFhOLxZwoq6jnOesRXYKY3zcUzLilchPDFSOMs2Q-RYLEGcpcfFbsmDp7BhwcfHov2afNu4SF5BJpJxNNhIWXYL7UWaJAdgd_SkQ4n_PfU/s1600/file.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="39" data-original-width="140" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg-sPwuTlPV8nuXuLNW8SEcdZoq9MP9EFxqeeFhOLxZwoq6jnOesRXYKY3zcUzLilchPDFSOMs2Q-RYLEGcpcfFbsmDp7BhwcfHov2afNu4SF5BJpJxNNhIWXYL7UWaJAdgd_SkQ4n_PfU/s1600/file.png" /></a></div>
+<div>
+<br /></div>
+<div>
+<br /></div>
+<div>
+Now, we are going to look the real time feature scaling using these 
+methods. Already you have the data set then skip the preparing sample 
+data set.&nbsp;</div>
+<div>
+<br /></div>
+<h4 style="text-align: left;">
+Preparing the data set:</h4>
+<div>
+&nbsp; &nbsp; Here we are creating the sample data set with the four columns. Each
+ column having the numeric random variable. In normalization we cant use
+ the <b>text data types. </b>We can generate the random numbers using the <b>numpy</b>&nbsp;.&nbsp; The sample line for generating the data frame given below,</div>
+<div>
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">df <span style="color: #333333;">=</span> pd<span style="color: #333333;">.</span>DataFrame(np<span style="color: #333333;">.</span>random<span style="color: #333333;">.</span>randn(<span style="color: #0000dd; font-weight: bold;">1000</span>, <span style="color: #0000dd; font-weight: bold;">4</span>), columns <span style="color: #333333;">=</span> [<span style="background-color: #fff0f0;">'a'</span>, <span style="background-color: #fff0f0;">'b'</span>, <span style="background-color: #fff0f0;">'c'</span>, <span style="background-color: #fff0f0;">'d'</span>])
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div>
+<br /></div>
+<div>
+The sample data is given below,<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiinGBP5UHhQshSgXdAe6S6QbqSUBUa8Q6jNL_OnbPeZAKtA4ODNmumIKP0EB9cos2hEU7uFkcgMZGnv3rm6nLD9vpgjomeKSR-VlxjJvlVHzYIs2r-uJtsOU11lVUrh3dvpcNJiPlNVGY/s1600/Blogger+Normalizationpost.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="152" data-original-width="300" height="161" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiinGBP5UHhQshSgXdAe6S6QbqSUBUa8Q6jNL_OnbPeZAKtA4ODNmumIKP0EB9cos2hEU7uFkcgMZGnv3rm6nLD9vpgjomeKSR-VlxjJvlVHzYIs2r-uJtsOU11lVUrh3dvpcNJiPlNVGY/s320/Blogger+Normalizationpost.png" width="320" /></a></div>
+<div class="separator" style="clear: both; text-align: center;">
+<br /></div>
+<div class="separator" style="clear: both; text-align: left;">
+Now, we have the data in our hand. The remaining is to apply the feature
+ scaling in the above data set. we are going to do the feature scaling 
+for the below scenarios, They are</div>
+</div>
+<div>
+<ol style="text-align: left;"><li>Feature scaling / Normalizing a single columns</li><li>Feature scaling / Normalizing&nbsp;entire data-frame</li></ol>
+<div style="text-align: left;">
+<h4 style="text-align: left;">
+Normalizing Single row:</h4>
+<div>
+In single row,&nbsp; we can use the particular column to normalize in the 
+data set. In our example we are using the four features they are <b>a,b,c,d . </b>In this example I am used the a,b,c,d as column names and dont use it in your data-set.&nbsp;</div>
+<div>
+<br /></div>
+<div>
+<b>Min-Max Normalization for single columns :</b></div>
+<div>
+<br />
+The sample code is attached below,&nbsp;</div>
+<div>
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">df[<span style="background-color: #fff0f0;">"a_min"</span>]<span style="color: #333333;">=</span>((df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">-</span>df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>min())<span style="color: #333333;">/</span>(df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>max()<span style="color: #333333;">-</span>df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>min()))
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div>
+<br />
+<b>Mean - Normalization for single columns:</b><br />
+<b><br /></b>
+The sample code attached below,<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">df[<span style="background-color: #fff0f0;">'a_mean_method'</span>]<span style="color: #333333;">=</span>(df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">-</span>df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">.</span>mean())<span style="color: #333333;">/</span>df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">.</span>std()
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div>
+<br /></div>
+<div>
+<b>Normalizing Entire data-frame :</b><br />
+<br />
+&nbsp; This can be done pretty straight forward way. But because full on the 
+text type data and none type data.&nbsp; If the column is None then fill it 
+with 0.<br />
+<br />
+<b>Min-Max Normalization :</b><br />
+<br />
+The sample code attached below,<br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">normalized_df<span style="color: #333333;">=</span>(df<span style="color: #333333;">-</span>df<span style="color: #333333;">.</span>min())<span style="color: #333333;">/</span>(df<span style="color: #333333;">.</span>max()<span style="color: #333333;">-</span>df<span style="color: #333333;">.</span>min())
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<br />
+We can do this using the <b>sklearn</b> library also. The sample code attached below,<br />
+<br />
+<b>Mean Normalization :</b><br />
+<b><br /></b>
+The sample code is given below,<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">normalized_df<span style="color: #333333;">=</span>(df<span style="color: #333333;">-</span>df<span style="color: #333333;">.</span>mean())<span style="color: #333333;">/</span>df<span style="color: #333333;">.</span>std()
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+
+<br />
+The full sample source code attached below,<br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;"> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75</pre>
+</td><td><pre style="line-height: 125%; margin: 0;"><span style="color: #888888;"># coding: utf-8</span>
+
+<span style="color: #888888;"># In[4]:</span>
+
+
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">pandas</span> <span style="color: #008800; font-weight: bold;">as</span> <span style="color: #0e84b5; font-weight: bold;">pd</span>
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">numpy</span> <span style="color: #008800; font-weight: bold;">as</span> <span style="color: #0e84b5; font-weight: bold;">np</span>
+
+
+<span style="color: #888888;"># In[5]:</span>
+
+
+<span style="color: #888888;">#creatign data set</span>
+df <span style="color: #333333;">=</span> pd<span style="color: #333333;">.</span>DataFrame(np<span style="color: #333333;">.</span>random<span style="color: #333333;">.</span>randn(<span style="color: #0000dd; font-weight: bold;">1000</span>, <span style="color: #0000dd; font-weight: bold;">4</span>), columns <span style="color: #333333;">=</span> [<span style="background-color: #fff0f0;">'a'</span>, <span style="background-color: #fff0f0;">'b'</span>, <span style="background-color: #fff0f0;">'c'</span>, <span style="background-color: #fff0f0;">'d'</span>])
+
+
+<span style="color: #888888;"># In[7]:</span>
+
+
+df<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">5</span>)
+
+
+<span style="color: #888888;"># ### Min-Max normalization for single column using the our own code</span>
+
+<span style="color: #888888;"># In[8]:</span>
+
+
+df[<span style="background-color: #fff0f0;">"a_min"</span>]<span style="color: #333333;">=</span>((df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">-</span>df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>min())<span style="color: #333333;">/</span>(df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>max()<span style="color: #333333;">-</span>df[<span style="background-color: #fff0f0;">"a"</span>]<span style="color: #333333;">.</span>min()))
+
+
+<span style="color: #888888;"># In[9]:</span>
+
+
+df<span style="color: #333333;">.</span>head()
+
+
+<span style="color: #888888;"># ### Mean normalization for single column </span>
+
+<span style="color: #888888;"># In[11]:</span>
+
+
+df[<span style="background-color: #fff0f0;">'a_mean_method'</span>]<span style="color: #333333;">=</span>(df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">-</span>df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">.</span>mean())<span style="color: #333333;">/</span>df[[<span style="background-color: #fff0f0;">'a'</span>]]<span style="color: #333333;">.</span>std()
+
+
+<span style="color: #888888;"># In[12]:</span>
+
+
+df<span style="color: #333333;">.</span>head()
+
+
+<span style="color: #888888;"># ### Min-Max normalization for entire data frame</span>
+
+<span style="color: #888888;"># In[13]:</span>
+
+
+normalized_df<span style="color: #333333;">=</span>(df<span style="color: #333333;">-</span>df<span style="color: #333333;">.</span>min())<span style="color: #333333;">/</span>(df<span style="color: #333333;">.</span>max()<span style="color: #333333;">-</span>df<span style="color: #333333;">.</span>min())
+
+
+<span style="color: #888888;"># ### Min-Max normalization for entire data frame using sklearn library</span>
+<span style="color: #888888;"># </span>
+
+<span style="color: #888888;"># In[14]:</span>
+
+
+
+<span style="color: #008800; font-weight: bold;">from</span> <span style="color: #0e84b5; font-weight: bold;">sklearn</span> <span style="color: #008800; font-weight: bold;">import</span> preprocessing
+min_max_scaler <span style="color: #333333;">=</span> preprocessing<span style="color: #333333;">.</span>MinMaxScaler()
+scaled_array <span style="color: #333333;">=</span> min_max_scaler<span style="color: #333333;">.</span>fit_transform(df)
+df_normalized <span style="color: #333333;">=</span> pd<span style="color: #333333;">.</span>DataFrame(scaled_array)
+
+
+<span style="color: #888888;"># In[15]:</span>
+
+
+df_normalized<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">4</span>)
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<br />
+Hope you guys understood better.&nbsp; Drop your commends and suggestion below .<br />
+<br />
+<div style="text-align: center;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Thanks for reading. :) <br /></div>

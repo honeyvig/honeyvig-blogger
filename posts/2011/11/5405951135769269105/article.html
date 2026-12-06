@@ -1,0 +1,89 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Storing information locally on a user’s computer is a powerful strategy  for a developer who is creating something for the Web. In this article,  we’ll look at how easy it is to store information on a computer to read  later and explain what you can use that for.<br />
+<br />
+<br />
+<h3>Adding State To The Web: The “Why” Of Local Storage</h3>The main problem with HTTP as the main transport layer of the Web is that it is <strong>stateless</strong>.  This means that when you use an application and then close it, its  state will be reset the next time you open it. If you close an  application on your desktop and re-open it, its most recent state is  restored.<br />
+This is why, as a developer, you need to store the state of your  interface somewhere. Normally, this is done server-side, and you would  check the user name to know which state to revert to. But what if you  don’t want to force people to sign up?<br />
+This is where <strong>local storage</strong> comes in. You would keep a key on the user’s computer and read it out when the user returns.<br />
+<h3>C Is For Cookie. Is That Good Enough For Me?</h3>The classic way to do this is by using a cookie. A cookie is a text  file hosted on the user’s computer and connected to the domain that your  website runs on. You can store information in them, read them out and  delete them. Cookies have a few limitations though:<br />
+<ul><li>They add to the load of every document accessed on the domain.</li>
+<li>They allow up to only 4 KB of data storage.</li>
+<li>Because cookies have been used to spy on people’s surfing behavior,  security-conscious people and companies turn them off or request to be  asked every time whether a cookie should be set.</li>
+</ul>To work around the issue of local storage — with cookies being a  rather dated solution to the problem — the WHATWG and W3C came up with <a href="http://dev.w3.org/html5/webstorage/">a few local storage specs</a>, which were originally a part of HTML5 but then put aside because HTML5 was already big enough.<br />
+<h3>Using Local Storage In HTML5-Capable Browsers</h3>Using <a href="http://hacks.mozilla.org/2009/06/localstorage/">local storage</a> in modern browsers is ridiculously easy. All you have to do is modify the <code>localStorage</code> object in JavaScript. You can do that directly or (and this is probably cleaner) use the <code>setItem()</code> and <code>getItem()</code> method:<br />
+<pre class="brush: js">localStorage.setItem('favoriteflavor','vanilla');</pre>If you read out the <code>favoriteflavor</code> key, you will get back “vanilla”:<br />
+<pre class="brush: js">var taste = localStorage.getItem('favoriteflavor');
+// -&gt; "vanilla"</pre>To remove the item, you can use — can you guess? — the <code>removeItem()</code> method:<br />
+<pre class="brush: js">localStorage.removeItem('favoriteflavor');
+var taste = localStorage.getItem('favoriteflavor');
+// -&gt; null</pre>That’s it! You can also use <code>sessionStorage</code> instead of <code>localStorage</code> if you want the data to be maintained only until the browser window closes.<br />
+<h3>Working Around The “Strings Only” Issue</h3>One annoying shortcoming of local storage is that you can only store  strings in the different keys. This means that when you have an object,  it will not be stored the right way.<br />
+You can see this when you try the following code:<br />
+<pre class="brush: js">var car = {};
+car.wheels = 4;
+car.doors = 2;
+car.sound = 'vroom';
+car.name = 'Lightning McQueen';
+console.log( car );
+localStorage.setItem( 'car', car );
+console.log( localStorage.getItem( 'car' ) );</pre>Trying this out in the console shows that the data is stored as <code>[object Object]</code> and not the real object information:<br />
+<img alt="Objects get turned into a descriptive string when stored" height="301" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/10/console-e1285930679229.png" width="382" /><br />
+You can work around this by using the native <code>JSON.stringify()</code> and <code>JSON.parse()</code> methods:<br />
+<pre class="brush: js">var car = {};
+car.wheels = 4;
+car.doors = 2;
+car.sound = 'vroom';
+car.name = 'Lightning McQueen';
+console.log( car );
+localStorage.setItem( 'car', JSON.stringify(car) );
+console.log( JSON.parse( localStorage.getItem( 'car' ) ) );</pre><img alt="Encoding as JSON means you keep the right format of the object in local storage" height="299" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/10/console2-e1285930703974.png" width="381" /><br />
+<h3>Where To Find Local Storage Data And How To Remove It</h3>During development, you might sometimes get stuck and wonder what is  going on. Of course, you can always access the data using the right  methods, but sometimes you just want to clear the plate. In Opera, you  can do this by going to <em>Preferences → Advanced → Storage</em>, where you will see which domains have local data and how much:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/10/opera-e1285930764969.png"><img alt="Local Storage in Opera" height="366" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/10/storage-opera.png" width="500" /></a><br />
+<em><a href="http://coding.smashingmagazine.com/wp-content/uploads/2010/10/opera-e1285930764969.png">Large view</a></em><br />
+Doing this in Chrome is a bit more problematic, which is why we made a screencast:<br />
+Mozilla has no menu access so far, but will in future. For now, you  can go to the Firebug console and delete storage manually easily enough.<br />
+So, that’s how you use local storage. But what can you use it for?<br />
+<h3>Use Case #1: Local Storage Of Web Service Data</h3>One of the first uses for local storage that I discovered was caching data from the Web when it takes a long time to get it. My <a href="http://10k.aneventapart.com/Entry/185">World Info</a> entry for the Event Apart 10K challenge shows what I mean by that.<br />
+When you call the demo the first time, you have to wait up to 20  seconds to load the names and geographical locations of all the  countries in the world from the <a href="http://developer.yahoo.com/geo">Yahoo GeoPlanet</a>  Web service. If you call the demo a second time, there is no waiting  whatsoever because — you guessed it — I’ve cached it on your computer  using local storage.<br />
+The following code (which uses jQuery) provides the main  functionality for this. If local storage is supported and there is a key  called <code>thewholefrigginworld</code>, then call the <code>render()</code> method, which displays the information. Otherwise, show a loading message and make the call to the Geo API using <code>getJSON()</code>. Once the data has loaded, store it in <code>thewholefrigginworld</code> and call <code>render()</code> with the same data:<br />
+<pre class="brush: js">if(localStorage &amp;&amp; localStorage.getItem('thewholefrigginworld')){
+  render(JSON.parse(localStorage.getItem('thewholefrigginworld')));
+} else {
+  $('#list').html('
+<div class="load">'+loading+'
+
+');
+  var query = 'select centroid,woeid,name,boundingBox'+
+              ' from geo.places.children(0)'+
+              ' where parent_woeid=1 and placetype="country"'+
+              ' | sort(field="name")';
+  var YQL = 'http://query.yahooapis.com/v1/public/yql?q='+
+             encodeURIComponent(query)+'&amp;diagnostics=false&amp;format=json';
+  $.getJSON(YQL,function(data){
+    if(localStorage){
+      localStorage.setItem('thewholefrigginworld',JSON.stringify(data));
+    }
+    render(data);
+  });
+}</div></pre>You can see the difference in loading times in the following screencast:<br />
+The code for the world info is <a href="http://github.com/codepo8/worldinfo">available on GitHub</a>.<br />
+This can be extremely powerful. If a Web service allows you only a  certain number of calls per hour but the data doesn’t change all that  often, you could store the information in local storage and thus keep  users from using up your quota. A photo badge, for example, could pull  new images every six hours, rather than every minute.<br />
+This is very common when using Web services server-side. Local  caching keeps you from being banned from services, and it also means  that when a call to the API fails for some reason, you will still have  information to display.<br />
+<code>getJSON()</code> in jQuery is especially egregious in accessing services and breaking their cache, as explained from the YQL team. Because the request to the service using <code>getJSON()</code>  creates a unique URL every time, the service does not deliver its  cached version but rather fully accesses the system and databases every  time you read data from it. This is not efficient, which is why you  should cache locally and use <code>ajax()</code> instead.<br />
+<h3>Use Case #2: Maintaining The State Of An Interface The Simple Way</h3>Another use case is to store the state of interfaces. This could be  as crude as storing the entire HTML or as clever as maintaining an  object with the state of all of your widgets. One instance where I am  using local storage to cache the HTML of an interface is the Yahoo Firehose research interface (<a href="http://github.com/codepo8/firehose-research">source on GitHub</a>):<br />
+The code is very simple — using YUI3 and a test for local storage around the local storage call:<br />
+<pre class="brush: js">YUI().use('node', function(Y) {
+  if(('localStorage' in window) &amp;&amp; window['localStorage'] !== null){
+    var key = 'lastyahoofirehose';
+  
+    localStorage.setItem(key,Y.one('form').get('innerHTML'));
+  
+  if(key in localStorage){
+      Y.one('#mainform').set('innerHTML',localStorage.getItem(key));
+      Y.one('#hd').append('
+<div class="message"><strong>Notice:</strong> We restored your last search for you - not live data');
+  }
+  
+  }
+});</div></pre>You don’t need YUI at all; it only makes it easier. The logic to <a href="http://www.wait-till-i.com/2010/08/26/using-html5-storage-to-cache-application-interfaces/">generically cache interfaces in local storage</a> is always the same: check if a “Submit” button has been activated (in PHP, Python, Ruby or whatever) and, if so, store the <code>innerHTML</code> of the entire form; otherwise, just read from local storage and override the <code>innerHTML</code> of the form.<br />
+<h3>The Dark Side Of Local Storage</h3>Of course, any powerful technology comes with the danger of people abusing it for darker purposes. Samy, the man behind the <a href="http://namb.la/popular/tech.html">“Samy is my hero” MySpace worm</a>, recently released a rather scary demo called <a href="http://samy.pl/evercookie/">Evercookie</a>,  which shows how to exploit all kind of techniques, including local  storage, to store information of a user on their computer even when  cookies are turned off. This code could be used in all kinds of ways,  and to date there is no way around it.<br />
+Research like this shows that we need to look at HTML5′s features and  add-ons from a security perspective very soon to make sure that people  can’t record user actions and information without the user’s knowledge.  An opt-in for local storage, much like you have to opt in to share your  geographic location, might be in order; but from a UX perspective this  is considered clunky and intrusive. Got any good ideas?</div>

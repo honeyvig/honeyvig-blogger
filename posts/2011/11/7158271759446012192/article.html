@@ -1,0 +1,133 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Since the recommendation of CSS2 back in 1998, the use of tables has  slowly faded into the background and into the history books. Because of  this, CSS layouts have since then been synonymous with coding elegance.<br />
+Out of all the CSS concepts designers have ever used, an award probably needs to be given to the use of <strong>Negative Margins</strong> as being the most <em>least</em> talked about method of positioning. It’s like an online taboo—everyone’s doing it, yet no one wants to talk about it.<br />
+<br />
+<h3>1. Setting the record straight</h3>We all use margins in our CSS, but when it comes to negative margins,  our relationship somehow manages to take a turn for the worse. The use  of negative margins in web design is so divided that while some of us  absolutely love it, there are also those who simply think it’s the work  of the devil.<br />
+A negative margin looks like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_274318"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#content {</code><code class="keyword">margin-left</code><code class="plain">:</code><code class="value">-100px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div>Negative margins are usually applied in small doses but as you’ll see  later on, it’s capable of so much more. A few things to note about  negative margins are:<br />
+<ul><li><strong>They are extremely valid CSS</strong><br />
+I’m not kidding on this one. W3C even says that, “<em>Negative values for margin properties are allowed…</em>” ‘Nuff said. Check out the <a href="http://www.w3.org/TR/CSS2/box.html#margin-properties">article</a> for more details.</li>
+<li><strong>Negative margins are not a hack</strong><br />
+This is especially true. It’s because of not understanding negative margins properly that it got its <em>hackish</em> image. It only becomes a hack if you use it to fix an error you made elsewhere.</li>
+<li><strong>It goes with the flow</strong><br />
+It does not break the flow  of the page if applied to elements without floats. So if you use a  negative margin to nudge an element upwards, all succeeding elements  will be nudged as well.</li>
+<li><strong>It is highly compatible</strong><br />
+Negative margins are wholly supported across all modern browsers (and IE6 in most cases).</li>
+<li><strong>It reacts differently when floats are applied</strong><br />
+Negative margins are not your everyday CSS so they should be applied with care.</li>
+<li><strong>Dreamweaver doesn’t understand it</strong><br />
+Negative margins don’t show up in the Design View of DW. Why are you even checking your site in Design View anyway?</li>
+</ul><h3>2. Working with negative margins</h3>Negative margins are very powerful when used correctly. There are 2 types of scenarios where negative margins take center stage.<br />
+<h4>Negative Margins on Static Elements</h4><img alt="Negative margins motion on static elements" height="410" src="http://coding.smashingmagazine.com/wp-content/uploads/images/css-negative-margins/margin-motion.gif" width="500" /><br />
+A static element is an element with <em>no</em> float applied. The image below illustrates how static elements react to negative margins.<br />
+<ul><li>When a static element is given a negative margin on the <strong>top/left</strong>, it <em>pulls</em> the element in that specified direction. For example: <div class="syntaxhighlighter  " id="highlighter_667282"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/* Moves the element 10px upwards */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#mydiv</code><code class="value">1</code> <code class="plain">{</code><code class="keyword">margin-top</code><code class="plain">:</code><code class="value">-10px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div></li>
+<li>But if you apply it to the <strong>bottom/right</strong>, it doesn’t move the element down/right as you might think. Instead, it <em>pulls</em> any succeeding element <em>into</em> the main element, overlapping it. <div class="syntaxhighlighter  " id="highlighter_991564"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/*</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="comments">* All elements succeeding #mydiv1 move up by</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="comments">* 10px, while #mydiv1 doesn’t even move an inch.</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="comments">*/</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">#mydiv</code><code class="value">1</code> <code class="plain">{</code><code class="keyword">margin-bottom</code><code class="plain">:</code><code class="value">-10px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div></li>
+<li>If no width is applied, adding Negative Margins to its left/right  pulls the element in both directions increasing its width. It’s here  that the margin acts like a padding.</li>
+</ul><h4>Negative Margins on Floated Elements</h4>Consider this as our actual markup:<br />
+HTML<br />
+<pre class="html" name="code"><div id="mydiv1">First</div><div id="mydiv2">Second</div></pre><ul><li>If a negative margin is applied opposite a float, it creates a void  leading to the overlapping of content. This is great for liquid layouts  where one column has a width of 100% while the other has a definite  width, like 100px. <div class="syntaxhighlighter  " id="highlighter_725331"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/* A negative margin is applied opposite the float */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">#mydiv</code><code class="value">1</code> <code class="plain">{</code><code class="keyword">float</code><code class="plain">:</code><code class="value">left</code><code class="plain">; </code><code class="keyword">margin-right</code><code class="plain">:</code><code class="value">-100px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div></li>
+<li>If both elements are floated left and <code>margin-right:-20px</code> is applied to <code>#mydiv1, #mydiv2</code> treats <code>#mydiv1</code> as if it were 20px smaller in width than it actually is (thus, overlapping it). What’s interesting is that the contents of <code>#mydiv1</code> don’t react at all and continue to retain its current width.</li>
+<li>If the negative margin is equal to the actual width, then it  overlaps it entirely. This is because margins, padding, borders, and  width add up to the total width of an element. So if a negative margin  is equal to the rest of the dimensions then the element’s width  effectively becomes <code>0px</code>.</li>
+</ul><h3>3. Effective Techniques</h3>Since we now know that applying a negative margin is valid CSS2 code,  using it provides for some very interesting CSS techniques:<br />
+<h4>Making a single <ul>into a 3-column list</ul></h4><img alt="Splitting a list into 3 columns" height="321" src="http://coding.smashingmagazine.com/wp-content/uploads/images/css-negative-margins/splitting-a-list.gif" width="500" /><br />
+If you have a list of items which are just too long to display  vertically, why not divide them into columns instead? Negative margins  let you do this without having to add any floats or additional tags.  It’s amazing how it easily lets you divide the list below into 3  separate columns, like so:<br />
+HTML<br />
+<pre class="html" name="code"><ul><li class="col1">Eggs</li>
+<li class="col1">Ham</li>
+<li>    </li>
+<li class="col2 top">Bread</li>
+<li>    </li>
+<li class="col2">Butter</li>
+<li>    </li>
+<li class="col3 top">Flour</li>
+<li>    </li>
+<li class="col3">Cream</li>
+</ul></pre>CSS<br />
+<div class="syntaxhighlighter  " id="highlighter_936570"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">ul {</code><code class="keyword">list-style</code><code class="plain">:</code><code class="value">none</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">li {</code><code class="keyword">line-height</code><code class="plain">:</code><code class="value">1.3em</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">.col</code><code class="value">2</code> <code class="plain">{</code><code class="keyword">margin-left</code><code class="plain">:</code><code class="value">100px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">.col</code><code class="value">3</code> <code class="plain">{</code><code class="keyword">margin-left</code><code class="plain">:</code><code class="value">200px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">.</code><code class="value">top</code> <code class="plain">{</code><code class="keyword">margin-top</code><code class="plain">:</code><code class="value">-2.6em</code><code class="plain">;} </code><code class="comments">/* the clincher */</code></td></tr>
+</tbody></table></div></div></div>By adding <code>margin-top:-2.6em</code> (twice the line-height of <code></code><br />
+<li>) to <code>.top</code>, all elements move up in <strong>perfect alignment.</strong>  Using a negative margin is more appropriate than applying relative  positioning since you only have to apply it to the first of the new  columns instead of to each <code></code></li><br />
+<br />
+<li> tag. Cool, huh?<br />
+<h4>Overlap for added emphasis</h4><img alt="Phlashers.com" height="298" src="http://coding.smashingmagazine.com/wp-content/uploads/images/css-negative-margins/phlashers.gif" width="500" /><br />
+Overlapping elements on purpose is also a good design metaphor. It  adds emphasis to specific elements since the overlapping effect creates  the illusion of depth. A good example would be the comments section of Phlashers.com, which uses an overlapping technique to draw attention to the number of comments a post has. Combine this with the <code>z-index</code> property and a little creativity and you’ve got it made.<br />
+<h4>Smashing 3D text effects</h4><img alt="3D effects" height="298" src="http://coding.smashingmagazine.com/wp-content/uploads/images/css-negative-margins/nike.jpg" width="500" /><br />
+Here’s a neat trick. Create Safari-like text, which are slightly  beveled by creating 2 versions of your text in 2 different colors. Then  use negative margins to overlap one over the other with a discrepancy of  around 1 or 2 pixels and you’ve got selectable, robot-friendly beveled  text! No need for huge jpegs or gifs which devour bandwidth like fat  pigs.<br />
+<h4>Simple 2-column Layouts</h4>Negative margins are also a great way to create simple 2-column  liquid layouts where the sidebar has a preset width and the content has a  liquid width of <code>100%</code><br />
+HTML<br />
+<pre class="html" name="code"><div id="content">Main content in here
+</div><div id="sidebar">I’m the Sidebar! 
+</div></pre>CSS<br />
+<div class="syntaxhighlighter  " id="highlighter_501478"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#content {</code><code class="keyword">width</code><code class="plain">:</code><code class="value">100%</code><code class="plain">; </code><code class="keyword">float</code><code class="plain">:</code><code class="value">left</code><code class="plain">; </code><code class="keyword">margin-right</code><code class="plain">:</code><code class="value">-200px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">#sidebar {</code><code class="keyword">width</code><code class="plain">:</code><code class="value">200px</code><code class="plain">; </code><code class="keyword">float</code><code class="plain">:</code><code class="value">left</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div>And there you have a simple 2-column layout record time. It works flawlessly in IE6 too! Now, to prevent <code>#sidebar</code> from overlapping the text inside  <code>#content</code>, simply add<br />
+<div class="syntaxhighlighter  " id="highlighter_30930"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/* Prevent text from being overlapped */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#content p {</code><code class="keyword">margin-right</code><code class="plain">:</code><code class="value">210px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="comments">/* It’s 200px + 10px, the 10px being an additional margin.*/</code></td></tr>
+</tbody></table></div></div></div>When used properly, negative margins can also provide what’s called a <strong>Flexible Document Structure</strong>  which absolutely kicks tables in the face. Flexible Document Structure  is an accessibility and SEO technique which allows you to arrange your  markup in almost any order depending on your intentions. Tom Wright  wrote an interesting <a href="http://www.severnsolutions.co.uk/twblog/archive/2004/07/01/cssnegativemarginsalgebra">article</a> which discusses possible applications of negative margins in multicolumn layouts.<br />
+<h4>Nudging elements into place</h4>This is the most common (and simplest) usage for negative margins. If  you’re inserting a 10th div in a sea of 9 other divs and somehow it  just won’t align properly, use negative margins to nudge that 10th div  into place instead of having to edit the other 9.<br />
+<h3>4. Bugfixes</h3><h4>Text and Link problems</h4>Using negative margins with floats sometimes pisses off older browsers. Some symptoms include:<br />
+<ul><li>Making links unclickable</li>
+<li>Text becomes difficult to select</li>
+<li>Tabbing any links disappears when you lose focus</li>
+</ul><strong>Solution:</strong> Just add <code>position:relative</code> and it works!<br />
+<h4>My picture got cut-off</h4>If you have the bad luck of using IE6 in the office, sometimes  content will suddenly be cut-off when overlapping and floats are  concerned.<br />
+<strong>Solution:</strong> Again, just add <code>position:relative</code> to the floated element and everything goes back to normal.<br />
+<h3>5. Conclusion</h3>Negative margins have a place in modern web design because of its  ability to position elements without any additional markup. With more  users switching to more updated browsers (IE8 included), the future  looks very bright for sites which rely on this technique.<br />
+If you have any unique experiences with negative margins, let me know by posting a comment.<br />
+<h3>6. Resources</h3>More info on negative margins.<br />
+<ul><li>Search This,  <a href="http://www.search-this.com/2007/08/01/the-positive-side-of-negative-margins/">The Positive Side of Negative Margins</a></li>
+<li>Severn Solutions, <a href="http://www.severnsolutions.co.uk/twblog/archive/2004/07/01/cssnegativemarginsalgebra">CSS Negative Margins Algebra</a></li>
+<li>Mindfly, Get Refreshed: Liquid Layouts With Simpler CSS and Without A Semantic Mess</li>
+<li>A List Apart, <a href="http://www.alistapart.com/articles/negativemargins/">Creating Liquid Layouts with Negative Margins</a></li>
+<li>W3.org, <a href="http://www.w3.org/TR/1998/REC-CSS2-19980512/box.html#margin-properties">Margin Properties</a></li>
+<li> Branbell, <a href="http://www.brainbell.com/tutorials/HTML_and_CSS/Using_Negative_Margins.htm">Using Negative Margins</a></li>
+<li>devarticles, <a href="http://www.devarticles.com/c/a/Web-Style-Sheets/Swapping-Column-Positions-in-Web-Page-Layouts-with-Negative-Margins/">Swapping Column Positions in Web Page Layouts with Negative Margins</a></li>
+<li>Simplebits, <a href="http://www.simplebits.com/notebook/2005/05/23/negative.html">Exceptionally Negative</a></li>
+<li>CommunityMX, <a href="http://www.communitymx.com/content/article.cfm?cid=B0029">CSS Negative Margins</a></li>
+<li>brunildo, <a href="http://www.brunildo.org/test/NegMOutH.html">Horizontal Negative Margins</a></li>
+<li>Ben Nadel, <a href="http://www.bennadel.com/blog/1174-Negative-CSS-Margins-Are-Not-Cool.htm">Negative CSS Margins Are Not Cool</a></li>
+<li>bluerobo, <a href="http://www.bluerobot.com/web/css/center2.html">Centering: Negative Margin</a></li>
+</ul></li><br />
+<br />
+</div>

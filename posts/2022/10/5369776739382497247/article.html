@@ -1,0 +1,44 @@
+<p>&nbsp;I have shown how you can Connect to your MySQL database and select values from the table in that database.
+</p><p>Here in this example I am connecting to local host MySQL database</p>
+<p>Connect to Database with below code</p>
+<pre class="language-php code-toolbar"><code class=" language-php"><span class="token php language-php"><span class="token delimiter important">&lt;?php</span> 
+ <span class="token keyword">echo</span> <span class="token string">'Hello&lt;br&gt;'</span><span class="token punctuation">;</span>
+ <span class="token variable">$hostname</span><span class="token operator">=</span><span class="token string">'localhost'</span><span class="token punctuation">;</span>
+ <span class="token variable">$username</span><span class="token operator">=</span><span class="token string">'root'</span><span class="token punctuation">;</span>
+ <span class="token variable">$password</span><span class="token operator">=</span><span class="token string">'root'</span><span class="token punctuation">;</span>
+ <span class="token variable">$database</span><span class="token operator">=</span><span class="token string">'test'</span><span class="token punctuation">;</span>
+ <span class="token variable">$conn</span><span class="token operator">=</span><span class="token keyword">new</span> <span class="token class-name">mysqli</span><span class="token punctuation">(</span><span class="token variable">$hostname</span><span class="token punctuation">,</span><span class="token variable">$username</span><span class="token punctuation">,</span><span class="token variable">$password</span><span class="token punctuation">,</span><span class="token variable">$database</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span><span class="token variable">$conn</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+   <span class="token keyword">die</span><span class="token punctuation">(</span><span class="token string">'Error In connection'</span><span class="token punctuation">.</span><span class="token function">mysqli_connect_error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token keyword">else</span><span class="token punctuation">{</span>
+   <span class="token keyword">echo</span> <span class="token string">'Connection Success&lt;br&gt;'</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token function">mysqli_close</span><span class="token punctuation">(</span><span class="token variable">$conn</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token delimiter important">?&gt;</span></span></code>
+<div class="toolbar"><div class="toolbar-item"><a>Copy</a></div></div></pre>
+<p>After running the above page in localhost server</p>
+
+<p>Connect to Database and Select a value from the table.</p>
+<pre class="language-php code-toolbar"><code class=" language-php"><span class="token php language-php"><span class="token delimiter important">&lt;?php</span> 
+<span class="token keyword">echo</span> <span class="token string">'Hello&lt;br&gt;'</span><span class="token punctuation">;</span>
+<span class="token variable">$hostname</span><span class="token operator">=</span><span class="token string">'localhost'</span><span class="token punctuation">;</span>
+<span class="token variable">$username</span><span class="token operator">=</span><span class="token string">'root'</span><span class="token punctuation">;</span>
+<span class="token variable">$password</span><span class="token operator">=</span><span class="token string">'root'</span><span class="token punctuation">;</span>
+<span class="token variable">$database</span><span class="token operator">=</span><span class="token string">'test'</span><span class="token punctuation">;</span>
+<span class="token variable">$conn</span><span class="token operator">=</span><span class="token keyword">new</span> <span class="token class-name">mysqli</span><span class="token punctuation">(</span><span class="token variable">$hostname</span><span class="token punctuation">,</span><span class="token variable">$username</span><span class="token punctuation">,</span><span class="token variable">$password</span><span class="token punctuation">,</span><span class="token variable">$database</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span><span class="token variable">$conn</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">die</span><span class="token punctuation">(</span><span class="token string">'Error In connection'</span><span class="token punctuation">.</span><span class="token function">mysqli_connect_error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+   <span class="token punctuation">}</span><span class="token keyword">else</span><span class="token punctuation">{</span>
+    <span class="token keyword">echo</span> <span class="token string">'Connection Success&lt;br&gt;'</span><span class="token punctuation">;</span>
+   <span class="token punctuation">}</span>
+  <span class="token variable">$sql</span> <span class="token operator">=</span> <span class="token string">"SELECT * FROM codes"</span><span class="token punctuation">;</span>
+  <span class="token variable">$result</span> <span class="token operator">=</span> <span class="token variable">$conn</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">query</span><span class="token punctuation">(</span><span class="token variable">$sql</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$result</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token property">num_rows</span> <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">while</span><span class="token punctuation">(</span><span class="token variable">$row</span> <span class="token operator">=</span> <span class="token variable">$result</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">fetch_assoc</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">echo</span> <span class="token string">"sl_no: "</span> <span class="token punctuation">.</span> <span class="token variable">$row</span><span class="token punctuation">[</span><span class="token string">"sl_no"</span><span class="token punctuation">]</span><span class="token punctuation">.</span> <span class="token string">" - Name: "</span> <span class="token punctuation">.</span> <span class="token variable">$row</span><span class="token punctuation">[</span><span class="token string">"name"</span><span class="token punctuation">]</span><span class="token punctuation">.</span> <span class="token string">"&lt;br&gt;"</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+ <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+ <span class="token keyword">echo</span> <span class="token string">"0 results"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token function">mysqli_close</span><span class="token punctuation">(</span><span class="token variable">$conn</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token delimiter important">?&gt;</span></span></code></pre>

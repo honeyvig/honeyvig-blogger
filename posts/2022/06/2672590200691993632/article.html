@@ -1,0 +1,539 @@
+<p>&nbsp;The Internet is filled with a lot of interactivity, and more often 
+than not the way we choose to show we can interact with an element is by
+ using the <code>hover</code> pseudo-class. After all, changing an 
+element a bit when you put the cursor on it ends up being a good 
+indicator of whether the element is interactive or not.</p><p>The main 
+issue with this approach is when we remember the vast amount of devices 
+we can use to browse the web: you could be reading this article right 
+now on a cellphone, a tablet, or even on a Smart TV!</p><p>This usually 
+isn’t a problem, because the loss of interaction isn’t a big deal. But 
+in some cases, not taking into account the variety of devices people use
+ can create some usability and accessibility issues on your site.</p><p>Thanks to CSS, we can detect those nuances by using four media queries (or, to be more specific, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Media_Queries/Using_media_queries#syntax">media features</a>): <code>hover</code>, <code>pointer</code>, <code>any-hover</code>, and <code>any-pointer</code>.
+ In this article, I will talk in detail about each one of them and show 
+some examples of how to use those media queries to adapt your sites to 
+the different devices available today.</p><h2 id="media-query-hover-detecting-a-pointer">Media Query Hover: Detecting a Pointer</h2><p>The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover"><code>hover</code> media query</a> allows us to detect the user’s primary input mechanism can hover over elements. It can have two values:</p><ol><li><code>none</code> detects when the primary input mechanism can’t hover or can’t conveniently hover, like most cellphones and tablets.</li><li><code>hover</code>
+ detects when the primary input mechanism can hover over elements (for 
+example, desktop computers, laptops, and smartphones with a stylus).</li></ol><p>Keep in mind that although a cell phone doesn’t <em>have</em> an input mechanism that can hover over elements, it can <em>emulate</em> this function with a long tap which can be inconvenient and create some usability issues.</p><p>With that said, let’s make a small example showing how to use this media query in action:</p><p>Let’s
+ suppose, we have this button, and we want to change its color and its 
+size when we hover over it, but we want this to happen only in devices 
+that support hover. In that case, the only thing we’d have to do is to 
+put the <code>.button:hover</code> rule inside the media query hover, as you can see here.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">&gt;</span></span><span class="token style"><span class="token language-css">
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">padding</span><span class="token punctuation">:</span> 0.5em 1em<span class="token punctuation">;</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 1.125rem<span class="token punctuation">;</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 0.6em<span class="token punctuation">;</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> coral<span class="token punctuation">;</span>
+    <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+    <span class="token property">border</span><span class="token punctuation">:</span> 1px solid transparent<span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> background-color 200ms ease-in-out<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">hover</span><span class="token punctuation">:</span> hover<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.button:hover</span> <span class="token punctuation">{</span>
+      <span class="token property">background-color</span><span class="token punctuation">:</span> hotpink<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Hover over me<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ is a very basic example that doesn’t affect usability in non-hover 
+devices. Honestly, it’d be one I’d even leave in that kind of device! 
+Now let’s check a more complex one, where usability could be compromised
+ at some level. Let’s take a look at this card.</p><p>And these are the animation requirements we need to add:</p><ul><li>Initially, only the title (without the underline) will be visible.</li><li>When the user hovers the card, it’ll move up revealing the space of the rest of the content.</li><li>The card will also increase its size slightly, and the image in the background will zoom in as well.</li><li>After that, the underline will appear at the left and will expand until the end of the title.</li><li>When the underline animation ends, the text and the button will fade in.</li></ul><p>With those requirements in mind, let’s add the markup and the stylesheet of this card without animations.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>article</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span>
+    <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__background<span class="token punctuation">"</span></span>
+    <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://i.imgur.com/QYWAcXk.jpeg<span class="token punctuation">"</span></span>
+    <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Photo of Cartagena<span class="token punctuation">'</span>s cathedral at the background and some colonial style houses<span class="token punctuation">"</span></span>
+    <span class="token attr-name">width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>1920<span class="token punctuation">"</span></span>
+    <span class="token attr-name">height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>2193<span class="token punctuation">"</span></span>
+  <span class="token punctuation">/&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__content | flow<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__content--container | flow<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Colombia<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__description<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        Lorem ipsum dolor sit amet, consectetur adipisicing elit. Rerum in
+        labore laudantium deserunt fugiat numquam.
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>card__button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Read more<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>article</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@import</span> <span class="token function">url</span><span class="token punctuation">(</span>"<span class="token property">https</span><span class="token punctuation">:</span>//fonts.googleapis.com/css2?family=<span class="token property">Lato</span><span class="token punctuation">:</span>wght<span class="token atrule"><span class="token rule">@400</span><span class="token punctuation">;</span></span></span>700&amp;family=<span class="token property">Montserrat</span><span class="token punctuation">:</span>wght<span class="token atrule"><span class="token rule">@700</span>&amp;display=swap"<span class="token punctuation">)</span><span class="token punctuation">;</span></span>
+
+<span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Colors */</span>
+  <span class="token property">--brand-color</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>46<span class="token punctuation">,</span> 100%<span class="token punctuation">,</span> 50%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--black</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--white</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">/* Fonts */</span>
+  <span class="token property">--font-title</span><span class="token punctuation">:</span> <span class="token string">"Montserrat"</span><span class="token punctuation">,</span> sans-serif<span class="token punctuation">;</span>
+  <span class="token property">--font-text</span><span class="token punctuation">:</span> <span class="token string">"Lato"</span><span class="token punctuation">,</span> sans-serif<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* RESET */</span>
+
+<span class="token comment">/* Box sizing rules */</span>
+<span class="token selector">*,
+*::before,
+*::after</span> <span class="token punctuation">{</span>
+  <span class="token property">box-sizing</span><span class="token punctuation">:</span> border-box<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Remove default margin */</span>
+<span class="token selector">body,
+h2,
+p</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* GLOBAL STYLES */</span>
+<span class="token selector">body</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">place-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 100vh<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">h2</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 2.25rem<span class="token punctuation">;</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--font-title<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--white<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">line-height</span><span class="token punctuation">:</span> 1.1<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">p</span> <span class="token punctuation">{</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--font-text<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1rem<span class="token punctuation">;</span>
+  <span class="token property">line-height</span><span class="token punctuation">:</span> 1.5<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--white<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.flow &gt; * + *</span> <span class="token punctuation">{</span>
+  <span class="token property">margin-top</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--flow-space<span class="token punctuation">,</span> 1em<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* CARD COMPONENT */</span>
+
+<span class="token selector">.card</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">place-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 80vw<span class="token punctuation">;</span>
+  <span class="token property">max-width</span><span class="token punctuation">:</span> 21.875rem<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 31.25rem<span class="token punctuation">;</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> hidden<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 0.625rem<span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0.25rem 0.25rem 0.5rem <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.25<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card &gt; *</span> <span class="token punctuation">{</span>
+  <span class="token property">grid-column</span><span class="token punctuation">:</span> 1 / 2<span class="token punctuation">;</span>
+  <span class="token property">grid-row</span><span class="token punctuation">:</span> 1 / 2<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__background</span> <span class="token punctuation">{</span>
+  <span class="token property">object-fit</span><span class="token punctuation">:</span> cover<span class="token punctuation">;</span>
+  <span class="token property">max-width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__content</span> <span class="token punctuation">{</span>
+  <span class="token property">--flow-space</span><span class="token punctuation">:</span> 0.9375rem<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">flex-direction</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> space-between<span class="token punctuation">;</span>
+  <span class="token property">align-self</span><span class="token punctuation">:</span> flex-end<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 55%<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 12% 1.25rem 1.875rem<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+    180deg<span class="token punctuation">,</span>
+    <span class="token function">hsla</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0<span class="token punctuation">)</span> 0%<span class="token punctuation">,</span>
+    <span class="token function">hsla</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0.3<span class="token punctuation">)</span> 10%<span class="token punctuation">,</span>
+    <span class="token function">hsl</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0%<span class="token punctuation">,</span> 0%<span class="token punctuation">)</span> 100%
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__content--container</span> <span class="token punctuation">{</span>
+  <span class="token property">--flow-space</span><span class="token punctuation">:</span> 1.25rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__title</span> <span class="token punctuation">{</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> fit-content<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> -moz-fit-content<span class="token punctuation">;</span> <span class="token comment">/* Prefijo necesario para Firefox  */</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__title::after</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 0.3125rem<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% + 1.25rem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">bottom</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token punctuation">(</span>1.25rem - 0.5rem<span class="token punctuation">)</span> * -1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">left</span><span class="token punctuation">:</span> -1.25rem<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--brand-color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__button</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0.75em 1.6em<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> fit-content<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> -moz-fit-content<span class="token punctuation">;</span> <span class="token comment">/* Prefijo necesario para Firefox  */</span>
+  <span class="token property">font-variant</span><span class="token punctuation">:</span> small-caps<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 0.45em<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--brand-color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--font-title<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1.125rem<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--black<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.card__button:focus</span> <span class="token punctuation">{</span>
+  <span class="token property">outline</span><span class="token punctuation">:</span> 2px solid black<span class="token punctuation">;</span>
+  <span class="token property">outline-offset</span><span class="token punctuation">:</span> -5px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Now, if we add rules for the animation, as we normally do, that’d the card’s initial state on all devices:</p><figure class="break-out article__image"><figcaption class="op-vertical-bottom"></figcaption></figure><p>It
+ doesn’t seem to be a problem at all in devices with a hover, but with a
+ non-hover device the user would have to tap to see the card’s 
+information, and that could be awkward and non-intuitive for that kind 
+of device. Our best way to solve this is putting all the animation’s 
+related rules inside our media query hover as follows:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">hover</span><span class="token punctuation">:</span> hover<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.card__content</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>62%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> transform 500ms ease-out<span class="token punctuation">;</span>
+    <span class="token property">transition-delay</span><span class="token punctuation">:</span> 500ms<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card__title::after</span> <span class="token punctuation">{</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scaleX</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> opacity 1000ms ease-in<span class="token punctuation">,</span> transform 500ms ease-out<span class="token punctuation">;</span>
+    <span class="token property">transition-delay</span><span class="token punctuation">:</span> 500ms<span class="token punctuation">;</span>
+    <span class="token property">transform-origin</span><span class="token punctuation">:</span> right<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card__background</span> <span class="token punctuation">{</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> transform 500ms ease-in<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card__content--container &gt; :not(.card__title),
+  .card__button</span> <span class="token punctuation">{</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> transform 500ms ease-out<span class="token punctuation">,</span> opacity 500ms ease-out<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:hover,
+  .card:focus-within</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scale</span><span class="token punctuation">(</span>1.05<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> transform 500ms ease-in<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:hover .card__content,
+  .card:focus-within .card__content</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> transform 500ms ease-in<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:focus-within .card__content</span> <span class="token punctuation">{</span>
+    <span class="token property">transition-duration</span><span class="token punctuation">:</span> 0ms<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:hover .card__background,
+  .card:focus-within .card__background</span> <span class="token punctuation">{</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scale</span><span class="token punctuation">(</span>1.3<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:hover .card__content--container &gt; :not(.card__title),
+  .card:hover .card__button,
+  .card:focus-within .card__content--container &gt; :not(.card__title),
+  .card:focus-within .card__button</span> <span class="token punctuation">{</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> opacity 500ms ease-in<span class="token punctuation">;</span>
+    <span class="token property">transition-delay</span><span class="token punctuation">:</span> 1000ms<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">.card:hover .card__title::after,
+  .card:focus-within .card__title::after</span> <span class="token punctuation">{</span>
+    <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+    <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scaleX</span><span class="token punctuation">(</span>1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transform-origin</span><span class="token punctuation">:</span> left<span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> opacity 500ms ease-in<span class="token punctuation">,</span> transform 500ms ease-in<span class="token punctuation">;</span>
+    <span class="token property">transition-delay</span><span class="token punctuation">:</span> 500ms<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This
+ is how we can solve usability issues by using media queries, but that’s
+ not all we can do with media queries. Detecting if a dispositive has or
+ not a hover mechanism can help us to cover some scenarios, but 
+sometimes you need to check how <em>accurate</em> a pointer is, which is
+ a nuance the hover media query can’t detect. This is where our next 
+media query enters and helps us solve quite a common accessibility 
+issue.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc"></span><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><br /></div></a></div></div><h2 id="media-query-pointer-detecting-a-pointer-s-accuracy">Media Query Pointer: Detecting a Pointer’s Accuracy</h2><p>Sometimes
+ detecting if a dispositive has a pointer is not enough. In some cases, 
+it’s important to detect how accurate the pointer is. This is where our 
+next media query enters the scene. The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/pointer"><code>pointer</code> media query</a> helps us to detect how accurate the primary pointer device is. This media query has three values:</p><ol><li><code>none</code> detects when the main input mechanism doesn’t have a pointer device (for example cellphones);</li><li><code>coarse</code>
+ detects when the main input mechanism has a pointer device with limited
+ accuracy (like the remote control of a Smart TV or some video game 
+consoles);</li><li><code>fine</code> detects when the primary input mechanism has an accurate pointer device (like a mouse, touchpads, or stylus).</li></ol><p>Now,
+ this media query can help us to solve some common accessibility issues 
+that happen if we don’t take into consideration that some elements on 
+our site can be hard to interact with if you don’t have an accurate 
+pointer. Let’s check that with an example.</p><p>Let’s create and style a quick form to check what could happen for limited-accuracy pointer device users:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>post<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>fieldset</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>legend</span><span class="token punctuation">&gt;</span></span>Which programming languages do you want to learn?<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>legend</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>form-grid<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> C <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c+<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c+<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> C+ <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c++<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c++<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> C++ <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c-sharp<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>c-sharp<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> C# <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>kotlin<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>kotlin<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Kotlin <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>java<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>java<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Java <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>javascript<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>javascript<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> JavaScript
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>go<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>go<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Go <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>objective-c<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>objective-c<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Objective-C
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>php<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>php<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> PHP <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>python<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>python<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Python <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ruby<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>ruby<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Ruby <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>rust<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>rust<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Rust <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>scala<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>scala<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Scala <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>swift<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>swift<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Swift <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>other<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span> <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>other<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> Another <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Submit<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>fieldset</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@import</span> <span class="token function">url</span><span class="token punctuation">(</span>"<span class="token property">https</span><span class="token punctuation">:</span>//fonts.googleapis.com/css2?family=Fira+<span class="token property">Sans</span><span class="token punctuation">:</span>wght<span class="token atrule"><span class="token rule">@400</span><span class="token punctuation">;</span></span></span>700&amp;display=swap"<span class="token punctuation">)</span><span class="token selector">;
+
+body</span> <span class="token punctuation">{</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token string">"Fira Sans"</span><span class="token punctuation">,</span> sans-serif<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">fieldset</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0.6em 1em 2em<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span>
+  <span class="token property">border-color</span><span class="token punctuation">:</span> #722f37<span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0.25rem 0.25rem 0.2rem <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.25<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">legend</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1.3rem<span class="token punctuation">;</span>
+  <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">form</span> <span class="token punctuation">{</span>
+  <span class="token property">max-width</span><span class="token punctuation">:</span> 53.125rem<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0 auto<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">input[type="checkbox"]</span> <span class="token punctuation">{</span>
+  <span class="token property">margin-inline-end</span><span class="token punctuation">:</span> 0.5em<span class="token punctuation">;</span>
+  <span class="token property">accent-color</span><span class="token punctuation">:</span> #722f37<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">input[type="checkbox"]:focus</span> <span class="token punctuation">{</span>
+  <span class="token property">outline</span><span class="token punctuation">:</span> 2px solid #722f37<span class="token punctuation">;</span>
+  <span class="token property">outline-offset</span><span class="token punctuation">:</span> 0.2em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">label</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.form-grid</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>auto-fit<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>8rem<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 0.3em<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 1.2em<span class="token punctuation">;</span>
+  <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">button[type="button"]</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0 auto<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0.3em 1em<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> #722f37<span class="token punctuation">;</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1.25rem<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 0.5em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">button[type="button"]:focus</span> <span class="token punctuation">{</span>
+  <span class="token property">outline</span><span class="token punctuation">:</span> 2px solid #722f37<span class="token punctuation">;</span>
+  <span class="token property">outline-offset</span><span class="token punctuation">:</span> 0.4em<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This
+ form is totally fine for desktop computers or laptops, even for a 
+stylus device, but if you need to use your fingers, you’ll find choosing
+ an option can be bothersome — you could select an option you don’t want
+ because of that.</p><p>This is something that happens quite often on 
+some sites, and it could be solved if we used the pointer media query to
+ make some minor changes for limited accuracy devices. Let’s look at 
+some changes I made to this form to mitigate this issue:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> screen <span class="token keyword">and</span> <span class="token punctuation">(</span><span class="token property">pointer</span><span class="token punctuation">:</span> coarse<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.form-grid</span> <span class="token punctuation">{</span>
+    <span class="token property">gap</span><span class="token punctuation">:</span> 0.5em<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">label</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 1.05em<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">input[type="checkbox"]</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 1.625rem<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 1.625rem<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token selector">button[type="button"]</span> <span class="token punctuation">{</span>
+    <span class="token property">min-height</span><span class="token punctuation">:</span> 3rem<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To summarize the changes:</p><ul><li>I increased the gap between options (from 4.8px to 8px), so there is less room for choosing the wrong choice. 8px is <a href="https://web.dev/accessible-tap-targets/">the suggested space area between tappable elements</a>.</li><li>Input
+ elements’ size are bigger (from 16px to 26px), so they can be selected 
+easier. I also increased the label size to match the input’s size 
+increase without looking mismatched.</li><li>Submit button’s height is now 48px, <a href="https://web.dev/accessible-tap-targets/">which is the average size of a tap area</a>,
+ just to make it easier to select the button. The button was probably 
+big enough before this change, but I decided to increase it as an extra 
+layer of prevention.</li></ul><p>As you can see, with some simple 
+changes, our site can be more accessible for users that depend on a 
+limited accuracy pointer to navigate our site. This is pretty useful, 
+but the real magic of the mentioned media queries happens when we start 
+combining them to check more specific scenarios.</p><h2 id="combining-media-queries">Combining Media Queries</h2><p>Media
+ queries’ hover and pointer are pretty interesting tools, but when you 
+start considering certain scenarios and adding more complex interactions
+ to your site, you’ll start noticing that using only one or another can 
+lead to incorrect conclusions and by extension harm your site’s 
+usability. Just to make a point, let’s come back for a moment to the 
+card in the first section of this article (which, by the way, is a 
+modification of this <a href="https://www.youtube.com/watch?v=5DEq5cWNYt8">animated card made by Kevin Powell</a>).
+ I showed it to a friend to test if it indeed worked, and the result 
+was… It’s still required to be tapped to show its information.</p><p>Why?
+ Well, my friend’s phone is a Samsung Galaxy Note 9. This cell phone has
+ a stylus as its main navigation mechanism which acts as an accurate 
+pointer and a hover mechanism. I put the animation rules inside the 
+media query hover with the value <code>hover</code>, so it’ll still show in stylus-based devices.</p><p>Do
+ we want that for our users? That’s up to you, I honestly don’t think 
+so, even if a cellphone has a stylus, I have seen most people prefer to 
+use their thumbs, so I’d prefer to adapt a site keeping that into 
+consideration.</p><p>How can we solve that? Let’s remember we can <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Media_Queries/Using_media_queries#creating_complex_media_queries">create complex media queries</a>
+ combining two or more media queries, and in this case, we can combine 
+media queries hover and pointer to check specific devices.</p><p>After 
+everything I’ve learned by talking with my friend, I decided my card 
+should only have this animation on desktop computers and laptops. Let’s 
+think a bit about their properties: computers are devices that have a 
+hover input mechanism, so we should use <code>@media (hover: hover)</code>, and said input mechanism is accurate, so we should use <code>@media (pointer: fine)</code>, so if we put all animation rules in the media query <code>@media (hover: hover)</code> and <code>(pointer: fine)</code>, our animations will display only on computers.</p><p>With that said, what kind of devices can we detect with this technique? You can check it out in this table:</p><table class="tablesaw break-out"><thead><tr><th>Media query hover’s value</th><th>Media query pointer’s value</th><th>Device</th></tr></thead><tbody><tr><td data-label="Media query hover’s value">none</td><td data-label="Media query pointer’s value">coarse</td><td data-label="Device">Smartphones, touchscreens</td></tr><tr><td data-label="Media query hover’s value">none</td><td data-label="Media query pointer’s value">fine</td><td data-label="Device">Stylus-based screens</td></tr><tr><td data-label="Media query hover’s value">hover</td><td data-label="Media query pointer’s value">coarse</td><td data-label="Device">Smart TVs, video game consoles</td></tr><tr><td data-label="Media query hover’s value">hover</td><td data-label="Media query pointer’s value">fine</td><td data-label="Device">Desktop computers, laptops, touchpads</td></tr></tbody></table><p>You
+ might think that will cover all use cases of devices and you’d be 
+mostly correct, but some specific scenarios are not possible to detect 
+with what we have learned here but are worth taking a look at.</p><h2 id="media-queries-any-hover-and-any-pointer">Media Queries Any-hover And Any-pointer&nbsp;</h2><p>The
+ first one is a cellphone that has a keyboard and a mouse connected via 
+Bluetooth, while the primary pointer device of this cell phone is a 
+touchscreen, the addition of a mouse adds an accurate pointer to it.</p><p>The
+ second one is a mini wireless keyboard that can be used for devices 
+like Smart TVs, X-Box, or even mobile vehicle TVs. Smart TVs’ are not 
+very accurate, but this control has a touchpad that adds an accurate 
+pointer to this device.</p><p>What do those two elements have in common? Both of them <strong>won’t</strong> be detected by the previously mentioned media queries, because both of them detect the <em>primary</em> input mechanism. How do we detect those cases? This is where once again CSS brings us two more tools to help us: media queries <code>any-hover</code> and <code>any-pointer</code>.</p><p>Those media queries have the same values as the previous one: <code>hover</code> and <code>none</code> for <code>any-hover</code>, and <code>none</code>, <code>coarse</code> and <code>fine</code> for <code>any-pointer</code>.
+ The difference is that instead of detecting the main input mechanism, 
+it’ll detect if at least one of the device’s input mechanisms meets the 
+condition.</p><p>For example, with <code>(any-pointer: coarse)</code> we
+ would be able to detect touchscreen devices, but it’ll also detect it 
+if said device would have a mouse as well. This is important because 
+it’ll let us detect more scenarios, such as the ones described at the 
+start of this section.</p><p>We can even combine all 4 media queries we have seen to detect some other scenarios. For example, we could use <code>@media (pointer: fine)</code> and <code>(any-pointer: coarse)</code>
+ to check if the main input mechanism of the device has an accurate 
+pointer and at the same time has a limited accuracy one. This would 
+cover devices like stylus-based smartphones or desktop computers/laptops
+ with a touchscreen. This could be useful for adapting interactive 
+elements like inputs and buttons and adapting them to prioritize touch 
+interaction, in the case the user does not want to use the accurate 
+pointer and prefers to use the touchscreen (such as the form we made in 
+the media query pointer section).</p><p>Even if combining those media 
+queries can be useful, you need to be careful with something in 
+particular: the combination of browsers and pointer devices can create 
+some unexpected bugs. As you can see in this <a href="https://patrickhlauke.github.io/touch/pointer-hover-any-pointer-any-hover/results/">data compiled by Patrick H. Lauke</a>
+ some interactions between hardware and browsers have wrong results, 
+which can be misleading in some specific cases. This data is a bit old, 
+but it shows us a problem that needs to be pointed out with this 
+approach. What can we do in that case to avoid as many problems as 
+possible with those media queries?</p><p>In my opinion, the answer to that is in keeping in mind CSS’ philosophy itself. As Myriam Suzanne mentions in her video <a href="https://www.youtube.com/watch?v=aHUtMbJw8iA">“Why is CSS so weird?”</a> in two moments:</p><blockquote>“In
+ reality, we're designing for an unknown infinite canvas, and we don't 
+have all the variables. Rather than designing with this control over 
+exactly what we should ship, we're designing for change, and for 
+movement, and for adaptation.”<br /><br />“So as a designer I'm no longer 
+controlling the output, I'm suggesting and that's why CSS is a 
+declarative language. That means that rather than describing, as we 
+might in JavaScript, the steps to take to recreate a specific outcome, I
+ instead describe the intent of my outcome. What am I going for? What am
+ I pushing towards? And I'm trying to give the browser as much 
+meaningful information as possible, subtext and implications so that the
+ browser can make smart decisions about what to do with those styles.”</blockquote><p>Why
+ do we need to take this into consideration? Because how a user decides 
+to navigate our site is one of the many things that are not under our 
+control. Sure, the user may have a laptop with a touchscreen and 
+normally uses the touchpad/mouse, but maybe at a moment the user wants 
+to use the touchscreen, and if your site is not adapted for that 
+situation, it could create a usability problem.</p><p>How can we keep as
+ many possible scenarios into consideration then? I think the answer is 
+that rather than applying a set of specific rules for specific 
+scenarios, we could use what we have learned to give some directives to 
+our site to make our site take all into consideration based on a <em>design philosophy</em> that includes as many users as possible.</p><p>In
+ my opinion, a good set of practices, we should take into consideration 
+to adapt our sites to the multiple input mechanisms we can use to browse
+ the web, should include:</p><ul><li><strong>Prioritize touch experience.</strong><br />Mobile
+ browsing is the new default, and we should keep that in mind when we 
+design our sites. Actions like making sure interactive elements like 
+inputs or buttons have enough size to be used in those devices (which 
+can be checked with the media query <code>any-pointer: coarse</code>) can help a lot in this task.</li><li><strong>Don’t rely only on <code>pointer</code> and <code>hover</code>.</strong><br />The
+ main input mechanism is not necessarily the pointer your users will 
+rely on. However, you can use both of them to adapt your interface to 
+specific devices, as we have seen in the previous section. That’s a good
+ approach but use it sparingly because it can create some incorrect 
+assumptions.</li><li><strong>Don’t forget keyboard users.</strong><br />Sure,
+ this article is about pointers, but let’s not forget, they’re not the 
+only way to use a site. If you are going to make an element on your site
+ react in a complex way with a hover, you should make sure it reacts 
+with keyboard navigation as well! Take a look at the card of the first 
+section, it reacts to hover, but the animation is triggered by keyboard 
+navigation using the pseudo-class <code>:focus-within</code>, so keyboard users’ experience doesn’t seem affected. You can also <code>tabindex=0</code> attribute on an element that is not naturally navigable with a keyboard if needed.</li><li class="sponsors-sm-progress "><strong>Test your site with different hardware and browsers.</strong><br />Remember,
+ sometimes a combination of those two elements can create unexpected 
+behaviors, so the more you test with different devices and browsers the 
+more certainty you’ll have that your site usability works.<br />
+          
+        </li></ul><h2 id="use-of-javascript-at-pointer-detection">Use of JavaScript at Pointer Detection</h2><p>It’s also worthy to note, there are some solutions with JavaScript to the same problem, as the one explained in this <a href="https://medium.com/@mezoistvan/finally-a-css-only-solution-to-hover-on-touchscreens-c498af39c31c">article made by Mezo Itsvan</a>.
+ It was a plausible solution where those media queries weren’t as widely
+ supported as now (you can see browser support for those media queries 
+in the next links: <a href="https://caniuse.com/mdn-css_at-rules_media_hover">hover</a>, <a href="https://caniuse.com/mdn-css_at-rules_media_pointer">pointer</a>, <a href="https://caniuse.com/mdn-css_at-rules_media_any-hover">any-hover</a>, and <a href="https://caniuse.com/mdn-css_at-rules_media_any-pointer">any-pointer</a>)!
+ However, in this more recent web development environment, those hacky 
+solutions are not necessary and can generate some problems:</p><ul><li>Some
+ users prefer to disable JavaScript for some reasons (like not having to
+ deal with ads on a website), so using JavaScript to solve this problem 
+is not always reliable.</li><li>It can detect an existing touch device 
+now, but what about some months later when there is a new device in the 
+market that JavaScript can’t detect? It’d create some usability and 
+accessibility issues in those devices which can be inconvenient.</li><li>As
+ Mezo himself mentions in his article, “When employing a component-based
+ JS framework with encapsulated styles, this solution just throws a huge
+ wrench in it. Any time hover effects are used, that component’s styles 
+must reference this global class.” — which can be a bit inconvenient to 
+maintain.</li></ul><p>Even if it’s better to let this trouble to a more 
+resilient layer of web development as CSS is, that doesn’t mean 
+JavaScript doesn’t have a space in this matter! Something JavaScript can
+ help us with is letting us create a choice where the user can select if
+ our interface will be used for mouse or touch devices (in a similar 
+vein as a dark/light mode toggle button), so you can add that extra 
+layer of customization to your site.</p><h2 id="other-resources">Other Resources</h2><p>The <code>hover</code>, <code>pointer</code>, <code>any-hover</code>, and <code>any-pointer</code>
+ media queries have been available for a while, so many resources still 
+apply to this day. And I didn’t cover all possible topics about pointer 
+detection, such as using JavaScript for some cases or even the 
+possibility to give users a choice to switch between mouse or touch 
+layouts. You can find more information about it in these resources:</p><ul><li>“<a href="https://css-tricks.com/interaction-media-features-and-their-potential-for-incorrect-assumptions/">Interaction Media Features And Their Potential (For Incorrect Assumptions)</a>,” Patrick H. Lauke</li><li>“<a href="https://ferie.medium.com/detect-a-touch-device-with-only-css-9f8e30fa1134">Detect A Touch Device With Only CSS</a>,” Riccardo Andreatta</li><li>“<a href="https://web.dev/accessible-tap-targets/">Accessible Tap Targets</a>,” Dave Gash, Meggin Kearney, Rachel Andrew and Rob Dodson</li><li>Media Queries <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover"><code>hover</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/pointer"><code>pointer</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/any-hover"><code>any-hover</code></a> and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/any-pointer"><code>any-pointer</code></a>, MDN Web Docs</li></ul><h2 id="wrapping-up">Wrapping Up</h2><p>Browsing
+ a site is a process that can be made in multiple ways and devices. 
+Keeping this in mind is very important because some of those cases 
+require our site to adapt to their specific needs. CSS has media queries
+ that can help us with this task — to give our users the best experience
+ possible. Do you know any use of those media queries? Let us know in 
+the comments, so we all can learn about how to use those tools to give a
+ better user experience!</p>

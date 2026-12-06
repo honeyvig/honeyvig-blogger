@@ -1,0 +1,402 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+The shortcode ability of WordPress is extremely underrated. It 
+enables the end user to create intricate elements with a few keystrokes 
+while also modularizing editing tasks. In a new theme we’re developing, I
+ decided to look into adding widgets anywhere with shortcodes, and it 
+turns out that it isn’t that difficult.<br />
+
+<img alt="Some of the widgets that can be added with shortcodes." class="alignnone size-full wp-image-107888" src="http://media.smashingmagazine.com/wp-content/uploads/2012/12/insertingwidgets-500.jpg" title="Some of the widgets that can be added with shortcodes." /><br /><em>Some of the widgets that can be added with shortcodes.</em><br />
+
+This tutorial is for experienced WordPress users; we will be looking 
+at the widgets object and shortcodes without delving into too much 
+detail about how and why they work.<br />
+<br />
+<br />
+<h3>
+Grabbing A Random Widget</h3>
+The first thing I looked into was how to output any widget without 
+shortcodes. Once done, implementing a shortcode is a relatively trivial 
+matter. Digging around in the Codex, I found the <code>the_widget()</code> function, which does just what I want.<br />
+
+It takes three parameters:<br />
+
+<ul>
+<li>The widget’s class name,</li>
+<li>The widget’s instance settings,</li>
+<li>The widget’s sidebar arguments.</li>
+</ul>
+Once I saw this, my face lit up. Not only can I output a widget 
+anywhere, but I can pass different sidebar arguments to any widget. This
+ is great because I can specify parameters such as <code>before_widget</code> and <code>after_widget</code>.<br />
+
+This also opens up the possibility of easily changing the style of 
+the widget from within the shortcode, but more on that later. <br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2012/10/calendarwidget.png" style="border: medium none;"><img alt="After applying some CSS, the calendar widget can be added anywhere." src="http://media.smashingmagazine.com/wp-content/uploads/2012/10/calendarwidget.png" title="After applying some CSS, the calendar widget can be added anywhere." /></a><br /><em>After applying some CSS, the calendar widget can be added anywhere.</em><br />
+
+<h3>
+Output Buffering</h3>
+When adding a shortcode, you scan the text for a particular string, 
+do something with it and return the result you want to see. It’s obvious
+ that we will be using <code>the_widget()</code>, but that function only echoes content. To get around this problem we’ll be using output buffering.<br />
+
+Take a look at the following two examples; the result is exactly the same. <br />
+
+<div class="syntaxhighlighter  " id="highlighter_405791">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">the_widget( </code><code class="string">'WP_Widget_Archives'</code> <code class="plain">); </code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<div class="syntaxhighlighter  " id="highlighter_57186">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">ob_start();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">the_widget( </code><code class="string">'WP_Widget_Archives'</code> <code class="plain">); </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="variable">$contents</code> <code class="plain">= ob_get_clean();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="functions">echo</code> <code class="variable">$contents</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+First we start our buffer. From this point on, anything that is 
+echoed goes into our buffer instead of actually being echoed. By using <code>ob_get_clean()</code>,
+ we can pull the contents of the buffer into a variable (and also clear 
+the buffer). Once this is done we can echo that variable, or pass it on 
+by returning it if we’re in a function. <br />
+
+<h3>
+Creating The Shortcode</h3>
+Now we know everything we need, so let’s create the skeleton of our 
+shortcode. First we need to figure out what arguments we need to pass, 
+and what arguments we want to allow the user to pass via the shortcode 
+tag.<br />
+
+<ul>
+<li>Widget type – Which widget do we want to show;</li>
+<li>Title – The title of the widget (used in the instance parameter);</li>
+<li>Other instance parameters;</li>
+<li>Other sidebar arguments.</li>
+</ul>
+I’ll admit that this is a bit vague. The reason is that each widget 
+will need a separate set of possible arguments due to the varied 
+functionality they have. For an archive widget, we can specify whether 
+or not we want the post count. For a category widget, we could also 
+specify the hierarchical attribute.<br />
+
+Solving this problem requires a flexible shortcode, and good end-user documentation.<br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2012/10/docs.png" style="border: medium none;"><img alt="The best way to make sure the shortcode is used properly is to provide good documentation." src="http://media.smashingmagazine.com/wp-content/uploads/2012/10/docs-500.jpg" title="The best way to make sure the shortcode is used properly is to provide good documentation." /></a><br /><em>The best way to make sure the shortcode is used properly is to provide good documentation.</em><br />
+
+<h4>
+The Shortcode Skeleton</h4>
+<div class="syntaxhighlighter  " id="highlighter_483065">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">add_shortcode( </code><code class="string">'widget'</code><code class="plain">, </code><code class="string">'my_widget_shortcode'</code> <code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="keyword">function</code> <code class="plain">my_widget_shortcode( </code><code class="variable">$atts</code> <code class="plain">) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="comments">// Configure defaults and extract the attributes into variables</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">extract( shortcode_atts( </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">( </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'type'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'title'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">), </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$atts</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="variable">$args</code> <code class="plain">= </code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'before_widget'</code> <code class="plain">=&gt; </code><code class="string">'&lt;div class="box widget"&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'after_widget'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;/div&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'before_title'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;div class="widget-title"&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'after_title'</code>&nbsp;&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;/div&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="plain">ob_start();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">the_widget( </code><code class="variable">$type</code><code class="plain">, </code><code class="variable">$atts</code><code class="plain">, </code><code class="variable">$args</code> <code class="plain">); </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="variable">$output</code> <code class="plain">= ob_get_clean();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="keyword">return</code> <code class="variable">$output</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+There are two common attributes all shortcodes will have. The type is
+ where the user will specify the widget type, and the title is where the
+ user specifies the title (no surprises there).<br />
+
+Once we have our <code>$atts</code>, we figure out the <code>$args</code>
+ — the widget’s sidebar parameters. Since this is a commercial theme, we
+ don’t need to give the user control over these arguments, so they are 
+just hard coded for now. <br />
+
+In the final section we’ll put it all together to create the final widget.<br />
+
+<h4>
+Extending the Shortcode</h4>
+Once this is done we can get crazy with our shortcode parameters. One
+ example is allowing the user to pick a scheme. For our example, this is
+ dark or light, but you could easily specify an exact color. <br />
+
+All we need to do is add an argument to the shortcode, add a CSS 
+class to our widget based on this argument and let our style sheet do 
+the rest.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_726752">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">add_shortcode( </code><code class="string">'widget'</code><code class="plain">, </code><code class="string">'my_widget_shortcode'</code> <code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="keyword">function</code> <code class="plain">my_widget_shortcode( </code><code class="variable">$atts</code> <code class="plain">) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="comments">// Configure defaults and extract the attributes into variables</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">extract( shortcode_atts( </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">( </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'type'</code>&nbsp;&nbsp; <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'title'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'scheme'</code> <code class="plain">=&gt; </code><code class="string">'light'</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">), </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$atts</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="variable">$args</code> <code class="plain">= </code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'before_widget'</code> <code class="plain">=&gt; </code><code class="string">'&lt;div class="box widget scheme-'</code> <code class="plain">. </code><code class="variable">$scheme</code> <code class="plain">. </code><code class="string">' "&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'after_widget'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;/div&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'before_title'</code>&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;div class="widget-title"&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'after_title'</code>&nbsp;&nbsp; <code class="plain">=&gt; </code><code class="string">'&lt;/div&gt;'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="plain">ob_start();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">the_widget( </code><code class="variable">$type</code><code class="plain">, </code><code class="variable">$atts</code><code class="plain">, </code><code class="variable">$args</code> <code class="plain">); </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="variable">$output</code> <code class="plain">= ob_get_clean();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="keyword">return</code> <code class="variable">$output</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+If you need to make this even more flexible, you can allow a background color to be specified, you can add the <code>$args</code> using parameters from the shortcode, and <strong>much</strong> more. <br />
+
+This solution works perfectly with custom widgets as well. All you 
+need to do is add the class name as the type and accommodate for its 
+specific instance settings<br />
+
+<h3>
+Conclusion</h3>
+By now you should be on your way to creating wonderful things with 
+this shortcode. It is great for end users and also a very useful tool to
+ test widgets before releasing a theme. <br />
+
+We use this in our themes to make them even more flexible for our 
+users. The ability to put anything anywhere, easily, is one that all 
+themes should have!</div>

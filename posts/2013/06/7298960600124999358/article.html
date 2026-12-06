@@ -1,0 +1,145 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Today, I’m writing an script for exporting Magento products to an XML 
+file. In my PHP script, I have decided to create an class for holding 
+the&nbsp;data of Magento product. In that class which defines all attributes 
+from a product like the editing product screen from back-end<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiKyZtK9gtVoQK5ahAIv2MNekLk1QjR1mwPf9O46_0G8mz4Jd5YLOUyimzJ7GQOQDRZ3sWOqmaCNbQXgUb3pdGuRMf9UggWxdK94oOgwfel4NX2n2kluZWPXnGP8km4kCrbAPAF0Tnfgg/s1600/12-10-2012-11-07-40-AM.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img border="0" height="270" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiKyZtK9gtVoQK5ahAIv2MNekLk1QjR1mwPf9O46_0G8mz4Jd5YLOUyimzJ7GQOQDRZ3sWOqmaCNbQXgUb3pdGuRMf9UggWxdK94oOgwfel4NX2n2kluZWPXnGP8km4kCrbAPAF0Tnfgg/s640/12-10-2012-11-07-40-AM.png" width="640" /></a></div>
+But I see there are many attributes from this screen so it will be 
+hard for us to define all attribute manually. I have found the way to 
+get all attribute code from an attribute set ID of product.<br />
+
+Here is the code snippet you can also use:<br />
+
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+<div class="line number14 index13 alt1">
+14</div>
+<div class="line number15 index14 alt2">
+15</div>
+<div class="line number16 index15 alt1">
+16</div>
+<div class="line number17 index16 alt2">
+17</div>
+<div class="line number18 index17 alt1">
+18</div>
+<div class="line number19 index18 alt2">
+19</div>
+<div class="line number20 index19 alt1">
+20</div>
+<div class="line number21 index20 alt2">
+21</div>
+<div class="line number22 index21 alt1">
+22</div>
+<div class="line number23 index22 alt2">
+23</div>
+<div class="line number24 index23 alt1">
+24</div>
+<div class="line number25 index24 alt2">
+25</div>
+<div class="line number26 index25 alt1">
+26</div>
+<div class="line number27 index26 alt2">
+27</div>
+<div class="line number28 index27 alt1">
+28</div>
+<div class="line number29 index28 alt2">
+29</div>
+<div class="line number30 index29 alt1">
+30</div>
+<div class="line number31 index30 alt2">
+31</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">function</code> <code class="php plain">getAttributeCodes(</code><code class="php variable">$product</code><code class="php plain">)</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">{</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">// get attribute set ID from product</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$setId</code> <code class="php plain">= </code><code class="php variable">$product</code><code class="php plain">-&gt;getAttributeSetId();</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$groups</code> <code class="php plain">= Mage::getModel(</code><code class="php string">'eav/entity_attribute_group'</code><code class="php plain">)</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;getResourceCollection()</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;setAttributeSetFilter(</code><code class="php variable">$setId</code><code class="php plain">)</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;setSortOrder()</code></div>
+<div class="line number9 index8 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;load();</code></div>
+<div class="line number10 index9 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code>&nbsp;</div>
+<div class="line number11 index10 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">/* @var $node Mage_Eav_Model_Entity_Attribute_Group */</code></div>
+<div class="line number12 index11 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$attributeCodes</code> <code class="php plain">= </code><code class="php keyword">array</code><code class="php plain">();</code></div>
+<div class="line number13 index12 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">foreach</code> <code class="php plain">(</code><code class="php variable">$groups</code> <code class="php keyword">as</code> <code class="php variable">$group</code><code class="php plain">) {</code></div>
+<div class="line number14 index13 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$groupName</code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <code class="php plain">= </code><code class="php variable">$group</code><code class="php plain">-&gt;getAttributeGroupName();</code></div>
+<div class="line number15 index14 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$groupId</code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <code class="php plain">= </code><code class="php variable">$group</code><code class="php plain">-&gt;getAttributeGroupId();</code></div>
+<div class="line number16 index15 alt1">
+&nbsp;</div>
+<div class="line number17 index16 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$attributes</code> <code class="php plain">= Mage::getResourceModel(</code><code class="php string">'catalog/product_attribute_collection'</code><code class="php plain">)</code></div>
+<div class="line number18 index17 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;setAttributeGroupFilter(</code><code class="php variable">$group</code><code class="php plain">-&gt;getId())</code></div>
+<div class="line number19 index18 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;addVisibleFilter()</code></div>
+<div class="line number20 index19 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;checkConfigurableProducts()</code></div>
+<div class="line number21 index20 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">-&gt;load();</code></div>
+<div class="line number22 index21 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">if</code> <code class="php plain">(</code><code class="php variable">$attributes</code><code class="php plain">-&gt;getSize() &gt; 0) {</code></div>
+<div class="line number23 index22 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">foreach</code> <code class="php plain">(</code><code class="php variable">$attributes</code><code class="php plain">-&gt;getItems() </code><code class="php keyword">as</code> <code class="php variable">$attribute</code><code class="php plain">) {</code></div>
+<div class="line number24 index23 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">/* @var $child Mage_Eav_Model_Entity_Attribute */</code></div>
+<div class="line number25 index24 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$attributeCodes</code><code class="php plain">[] = </code><code class="php variable">$attribute</code><code class="php plain">-&gt;getAttributeCode();</code></div>
+<div class="line number26 index25 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number27 index26 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number28 index27 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number29 index28 alt2">
+&nbsp;</div>
+<div class="line number30 index29 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php variable">$attributeCodes</code><code class="php plain">;</code></div>
+<div class="line number31 index30 alt2">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiKyZtK9gtVoQK5ahAIv2MNekLk1QjR1mwPf9O46_0G8mz4Jd5YLOUyimzJ7GQOQDRZ3sWOqmaCNbQXgUb3pdGuRMf9UggWxdK94oOgwfel4NX2n2kluZWPXnGP8km4kCrbAPAF0Tnfgg/s1600/12-10-2012-11-07-40-AM.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"></a></div>
+</div>

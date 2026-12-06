@@ -1,0 +1,714 @@
+<p>&nbsp;</p><p>The most obvious and common prop that developers work with within React is the <code>children</code> prop. In the majority of cases, there is no need to understand how the <code>children</code> prop looks like. But in some cases, we want to inspect the <code>children</code> prop to maybe wrap each child in another element/component or to reorder or slice them. In those cases inspecting how the <code>children</code> prop looks like becomes essential.</p>
+
+<p>In this article, we’ll look at a React utility <code>React.Children.toArray</code> which lets us prepare the <code>children</code>
+ prop for inspection and iteration, some of its shortcomings and how to 
+overcome them — through a small open-source package, to keep our React 
+code function the way it is deterministically supposed to behave, 
+keeping performance intact. If you know the basics of React and have at 
+least an idea about what the <code>children</code> prop in React is, this article is for you.</p>
+
+<p>While working with React, most of the time we do not touch the <code>children</code> prop any more than using it in React components directly.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">Parent</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"mt-10"</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>children<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></div><p>But sometimes we have to iterate over the <code>children</code>
+ prop so that we can enhance or change the children without having the 
+user of the components explicitly do it themselves. One common use case 
+is to pass the iteration index-related information to child components 
+of a parent like so:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="4, 13-21, 34-36, 41-43"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children<span class="token punctuation">,</span> cloneElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">Breadcrumbs</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> arrayChildren <span class="token operator">=</span> Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul
+      style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        listStyle<span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
+        display<span class="token operator">:</span> <span class="token string">"flex"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>Children<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span>arrayChildren<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">child<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> isLast <span class="token operator">=</span> index <span class="token operator">===</span> arrayChildren<span class="token punctuation">.</span>length <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span> isLast <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span> child<span class="token punctuation">.</span>props<span class="token punctuation">.</span>link <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span>
+            <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">BreadcrumbItem child no. </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>index <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">
+            should be passed a 'link' prop</span><span class="token template-punctuation string">`</span></span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">}</span> 
+
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+          <span class="token operator">&lt;</span><span class="token operator">&gt;</span>
+            <span class="token punctuation">{</span>child<span class="token punctuation">.</span>props<span class="token punctuation">.</span>link <span class="token operator">?</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>a
+                href<span class="token operator">=</span><span class="token punctuation">{</span>child<span class="token punctuation">.</span>props<span class="token punctuation">.</span>link<span class="token punctuation">}</span>
+                style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+                  display<span class="token operator">:</span> <span class="token string">"inline-block"</span><span class="token punctuation">,</span>
+                  textDecoration<span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
+                <span class="token punctuation">}</span><span class="token punctuation">}</span>
+              <span class="token operator">&gt;</span>
+                <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                  <span class="token punctuation">{</span><span class="token function">cloneElement</span><span class="token punctuation">(</span>child<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+                    isLast<span class="token punctuation">,</span>
+                  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+                <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span><span class="token function">cloneElement</span><span class="token punctuation">(</span>child<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+                  isLast<span class="token punctuation">,</span>
+                <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token punctuation">{</span><span class="token operator">!</span>isLast <span class="token operator">&amp;&amp;</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                <span class="token operator">&gt;</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">}</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">BreadcrumbItem</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> isLast<span class="token punctuation">,</span> children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>li
+      style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        color<span class="token operator">:</span> isLast <span class="token operator">?</span> <span class="token string">"black"</span> <span class="token operator">:</span> <span class="token string">"blue"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>children<span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Breadcrumbs<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>BreadcrumbItem
+        link<span class="token operator">=</span><span class="token string">"https://goibibo.com/"</span>
+      <span class="token operator">&gt;</span>
+        Goibibo
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>BreadcrumbItem
+        link<span class="token operator">=</span><span class="token string">"https://goibibo.com/hotels/"</span>
+      <span class="token operator">&gt;</span>
+        Hotels
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>BreadcrumbItem<span class="token operator">&gt;</span>
+       <span class="token constant">A</span> Fancy Hotel Name
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Breadcrumbs<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<div aria-hidden="true" class=" line-highlight" data-range="4" data-start="4" style="top: calc(5.25rem + 0.6vw);"> 
+</div><div aria-hidden="true" class=" line-highlight" data-end="21" data-range="13-21" data-start="13" style="top: calc(21rem + 2.4vw);"> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+</div><div aria-hidden="true" class=" line-highlight" data-end="36" data-range="34-36" data-start="34" style="top: calc(57.75rem + 6.6vw);"> 
+ 
+ 
+</div><div aria-hidden="true" class=" line-highlight" data-end="43" data-range="41-43" data-start="41" style="top: calc(70rem + 8vw);"> 
+ 
+ 
+</div></code></pre></div><p>Take a look at the <a href="https://codesandbox.io/embed/sm-article-21-lt6le?fontsize=14&amp;hidenavigation=1&amp;theme=dark">Codesandbox demo</a>. Here we’re doing the following:</p>
+
+<ol><li>We are using the <code>React.Children.toArray</code> method to ensure that the <code>children</code> prop is always an array. If we do not do that, doing <code>children.length</code> might blow because the <code>children</code>  prop can be an object, an array, or even a function. Also, if we try to use the array <code>.map</code> method on <code>children</code> directly it might blow up.</li><li>In the parent <code>Breadcrumbs</code> component we are iterating over its children by using the utility method <code>React.Children.map</code>.</li><li>Because we have access to <code>index</code> inside the iterator function (second argument of callback function of <code>React.Children.map</code>) we are able to detect if the child is last-child or not.</li><li>If it is the last child we clone the element and pass in the <code>isLast</code> prop to it so that the child can style itself based on it.</li><li>If it is not the last child, we ensure that all those children which aren’t the last child have a <code>link</code> prop on them by throwing an error if they don’t. We clone the element as we did in step 4. and pass the <code>isLast</code> prop as we did before, but we also additionally wrap this cloned element in an anchor tag.</li></ol>
+
+<p>The user of <code>Breadcrumbs</code> and <code>BreadcrumbItem</code> doesn’t have to worry about which children should have links and how they should be styled. Inside the <code>Breadcrumbs</code> component, it automatically gets handled.</p>
+
+<p>This pattern of <em>implicitly</em> passing in props and/or having <code>state</code> in the parent and passing the state and state changers down to the children as props is called the <a href="https://kentcdodds.com/blog/compound-components-with-react-hooks/">compound component pattern</a>. You might be familiar with this pattern from React Router’s <code>Switch</code> component, which takes <code>Route</code> components as its children:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// example from react router docs</span>
+<span class="token comment">// https://reactrouter.com/web/api/Switch</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Route<span class="token punctuation">,</span> Switch <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-router"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">let</span> routes <span class="token operator">=</span> <span class="token punctuation">(</span>
+  <span class="token operator">&lt;</span>Switch<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Route exact path<span class="token operator">=</span><span class="token string">"/"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Home <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Route<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Route path<span class="token operator">=</span><span class="token string">"/about"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>About <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Route<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Route path<span class="token operator">=</span><span class="token string">"/:user"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>User <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Route<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>Route<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>NoMatch <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Route<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>Switch<span class="token operator">&gt;</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></div><p>Now that we have established that there are needs where we have to iterate over <code>children</code> prop sometimes, and having used two of the children utility methods <code>React.Children.map</code> and <code>React.Children.toArray</code>, let’s refresh our memory about one of them: <code>React.Children.toArray</code>.</p><p>&nbsp;</p><h2 id="react-children-toarray"><code>React.Children.toArray</code>&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#react-children-toarray">#</a></h2>
+
+<p>Let’s start by seeing with an example what this method does and where it might be useful.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">Debugger</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// let’s log some things</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>
+    Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+  <span class="token keyword">return</span> children<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> fruits <span class="token operator">=</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"apple"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"orange"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"mango"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">3</span><span class="token punctuation">}</span>
+<span class="token punctuation">]</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Debugger<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://css-tricks.com/"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          <span class="token constant">CSS</span> Tricks
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://smashingmagazine.com/"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          Smashing Magazine
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+
+        <span class="token punctuation">{</span>
+          fruits<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">fruit</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div key<span class="token operator">=</span><span class="token punctuation">{</span>fruit<span class="token punctuation">.</span>id<span class="token punctuation">}</span> style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>margin<span class="token operator">:</span> <span class="token string">'10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>fruit<span class="token punctuation">.</span>name<span class="token punctuation">}</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span>
+          <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Debugger<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div><p>Take a look at the <a href="https://codesandbox.io/embed/sm-article-22-hhuws?fontsize=14&amp;hidenavigation=1&amp;theme=dark">Codesandbox demo</a>. We have a <code>Debugger</code> component, which does nothing much in terms of rendering — it just returns <code>children</code> as is. But it does log two values: <code>children</code> and <code>React.Children.toArray(children)</code>.</p>
+
+<p>If you open up the console, you’d be able to see the difference.</p>
+
+<ul><li>The first statement which logs <code>children</code> prop, shows the following as its value’s data structure:</li></ul>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">[</span>
+  Object1<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first anchor tag
+  Object2<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second anchor tag
+  <span class="token punctuation">[</span>
+    Object3<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first fruit
+    Object4<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second fruit
+    Object5<span class="token punctuation">]</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> third fruit
+  <span class="token punctuation">]</span>
+<span class="token punctuation">]</span></code></pre></div><ul><li>The second statement which logs <code>React.Children.toArray(children)</code> logs:</li></ul>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">[</span>
+  Object1<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first anchor tag
+  Object2<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second anchor tag
+  Object3<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first fruit
+  Object4<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second fruit
+  Object5<span class="token punctuation">,</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> third fruit
+<span class="token punctuation">]</span></code></pre></div><p>Let’s read the method’s documentation in React docs to make sense of what is happening.</p>
+
+<blockquote>
+<p><code>React.Children.toArray</code> returns the <code>children</code>
+ opaque data structure as a flat array with keys assigned to each child.
+ Useful if you want to manipulate collections of children in your render
+ methods, especially if you want to reorder or slice <code>children</code> before passing it down.</p>
+</blockquote>
+
+<p>Let’s break that down:</p>
+
+<ol><li>Returns the <code>children</code> opaque data structure as a flat array.</li><li>With keys assigned to each child.</li></ol>
+
+<p>The first point says that that <code>children</code> (which is an 
+opaque data structure, meaning it can be an object, array, or a 
+function, as described earlier) is converted to a flat array. Just like 
+we saw in the example above. Additionally, this <a href="https://github.com/facebook/react/issues/6889#issuecomment-221858162">GitHub issue comment</a> also explains its behavior:</p>
+
+<blockquote>
+<p>It (<code>React.Children.toArray</code>) does not pull children out 
+of elements and flatten them, that wouldn’t really make any sense. It 
+flattens nested arrays and objects, i.e. so that <code>[['a', 'b'],['c', ['d']]]</code> becomes something similar to <code>['a', 'b', 'c', 'd']</code>.</p>
+</blockquote>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">React<span class="token punctuation">.</span>Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>
+  <span class="token punctuation">[</span>
+    <span class="token punctuation">[</span><span class="token string">"a"</span><span class="token punctuation">,</span> <span class="token string">"b"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span><span class="token string">"c"</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token string">"d"</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">)</span><span class="token punctuation">.</span>length <span class="token operator">===</span> <span class="token number">4</span><span class="token punctuation">;</span></code></pre></div><p>Let’s
+ see what the second point (‘With keys assigned to each child.’) says, 
+by expanding one child each from the previous logs of the example.</p>
+
+<h3 id="expanded-child-from-console-log-children">Expanded Child From  <code>console.log(children)</code>&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#expanded-child-from-console-log-children">#</a></h3>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">{</span>
+  $$<span class="token keyword">typeof</span><span class="token operator">:</span> <span class="token function">Symbol</span><span class="token punctuation">(</span>react<span class="token punctuation">.</span>element<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  key<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  props<span class="token operator">:</span> <span class="token punctuation">{</span>
+    href<span class="token operator">:</span> <span class="token string">"https://smashingmagazine.com"</span><span class="token punctuation">,</span>
+    children<span class="token operator">:</span> <span class="token string">"Smashing Magazine"</span><span class="token punctuation">,</span>
+    style<span class="token operator">:</span> <span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">"0 10px"</span><span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  ref<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  type<span class="token operator">:</span> <span class="token string">"a"</span><span class="token punctuation">,</span>
+  <span class="token comment">// … other properties</span>
+<span class="token punctuation">}</span></code></pre></div>
+
+<h3 id="expanded-child-from-console-log-react-children-toarray-children">Expanded Child From <code>console.log(React.Children.toArray(children))</code>&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#expanded-child-from-console-log-react-children-toarray-children">#</a></h3>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="3"><code class=" language-javascript"><span class="token punctuation">{</span>
+  $$<span class="token keyword">typeof</span><span class="token operator">:</span> <span class="token function">Symbol</span><span class="token punctuation">(</span>react<span class="token punctuation">.</span>element<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  key<span class="token operator">:</span> <span class="token string">".0"</span><span class="token punctuation">,</span>
+  props<span class="token operator">:</span> <span class="token punctuation">{</span>
+    href<span class="token operator">:</span> <span class="token string">"https://smashingmagazine.com"</span><span class="token punctuation">,</span>
+    children<span class="token operator">:</span> <span class="token string">"Smashing Magazine"</span><span class="token punctuation">,</span>
+    style<span class="token operator">:</span> <span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">"0 10px"</span><span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  ref<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  type<span class="token operator">:</span> <span class="token string">"a"</span><span class="token punctuation">,</span>
+  <span class="token comment">// … other properties</span>
+<span class="token punctuation">}</span><div aria-hidden="true" class=" line-highlight" data-range="3" data-start="3" style="top: calc(3.5rem + 0.4vw);"> 
+</div></code></pre></div><p>As you can see, besides flattening the <code>children</code> prop into a flat array, it also adds unique keys to each of its children. From the React docs:</p>
+
+<blockquote><code>React.Children.toArray()</code> changes keys to preserve the semantics of nested arrays when flattening lists of children. That is, <code>toArray</code> prefixes each key in the returned array so that each element’s key is scoped to the input array containing it.</blockquote>
+
+<p>Because the <code>.toArray</code> method might change the order and place of <code>children</code>, it has to make sure that it maintains unique keys for each of them for <a href="https://reactjs.org/docs/reconciliation.html#recursing-on-children">reconciliation and rendering optimization</a>.</p>
+
+<p>Let’s give a little bit more attention to <em><code>so that each element’s key is scoped to the input array containing it.</code></em>, by looking at the keys of each element of the second array (corresponding to <code>console.log(React.Children.toArray(children))</code>).</p>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="6-10"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">Debugger</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// let’s log some things</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>
+    Children<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span>Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token parameter">child</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> child<span class="token punctuation">.</span>key
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">'\n'</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+  <span class="token keyword">return</span> children<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> fruits <span class="token operator">=</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"apple"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"orange"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">2</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span>name<span class="token operator">:</span> <span class="token string">"mango"</span><span class="token punctuation">,</span> id<span class="token operator">:</span> <span class="token number">3</span><span class="token punctuation">}</span>
+<span class="token punctuation">]</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Debugger<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://css-tricks.com/"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          <span class="token constant">CSS</span> Tricks
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://smashingmagazine.com/"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          Smashing Magazine
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+        <span class="token punctuation">{</span>
+          fruits<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token parameter">fruit</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div key<span class="token operator">=</span><span class="token punctuation">{</span>fruit<span class="token punctuation">.</span>id<span class="token punctuation">}</span> style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>margin<span class="token operator">:</span> <span class="token string">'10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>fruit<span class="token punctuation">.</span>name<span class="token punctuation">}</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span>
+          <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Debugger<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span><div aria-hidden="true" class=" line-highlight" data-end="10" data-range="6-10" data-start="6" style="top: calc(8.75rem + 1vw);"> 
+ 
+ 
+ 
+ 
+</div></code></pre></div><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token number">.0</span>  <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first link
+<span class="token number">.1</span>  <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second link
+<span class="token number">.2</span><span class="token operator">:</span><span class="token number">0</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> first fruit
+<span class="token number">.2</span><span class="token operator">:</span><span class="token number">1</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> second fruit
+<span class="token number">.2</span><span class="token operator">:</span><span class="token number">2</span> <span class="token operator">--</span><span class="token operator">--</span><span class="token operator">&gt;</span> third fruit</code></pre></div><p>As you can see that the fruits, which were originally a nested array inside the original <code>children</code> array, have keys that are prefixed with <code>.2</code>. The <code>.2</code> corresponds to the fact that they were a part of an array. The suffix, namely <code>:0</code> ,<code>:1</code>, <code>:2</code>
+ are corresponding to the React elements’ (fruits) default keys. By 
+default, React uses the index as the key, if no key is specified for the
+ elements of a list.</p>
+
+<p>So suppose you had three level of nesting inside <code>children</code> array, like so:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">Debugger</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> retVal <span class="token operator">=</span> Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>
+    Children<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span>retVal<span class="token punctuation">,</span> <span class="token parameter">child</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> child<span class="token punctuation">.</span>key
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">'\n'</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+  <span class="token keyword">return</span> retVal
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> arrayOfReactElements <span class="token operator">=</span> <span class="token punctuation">[</span>
+    <span class="token operator">&lt;</span>div key<span class="token operator">=</span><span class="token string">"1"</span><span class="token operator">&gt;</span>First<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span>
+      <span class="token operator">&lt;</span>div key<span class="token operator">=</span><span class="token string">"2"</span><span class="token operator">&gt;</span>Second<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">,</span>
+      <span class="token punctuation">[</span>
+        <span class="token operator">&lt;</span>div key<span class="token operator">=</span><span class="token string">"3"</span><span class="token operator">&gt;</span>Third<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token punctuation">]</span>
+    <span class="token punctuation">]</span>
+  <span class="token punctuation">]</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Debugger<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>arrayOfReactElements<span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Debugger<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div><p>The keys will look like</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">.</span>$<span class="token number">1</span>
+<span class="token number">.1</span><span class="token operator">:</span>$<span class="token number">2</span>
+<span class="token number">.1</span><span class="token operator">:</span><span class="token number">1</span><span class="token operator">:</span>$<span class="token number">3</span></code></pre></div><p>Check the <a href="https://codesandbox.io/embed/sm-article-23-5fwrd?fontsize=14&amp;hidenavigation=1&amp;theme=dark">Codesandbox demo</a>. The <code>$1</code>, <code>$2</code>, <code>$3</code> suffixes are because of the original keys put on the React elements in an array, otherwise React complains of lack of keys 😉 .</p>
+
+<p>From whatever we’ve read so far we can come to two use cases for <code>React.Children.toArray</code>.</p>
+
+<ol><li><p>If there’s an absolute need that <code>children</code> should always be an array, you can use <code>React.Children.toArray(children)</code> instead. It’ll work perfectly even when <code>children</code> is an object or a function too.</p></li><li><p>If you have to sort, filter, or slice <code>children</code> prop you can rely on <code>React.Children.toArray</code> to always preserve unique keys of all the children.</p></li></ol>
+
+<p><strong>There’s a problem with <code>React.Children.toArray</code></strong> 🤔. Let’s look at this piece of code to understand what the problem is:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="32-45"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">List</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>
+        Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>
+          children
+        <span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">child<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          <span class="token keyword">return</span> <span class="token punctuation">(</span>
+            <span class="token operator">&lt;</span>li
+              key<span class="token operator">=</span><span class="token punctuation">{</span>child<span class="token punctuation">.</span>key<span class="token punctuation">}</span>
+            <span class="token operator">&gt;</span>
+              <span class="token punctuation">{</span>child<span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>List<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>a
+        href<span class="token operator">=</span><span class="token string">"https://css-tricks.com"</span>
+        style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+      <span class="token operator">&gt;</span>
+        Google
+      <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://smashingmagazine.com"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          Smashing Magazine
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://arihantverma.com"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          <span class="token punctuation">{</span><span class="token string">"Arihant’s Website"</span><span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>List<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span><div aria-hidden="true" class=" line-highlight" data-end="45" data-range="32-45" data-start="32" style="top: calc(54.25rem + 6.2vw);"> 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+</div></code></pre></div><p>Check the <a href="https://codesandbox.io/embed/sm-article-24-dqld3?fontsize=14&amp;hidenavigation=1&amp;theme=dark">Codesandbox demo</a>. If you see what gets rendered for the children of the fragment, you’ll see that both of the links get rendered inside one <code>li</code> tag! 😱</p>
+
+<p>This is because <a href="https://github.com/facebook/react/issues/6889"><code>React.Children.toArray</code></a> <a href="https://github.com/facebook/react/issues/6889">doesn’t traverse into fragments</a>. So what can we do about it? Fortunately, nothing 😅 . We already have an open-sourced package called <a href="https://github.com/grrowl/react-keyed-flatten-children"><code>react-keyed-flatten-children</code></a>. It’s a small function that does its magic.</p>
+
+<p>Let’s see what it does. In pseudo-code (these points are linked in the actual code below), it does this:</p>
+
+<ol><li>It is a function that takes <code>children</code> as its only necessary argument.</li><li>Iterates over <code>React.Children.toArray(children)</code> and gathers children in an accumulator array.</li><li>While iterating, if a child node is a string or a number, it pushes the value as is in the accumulator array.</li><li>If the child node is a valid React element, it clones it, gives it the appropriate key, and pushes it to the accumulator array.</li><li>If the child node is a fragment, then the function calls itself with fragment’s children as its argument (this is how it <em>traverses through a fragment</em>) and pushes the result of calling itself in the accumulator array.</li><li>While doing all this it keeps the track of the depth of traversal 
+(of fragments), so that the children inside fragments would have correct
+ keys, the same way as keys work with nested arrays, as we saw earlier 
+above.</li></ol>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>
+  Children<span class="token punctuation">,</span>
+  isValidElement<span class="token punctuation">,</span>
+  cloneElement
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> isFragment <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-is"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> type <span class="token punctuation">{</span>
+  ReactNode<span class="token punctuation">,</span>
+  ReactChild<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token comment">/*************** 1. ***************/</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">flattenChildren</span><span class="token punctuation">(</span>
+  <span class="token comment">// only needed argument</span>
+  children<span class="token operator">:</span> ReactNode<span class="token punctuation">,</span>
+  <span class="token comment">// only used for debugging</span>
+  depth<span class="token operator">:</span> number <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span>
+  <span class="token comment">// is not required, start with default = []</span>
+  keys<span class="token operator">:</span> <span class="token punctuation">(</span>string <span class="token operator">|</span> number<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span> 
+<span class="token punctuation">)</span><span class="token operator">:</span> ReactChild<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span>
+  <span class="token comment">/*************** 2. ***************/</span>
+  <span class="token keyword">return</span> Children<span class="token punctuation">.</span><span class="token function">toArray</span><span class="token punctuation">(</span>children<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">reduce</span><span class="token punctuation">(</span>
+    <span class="token punctuation">(</span><span class="token parameter">acc<span class="token operator">:</span> ReactChild<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span> node<span class="token punctuation">,</span> nodeIndex</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">isFragment</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">/*************** 5. ***************/</span>
+        acc<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">.</span><span class="token function">apply</span><span class="token punctuation">(</span>
+          acc<span class="token punctuation">,</span>
+          <span class="token function">flattenChildren</span><span class="token punctuation">(</span>
+            node<span class="token punctuation">.</span>props<span class="token punctuation">.</span>children<span class="token punctuation">,</span>
+            depth <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span>
+            <span class="token comment">/*************** 6. ***************/</span>
+            keys<span class="token punctuation">.</span><span class="token function">concat</span><span class="token punctuation">(</span>node<span class="token punctuation">.</span>key <span class="token operator">||</span> nodeIndex<span class="token punctuation">)</span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+        <span class="token comment">/*************** 4. ***************/</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">isValidElement</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          acc<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>
+            <span class="token function">cloneElement</span><span class="token punctuation">(</span>node<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+              <span class="token comment">/*************** 6. ***************/</span>
+              key<span class="token operator">:</span> keys<span class="token punctuation">.</span><span class="token function">concat</span><span class="token punctuation">(</span><span class="token function">String</span><span class="token punctuation">(</span>node<span class="token punctuation">.</span>key<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">'.'</span><span class="token punctuation">)</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span>
+          <span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>
+          <span class="token comment">/*************** 3. ***************/</span>
+          <span class="token keyword">typeof</span> node <span class="token operator">===</span> <span class="token string">"string"</span>
+          <span class="token operator">||</span> <span class="token keyword">typeof</span> node <span class="token operator">===</span> <span class="token string">"number"</span>
+        <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          acc<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+      <span class="token keyword">return</span> acc<span class="token punctuation">;</span> 
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token comment">/*************** Acculumator Array ***************/</span>
+    <span class="token punctuation">[</span><span class="token punctuation">]</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></div><p>Let’s retry our previous example to use this function and see for ourselves that it fixes our problem.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="1, 7-13"><code class=" language-javascript"><span class="token keyword">import</span> flattenChildren <span class="token keyword">from</span> <span class="token string">'react-keyed-flatten-children'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Fragment <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span>
+
+<span class="token keyword">function</span> <span class="token function">List</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>
+        <span class="token function">flattenChildren</span><span class="token punctuation">(</span>
+          children
+        <span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">child<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+          <span class="token keyword">return</span> <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>child<span class="token punctuation">.</span>key<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>child<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>List<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>a
+        href<span class="token operator">=</span><span class="token string">"https://css-tricks.com"</span>
+        style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+      <span class="token operator">&gt;</span>
+        Google
+      <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Fragment<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://smashingmagazine.com"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+          Smashing Magazine
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+        
+        <span class="token operator">&lt;</span>a
+          href<span class="token operator">=</span><span class="token string">"https://arihantverma.com"</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>padding<span class="token operator">:</span> <span class="token string">'0 10px'</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          <span class="token punctuation">{</span><span class="token string">"Arihant’s Website"</span><span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>Fragment<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>List<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span><div aria-hidden="true" class=" line-highlight" data-range="1" data-start="1" style="top: calc(0rem + 0vw);"> 
+</div><div aria-hidden="true" class=" line-highlight" data-end="13" data-range="7-13" data-start="7" style="top: calc(10.5rem + 1.2vw);"> 
+ 
+ 
+ 
+ 
+ 
+ 
+</div></code></pre></div><p>And <a href="https://codesandbox.io/embed/sm-article-25-b76gn?fontsize=14&amp;hidenavigation=1&amp;theme=dark">here’s the final result</a> (on Codesandbox)! <em>Woooheeee!</em> It works.</p>
+
+<p>As an add-on, if you are new to testing — like I am at the point of this writing — you might be interested in <a href="https://github.com/grrowl/react-keyed-flatten-children/blob/master/index.spec.tsx">7 tests</a> written for this utility function. It’ll be fun to read the tests to deduce the functionality of the function.</p>
+
+
+
+<h2 id="the-long-term-problem-with-children-utilities">The Long Term Problem With <code>Children</code> Utilities&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#the-long-term-problem-with-children-utilities">#</a></h2>
+
+<blockquote>“<code>React.Children</code> is a leaky abstraction, and is in maintenance mode.”<br /><br />— <a href="https://github.com/reactjs/rfcs/pull/61#issuecomment-431247764">Dan Abramov</a></blockquote>
+
+<p>The problem with using <code>Children</code> methods to change <code>children</code> behavior is that they only work for one level of nesting of components. If we wrap one of our <code>children</code>
+ in another component, we lose composability. Let’s see what I mean by 
+that, by picking up the first example that we saw — the breadcrumbs.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript" data-line="13-18, 64-69, 86"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Children<span class="token punctuation">,</span> cloneElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">Breadcrumbs</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul
+      style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        listStyle<span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
+        display<span class="token operator">:</span> <span class="token string">"flex"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>Children<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span>children<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">child<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> isLast <span class="token operator">=</span> index <span class="token operator">===</span> children<span class="token punctuation">.</span>length <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">;</span>
+        <span class="token comment">// if (! isLast &amp;&amp; ! child.props.link ) {</span>
+        <span class="token comment">//   throw new Error(`</span>
+        <span class="token comment">//     BreadcrumbItem child no.</span>
+        <span class="token comment">//     ${index + 1} should be passed a 'link' prop`</span>
+        <span class="token comment">//   )</span>
+        <span class="token comment">// } </span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+          <span class="token operator">&lt;</span><span class="token operator">&gt;</span>
+            <span class="token punctuation">{</span>child<span class="token punctuation">.</span>props<span class="token punctuation">.</span>link <span class="token operator">?</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>a
+                href<span class="token operator">=</span><span class="token punctuation">{</span>child<span class="token punctuation">.</span>props<span class="token punctuation">.</span>link<span class="token punctuation">}</span>
+                style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+                  display<span class="token operator">:</span> <span class="token string">"inline-block"</span><span class="token punctuation">,</span>
+                  textDecoration<span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
+                <span class="token punctuation">}</span><span class="token punctuation">}</span>
+              <span class="token operator">&gt;</span>
+                <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                  <span class="token punctuation">{</span><span class="token function">cloneElement</span><span class="token punctuation">(</span>child<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+                    isLast<span class="token punctuation">,</span>
+                  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+                <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span><span class="token function">cloneElement</span><span class="token punctuation">(</span>child<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+                  isLast<span class="token punctuation">,</span>
+                <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token punctuation">{</span><span class="token operator">!</span>isLast <span class="token operator">&amp;&amp;</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> marginRight<span class="token operator">:</span> <span class="token string">"5px"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">}</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">BreadcrumbItem</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> isLast<span class="token punctuation">,</span> children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>li
+      style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        color<span class="token operator">:</span> isLast <span class="token operator">?</span> <span class="token string">"black"</span> <span class="token operator">:</span> <span class="token string">"blue"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>children<span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token punctuation">}</span>
+<span class="token keyword">const</span> <span class="token function-variable function">BreadcrumbItemCreator</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token operator">&lt;</span>BreadcrumbItem
+    link<span class="token operator">=</span><span class="token string">"https://smashingmagazine.com"</span>
+  <span class="token operator">&gt;</span>
+    Smashing Magazine
+  <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Breadcrumbs<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>BreadcrumbItem
+        link<span class="token operator">=</span><span class="token string">"https://goibibo.com/"</span>
+      <span class="token operator">&gt;</span>
+        Goibibo
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>BreadcrumbItem
+        link<span class="token operator">=</span><span class="token string">"https://goibibo.com/hotels/"</span>
+      <span class="token operator">&gt;</span>
+        Goibibo Hotels
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>BreadcrumbItemCreator <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>BreadcrumbItem<span class="token operator">&gt;</span>
+        <span class="token constant">A</span> Fancy Hotel Name
+      <span class="token operator">&lt;</span><span class="token operator">/</span>BreadcrumbItem<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Breadcrumbs<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><div aria-hidden="true" class=" line-highlight" data-end="18" data-range="13-18" data-start="13" style="top: calc(21rem + 2.4vw);"> 
+ 
+ 
+ 
+ 
+ 
+</div><div aria-hidden="true" class=" line-highlight" data-end="69" data-range="64-69" data-start="64" style="top: calc(110.25rem + 12.6vw);"> 
+ 
+ 
+ 
+ 
+ 
+</div><div aria-hidden="true" class=" line-highlight" data-range="86" data-start="86" style="top: calc(148.75rem + 17vw);"> 
+</div></code></pre></div><p>Take a look at the <a href="https://codesandbox.io/embed/sm-article-26-7067h?fontsize=14&amp;hidenavigation=1&amp;theme=dark">Codesandbox demo</a>. Although our new component <code>&lt;BreadcrumbItemCreator /&gt;</code> rendered, our <code>Breadcrumb</code> component doesn’t have any way to extract out the <code>link</code> prop from it, because of which, it doesn’t render as link.</p>
+
+<p>To fix this problem React team had come with — now defunct — experimental API called <a href="https://www.npmjs.com/package/react-call-return">react-call-return</a>.</p>
+
+<p><a href="https://www.youtube.com/watch?v=60MfXWyQhRE">Ryan Florence’s Video</a> explains this problem in detail, and how <code>react-call-return</code> fixed it. Since the package was never published in any version of React, <a href="https://github.com/reactjs/rfcs/pull/61#issuecomment-584402735">there are plans to take inspiration from it and make something production-ready.</a></p>
+
+<h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#conclusion">#</a></h2>
+
+<p>To conclude, we learned about:</p>
+
+<ol><li>The <code>React.Children</code> utility methods. We saw two of them: <code>React.Children.map</code> to see how to use it to make compound components, and <code>React.Children.toArray</code> in depth.</li><li>We saw how <code>React.Children.toArray</code> converts opaque <code>children</code>
+ prop — which could be either object, array or function — into a flat 
+array, so that one could operate over it in required manner — sort, 
+filter, splice, etc…</li><li>We learned that <code>React.Children.toArray</code> doesn’t traverse through React Fragments.</li><li>We learned about an open-source package called <code>react-keyed-flatten-children</code> and understood how it solves the problem.</li><li>We saw that <code>Children</code> utilities are in maintenance mode <a href="https://twitter.com/0xca0a/status/1371016849664704513">because they do not compose well</a>.</li></ol>
+
+<p>You might also be interested in reading how to use other <code>Children</code> methods to do everything you can do with <code>children</code> in Max Stoiber’s blog post <a href="https://mxstbr.blog/2017/02/react-children-deepdive/">React Children Deep Dive</a>.</p>
+
+<h3 id="resources">Resources&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/08/react-children-iteration-methods/#resources">#</a></h3>
+
+<ul><li><a href="https://kentcdodds.com/blog/compound-components-with-react-hooks/">Compound components with react hooks</a></li><li><a href="https://github.com/facebook/react/issues/6889#issuecomment-221858162">React.Children.toArray array flattening github issue explanation</a></li><li><a href="https://reactjs.org/docs/reconciliation.html#recursing-on-children">React reconciliation: Recursing on children</a></li><li><a href="https://github.com/facebook/react/issues/6889"><code>React.Children.toArray</code> doesn’t traverse into fragments</a></li><li><a href="https://github.com/grrowl/react-keyed-flatten-children"><code>react-keyed-flatten-children</code></a></li><li><a href="https://github.com/grrowl/react-keyed-flatten-children/blob/master/index.spec.tsx"><code>react-keyed-flatten-children</code></a> <a href="https://github.com/grrowl/react-keyed-flatten-children/blob/master/index.spec.tsx">tests</a></li><li><a href="https://www.npmjs.com/package/react-call-return">react-call-return</a></li><li><a href="https://www.youtube.com/watch?v=60MfXWyQhRE">Ryan Florence’s Video explaining react-call-return</a></li><li><a href="https://github.com/reactjs/rfcs/pull/61#issuecomment-584402735">React team’s plan to replace <code>Children</code> utilities with something more composable</a></li><li><a href="https://mxstbr.blog/2017/02/react-children-deepdive/">Max Stoiber’s <code>React Children</code> Deep Dive</a></li><li><a href="https://github.com/reactjs/rfcs/pull/61#issuecomment-431247764"><code>React.Children</code> is a leaky abstraction, and is in maintenance mode</a></li></ul><p>&nbsp;</p>

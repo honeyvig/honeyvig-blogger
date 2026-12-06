@@ -1,0 +1,250 @@
+<p>&nbsp;The
+ main challenge was to rely on a single element and create optimized 
+code that could easily be controlled using CSS variables to update the 
+size, shape, and position of the tail. In this second part, you are 
+going explore more shapes.</p><p>I hope you were able to spend time getting familiar with <a href="https://www.smashingmagazine.com/2024/03/modern-css-tooltips-speech-bubbles-part1/">the techniques we used to create tooltips in Part 1</a>
+ of this quick two-parter. Together, we were able to create a flexible 
+tooltip pattern that supports different directions, positioning, and 
+coloration without adding any complexity whatsoever to the HTML.</p><p>We leveraged the CSS <code>border-image</code> property <a href="https://www.smashingmagazine.com/2024/01/css-border-image-property/">based on another article I wrote</a> while applying clever <code>clip-path</code>
+ tricks to control the tooltip’s tail. If you haven’t checked out that 
+article or the first part of this series, please do because we’re 
+jumping straight into things today, and the context will be helpful.</p><p>So
+ far, we’ve looked at tooltip shapes with triangular tails with the 
+option to have rounded corners and gradient coloration. Sure, we were 
+able to do lots of things but there are many other — and more 
+interesting — shapes we can accomplish. That’s what we’re doing in this 
+article. We will handle cases where a tooltip may have a border and 
+different tail shapes, still with the least amount of markup and most 
+amount of flexibility.</p><p>Before we start, I want to remind you that I’ve created <a href="https://css-generators.com/tooltip-speech-bubble/">a big collection of 100 tooltip shapes</a>.
+ I said in Part 1 that we would accomplish all of them in these two 
+articles. We covered about half of them in Part 1, so let’s wrap things 
+up here in Part 2.</p><h2 id="the-html">The HTML</h2><p>Same as before!</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Your text content goes here<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div>That’s
+ the beauty of what we’re making: We can create many, many different 
+tooltips out of the same single HTML element without changing a thing.<h2 id="tooltips-with-borders">Tooltips With Borders</h2><p>Adding
+ a border to the tooltips we made in Part 1 is tricky. We need the 
+border to wrap around both the main element and the tail in a continuous
+ fashion so that the combined shape is seamless. Let’s start with the 
+first simple shape we created in Part 1 using only two CSS properties:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.tooltip</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* tail dimensions */</span>
+  <span class="token property">--b</span><span class="token punctuation">:</span> 2em<span class="token punctuation">;</span> <span class="token comment">/* base */</span>
+  <span class="token property">--h</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span> <span class="token comment">/* height*/</span>
+    
+  <span class="token comment">/* tail position */</span>
+  <span class="token property">--p</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    
+  <span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 // <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>
+    <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#CC333F 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> 
+    <span class="token function">polygon</span><span class="token punctuation">(</span>0 100%<span class="token punctuation">,</span> 0 0<span class="token punctuation">,</span>100% 0<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">,</span>
+      <span class="token function">min</span><span class="token punctuation">(</span>100%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--b<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span> 100%<span class="token punctuation">,</span>
+      <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token function">max</span><span class="token punctuation">(</span>0%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> - <span class="token function">var</span><span class="token punctuation">(</span>--b<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Here’s the demo. You can use the range slider to see how flexible it is to change the tail position by updating the <code>--p</code> variable.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/mdoLRVr">Fixing the overflow issue</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>The <code>border</code>
+ property is not an option here as far as adding borders to our tooltip.
+ It won’t work. Instead, we need to use a pseudo-element that 
+effectively traces the shape of the main element, then makes it smaller.</p><p>Let’s start with the following code:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.tooltip</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* tail dimensions */</span>
+  <span class="token property">--b</span><span class="token punctuation">:</span> 2em<span class="token punctuation">;</span> <span class="token comment">/* base */</span>
+  <span class="token property">--h</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span> <span class="token comment">/* height*/</span>
+      
+  <span class="token comment">/* tail position  */</span>
+  <span class="token property">--p</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    
+  <span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 // <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>
+    <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#5e412f 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* the border color */</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> 
+    <span class="token function">polygon</span><span class="token punctuation">(</span>0 100%<span class="token punctuation">,</span> 0 0<span class="token punctuation">,</span> 100% 0<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">,</span>
+      <span class="token function">min</span><span class="token punctuation">(</span>100%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--b<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span> 100%<span class="token punctuation">,</span>
+      <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token function">max</span><span class="token punctuation">(</span>0%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> - <span class="token function">var</span><span class="token punctuation">(</span>--b<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.tooltip:before</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> 8px<span class="token punctuation">;</span> <span class="token comment">/* border thickness */</span>
+  <span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 // <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>
+    <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#CC333F 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* background color  */</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The pseudo-element uses the same <code>border-image</code> and <code>clip-path</code> property values as the main element. The <code>inset</code> property decreases its size from there.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLwjqQw">Adding border to the tooltip</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>I’d
+ say this looks great at first glance. But things get funky once we 
+start adjusting the tail position. This is because the two <code>clip-path</code>
+ shapes are not aligned since the pseudo-element is covering a smaller 
+area than the main element. We need to keep the left and right values 
+equal to <code>0</code> in order to fix this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">inset</span><span class="token punctuation">:</span> 8px 0<span class="token punctuation">;</span> 
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And let’s adjust the <code>border-image</code> to decrease the size of the colored area from the sides:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 / 0 8px / <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span> 0
+  <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#CC333F 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* background color  */</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Yes, it’s the <code>border-image</code> trickery from before! So, If you haven’t already, please read my <a href="https://www.smashingmagazine.com/2024/01/css-border-image-property/">article about <code>border-image</code></a> to see how we arrived here.</p><p>Now things are looking very good:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/mdoLGEx">Fixing the clip-path alignment</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>The two <code>clip-path</code> shapes are nicely aligned. The tooltip is <em>almost</em>
+ perfect. I say “almost” because there is a small issue with the 
+border’s thickness. The thickness around the tail shape is a little 
+smaller than the one around the element. If you play with the tail 
+dimensions, you’ll see the inconsistency.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/1-close-up-tooltip-tail-border-800px.png"><img alt="Close-up of the tooltip tail border highlighting the difference between the border’s thickness between the main element and the tail." height="266" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/1-close-up-tooltip-tail-border-800px.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/1-close-up-tooltip-tail-border-800px.png">Large preview</a>)</figcaption></figure><p>This
+ probably is not that a big deal in most cases. A few pixels aren’t a 
+glaring visual issue, but you can decide whether or not it meets your 
+needs. Me? I’m a perfectionist, so let’s try to fix this minor detail 
+even if the code will get a little more complex.</p><p>We need to do 
+some math that requires trigonometric functions. Specifically, we need 
+to change some of the variables because we cannot get what we want with 
+the current setup. Instead of using the <strong>base</strong> variable for the tail’s dimensions, I will consider an <strong>angle</strong>. The second variable that controls the <strong>height</strong> will remain unchanged.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/2-tail-base-height-angle-height.png"><img alt="Showing two illustrations, one indicating the tail’s base &amp; height and the other indicating the tail’s angle &amp;  height." height="252" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/2-tail-base-height-angle-height.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/2-tail-base-height-angle-height.png">Large preview</a>)</figcaption></figure><p>The relationship between the base (<code>--b</code>) and the angle (<code>--a</code>) is equal to <code>B = 2*H*tan(A/2)</code>. We can use this to update our existing code:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.tooltip</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* tail dimensions */</span>
+  <span class="token property">--a</span><span class="token punctuation">:</span> 90deg<span class="token punctuation">;</span> <span class="token comment">/* angle */</span>
+  <span class="token property">--h</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span> <span class="token comment">/* height */</span>
+    
+  <span class="token property">--p</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span> <span class="token comment">/* position */</span>
+  <span class="token property">--t</span><span class="token punctuation">:</span> 5px<span class="token punctuation">;</span> <span class="token comment">/* border thickness */</span>
+    
+  <span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 // <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>
+    <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#5e412f 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* the border color */</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> 
+    <span class="token function">polygon</span><span class="token punctuation">(</span>0 100%<span class="token punctuation">,</span> 0 0<span class="token punctuation">,</span> 100% 0<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">,</span>
+      <span class="token function">min</span><span class="token punctuation">(</span>100%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span> * <span class="token function">tan</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span><span class="token punctuation">)</span> 100%<span class="token punctuation">,</span>
+      <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token function">max</span><span class="token punctuation">(</span>0%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> - <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span> * <span class="token function">tan</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span> / 2<span class="token punctuation">)</span><span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.tooltip:before</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span> 0<span class="token punctuation">;</span>
+  <span class="token property">border-image</span><span class="token punctuation">:</span> fill 0 / 0 <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span> / <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span> 0
+    <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#CC333F 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* the background color */</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Nothing drastic has changed. We introduced a new variable to control the border thickness (<code>--t</code>) and updated the <code>clip-path</code> property with the new variables that define the tail’s dimensions.</p><p>Now, all the work will be done on the pseudo-element’s <code>clip-path</code> property. It will no longer <code>inherit</code>
+ the main element’s value, but it does need a new value to get the 
+correct border thickness around the tail. I want to avoid getting deep 
+into the complex math behind all of this, so here is the implementation:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">clip-path</span><span class="token punctuation">:</span> 
+  <span class="token function">polygon</span><span class="token punctuation">(</span>0 100%<span class="token punctuation">,</span> 0 0<span class="token punctuation">,</span> 100% 0<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">,</span>
+    <span class="token function">min</span><span class="token punctuation">(</span>100% - <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>*<span class="token function">tan</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span>/2<span class="token punctuation">)</span> - <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span>*<span class="token function">tan</span><span class="token punctuation">(</span>45deg - <span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span> / 4<span class="token punctuation">)</span><span class="token punctuation">)</span> 100%<span class="token punctuation">,</span>
+    <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span>*<span class="token punctuation">(</span>1 - 1/<span class="token function">sin</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span>/2<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">max</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--p<span class="token punctuation">)</span> - <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span>*<span class="token function">tan</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span>/2<span class="token punctuation">)</span> + <span class="token function">var</span><span class="token punctuation">(</span>--t<span class="token punctuation">)</span>*<span class="token function">tan</span><span class="token punctuation">(</span>45deg - <span class="token function">var</span><span class="token punctuation">(</span>--a<span class="token punctuation">)</span>/4<span class="token punctuation">)</span><span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>It
+ looks complex because it is! You don’t really need to understand the 
+formulas since all you have to do is adjust a few variables to control 
+everything.</p><p>Now, finally, our tooltip is perfect. Here is an 
+interactive demo where you can adjust the position and the thickness. 
+Don’t forget to also play with the dimension of the tail as well.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/zYbjeop">Tooltip with border and solid color</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><h2 id="gradients-and-rounded-corners">Gradients And Rounded Corners</h2><p>We
+ learned in Part 1 that working with gradients using this approach is 
+pretty great because we’re already supplying a gradient on the <code>border-image</code> property. All we need to do is fill the main element and tail with a real gradient instead of a solid color.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/3-tooltip-variations.png"><img alt="Showing four tooltip variations with different gradient files and striped borders." height="471" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/3-tooltip-variations.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/3-tooltip-variations.png">Large preview</a>)</figcaption></figure><p>Let’s
+ move on to the rounded corners. We can simply use the code we created 
+in the previous article. We duplicate the shape using a pseudo-element 
+and make a few adjustments for perfect alignment and a correct border 
+thickness.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/4-tooltip-variations-border-rounded-corners.png"><img alt="Showing four tooltip variations with border and rounded corners" height="439" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/4-tooltip-variations-border-rounded-corners.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/4-tooltip-variations-border-rounded-corners.png">Large preview</a>)</figcaption></figure><p>The
+ reason I’m not going into details for this one is to make the point 
+that you don’t have to remember all the various use cases and code 
+snippets by heart. The goal is to understand the actual concepts we are 
+using to build the tooltips, like working with <code>border-image</code>, <code>clip-path()</code>, gradients, and math functions.</p><p>I
+ can’t even remember most of the code I write after it’s done, but it’s 
+no issue since all I have to do is copy and paste then adjust a few 
+variables to get the shape I want. That’s the benefit of leveraging 
+modern CSS features — they handle a lot of the work for us.</p><h2 id="border-only-tooltips">Border-Only Tooltips&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/03/modern-css-tooltips-speech-bubbles-part2/#border-only-tooltips">#</a></h2><p>I’d
+ like to do one more exercise with you, this time making a tooltip with 
+no fill but still with a full border around the entire shape. So far, 
+we’ve been able to reuse a lot of the code we put together in Part 1, 
+but we’re going to need new tricks to pull this one off.</p><p>The goal is to establish a transparent background while maintaining the border. We’ll start <em>without</em> rounded corners for the moment.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/5-tooltip-thick-solid-border.png"><img alt="Tooltip with a thick, solid border around the shape using a gradient with a hard stop between red and mint green." height="339" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/5-tooltip-thick-solid-border.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/5-tooltip-thick-solid-border.png">Large preview</a>)</figcaption></figure><p>See
+ how we’re going to be working with gradients again? I could have used a
+ single color to produce a solid, single-color border, but I put a hard 
+stop in there to demonstrate the idea. We’ll be able to create even more
+ variations, thanks to this little detail, like using multiple colors, 
+different color stops, and even different types of gradients.</p><p>You’ll see that the code looks fairly straightforward:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.tooltip</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* tail dimension */</span>
+  <span class="token property">--a</span><span class="token punctuation">:</span> 90deg<span class="token punctuation">;</span> <span class="token comment">/* angle */</span>
+  <span class="token property">--h</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span> <span class="token comment">/* height */</span>
+    
+  <span class="token property">--p</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span> <span class="token comment">/* tail position */</span>
+  <span class="token property">--b</span><span class="token punctuation">:</span> 7px<span class="token punctuation">;</span> <span class="token comment">/* border thickness */</span>
+    
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.tooltip:before</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> 0 0 <span class="token function">calc</span><span class="token punctuation">(</span>-1*<span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> <span class="token function">polygon</span><span class="token punctuation">(</span> ... <span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* etc. */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #cc333f 50%<span class="token punctuation">,</span> #79bd9a 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* colors */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>We’re using pseudo element again, this time with a <code>clip-path</code> to establish the shape. From there, we set a <code>linear-gradient()</code> on the <code>background</code>.</p><p>I said the code “looks” very straightforward. Structurally, yes. But I purposely put a placeholder <code>clip-path</code>
+ value because that’s the complicated part. We needed to use a 16-point 
+polygon and math formulas, which honestly gave me big headaches.</p><p>That’s why I turn to my <a href="https://css-generators.com/tooltip-speech-bubble/">online generator</a>
+ in most cases. After all, what’s the point of everyone spending hours 
+trying to suss out which formulas to use if math isn’t your thing? May 
+as well use the tools that are available to you! But note how much 
+better it feels to use those tools when you understand the concepts that
+ are working under the hood.</p><p>OK, let’s tackle rounded corners:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/6-tooltip-with-transparent-background.png"><img alt="Tooltip with a transparent background and a three-color border with rounded corners." height="340" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/6-tooltip-with-transparent-background.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/6-tooltip-with-transparent-background.png">Large preview</a>)</figcaption></figure><p>For this one, we are going to rely on not one, but <em>two</em> pseudo-elements, <code>:before</code> and <code>:after</code>. One will create the rounded shape, and the other will serve as the tail.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/7-illustrating-three-step-process.png"><img alt="Illustrating a three-step process showing (1) the full shape with a conic background, (2) an empty rectangle with a gradient border, and (3) the same shape with an empty space for the tail." height="197" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/7-illustrating-three-step-process.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/7-illustrating-three-step-process.png">Large preview</a>)</figcaption></figure><p>The above figure illustrates the process for creating the rounded part with the <code>:before</code>
+ pseudo-element. We first start with a simple rectangular shape that’s 
+filled with a conic gradient containing three colors. Then, we mask the 
+shape so that the inner area is transparent. After that, we use a <code>clip-path</code> to cut out a small part of the bottom edge to reserve space for the tail we’ll make with the <code>:after</code> pseudo-element.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* the main element */</span>
+<span class="token selector">.tooltip</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* tail dimension */</span>
+  <span class="token property">--a</span><span class="token punctuation">:</span> 90deg<span class="token punctuation">;</span> <span class="token comment">/* angle */</span>
+  <span class="token property">--h</span><span class="token punctuation">:</span> 1em<span class="token punctuation">;</span> <span class="token comment">/* height */</span>
+    
+  <span class="token property">--p</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span> <span class="token comment">/* tail position  */</span>
+  <span class="token property">--b</span><span class="token punctuation">:</span> 7px<span class="token punctuation">;</span> <span class="token comment">/* border thickness */</span>
+  <span class="token property">--r</span><span class="token punctuation">:</span> 1.2em<span class="token punctuation">;</span> <span class="token comment">/* the radius */</span>
+    
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+    
+<span class="token comment">/* both pseudo-elements */</span>
+<span class="token selector">.tooltip:before,
+.tooltip:after</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">conic-gradient</span><span class="token punctuation">(</span>#4ECDC4 33%<span class="token punctuation">,</span> #FA2A00 0 66%<span class="token punctuation">,</span> #cf9d38 0<span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment">/* the coloration */</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> -1<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+    
+<span class="token comment">/* the rounded rectangle */</span>
+<span class="token selector">.tooltip:before</span> <span class="token punctuation">{</span>
+  <span class="token property">background-size</span><span class="token punctuation">:</span> 100% <span class="token function">calc</span><span class="token punctuation">(</span>100% + <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> <span class="token function">polygon</span><span class="token punctuation">(</span> ... <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span> content-box<span class="token punctuation">,</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--b<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+    
+<span class="token comment">/* the tail */</span>
+<span class="token selector">.tooltip:after</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">""</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">bottom</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>-1 * <span class="token function">var</span><span class="token punctuation">(</span>--h<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">clip-path</span><span class="token punctuation">:</span> <span class="token function">polygon</span><span class="token punctuation">(</span> ... <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Once again, the structure is not all that complex and the <code>clip-path</code>
+ value is the tough part. As I said earlier, there’s really no need to 
+get deep into an explanation on it when we can use the points from an 
+online generator to get the exact shape we want.</p><p>The new piece that is introduced in this code is the <code>mask</code> property. It uses the same technique we covered in yet <a href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/">another Smashing article</a> I wrote. Please read that for the full context of how <code>mask</code> and <code>mask-composite</code> work together to trim the transparent area. That’s the first part of your homework after finishing this article.</p><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="partners__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="fun-tail-shapes">Fun Tail Shapes</h2><p>We’ve covered pretty much every single one of the tooltips available in <a href="https://css-generators.com/tooltip-speech-bubble/">my collection</a>. The only ones we have not specifically touched use a variety of different shapes for the tooltip’s tail.</p><p>All
+ of the tooltips we created in this series used a simple triangle-shaped
+ tail, which is a standard tooltip pattern. Sure, we learned how to 
+change its dimensions and position, but what if we want a different sort
+ of tooltip? Maybe we want something fancier or something that looks 
+more like a speech or thought bubble.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/8-tooltips.png"><img alt="Three tooltips with (1) a fancy tail, (2) a curved tail, and (3) a trail of bubbles." height="207" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/8-tooltips.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/modern-css-tooltips-speech-bubbles-part2/8-tooltips.png">Large preview</a>)</figcaption></figure><p>If
+ the rounded corners in the last section are the first part of your 
+homework, then the next part is to try making these tail variations 
+yourself using what we have learned together in these two articles. You 
+can always find the code over at <a href="https://css-generators.com/tooltip-speech-bubble">my collection</a> for reference and hints. And, leave a comment here if you have any additional questions — I’m happy to help!</p><h2 id="conclusion">Conclusion</h2><p>I
+ hope you enjoyed this little series because I sure had a blast writing 
+it. I mean, look at all of the things we accomplished in a relatively 
+short amount of space: simple rectangular tooltips, rounded corners, 
+different tail positions, solid and gradient backgrounds, a bunch of 
+border options, and finally, custom shapes for the tail.</p><p>I probably went too far with how many types of tooltips we could make — <a href="https://css-generators.com/tooltip-speech-bubble/">there are 100 in total</a>
+ when you count them up! But it goes to show just how many possibilities
+ there are, even when we’re always using the same single element in the 
+HTML.</p><p>And, it’s great practice to consider all of the different 
+use cases and situations you may run into when you need a tooltip 
+component. Keep these in your back pocket for when you need them, and 
+use my collection as a reference, for inspiration, or as a starting 
+point for your own work!</p>

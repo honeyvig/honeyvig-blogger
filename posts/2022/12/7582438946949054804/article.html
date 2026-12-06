@@ -1,0 +1,74 @@
+<p>&nbsp;</p><p>Our file share seems to be running well now, except for one 
+bothersome thing; The generation of hidden system files. I noticed this 
+after one of our team members accessed our Samba share from a system 
+running Mac OS, where I could see where he’d looked around by the trail 
+of hidden&nbsp;<em>._.DS_Store&nbsp;</em>files he had left behind.</p>
+<p><img alt="sambaveto1" class=" size-full wp-image-271 aligncenter" height="240" src="http://www.troliver.com/wp-content/uploads/2015/05/sambaveto1.png" width="587" /></p>
+<p>Users who access the Samba shares from a Mac will inadvertently generate <em>._.DS_Store</em> and <em>.DS_Store</em>
+ files that are just plain annoying. Although you can view them if you 
+have the option to view hidden files turned on, by default they’re 
+hidden and make an apparently empty directory NOT empty, amongst other 
+annoyances. This is even true from within Linux, where listing a 
+directory with one of these rogue files shows nothing:</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/veto1.png"><img alt="veto1" class="alignnone size-full wp-image-234" height="33" src="http://www.troliver.com/wp-content/uploads/2015/05/veto1.png" width="558" /></a></p>
+<p>&nbsp;</p>
+<p>But you’ll be able to&nbsp;see hidden files, with the -a switch.<a href="http://www.troliver.com/wp-content/uploads/2015/05/veto2.png"><img alt="veto2" class="alignnone size-full wp-image-235" height="63" src="http://www.troliver.com/wp-content/uploads/2015/05/veto2.png" width="588" /></a></p>
+<p>&nbsp;</p>
+<p>And finally you can see more about the files with both -l and -a.<a href="http://www.troliver.com/wp-content/uploads/2015/05/veto3.png"><img alt="veto3" class="alignnone size-full wp-image-236" height="145" src="http://www.troliver.com/wp-content/uploads/2015/05/veto3.png" width="602" /></a></p>
+<h2></h2>
+<h2>So how do you stop this from happening?</h2>
+<p>Samba allows you to “veto files” by specifying which files in the 
+current folder you want to remove – but this doesn’t actually get rid of
+ them on its own. Since Samba builds on top underlying permissions in 
+the Unix system, all that this does is to hide these files from the view
+ of Windows share users.</p>
+<p>This is quite annoying – because if you try and delete a folder, it 
+just won’t let you (and, at least on my Windows 8 system, no error shows
+ up). You have to also specify “delete veto files = yes” to allow users 
+to delete these files too (even if you can’t see them). Open up the 
+Samba configuration <em>(etc/samba/smb.conf)</em> and, under your share name, add the following two lines:</p>
+<p><img alt="veto file command" class=" size-full wp-image-233 aligncenter" height="221" src="http://www.troliver.com/wp-content/uploads/2015/05/veto-file-command.png" width="547" /></p>
+<p>However, this doesn’t get rid of files that already exist; it just 
+hides them. I think many people think that this is enough – but I’d 
+really like to avoid the creation of residual files and hidden 
+behaviours like this in the first place, so I wanted to find a more 
+robust solution.</p>
+<p>The most popular articles exist suggest that the above two lines should be enough. Actually, it has been suggested to add all <em>._*</em>
+ files to this list on some of these articles – but this can affect some
+ unix files too, which isn’t necessarily what we want to have happen.</p>
+<p>But it turns out that these two lines<i>&nbsp;</i><em>are&nbsp;</em>probably the best approach – and&nbsp;what wasn’t initially clear, too, is that this <strong>does actually</strong>&nbsp;<strong>stop files from being created in the first place. </strong>You
+ can&nbsp;test this out by doing something like copying over just a plain 
+text file called “hello.txt”, which should be blacklisted in the <em>veto files </em>list:</p>
+<p><img alt="veto4" class=" size-full wp-image-237 aligncenter" height="260" src="http://www.troliver.com/wp-content/uploads/2015/05/veto4.png" width="463" /></p>
+<p>Now, the message you get is that it can’t find it in the source 
+folder, but all that is happening is that it just isn’t copying it over.
+ Don’t worry, it isn’t deleting the original file!</p>
+<p>This should be all you need to do – but one other thing that should 
+be pointed out is the format that Samba expects you to have files listed
+ in, if you’re trying to veto multiple files. Each file should be 
+separated by a forward slash with no spaces, like so:</p>
+<pre class="lang:vim decode:true ">/test1.txt/test.txt/test3.txt</pre>
+<p>&nbsp;</p>
+<p>Well, actually.. you can have spaces.. but in that case, it has to look like this:</p>
+<pre class="lang:vim decode:true ">/test1.txt/ /test2.txt/ /test3.txt/</pre>
+<p>&nbsp;</p>
+<p>If you do the following, then only test3.txt is removed, since the space is included in the name of the file:</p>
+<pre class="lang:vim decode:true ">/test1.txt /test.txt /test3.txt</pre>
+<p>&nbsp;</p>
+<p>This is important – since if a file has a space in the name, you 
+would NOT use quotes as you might expect you’d have to; you simply <em>write the name as it appears:</em></p>
+<pre class="lang:vim decode:true ">/test 1.txt/test 2.txt/test 3.txt</pre>
+<p>&nbsp;</p>
+<p>The last thing to do now is to cleanup the files that already exist. 
+Since there could be any number of folders and subfolders that have been
+ accessed by a Mac user, you need to do a recursive search for the files
+ and then delete them.</p>
+<pre class="lang:sh decode:true ">find . -name "*DS_Store" -delete</pre>
+<p>(You can replace the <em>*DS_Store&nbsp;</em>part with anything you want to find and delete, for example&nbsp;.<em>DS_Store</em>, ._.<em>DS_Store</em>, <em>desktop</em>.<em>ini</em> or <em>thumbs</em>.<em>db</em>)</p>
+<p>&nbsp;</p>
+<p>As a final thought is that, there is a possibility that this has an 
+effect the server’s performance when writing files since it has to check
+ the list of veto’d files every time a file is written. This is not a 
+critical issue for shared drives where read time is often more important
+ than write time, but its a consideration for the future if performance 
+was ever to be of critical importance.</p>

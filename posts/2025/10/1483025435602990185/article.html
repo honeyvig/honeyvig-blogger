@@ -1,0 +1,361 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">The
+ idea behind this is to share a full, unfiltered look at integrating CSS
+ Cascade Layers into an existing legacy codebase. In practice, it’s 
+about refactoring existing CSS to use cascade layers without breaking 
+anything.</section></div><p>You can always get a fantastic overview of things in Stephenie Eckles’ article, “Getting Started With CSS Cascade Layers”. But let’s talk about the experience of integrating cascade layers into real-world code, the good, the bad, and the spaghetti.</p><p>I
+ could have created a sample project for a classic walkthrough, but nah,
+ that’s not how things work in the real world. I want to get our hands 
+dirty, like inheriting code with styles that work and no one knows why.</p><p>Finding
+ projects without cascade layers was easy. The tricky part was finding 
+one that was messy enough to have specificity and organisation issues, 
+but broad enough to illustrate different parts of cascade layers 
+integration.</p><p>Ladies and gentlemen, I present you with this <a href="https://github.com/Drix10/discord-bot-web">Discord bot website</a> by <a href="https://github.com/Drix10">Drishtant Ghosh</a>.
+ I’m deeply grateful to Drishtant for allowing me to use his work as an 
+example. This project is a typical landing page with a navigation bar, a
+ hero section, a few buttons, and a mobile menu.</p><figure class="break-out article__image"><br /><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/integrating-css-cascade-layers-existing-project/1-discord-bot-landing-page.png">Large preview</a>)</figcaption></figure><p>You see how it looks perfect on the outside. Things get interesting, however, when we look at the CSS styles under the hood.</p><h2 id="understanding-the-project">Understanding The Project</h2><p>Before we start throwing <code>@layers</code> around, let’s get a firm understanding of what we’re working with. I <a href="https://codepen.io/vayospot/pen/bNdoYdP">cloned</a>
+ the GitHub repo, and since our focus is working with CSS Cascade 
+Layers, I’ll focus only on the main page, which consists of three files:
+ <code>index.html</code>, <code>index.css</code>, and <code>index.js</code>.</p><p><strong>Note</strong>: <em>I
+ didn’t include other pages of this project as it’d make this tutorial 
+too verbose. However, you can refactor the other pages as an experiment.</em></p><p>The <code>index.css</code> file is over 450 lines of code, and skimming through it, I can see some red flags right off the bat:</p><ul><li>There’s a lot of code repetition with the same selectors pointing to the same HTML element.</li><li>There are quite a few <code>#id</code> selectors, which one might argue shouldn’t be used in CSS (and I am one of those people).</li><li><code>#botLogo</code> is defined twice and over 70 lines apart.</li><li>The <code>!important</code> keyword is used liberally throughout the code.</li></ul><p>And
+ yet the site works. There is nothing “technically” wrong here, which is
+ another reason CSS is a big, beautiful monster — errors are silent!</p><h2 id="planning-the-layer-structure">Planning The Layer Structure</h2><p>Now, some might be thinking, <em>“Can’t we simply move all of the styles into a single layer, like <code>@layer legacy</code> and call it a day?”</em></p><p>You could… but I don’t think you should.</p><p>Think about it: If more layers are added after the <code>legacy</code> layer, they <em>should</em> override the styles contained in the <code>legacy</code> layer because the specificity of layers is organized by priority, where the layers declared later carry higher priority.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* new is more specific */</span>
+<span class="token atrule"><span class="token rule">@layer</span> legacy<span class="token punctuation">,</span> new<span class="token punctuation">;</span></span>
+
+<span class="token comment">/* legacy is more specific */</span>
+<span class="token atrule"><span class="token rule">@layer</span> new<span class="token punctuation">,</span> legacy<span class="token punctuation">;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That said, we must remember that the site’s existing styles make liberal use of the <code>!important</code> keyword. And when that happens, the order of cascade layers gets reversed. So, even though the layers are outlined like this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> legacy<span class="token punctuation">,</span> new<span class="token punctuation">;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>…any styles with an <code>!important</code> declaration suddenly shake things up. In this case, the priority order becomes:</p><ol><li><code>!important</code> styles in the <code>legacy</code> layer (most powerful),</li><li><code>!important</code> styles in the <code>new</code> layer,</li><li>Normal styles in the <code>new</code> layer,</li><li>Normal styles in the <code>legacy</code> layer (least powerful).</li></ol><p>I just wanted to clear that part up. Let’s continue.</p><p>We
+ know that cascade layers handle specificity by creating an explicit 
+order where each layer has a clear responsibility, and later layers 
+always win.</p><p>So, I decided to split things up into five distinct layers:</p><ul><li><strong><code>reset</code></strong>: Browser default resets like <code>box-sizing</code>, margins, and paddings.</li><li><strong><code>base</code></strong>: Default styles of HTML elements, like <code>body</code>, <code>h1</code>, <code>p</code>, <code>a</code>, etc., including default typography and colours.</li><li><strong><code>layout</code></strong>: Major page structure stuff for controlling how elements are positioned.</li><li><strong><code>components</code></strong>: Reusable UI segments, like buttons, cards, and menus.</li><li><strong><code>utilities</code></strong>: Single helper modifiers that do just one thing and do it well.</li></ul><p>This is merely how I like to break things out and organize styles. Zell Liew, for example, <a href="https://css-tricks.com/composition-in-css/">has a different set of four buckets</a> that could be defined as layers.</p><p>There’s also the concept of dividing things up even further into <strong>sublayers</strong>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* sub-layers */</span>
+  <span class="token atrule"><span class="token rule">@layer</span> buttons<span class="token punctuation">,</span> cards<span class="token punctuation">,</span> menus<span class="token punctuation">;</span></span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* or this: */</span>
+<span class="token atrule"><span class="token rule">@layer</span> components.buttons<span class="token punctuation">,</span> components.cards<span class="token punctuation">,</span> components.menus<span class="token punctuation">;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That
+ might come in handy, but I also don’t want to overly abstract things. 
+That might be a better strategy for a project that’s scoped to a 
+well-defined design system.</p><p>Another thing we could leverage is <strong>unlayered styles</strong> and the fact that any styles not contained in a cascade layer get the highest priority:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> legacy</span> <span class="token punctuation">{</span> <span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> red <span class="token important">!important</span><span class="token punctuation">;</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@layer</span> reset</span> <span class="token punctuation">{</span> <span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> orange <span class="token important">!important</span><span class="token punctuation">;</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span> <span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> yellow <span class="token important">!important</span><span class="token punctuation">;</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+
+<span class="token comment">/* unlayered */</span>
+<span class="token selector">a</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> green <span class="token important">!important</span><span class="token punctuation">;</span> <span class="token punctuation">}</span> <span class="token comment">/* highest priority */</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>But I like the idea of keeping all styles organized in explicit layers because it keeps things <strong>modular</strong> and <strong>maintainable</strong>, at least in this context.</p><p>Let’s move on to adding cascade layers to this project.</p><h2 id="integrating-cascade-layers">Integrating Cascade Layers</h2><p>We need to define the layer order at the top of the file:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> reset<span class="token punctuation">,</span> base<span class="token punctuation">,</span> layout<span class="token punctuation">,</span> components<span class="token punctuation">,</span> utilities<span class="token punctuation">;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ makes it easy to tell which layer takes precedence over which (they get
+ more priority from left to right), and now we can think in terms of 
+layer responsibility instead of selector weight. Moving forward, I’ll 
+proceed through the stylesheet from top to bottom.</p><p>First, I noticed that the <a href="https://fonts.google.com/specimen/Poppins?query=poppins">Poppins font</a> was imported in both the HTML and CSS files, so I removed the CSS import and left the one in <code>index.html</code>, as that’s generally recommended for quickly loading fonts.</p><p>Next is the universal selector (<code>*</code>) styles, which include <a href="https://css-tricks.com/box-sizing/">classic reset styles</a> that are perfect for <code>@layer reset</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> reset</span> <span class="token punctuation">{</span>
+  <span class="token selector">*</span> <span class="token punctuation">{</span>
+    <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">padding</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">box-sizing</span><span class="token punctuation">:</span> border-box<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With that out of the way, the <code>body</code> selector is next. I’m putting this into <code>@layer base</code> because it contains core styles for the project, like backgrounds and fonts:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token selector">body</span> <span class="token punctuation">{</span>
+    <span class="token property">background-image</span><span class="token punctuation">:</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"bg.svg"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span> <span class="token comment">/* Renamed to bg.svg for clarity */</span>
+    <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token string">"Poppins"</span><span class="token punctuation">,</span> sans-serif<span class="token punctuation">;</span>
+    <span class="token comment">/* ... other styles */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The way I’m tackling this is that styles in the <code>base</code> layer should generally affect the whole document. So far, no page breaks or anything.</p><h3 id="swapping-ids-for-classes">Swapping IDs For Classes</h3><p>Following the <code>body</code> element selector is the page loader, which is defined as an ID selector, <code>#loader</code>.</p><blockquote>I’m
+ a firm believer in using class selectors over ID selectors as much as 
+possible. It keeps specificity low by default, which prevents 
+specificity battles and <a href="https://css-tricks.com/the-difference-between-id-and-class/">makes the code a lot more maintainable</a>.</blockquote><p>So, I went into the <code>index.html</code> file and refactored elements with <code>id="loader"</code> to <code>class="loader"</code>. In the process, I saw another element with <code>id="page"</code> and changed that at the same time.</p><p>While still in the <code>index.html</code> file, I noticed a few <code>div</code>
+ elements missing closing tags. It is astounding how permissive browsers
+ are with that. Anyways, I cleaned those up and moved the <code>&lt;script&gt;</code> tag out of the <code>.heading</code> element to be a direct child of <code>body</code>. Let’s not make it any tougher to load our scripts.</p><p>Now that we’ve levelled the specificity playing field by moving IDs to classes, we can drop them into the <code>components</code> layer since a loader is indeed a reusable component:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.loader</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 100vh<span class="token punctuation">;</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.loader .loading</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.loader .loading span</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.loader .loading span:before</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="animations">Animations</h3><p>Next
+ are keyframes, and this was a bit tricky, but I eventually chose to 
+isolate animations in their own new fifth layer and updated the layer 
+order to include it:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> reset<span class="token punctuation">,</span> base<span class="token punctuation">,</span> layout<span class="token punctuation">,</span> components<span class="token punctuation">,</span> utilities<span class="token punctuation">,</span> animations<span class="token punctuation">;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>But why place <code>animations</code> as the last layer? Because animations are generally the last to run and shouldn’t be affected by style conflicts.</p><p>I searched the project’s styles for <code>@keyframes</code> and dumped them into the new layer:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> animations</span> <span class="token punctuation">{</span>
+  <span class="token atrule"><span class="token rule">@keyframes</span> loading</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@keyframes</span> loading2</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@keyframes</span> pageShow</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This gives a clear distinction of static styles from dynamic ones while also enforcing reusability.</p><h3 id="layouts">Layouts&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/09/integrating-css-cascade-layers-existing-project/#layouts">#</a></h3><p>The <code>#page</code> selector also has the same issue as <code>#id</code>, and since we fixed it in the HTML earlier, we can modify it to <code>.page</code> and drop it in the <code>layout</code> layer, as its main purpose is to control the initial visibility of the content:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> layout</span> <span class="token punctuation">{</span>
+  <span class="token selector">.page</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="custom-scrollbars">Custom Scrollbars</h3><p>Where
+ do we put these? Scrollbars are global elements that persist across the
+ site. This might be a gray area, but I’d say it fits perfectly in <code>@layer base</code> since it’s a global, default feature.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+  <span class="token selector">::-webkit-scrollbar</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 8px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">::-webkit-scrollbar-track</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #0e0e0f<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">::-webkit-scrollbar-thumb</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #5865f2<span class="token punctuation">;</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 100px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">::-webkit-scrollbar-thumb:hover</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #202225<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I also removed the <code>!important</code> keywords as I came across them.</p><h3 id="navigation">Navigation</h3><p>The <code>nav</code>
+ element is pretty straightforward, as it is the main structure 
+container that defines the position and dimensions of the navigation 
+bar. It should definitely go in the <code>layout</code> layer:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> layout</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+  <span class="token selector">nav</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 55px<span class="token punctuation">;</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+    <span class="token property">padding</span><span class="token punctuation">:</span> 0 50px<span class="token punctuation">;</span> <span class="token comment">/* Consistent horizontal padding */</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="logo">Logo</h3><p>We have three style blocks that are tied to the logo: <code>nav .logo</code>, <code>.logo img</code>, and <code>#botLogo</code>. These names are redundant and could benefit from inheritance component reusability.</p><p>Here’s how I’m approaching it:</p><ol><li>The <code>nav .logo</code> is overly specific since the logo can be reused in other places. I dropped the <code>nav</code> so that the selector is just <code>.logo</code>. There was also an <code>!important</code> keyword in there, so I removed it.</li><li>I updated <code>.logo</code> to be a Flexbox container to help position <code>.logo img</code>, which was previously set with less flexible absolute positioning.</li><li>The <code>#botLogo</code> ID is declared twice, so I merged the two rulesets into one and lowered its specificity by making it a <code>.botLogo</code> class. And, of course, I updated the HTML to replace the ID with the class.</li><li>The <code>.logo img</code> selector becomes <code>.botLogo</code>, making it the base class for styling all instances of the logo.</li></ol><p>Now, we’re left with this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* initially .logo img */</span>
+<span class="token selector">.botLogo</span> <span class="token punctuation">{</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 2px solid #5865f2<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* initially #botLogo */</span>
+<span class="token selector">.botLogo</span> <span class="token punctuation">{</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 180px<span class="token punctuation">;</span>
+  <span class="token comment">/* ... */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The difference is that one is used in the navigation and the other in the hero section heading. We can transform the second <code>.botLogo</code> by slightly increasing the specificity with a <code>.heading .botLogo</code> selector. We may as well clean up any duplicated styles as we go.</p><p>Let’s place the entire code in the <code>components</code> layer as we’ve successfully turned the logo into a reusable component:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+  <span class="token selector">.logo</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 30px<span class="token punctuation">;</span>
+    <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+    <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+    <span class="token property">gap</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.botLogo</span> <span class="token punctuation">{</span>
+    <span class="token property">aspect-ratio</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span> <span class="token comment">/* maintains square dimensions with width */</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+    <span class="token property">border</span><span class="token punctuation">:</span> 2px solid #5865f2<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.heading .botLogo</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 180px<span class="token punctuation">;</span>
+    <span class="token property">height</span><span class="token punctuation">:</span> 180px<span class="token punctuation">;</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #5865f2<span class="token punctuation">;</span>
+    <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0px 0px 8px 2px <span class="token function">rgba</span><span class="token punctuation">(</span>88<span class="token punctuation">,</span> 101<span class="token punctuation">,</span> 242<span class="token punctuation">,</span> 0.5<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This was a bit of work! But now the logo is properly set up as a component that fits perfectly in the new layer architecture.</p><h3 id="navigation-list">Navigation List</h3><p>This is a typical navigation pattern. Take an unordered list (<code>&lt;ul&gt;</code>)
+ and turn it into a flexible container that displays all of the list 
+items horizontally on the same row (with wrapping allowed). It’s a type 
+of navigation that can be reused, which belongs in the <code>components</code> layer. But there’s a little refactoring to do before we add it.</p><p>There’s already a <code>.mainMenu</code> class, so let’s lean into that. We’ll swap out any <code>nav ul</code> selectors with that class. Again, it keeps specificity low while making it clearer what that element does.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+  <span class="token selector">.mainMenu</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+    <span class="token property">flex-wrap</span><span class="token punctuation">:</span> wrap<span class="token punctuation">;</span>
+    <span class="token property">list-style</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.mainMenu li</span> <span class="token punctuation">{</span>
+    <span class="token property">margin</span><span class="token punctuation">:</span> 0 4px<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.mainMenu li a</span> <span class="token punctuation">{</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+    <span class="token property">text-decoration</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+    <span class="token comment">/* ... */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.mainMenu li a:where(.active, .hover)</span> <span class="token punctuation">{</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> #1d1e21<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.mainMenu li a.active:hover</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #5865f2<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>There
+ are also two buttons in the code that are used to toggle the navigation
+ between “open” and “closed” states when the navigation is collapsed on 
+smaller screens. It’s tied specifically to the <code>.mainMenu</code> component, so we’ll keep everything together in the <code>components</code> layer. We can combine and simplify the selectors in the process for cleaner, more readable styles:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* ... */</span>
+  <span class="token selector">nav:is(.openMenu, .closeMenu)</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 25px<span class="token punctuation">;</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I
+ also noticed that several other selectors in the CSS were not used 
+anywhere in the HTML. So, I removed those styles to keep things trim. 
+There are <a href="https://css-tricks.com/how-do-you-remove-unused-css-from-a-site/">automated ways to go about this</a>, too.</p><h3 id="media-queries">Media Queries</h3><p>Should media queries have a dedicated layer (<code>@layer responsive</code>),
+ or should they be in the same layer as their target elements? I really 
+struggled with that question while refactoring the styles for this 
+project. I did some research and testing, and my verdict is the latter, 
+that <strong>media queries ought to be in the same layer as the elements they affect</strong>.</p><p>My reasoning is that keeping them together:</p><ul><li>Maintains responsive styles with their base element styles,</li><li>Makes overrides predictable, and</li><li>Flows well with component-based architecture common in modern web development.</li></ul><p>However, it also means <strong>responsive logic</strong>
+ is scattered across layers. But it beats the one with a gap between the
+ layer where elements are styled and the layer where their responsive 
+behaviors are managed. That’s a deal-breaker for me because it’s way too
+ easy to update styles in one layer and forget to update their 
+corresponding responsive style in the responsive layer.</p><p>The other big point is that media queries in the same layer have <strong>the same priority</strong>
+ as their elements. This is consistent with my overall goal of keeping 
+the CSS Cascade simple and predictable, free of style conflicts.</p><p>Plus, the <a href="https://css-tricks.com/tag/nesting/">CSS nesting syntax</a>
+ makes the relationship between media queries and elements super clear. 
+Here’s an abbreviated example of how things look when we nest media 
+queries in the <code>components</code> layer:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.mainMenu</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+    <span class="token property">flex-wrap</span><span class="token punctuation">:</span> wrap<span class="token punctuation">;</span>
+    <span class="token property">list-style</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 900px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.mainMenu</span> <span class="token punctuation">{</span>
+      <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+      <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+      <span class="token property">height</span><span class="token punctuation">:</span> 100vh<span class="token punctuation">;</span>
+      <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This also allows me to nest a component’s child element styles (e.g., <code>nav .openMenu</code> and <code>nav .closeMenu</code>).</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">nav</span> <span class="token punctuation">{</span>
+    <span class="token selector">&amp;.openMenu</span> <span class="token punctuation">{</span>
+      <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+      
+      <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 900px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+        <span class="token selector">&amp;.openMenu</span> <span class="token punctuation">{</span>
+          <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="typography-buttons">Typography &amp; Buttons</h3><p>The <code>.title</code> and <code>.subtitle</code> can be seen as typography components, so they and their responsive associates go into — you guessed it — the <code>components</code> layer:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.title</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+    <span class="token property">font-weight</span><span class="token punctuation">:</span> 700<span class="token punctuation">;</span>
+    <span class="token comment">/* etc. */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.subtitle</span> <span class="token punctuation">{</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">rgba</span><span class="token punctuation">(</span>255<span class="token punctuation">,</span> 255<span class="token punctuation">,</span> 255<span class="token punctuation">,</span> 0.75<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 15px<span class="token punctuation">;</span>
+    <span class="token comment">/* etc.. */</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 420px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.title</span> <span class="token punctuation">{</span>
+      <span class="token property">font-size</span><span class="token punctuation">:</span> 30px<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token selector">.subtitle</span> <span class="token punctuation">{</span>
+      <span class="token property">font-size</span><span class="token punctuation">:</span> 12px<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>What about buttons? Like many website’s this one has a class, <code>.btn</code>, for that component, so we can chuck those in there as well:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.btn</span> <span class="token punctuation">{</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> #fff<span class="token punctuation">;</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #1d1e21<span class="token punctuation">;</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 18px<span class="token punctuation">;</span>
+    <span class="token comment">/* etc. */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.btn-primary</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #5865f2<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.btn-secondary</span> <span class="token punctuation">{</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> all 0.3s ease-in-out<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.btn-primary:hover</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #5865f2<span class="token punctuation">;</span>
+    <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0px 0px 8px 2px <span class="token function">rgba</span><span class="token punctuation">(</span>88<span class="token punctuation">,</span> 101<span class="token punctuation">,</span> 242<span class="token punctuation">,</span> 0.5<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">/* etc. */</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.btn-secondary:hover</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> #1d1e21<span class="token punctuation">;</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">rgba</span><span class="token punctuation">(</span>88<span class="token punctuation">,</span> 101<span class="token punctuation">,</span> 242<span class="token punctuation">,</span> 0.7<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 420px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.btn</span> <span class="token punctuation">{</span>
+      <span class="token property">font-size</span><span class="token punctuation">:</span> 14px<span class="token punctuation">;</span>
+      <span class="token property">margin</span><span class="token punctuation">:</span> 2px<span class="token punctuation">;</span>
+      <span class="token property">padding</span><span class="token punctuation">:</span> 8px 13px<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 335px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.btn</span> <span class="token punctuation">{</span>
+      <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+      <span class="token property">flex-direction</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="the-final-layer">The Final Layer</h3><p>We haven’t touched the <code>utilities</code>
+ layer yet! I’ve reserved this layer for helper classes that are 
+designed for specific purposes, like hiding content — or, in this case, 
+there’s a <code>.noselect</code> class that fits right in. It has a single reusable purpose: to disable selection on an element.</p><p>So, that’s going to be the only style rule in our <code>utilities</code> layer:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> utilities</span> <span class="token punctuation">{</span>
+  <span class="token selector">.noselect</span> <span class="token punctuation">{</span>
+    <span class="token property">-webkit-touch-callout</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">-webkit-user-select</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">-khtml-user-select</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">-webkit-user-drag</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">-moz-user-select</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">-ms-user-select</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+    <span class="token property">user-select</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And that’s it! We’ve completely refactored the CSS of a real-world project to use CSS Cascade Layers. You can compare <a href="https://codepen.io/vayospot/pen/bNdoYdP">where we started</a> with the <a href="https://codepen.io/vayospot/pen/XJbeVdB">final code</a>.</p><h2 id="it-wasn-t-all-easy">It Wasn’t All Easy</h2><p>That’s
+ not to say that working with Cascade Layers was challenging, but there 
+were some sticky points in the process that forced me to pause and 
+carefully think through what I was doing.</p><p>I kept some notes as I worked:</p><ul><li><strong>It’s tough to determine where to start with an existing project.</strong><br />However,
+ by defining the layers first and setting their priority levels, I had a
+ framework for deciding how and where to move specific styles, even 
+though I was not totally familiar with the existing CSS. That helped me 
+avoid situations where I might second-guess myself or define extra, 
+unnecessary layers.</li><li><strong>Browser support is still a thing!</strong><br />I
+ mean, Cascade Layers enjoy 94% support coverage as I’m writing this, 
+but you might be one of those sites that needs to accommodate legacy 
+browsers that are unable to support layered styles.</li><li><strong>It wasn’t clear where media queries fit into the process.</strong><br />Media
+ queries put me on the spot to find where they work best: nested in the 
+same layers as their selectors, or in a completely separate layer? I 
+went with the former, as you know.</li><li><strong>The <code>!important</code> keyword is a juggling act.</strong><br />They
+ invert the entire layering priority system, and this project was 
+littered with instances. Once you start chipping away at those, the 
+existing CSS architecture erodes and requires a balance between 
+refactoring the code and fixing what’s already there to know exactly how
+ styles cascade.</li></ul><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aOverall,%20refactoring%20a%20codebase%20for%20CSS%20Cascade%20Layers%20is%20a%20bit%20daunting%20at%20first%20glance.%20The%20important%20thing,%20though,%20is%20to%20acknowledge%20that%20it%20isn%e2%80%99t%20really%20the%20layers%20that%20complicate%20things,%20but%20the%20existing%20codebase.%0a&amp;url=https://smashingmagazine.com%2f2025%2f09%2fintegrating-css-cascade-layers-existing-project%2f">Overall,
+ refactoring a codebase for CSS Cascade Layers is a bit daunting at 
+first glance. The important thing, though, is to acknowledge that it 
+isn’t really the layers that complicate things, but the existing 
+codebase.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>It’s tough to completely overhaul someone’s existing approach for a new one, even if the new approach is elegant.</p><h2 id="where-cascade-layers-helped-and-didn-t">Where Cascade Layers Helped (And Didn’t)</h2><p>Establishing layers improved the code, no doubt. I’m sure there are some <strong>performance benchmarks</strong> in there since we were able to remove unused and conflicting styles, but the real win is in <strong>a more maintainable set of styles</strong>. It’s easier to find what you need, know what specific style rules are doing, and where to insert new styles moving forward.</p><p>At
+ the same time, I wouldn’t say that Cascade Layers are a silver bullet 
+solution. Remember, CSS is intrinsically tied to the HTML structure it 
+queries. If the HTML you’re working with is unstructured and suffers 
+from <code>div</code>-itus, then you can safely bet that the effort to untangle that mess is higher and involves rewriting markup at the same time.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aRefactoring%20CSS%20for%20cascade%20layers%20is%20most%20certainly%20worth%20the%20maintenance%20enhancements%20alone.%0a&amp;url=https://smashingmagazine.com%2f2025%2f09%2fintegrating-css-cascade-layers-existing-project%2f">Refactoring CSS for cascade layers is most certainly worth the maintenance enhancements alone.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>It
+ may be “easier” to start from scratch and define layers as you work 
+from the ground up because there’s less inherited overhead and technical
+ debt to sort through. But if you have to start from an existing 
+codebase, you might need to de-tangle the complexity of your styles 
+first to determine exactly how much refactoring you’re looking at.</p>

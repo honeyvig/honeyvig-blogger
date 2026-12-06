@@ -1,0 +1,53 @@
+<p>&nbsp;</p><p><a href="http://www.troliver.com/?p=189">Continuing from the last post</a>, with the original default configuration you could&nbsp;browse shares on the server, but with the updated configuration you can’t.</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/share5.png"><img alt="share5" class="alignnone size-full wp-image-194" height="366" src="http://www.troliver.com/wp-content/uploads/2015/05/share5.png" width="439" /></a></p>
+<p>We have joined the server to Active Directory and there are likely no issues reported with running <em>pbis status</em>,&nbsp;so what could&nbsp;be wrong?</p>
+<p>I had a look through some logs in&nbsp;<em>/var/log/samba/, </em>where&nbsp;there
+ are logs for each machine that has tried to access a samba share. Open 
+one of them and you’ll possibly see&nbsp;four errors occur (with the 
+timestamp lines removed)</p>
+<pre class="lang:sh decode:true">  get_schannel_session_key: could not fetch trust account password for domain 'Troliver'
+
+  cli_rpc_pipe_open_schannel: failed to get schannel session key from server domaincontroller.troliver.com for domain Troliver.
+
+  connect_to_domain_password_server: unable to open the domain client session to machine domaincontroller.troliver.com. Error was : NT_STATUS_CANT_ACCESS_DOMAIN_INFO.
+
+  domain_client_validate: Domain password server not available.
+</pre>
+<p>This is crazy; it seems like there is something wrong with joining 
+the domain – but we are already on the domain and can change users! Ah 
+ha, but I haven’t yet&nbsp;run the Samba-Interop installer, which&nbsp;allows you 
+to integrate PBIS authentication with Samba.</p>
+<p><a href="http://download1.beyondtrust.com/Technical-Support/Downloads/files/pbise/Manuals/PBIS_Samba_Integration_Guide_V8.0.pdf">Following this guide</a>,&nbsp;for version 8.x,&nbsp;I ran&nbsp;<em>/opt/pbis/bin/samba-interop-install&nbsp;</em> – but this failed!</p>
+<pre class="lang:sh decode:true ">Found smbd version 4.1.6-Ubuntu
+Unsupported smbd version 4.1.6-Ubuntu
+Error: ERROR_PRODUCT_VERSION</pre>
+<p>If anyone&nbsp;asks what the difference&nbsp;is when using Ubuntu over CentOS, 
+one answer you might commonly find on Google is&nbsp;to do with how 
+“up-to-date” Ubtuntu is, with new and updated packages all the time, 
+compared to CentOS which may be lagging behind with older, <em>more stable</em>,
+ releases. So at the time of writing, Ubuntu’s implementation of Samba –
+ as installed by default – is at version 4.16 and PBIS is at 
+8.2.1.something. Both are the latest; yet they don’t work together when 
+using the<em> samba-interop-install&nbsp;</em>to link PBIS with Samba, which only supports versions up to 3.5 it seems.</p>
+<p>In fact, this seems to be a <a href="https://bugs.launchpad.net/ubuntu/+source/likewise-open/+bug/992970">problem</a> that has been <a href="http://askubuntu.com/questions/302432/sambapowerbroker-aka-likewise-open-integration-not-working">around</a> for a <a href="http://ubuntuforums.org/showthread.php?t=2219245&amp;page=3">while</a>.
+ Its for&nbsp;PowerBroker to figure out and fix; but actually, they even only
+ discuss version 3 in their installation guide. So we probably can’t use
+ Samba 4 at all and there is no indication that that will change. In the
+ meantime, you have to use an older version of Samba. But how?</p>
+<h2>[The hard way that I didn’t end up using] – Make Samba yourself</h2>
+<ul><li>For this, you’ll need to have installed <em>gcc</em> and <em>make. </em>You then have to remove Samba, which should also prompt you to remove libnss-winbind, libpam-winbind, samba and winbind. Use <em>apt-get purge</em>&nbsp;to get rid of the local repository files too.</li><li>Next, you can find an appropriate version of Samba 3 to compile <a href="https://download.samba.org/pub/samba/">here</a>&nbsp;(probably version 3.5 or below).</li><li>Download it with&nbsp;<em>wget (package address)</em>, use <em>tar -xvzf </em>to extract&nbsp;it, go to the <em>source3</em> folder and run <em>./configure.&nbsp;</em>This can take a while..</li><li>Run <em>make</em>, more time again.</li><li>Finally do <em>make install</em></li><li>If it all completes successfully, you can delete all of these files that you downloaded and extracted</li><li>The installation process should have put Samba into <em>/usr/local/</em> – which is where any newly compiled stuff&nbsp;goes by default</li><li>After this, you need to do a few more things, but I found a much easier way to do it instead; see below.</li></ul>
+<h2>[The easier way that I ended up using] – Install Samba from another repository</h2>
+<p>It looks like there is a way to get this working with an older 
+version of Samba, build for Ubuntu 12. Thankfully, it worked fine – so 
+referring to <a href="http://www.enterprisesamba.com/samba-packages/ubuntu/">this link,</a> the following had to be done:</p>
+<ul><li>Edit&nbsp;<em>/etc/apt/sources.list&nbsp;</em>to include the&nbsp;line “<em>deb http://ftp.sernet.de/pub/samba/3.5/debian squeeze main”.&nbsp;</em>This will add the&nbsp;<em>sernet</em> server as a package repository.</li><li>Attempt to perform <em>&nbsp;apt-get update,&nbsp;</em>which will initially fail since you need to have a key to authenticate with the sernet server</li><li>As root (and you have to be, for this), write these two lines:
+<ul><li><span class="lang:default decode:true  crayon-inline">gpg –export –armor F4428B1A | apt-key add –</span></li><li><span class="lang:default decode:true  crayon-inline">gpg –keyserver wwwkeys.pgp.net –recv-keys F4428B1A;&nbsp;</span></li></ul>
+</li><li>You should now be able to perform an update successfully and install
+ samba from this new repository with apt-get install sernet-samba.</li><li>After this, all other commands should work the same as it would with
+ the original distribution of Ubuntu; you don’t have to use sernet-samba
+ for every samba command you write</li></ul>
+<p>Running the&nbsp;<em>samba-interop-install</em>&nbsp;should now work fine and, 
+at least in my case, everything fell into place. Hopefully everything 
+will work better now for other people too – but if anyone has any 
+issues, comments or suggestions, please feel free to discuss them or 
+to&nbsp;get in touch.</p>

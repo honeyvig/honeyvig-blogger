@@ -1,0 +1,114 @@
+<p>&nbsp;we will explain how to work with Structs in Golang.
+</p><p>Structs in Golang is a ability to create user-defined data type from 
+group of data fields with different data types. The data field in a 
+struct can be declared with built-in or user-defined data types. </p><p>
+The concept of struct can be compared with the object-oriented programming which supports composition but not inheritance.&nbsp;</p><p>&nbsp;</p><h2>Declare Struct</h2>
+<p>We can represent the properties or fields from any real-world entity 
+into a struct. For example, an employee has properties such as 
+firstName, lastName, age, phone, address and salary. We can group these 
+properties into a <code>Employee</code> struct like below.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="pln">type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    firstName </span><span class="kwd">string</span><span class="pln">
+    lastName  </span><span class="kwd">string</span><span class="pln">
+	age       </span><span class="kwd">int</span><span class="pln">
+    phone     </span><span class="kwd">int</span><span class="pln">
+	address   </span><span class="kwd">string</span><span class="pln">
+	salary    </span><span class="kwd">int</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>The above will declare a names struct type <code>Employee</code> with fields as it creates a new data type <code>Employee</code>. We can also declare the data fields with same type in a single line as comma separated data fields like below.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    firstName</span><span class="pun">,</span><span class="pln"> lastName</span><span class="pun">,</span><span class="pln"> address </span><span class="kwd">string</span><span class="pln">
+    age</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">,</span><span class="pln"> salary </span><span class="kwd">int</span><span class="pln">    
+</span><span class="pun">}</span></pre>
+<h2>Create Instance of Struct</h2>
+<p>We can create instance of struct by assinging to a variable.  </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">var</span><span class="pln"> emp </span><span class="pun">=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pln"> </span></pre>
+<p>or </p>
+<pre class="prettyprint prettyprinted"><span class="pln">emp </span><span class="pun">:=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pln"> </span></pre>
+<p>We can also create instance by using <code>new</code> keyword. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">emp </span><span class="pun">:=</span><span class="pln"> </span><span class="kwd">new</span><span class="pun">(</span><span class="typ">Employee</span><span class="pun">)</span><span class="pln"> </span></pre>
+<p>Here is the complete example code to create instance of <code>Employee</code> struct and pass data field values. We will also access data field values with <code>.</code> operator.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="str">"fmt"</span><span class="pln">
+ 
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    firstName</span><span class="pun">,</span><span class="pln"> lastName</span><span class="pun">,</span><span class="pln"> address </span><span class="kwd">string</span><span class="pln">
+    age</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">,</span><span class="pln"> salary </span><span class="kwd">int</span><span class="pln">    
+</span><span class="pun">}</span><span class="pln">
+ 
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">	
+	emp </span><span class="pun">:=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pun">{</span><span class="pln">firstName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Jhon"</span><span class="pun">,</span><span class="pln"> lastName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln"> age</span><span class="pun">:</span><span class="pln"> </span><span class="lit">35</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">:</span><span class="pln"> </span><span class="lit">123456789</span><span class="pun">,</span><span class="pln"> salary</span><span class="pun">:</span><span class="pln"> </span><span class="lit">50000</span><span class="pun">,</span><span class="pln"> address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Newyork"</span><span class="pun">}</span><span class="pln"> 	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee name : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">firstName</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">lastName</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee age : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">age</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee salary : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">salary</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee phone : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">phone</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee address : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">address</span><span class="pun">)</span><span class="pln">	
+</span><span class="pun">}</span></pre>
+<p>The above example code will output following:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Employee</span><span class="pln"> name </span><span class="pun">:</span><span class="pln">  </span><span class="typ">Jhon</span><span class="pln"> </span><span class="typ">Smith</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> age </span><span class="pun">:</span><span class="pln">  </span><span class="lit">35</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> salary </span><span class="pun">:</span><span class="pln">  </span><span class="lit">50000</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> phone </span><span class="pun">:</span><span class="pln">  </span><span class="lit">123456789</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> address </span><span class="pun">:</span><span class="pln">  </span><span class="typ">Newyork</span></pre>
+<h2>Struct Instance using Pointer</h2>
+<p>We can instance of struct using pointer address operator <code>&amp;</code> symbol.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="str">"fmt"</span><span class="pln">
+ 
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    firstName</span><span class="pun">,</span><span class="pln"> lastName</span><span class="pun">,</span><span class="pln"> address </span><span class="kwd">string</span><span class="pln">
+    age</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">,</span><span class="pln"> salary </span><span class="kwd">int</span><span class="pln">    
+</span><span class="pun">}</span><span class="pln">
+ 
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">	
+	emp1 </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">&amp;</span><span class="typ">Employee</span><span class="pun">{</span><span class="str">"Kane"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"William"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"London"</span><span class="pun">,</span><span class="pln"> </span><span class="lit">30</span><span class="pun">,</span><span class="pln"> </span><span class="lit">123456789</span><span class="pun">,</span><span class="pln"> </span><span class="lit">40000</span><span class="pun">}</span><span class="pln"> 	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">emp1</span><span class="pun">)</span><span class="pln">
+	
+	emp2 </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">&amp;</span><span class="typ">Employee</span><span class="pun">{</span><span class="pln">firstName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Jhon"</span><span class="pun">,</span><span class="pln"> lastName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln"> age</span><span class="pun">:</span><span class="pln"> </span><span class="lit">35</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">:</span><span class="pln"> </span><span class="lit">123456789</span><span class="pun">,</span><span class="pln"> salary</span><span class="pun">:</span><span class="pln"> </span><span class="lit">50000</span><span class="pun">,</span><span class="pln"> address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Newyork"</span><span class="pun">}</span><span class="pln"> 	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">emp2</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>The above example code will output following:</p>
+<pre class="prettyprint prettyprinted"><span class="pun">&amp;{</span><span class="typ">Kane</span><span class="pln"> </span><span class="typ">William</span><span class="pln"> </span><span class="typ">London</span><span class="pln"> </span><span class="lit">30</span><span class="pln"> </span><span class="lit">123456789</span><span class="pln"> </span><span class="lit">40000</span><span class="pun">}</span><span class="pln">
+</span><span class="pun">&amp;{</span><span class="typ">Jhon</span><span class="pln"> </span><span class="typ">Smith</span><span class="pln"> </span><span class="typ">Newyork</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">123456789</span><span class="pln"> </span><span class="lit">50000</span><span class="pun">}</span></pre>
+<h2>Nested structs</h2>
+<p>We can create nested struct that contain struct in it. In below example, we will use <code>Address</code> struct inside <code>Employee</code> struct for employee city, state and country to create address.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="str">"fmt"</span><span class="pln">
+ 
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    firstName</span><span class="pun">,</span><span class="pln"> lastName </span><span class="kwd">string</span><span class="pln">
+    age</span><span class="pun">,</span><span class="pln"> phone</span><span class="pun">,</span><span class="pln"> salary </span><span class="kwd">int</span><span class="pln">    
+	address </span><span class="typ">Address</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+type </span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">  
+    city  </span><span class="kwd">string</span><span class="pln">
+    state </span><span class="kwd">string</span><span class="pln">
+	country </span><span class="kwd">string</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+ 
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">	
+	emp </span><span class="pun">:=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pun">{</span><span class="pln">
+		firstName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Jhon"</span><span class="pun">,</span><span class="pln"> 
+		lastName</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln"> 
+		age</span><span class="pun">:</span><span class="pln"> </span><span class="lit">35</span><span class="pun">,</span><span class="pln"> 
+		phone</span><span class="pun">:</span><span class="pln"> </span><span class="lit">123456789</span><span class="pun">,</span><span class="pln"> 
+		salary</span><span class="pun">:</span><span class="pln"> </span><span class="lit">50000</span><span class="pun">,</span><span class="pln"> 
+		address</span><span class="pun">:</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">{</span><span class="pln">
+			city</span><span class="pun">:</span><span class="pln">  </span><span class="str">"Chicago"</span><span class="pun">,</span><span class="pln">
+			state</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Illinois"</span><span class="pun">,</span><span class="pln">
+			country</span><span class="pun">:</span><span class="pln"> </span><span class="str">"USA"</span><span class="pun">,</span><span class="pln">
+		</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln"> 
+	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee name : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">firstName</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">lastName</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee city : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">address</span><span class="pun">.</span><span class="pln">city</span><span class="pun">)</span><span class="pln">	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee city : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">address</span><span class="pun">.</span><span class="pln">state</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee city : "</span><span class="pun">,</span><span class="pln"> emp</span><span class="pun">.</span><span class="pln">address</span><span class="pun">.</span><span class="pln">country</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>The above example code will output following:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Employee</span><span class="pln"> name </span><span class="pun">:</span><span class="pln">  </span><span class="typ">Jhon</span><span class="pln"> </span><span class="typ">Smith</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> city </span><span class="pun">:</span><span class="pln">  </span><span class="typ">Chicago</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> city </span><span class="pun">:</span><span class="pln">  </span><span class="typ">Illinois</span><span class="pln">
+</span><span class="typ">Employee</span><span class="pln"> city </span><span class="pun">:</span><span class="pln">  USA</span></pre><p>&nbsp;</p>

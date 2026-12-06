@@ -1,0 +1,47 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Normally, I would ask questions/opinions from people through Twitter.  But sometimes, you really need more space for the question/opinion than  140 characters. That's why I wanted to try a new concept on Marcofolio,  called <em>Your two cents</em>. I'll lay down two statements (one cent  each), and you're free to share your opinion with the world. Of course,  I'll share my opinion too.<br />
+Keep in mind these are just opinions from me (and hopefully others in  the comments) and not facts. If this concept gets loads of response,  I'll continue thinking about other statements.<br />
+<div style="text-align: center;"><img alt="Your two cents" src="http://www.marcofolio.net/images/stories/useful/reviews/two_cents.png" /> </div>Here are the two statements on which I'm very curious about what you think about them:<br />
+<h3 class="cents">“Animation properties, as added in CSS3, don't belong there.”</h3><em>Webkit based browsers (Safari and Chrome) support <a href="http://webkit.org/blog/138/css-animation/" title="CSS Animation">CSS animation</a> (<code>transition</code> and <code>animation</code>). It allows the designer to animate an element across a given timespan.</em><br />
+<h3 class="cents">“Lazyloading images should be implemented on every website.”</h3><em><a href="http://www.appelsiini.net/projects/lazyload" title="Lazy Load">Lazy loading</a>  delays loading of images in (long) web pages. Images outside of  viewport (visible part of web page) wont be loaded before user scrolls  to them.</em><br />
+So, what do you think about these two statements? Join the discussion!<br />
+<div class="quote">My two cents</div><strong>Animation properties, as added in CSS3, don't belong there.</strong><br />
+I have to agree, using the <code>transition</code> CSS property, you can create <a href="http://www.zurb.com/article/221/css3-animation-will-rock-your-world" title="CSS3 Animation Will Rock Your World">pretty neat things</a>. But, <a href="http://snook.ca/archives/javascript/css_animations_in_safari/" title="CSS Animations in Safari">just like</a> <a href="http://www.jimmycuadra.com/blog/12-css3-transitions-and-animation-presentation-or-behavior" title="CSS3 transitions and animation: Presentation or behavior?">some others</a>, I <strong>don't</strong> think it should be <a href="http://dev.w3.org/csswg/css3-animations/" title="CSS Animations Module Level 3">a CSS standard</a>.<br />
+Let's break it down into the two pieces: <code>transition</code> and <code>animation</code>. Simply <a href="http://ejohn.org/blog/css-animations-and-javascript/" title="CSS Animations and JavaScript">they mean the following</a>: CSS Transitions are easy to use, while CSS Animations are made for programmers.<br />
+<h3>Behaviour</h3>There always was a nice split between <a href="http://css-tricks.com/inapproprite-uses/" title="Inappropriate Uses">four different things</a>:<br />
+<ul><li>Database for Content</li>
+<li>HTML for Describing and Displaying content</li>
+<li>CSS for Design</li>
+<li>JavaScript for Functionality and Behavior</li>
+</ul>I personally think the CSS animation properties are <strong>behavioral</strong> things - it tells an element <em>what to do</em>, not <em>how it should look like</em>. Currently, animations are the domain of JavaScript and I think it should stay there.<br />
+<h3>Complexity</h3>Check out the following CSS animation examples in order to make a transition and an animation.<br />
+<pre class="php">&nbsp;
+selector <span style="color: #66cc66;">{</span>
+   transition-property: margin-left, border-color, width, height;
+   transition-duration: <span style="color: #cc66cc;">0</span>.5s;
+   transition-timing-<span style="color: black; font-weight: bold;">function</span>: ease-out;
+<span style="color: #66cc66;">}</span></pre>As you can see, the <code>transition</code> property selects which  CSS properties should animate, how long it would take and which function  to use. As you can imagine, this kind of CSS can make your code pretty  complex. You'll need to think in your design stage on what will happen  when an animation starts (which you can't stop BTW). And a timer element  (<code>duration</code>) in CSS?<br />
+If you think the <code>transition</code> could be complex, check out the <code>animation</code> example:<br />
+<pre class="php">&nbsp;
+selector:hover <span style="color: #66cc66;">{</span>
+  animation: <span style="color: red;">'wobble'</span> 2s;
+<span style="color: #66cc66;">}</span>
+@keyframes <span style="color: red;">'wobble'</span> <span style="color: #66cc66;">{</span>
+  <span style="color: #cc66cc;">0</span> <span style="color: #66cc66;">{</span>
+    margin-left: <span style="color: #cc66cc;">0</span>;
+  <span style="color: #66cc66;">}</span>
+  <span style="color: #cc66cc;">40</span>% <span style="color: #66cc66;">{</span>
+    margin-left: 15px;
+  <span style="color: #66cc66;">}</span>
+  <span style="color: #cc66cc;">60</span>% <span style="color: #66cc66;">{</span>
+    margin-left: 75px;
+  <span style="color: #66cc66;">}</span>
+  <span style="color: #cc66cc;">100</span>% <span style="color: #66cc66;">{</span>
+      margin-left: 100px;
+   <span style="color: #66cc66;">}</span>
+<span style="color: #66cc66;">}</span></pre>This looks more like JavaScript than CSS to me. As you can see, you declare some sort of function call (<code>'wobble'</code>) within your CSS. Although I like the idea of <a href="http://lesscss.org/" title="Less CSS">variables within CSS</a>, but function... Not really.<br />
+<hr /><strong>"Lazyloading" images should be implemented on every website.</strong><br />
+At first, lazyloading looks great: it only gets the image from the  server at the time the user actually needs it. This will probably save  your server loads of bandwidth, especially when you have long pages with  loads of images (which not all people will view).<br />
+But only after seeing blogs like <a href="http://blogof.francescomugnai.com/" title="Francesco Mugnai">Francesco Mugnai</a> and <a href="http://psd.tutsplus.com/" title="PSDTuts+">PSDTUTS+</a> having implemented the feature, it really started to annoy me a little bit.<br />
+<h3>Bad user experience</h3>The solution could be very good for your server, but you'll remove  some of the user experience. I normally would load a page (on a  different tab), wait until it's fully (mostly) loaded and than start  scrolling to view if I see something interesting. With the lazy image  loading, I need to stop scrolling every time an image will appear. This  makes multi-tasking pretty hard.<br />
+Another downside is, when using this technique, when you don't set the <code>width</code> and <code>height</code>  properties of your image. When you scroll down really fast (for  example, when you directly go to the comments section), the page would  start loading all the images. Once you get to the comments section, it  jumps down since another image has been loaded. This process will repeat  itself until all images are loaded, which can be pretty frustrating and  time-consuming.<br />
+<strong>What are your two cents?</strong> Tell us what you think!</div>

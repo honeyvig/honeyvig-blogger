@@ -1,0 +1,152 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2 class="post-strong">
+How to create layout in laravel using blade templating (updated with laravel 5):-</h2>
+We really need template in our any type of site like divide layout in
+ footer, header, middle. called layout or templating. In laravel we are 
+using blade template for making layout. We are using blade template to 
+create a layout in laravel 5 except mess things controller, models etc. 
+Using blade template we can save more html code writing and fast 
+rendering of page it’s a another good feature of blade templating. so 
+it’s easy to create layout in laravel using blade templating. <br />
+
+<h2 class="post-strong">
+Blade Templating :-</h2>
+blade is a simple and powerful templating engine which is inbuilt 
+with laravel. blade templating didn’t use controller layouts, it’s 
+driven by template inheritance and sections. we can create a blade 
+template file using .blade.php extension.<br />
+For example :- for creating a “test” file using blade then file name will be “test.blade.php”<br />
+
+To create layout in laravel using blade templating we need to create some blade template files in views.<br />
+
+<strong>Views (laravel 4)</strong>:-<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="typ">File</span><span class="pln"> struture </span><span class="pun">:-</span><span class="pln">
+
+</span><span class="pun">-</span><span class="pln"> app
+</span><span class="pun">--</span><span class="pln"> views
+</span><span class="pun">---</span><span class="pln"> layout
+</span><span class="pun">-------</span><span class="pln"> </span><span class="kwd">default</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> header</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> footer</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> sidebar</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">---</span><span class="pln"> pages
+</span><span class="pun">-------</span><span class="pln"> home</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> about</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php</span></code></pre>
+<strong>Views (laravel 5)</strong>:-<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="typ">File</span><span class="pln"> struture </span><span class="pun">:-</span><span class="pln">
+
+</span><span class="pun">-</span><span class="pln"> resources
+</span><span class="pun">--</span><span class="pln"> views
+</span><span class="pun">---</span><span class="pln"> layout
+</span><span class="pun">-------</span><span class="pln"> </span><span class="kwd">default</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> header</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> footer</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> sidebar</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">---</span><span class="pln"> pages
+</span><span class="pun">-------</span><span class="pln"> home</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php
+</span><span class="pun">-------</span><span class="pln"> about</span><span class="pun">.</span><span class="pln">blade</span><span class="pun">.</span><span class="pln">php</span></code></pre>
+<strong>Layout</strong><br />
+
+laravel 4 :- create a new folder in app/views/layout<br />
+laravel 5 :- create a new folder in resources/views/layout<br />
+
+<strong>default.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/layout/default.blade.php<br />
+laravel 5 :- resources/views/layout/default.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="dec">&lt;!doctype html&gt;</span><span class="pln">
+</span><span class="tag">&lt;html&gt;</span><span class="pln">
+</span><span class="tag">&lt;head&gt;</span><span class="pln">
+</span><span class="com">&lt;!-- my head section goes here --&gt;</span><span class="pln">
+</span><span class="com">&lt;!-- my css and js goes here --&gt;</span><span class="pln">
+</span><span class="tag">&lt;/head&gt;</span><span class="pln">
+</span><span class="tag">&lt;body&gt;</span><span class="pln">
+</span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;header&gt;</span><span class="pln"> @include('layout.header') </span><span class="tag">&lt;/header&gt;</span><span class="pln">
+  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"sidebar"</span><span class="tag">&gt;</span><span class="pln"> @include('layout.sidebar') </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"contents"</span><span class="tag">&gt;</span><span class="pln"> @yield('content') </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+  </span><span class="tag">&lt;footer&gt;</span><span class="pln"> @include('layout.footer') </span><span class="tag">&lt;/footer&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span><span class="pln">
+</span><span class="tag">&lt;/body&gt;</span><span class="pln">
+</span><span class="tag">&lt;/html&gt;</span></code></pre>
+<strong>header.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/layout/header.blade.php<br />
+laravel 5 :- resources/views/layout/header.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="tag">&lt;ul&gt;</span><span class="pln">
+  </span><span class="tag">&lt;li&gt;&lt;a</span><span class="pln"> </span><span class="atn">href</span><span class="pun">=</span><span class="atv">"{{URL::to('/')}}"</span><span class="tag">&gt;</span><span class="pln">Home</span><span class="tag">&lt;/a&gt;&lt;/li&gt;</span><span class="pln">
+  </span><span class="tag">&lt;li&gt;&lt;a</span><span class="pln"> </span><span class="atn">href</span><span class="pun">=</span><span class="atv">"{{URL::to('/about')}}"</span><span class="tag">&gt;</span><span class="pln">About</span><span class="tag">&lt;/a&gt;&lt;/li&gt;</span><span class="pln">
+</span><span class="tag">&lt;/ul&gt;</span></code></pre>
+<blockquote>
+Note :- <code>{{ $var }}</code> has been deprecated in laravel 5 rather use <code>{!! $var !!}</code></blockquote>
+<strong>footer.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/layout/footer.blade.php<br />
+laravel 5 :- resources/views/layout/footer.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="tag">&lt;div&gt;</span><span class="pln">My footer section here</span><span class="tag">&lt;/div&gt;</span></code></pre>
+<strong>sidebar.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/layout/sidebar.blade.php<br />
+laravel 5 :- resources/views/layout/sidebar.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="tag">&lt;div&gt;</span><span class="pln">My sidebar section here</span><span class="tag">&lt;/div&gt;</span></code></pre>
+<strong>Pages</strong><br />
+
+Pages :- create a new folder in<br />
+laravel 4 :- app/views/pages<br />
+laravel 5 :- resources/views/pages<br />
+
+<strong>home.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/pages/home.blade.php<br />
+laravel 5 :- resources/views/pages/home.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="lit">@extends</span><span class="pun">(</span><span class="str">'layout.default'</span><span class="pun">)</span><span class="pln">
+</span><span class="lit">@section</span><span class="pun">(</span><span class="str">'content'</span><span class="pun">)</span><span class="pln">
+ </span><span class="kwd">this</span><span class="pln"> </span><span class="kwd">is</span><span class="pln"> </span><span class="kwd">my</span><span class="pln"> home page
+</span><span class="lit">@stop</span></code></pre>
+<strong>about.blade.php</strong> :- create a new file in<br />
+laravel 4 :- app/views/pages/about.blade.php<br />
+laravel 5 :- resources/views/pages/about.blade.php<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="lit">@extends</span><span class="pun">(</span><span class="str">'layout.default'</span><span class="pun">)</span><span class="pln">
+</span><span class="lit">@section</span><span class="pun">(</span><span class="str">'content'</span><span class="pun">)</span><span class="pln">
+ </span><span class="kwd">this</span><span class="pln"> </span><span class="kwd">is</span><span class="pln"> </span><span class="kwd">my</span><span class="pln"> about page
+</span><span class="lit">@stop</span></code></pre>
+Now we need to link these pages in laravel routing<br />
+
+<strong>Routing </strong>:-<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="typ">Route</span><span class="pun">::</span><span class="kwd">get</span><span class="pun">(</span><span class="str">'/'</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">function</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">{</span><span class="pln">
+ </span><span class="kwd">return</span><span class="pln"> </span><span class="typ">View</span><span class="pun">::</span><span class="pln">make</span><span class="pun">(</span><span class="str">'pages.home'</span><span class="pun">);</span><span class="pln"> </span><span class="com">// laravel 5 return View('pages.home');</span><span class="pln">
+</span><span class="pun">});</span><span class="pln">
+</span><span class="typ">Route</span><span class="pun">::</span><span class="kwd">get</span><span class="pun">(</span><span class="str">'contact'</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">function</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">{</span><span class="pln">
+ </span><span class="kwd">return</span><span class="pln"> </span><span class="typ">View</span><span class="pun">::</span><span class="pln">make</span><span class="pun">(</span><span class="str">'pages.about'</span><span class="pun">);</span><span class="pln"> </span><span class="com">// laravel 5 return View('pages.about');</span><span class="pln">
+</span><span class="pun">});</span></code></pre>
+some of code means we are using:-<br />
+
+<code>@yield</code> :- is defining an area in the layout template where sections in views will be placed.It is a placeholder for @section … @stop<br />
+<code>@section</code> :- defines the content in the area defined by @yield<br />
+<code>@include</code> :- to render a view into another view. The rendered view will automatically inherit all of the data from the current view.<br />
+
+<blockquote>
+Note:- if you want to exclude any of layout from specific page try in “default.blade.php”  like</blockquote>
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="com">//match your request route like 'account/login' etc.</span><span class="pln">
+</span><span class="lit">@if</span><span class="pun">(!</span><span class="typ">Request</span><span class="pun">::</span><span class="kwd">is</span><span class="pun">(</span><span class="str">'login'</span><span class="pun">))</span><span class="pln">
+   </span><span class="com">// sidebar not included on login page.</span><span class="pln">
+    </span><span class="lit">@include</span><span class="pun">(</span><span class="str">'layout.sidebar'</span><span class="pun">)</span><span class="pln">
+</span><span class="lit">@endif</span></code></pre>
+Now we have a simple front-end views for our site. you can add more files for your sidebar etc. Now you have done with <strong>Create Layout in laravel using blade templating</strong>.<br />
+you can learn more from <a href="http://laravel.com/docs/templates" target="_blank">Laravel Blade Templating</a>.</div>

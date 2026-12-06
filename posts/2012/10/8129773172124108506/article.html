@@ -1,0 +1,76 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><img alt="" class="size-full wp-image-96106" height="300" src="http://wpmu.org/wp-content/uploads/2012/08/network-picture1.jpg" width="440" /><br />
+<img alt="" class="size-full wp-image-96106" height="300" src="http://wpmu.org/wp-content/uploads/2012/08/network-picture1.jpg" width="440" /><br />
+I remember when I first got the idea to build a WordPress network  using multiple domains instead of subdomains. It took me countless hours  of Googling, trial and error, code hacking and pounding my fists to  figure out something which I can now do in just a few minutes.<br />
+Even the WordPress website doesn’t give you very clear instructions  on how to set up a WordPress network using multisite, and even then  you’re stuck using domains like this for your secondary sites:<br />
+www.newsite.example.com<br />
+www.example.com/newsite<br />
+So thought I’d throw out a lifeline in case you’ve trying to figure  this out on your own. At the end of this post, I’ll also show you how  you can cut the WordPress brand out of the picture and re-brand  WordPress for your company name, your logo and links back to your  website or start your very own hosting company using WordPress  Multisite.<br />
+Let’s start with what you’ll need to set up your WordPress network with multiple domains…<br />
+<h2>Things You’ll Need to Set Up Your WordPress Network</h2><ol><li>WordPress installed on the domain you wish to be your primary domain.</li>
+</ol><em>(I’m assuming you know how to do this ^ already. If not, I  suggest getting a hosting company like Hostgator which literally allows  you to set up a WordPress site in 30 seconds by clicking a few buttons  and inputting some very basic information)</em><br />
+<ol><li>The <a href="http://premium.wpmudev.org/project/multi-domains/">WordPress Multi &nbsp;Domains Plugin</a> from WPMU DEV</li>
+<li>The <a href="http://premium.wpmudev.org/project/domain-mapping/">Domain Mapping Plugin </a>from WPMU DEV</li>
+<li>FTP access to the hosting account where the WordPress network will be set up.</li>
+<li>If you’re doing this in a WordPress site which already has content,  please back up your database and deactivate your plugins before  continuing to step #1.</li>
+</ol><strong>Step #1: Prepare WordPress for Multisite</strong><br />
+The first thing you’ll need to do is go to the directory where your  WordPress site is installed and open up your WordPress config file. It  carries the name “wp-config.php” as you’ll see in the screen shot below:<br />
+<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95050 aligncenter" height="195" src="http://wpmu.org/wp-content/uploads/2012/08/wp-config-screenshot.jpg" width="500" /></div>Open that file and find the copy-paste this code…<br />
+define(‘WP_ALLOW_MULTISITE’, true);<br />
+…just <span style="text-decoration: underline;">above</span> the <strong>“That’s all, stop editing! Happy blogging”</strong> comment, as seen in this example below:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95051 aligncenter" height="230" src="http://wpmu.org/wp-content/uploads/2012/08/paste-multi-site-code-into-config.jpg" width="500" /></div>Once that’s done, save your “wp-config.php” file but keep it open  because we’ll be editing it again in a moment. Next you go to the  WordPress admin area and locate the option on your WordPress admin bar  for network setup. As in the graphic below, you’ll find this option  under “Tools.”<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95052 aligncenter" height="261" src="http://wpmu.org/wp-content/uploads/2012/08/tools-network-setup.jpg" width="500" /></div>Once you click that option, you should see a screen where you put in  your network name and the admin email and click “install.” If you see a  message that asks you to deactivate your plugins first, make sure you do  that as instructed at the start of this tutorial.<br />
+Once you’ve click the “install” button, you’ll see a screen which has two blocks of code. This is the first one:<br />
+**********<br />
+define(‘MULTISITE’, true);<br />
+define(‘SUBDOMAIN_INSTALL’, false);<br />
+$base = ‘/wp/’;<br />
+define(‘DOMAIN_CURRENT_SITE’, ‘vqsuccess.com’);<br />
+define(‘PATH_CURRENT_SITE’, ‘/wp/’);<br />
+define(‘SITE_ID_CURRENT_SITE’, 1);<br />
+define(‘BLOG_ID_CURRENT_SITE’, 1);<br />
+**********<br />
+This code ^ goes in your “wp-config.php” file just under the  “define(‘WP_ALLOW_MULTISITE’, true);” code which you’ve already pasted  in. So after copying that in, your “wp-config.php” file should look like  this:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95053" height="319" src="http://wpmu.org/wp-content/uploads/2012/08/second-wp-config-screenshot.jpg" width="500" /></div>Once again, save the “wp-config.php” file but leave it open because we’ve got one more thing to do in there.<br />
+The next piece of code in your WordPress admin dashboard should look like this:<br />
+{code type=php}<br />
+RewriteEngine On<br />
+RewriteBase /wp/<br />
+RewriteRule ^index.php$ – [L]<br />
+# uploaded files<br />
+RewriteRule ^([_0-9a-zA-Z-]+/)?files/(.+) wp-includes/ms-files.php?file=$2 [L]<br />
+# add a trailing slash to /wp-admin<br />
+RewriteRule ^([_0-9a-zA-Z-]+/)?wp-admin$ $1wp-admin/ [R=301,L]<br />
+RewriteCond %{REQUEST_FILENAME} -f [OR]<br />
+RewriteCond %{REQUEST_FILENAME} -d<br />
+RewriteRule ^ – [L]<br />
+RewriteRule&nbsp; ^[_0-9a-zA-Z-]+/(wp-(content|admin|includes).*) $1 [L]<br />
+RewriteRule&nbsp; ^[_0-9a-zA-Z-]+/(.*.php)$ $1 [L]<br />
+RewriteRule . index.php [L]<br />
+{/code }<br />
+This code ^ goes into your “htaccess” file which you’ll find under  the same directory as your “wp-config.php” file, as in the screenshot  below:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95054 aligncenter" height="192" src="http://wpmu.org/wp-content/uploads/2012/08/wp-htaccess-screenshot.jpg" width="500" /></div>The code should replace all other WordPress rules, so after you’ve  pasted it into your “htaccess” file, it should look like this:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95055 aligncenter" height="375" src="http://wpmu.org/wp-content/uploads/2012/08/htacces-copy-paste-code.jpg" width="500" /></div>Once that’s pasted in, save and close the “htaccess” file and log out  of your WordPress admin. Then log right back in. When you do, you  should be able to open up an option to view your network admin area, as  in the screen shot below:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95056 aligncenter" height="286" src="http://wpmu.org/wp-content/uploads/2012/08/wordpress-network-success.jpg" width="500" /></div>Now you’re ready for the next step…<br />
+<h2>Step #2: Prepare Your Network for Multiple Domain Handling</h2>Once you’ve got WordPress Multisite setup, your next step is to install the WPMU DEV <a href="http://premium.wpmudev.org/project/multi-domains/">&nbsp;Multi Domains Plugin</a> and the WPMU DEV <a href="http://premium.wpmudev.org/project/domain-mapping/">Domain Mapping Plugin </a>.  These plugins will allow your users to map secondary installations of  WordPress to their own domains. All they’ll need to do is point their  DNS towards the IP address where your WordPress network is being hosted.  &nbsp;More on that in a moment.<br />
+In order to set up and configure the domain mapping <em>you’ll need to access the plugin options from your network admin dashboard. </em>If you try to access them from the dashboard of the main site or a secondary site, you won’t be able to set it up.<br />
+So go to the “Network admin” option in your WordPress dashboard and  look under “Settings” for the “domain mapping” option. Once you click  that, you’ll come to a screen with some instructions that look like  this:<br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95057 aligncenter" height="249" src="http://wpmu.org/wp-content/uploads/2012/08/domain-mapping-install.jpg" width="500" /></div>Unfortunately, the instructions on this screen are confusing and  inaccurate, and you’ll drive yourself crazy trying to follow them to set  up your domain mapping plugin. So let’s lay out exactly what you need  to do to finish your installation up.<br />
+The first step reads like this:<br />
+<strong>Please copy the sunrise.php to  /home/coach/public_html//wp-content/sunrise.php and uncomment the  SUNRISE setting in the /home/coach/public_html/wp-config.php file</strong><br />
+The “sunrise.php” isn’t actually under your root folder as it says in  these ^ instructions. It’s under the folder for the “domain-mapping”  plugin which you’ll find under “wp-content” directory which is in the  root directory where your WordPress installation.&nbsp;Move this file into  the folder named “wp-content.”<br />
+The next step in your WordPress admin dashboard should read like this:<br />
+<strong>Please uncomment the line </strong><em><strong>//define( ‘SUNRISE’, ‘on’ );</strong></em><strong> in the /home/coach/public_html/wp-config.php file.</strong><br />
+Again, this is a potentially confusing line of code because I’ve yet to see the <strong>“</strong><em><strong>//define( ‘SUNRISE’, ‘on’ );” &nbsp;</strong></em><em>in a “wp-config.php” file. So you’ll need to copy and paste the “</em><em><strong>define( ‘SUNRISE’, ‘on’ );” </strong></em><em>without </em><em>the  “//” characters in front of it or the quotations around it. Then, paste  this just below the multisite rules which you’ve already pasted into  your “wp-config.php” file. Once pasted into your “wp-config.php” file,  that code should look like this:</em><br />
+<div style="text-align: center;"><img alt="" class="size-full wp-image-95058 aligncenter" height="274" src="http://wpmu.org/wp-content/uploads/2012/08/sunrise-in-wp-config.jpg" width="500" /></div>Next, you’ll need to obtain your IP address where your website is  hosted from your hosting provider and input that into the place where it  requests your IP. DO NOT use YOUR IP for this. It needs to be the IP  where your website is hosted, not the IP you log on to the internet  with.<br />
+The fourth setup option asks if you want non-supporters to be able to set up sites on your network, I’ll leave that up to you.<br />
+Finally, you can choose which domain the visitors will be mapped to. I  use “domain entered by user” for this option, but again that’s up to  you.<br />
+Now, your users will be able to set up sites on your network and  (provided that their DNS is pointed towards the IP address where your  WordPress network is hosted), their sites will map to their own domain.<br />
+<strong>Bonus Features for Making Your WordPress Network Even Cooler</strong><br />
+<ol><li><strong>1.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Install the <a href="http://premium.wpmudev.org/project/ultimate-branding/">WPMU DEV “Ultimate Branding”</a>  plugin and change ALL instances of WordPress to YOUR brand name, all  WordPress logos and favicons to YOUR brand logo and all links to go back  to your main website rather than to WordPress.</strong></li>
+<li><strong>2.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Install <a href="http://premium.wpmudev.org/project/pro-sites/">WPMU DEV “Pro Sites”</a> to accept payments from your users in exchange for the privilege of setting up their websites on your network. </strong></li>
+<li><strong>3.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>Install the <a href="http://premium.wpmudev.org/project/multi-db/">WPMU DEV “Multi Database”</a>  to have the WordPress sites on your network run off of their own  database, thus increasing the performance and scalability of your WP  network. </strong></li>
+</ol><em>PS: If any of the code in this tutorial does not work, check the  single quote character and make sure they’re in plain text format rather  than the format which some word processor programs or WYSIWYG editors  change them into. The plain text single quote looks more like a small  straight line than a curved dash.&nbsp;</em><br />
+Any questions?<br />
+Leave them in the comments section below.<br />
+Good luck setting up your WordPress network!</div>

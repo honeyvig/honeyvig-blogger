@@ -1,0 +1,1196 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When people want to build a website for someone, they usually need to create a<br />
+Content Management System (CMS) that allows the client to manage their own<br />
+content. And while there are thousands of prebuilt CMSes that can get the job<br />
+done, it can be very helpful to learn how to build one yourself.<br />
+<h2>
+What a CMS should do</h2>
+They don't have to be extremely difficult and should only do as much as needed.<br />
+If your grandmother wants a website to sell pies, then she only needs a way to<br />
+add, update and remove various flavors.<br />
+<h2>
+How a CMS should work</h2>
+There are two popular methods (that I'm aware of) for creating content<br />
+management systems. The first uses a separate area for all administrative<br />
+controls. This is my personal choice because it allows the admin area to scale<br />
+and provide more features.<br />
+The second is what I would call an inline approach, where all backend controls<br />
+are done inside the same frontend website. Implementing this approach it<br />
+helps keep your code DRY (don't repeat yourself) by keeping you from writing<br />
+the code to display pages and content twice.<br />
+Each of of these methods have their benefits and detriments. By separating the<br />
+administrative controls you have to rewrite most of the code to display the<br />
+content again. But, when using an inline approach it's difficult to add a page<br />
+to statistically show popular products (or pies). As a result, every website will need a<br />
+system tailored to improve the usability for the client.<br />
+<h2>
+Getting Started</h2>
+The CMS we will be creating will be more of an inline approach. It 
+will be a very basic site that allows me to store a list of my favorite 
+websites.<br />
+Therefore we only need three pages.<br />
+<ol>
+<li>A home page that shows all of my favorite websites.</li>
+<li>A form to that lets us create and edit websites.</li>
+<li>A page that deletes a website from our list.</li>
+</ol>
+This is the file structure that I've chosen for our CMS. We will be creating<br />
+more files later on, but this should be plenty to get you started.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /><span id="file-file_structure-txt-L7" rel="file-file_structure-txt-L7"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-file_structure-txt-LC1">
+.</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC2">
+├── global.php // will store our connection to the database</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC3">
+├── index.php // will list our favorite websites</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC4">
+└── models/</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC5">
+└── website.php // will be a class to store each website into an object</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC6">
+</div>
+</pre>
+<pre><div class="line" id="file-file_structure-txt-LC7">
+1 directory, 3 files</div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+        </div>
+</div>
+</div>
+<h2>
+Creating our Database</h2>
+We won't be creating a large database for this tutorial. We only want to provide<br />
+an easy way to manage our favorite websites.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /><span id="file-websites-sql-L6" rel="file-websites-sql-L6"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-websites-sql-LC1">
+<span class="k">CREATE</span> <span class="k">TABLE</span>  <span class="o">`</span><span class="n">cmsTutorial</span><span class="o">`</span><span class="p">.</span><span class="o">`</span><span class="n">websites</span><span class="o">`</span> <span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-websites-sql-LC2">
+<span class="o">`</span><span class="n">id</span><span class="o">`</span> <span class="nb">INT</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="n">AUTO_INCREMENT</span> <span class="k">PRIMARY</span> <span class="k">KEY</span> <span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-websites-sql-LC3">
+<span class="o">`</span><span class="n">url</span><span class="o">`</span> <span class="nb">VARCHAR</span><span class="p">(</span> <span class="mi">150</span> <span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-websites-sql-LC4">
+<span class="o">`</span><span class="n">title</span><span class="o">`</span> <span class="nb">VARCHAR</span><span class="p">(</span> <span class="mi">100</span> <span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-websites-sql-LC5">
+<span class="o">`</span><span class="n">author</span><span class="o">`</span> <span class="nb">VARCHAR</span><span class="p">(</span> <span class="mi">75</span> <span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span></div>
+</pre>
+<pre><div class="line" id="file-websites-sql-LC6">
+<span class="p">)</span> <span class="n">ENGINE</span> <span class="o">=</span> <span class="n">INNODB</span><span class="p">;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+This table will hold all the information we need about our favorite website.<br />
+Where to access it (the url field), what the title is, and who is the primary<br />
+author on the website.<br />
+This article is not designed to teach you SQL, so you may need to copy and<br />
+paste your way through for the time being. <a href="http://www.w3schools.com/sql/default.asp">W3 Schools has some SQL tutorials</a><br />
+that you may find helpful.<br />
+<h2>
+Connecting to the Database with PDO</h2>
+PHP offers multiple interfaces for connecting and interacting with databases,<br />
+but I think we'll find <a href="http://php.net/pdo">PHP Data Objects</a> the easiest to use.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /><span id="file-global-php-L11" rel="file-global-php-L11"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-global-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC3">
+<span class="cm"> * global.php</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-global-php-LC6">
+<span class="c1">// tries to open a mysql connection</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC7">
+<span class="k">try</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC8">
+<span class="nv">$dbh</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">PDO</span><span class="p">(</span><span class="s1">'mysql:host=localhost;dbname=cmsTutorial'</span><span class="p">,</span> <span class="s1">'user'</span><span class="p">,</span> <span class="s1">'pass'</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC9">
+<span class="p">}</span><span class="k">catch</span><span class="p">(</span> <span class="nx">PDOException</span> <span class="nv">$e</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC10">
+<span class="k">echo</span> <span class="nv">$e</span><span class="o">-&gt;</span><span class="na">getMessage</span><span class="p">();</span></div>
+</pre>
+<pre><div class="line" id="file-global-php-LC11">
+<span class="p">}</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+<h2>
+Add Some Data</h2>
+To make it easier for us begin working with our database we need some<br />
+information. The code below will go ahead an insert two rows into our table with<br />
+some websites that I like.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><span id="file-index-preview-php-L17" rel="file-index-preview-php-L17"></span> <span id="file-index-preview-php-L33" rel="file-index-preview-php-L33"></span> <br /><span id="file-index-preview-php-L38" rel="file-index-preview-php-L38"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-index-preview-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC3">
+<span class="cm"> * index.php</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC6">
+<span class="k">include</span> <span class="s1">'global.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC7">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC8">
+<span class="sd">/*********************</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC9">
+<span class="sd">* Remove this line and below</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC10">
+<span class="sd">* once you've loaded the page</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC11">
+<span class="sd">*********************/</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC12">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC13">
+<span class="c1">// Prepare our SQL query</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC14">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">prepare</span><span class="p">(</span><span class="s2">"INSERT INTO `websites` (`url`, `title`, `author`) VALUES (:url, :title, :author)"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC15">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC16">
+<span class="c1">// An array of items to insert</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC17">
+<span class="c1">// notice how the keys reflect our query's [:url, :title, :author]</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC18">
+<span class="nv">$websites</span> <span class="o">=</span> <span class="k">array</span><span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC19">
+<span class="k">array</span><span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC20">
+<span class="s1">'url'</span> <span class="o">=&gt;</span> <span class="s1">'http://css-tricks.com'</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC21">
+<span class="s1">'title'</span> <span class="o">=&gt;</span> <span class="s1">'CSS-Tricks'</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC22">
+<span class="s1">'author'</span> <span class="o">=&gt;</span> <span class="s1">'Chris Coyier'</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC23">
+<span class="p">),</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC24">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC25">
+<span class="k">array</span><span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC26">
+<span class="s1">'url'</span> <span class="o">=&gt;</span> <span class="s1">'http://net.tutsplus.com'</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC27">
+<span class="s1">'title'</span> <span class="o">=&gt;</span> <span class="s1">'NetTuts+'</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC28">
+<span class="s1">'author'</span> <span class="o">=&gt;</span> <span class="s1">'Jeffrey Way'</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC29">
+<span class="p">)</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC30">
+<span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC31">
+</div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC32">
+<span class="c1">// loop through each website and</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC33">
+<span class="c1">// execute the query with the website data</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC34">
+<span class="k">foreach</span><span class="p">(</span> <span class="nv">$websites</span> <span class="k">as</span> <span class="nv">$website</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC35">
+<span class="k">if</span><span class="p">(</span> <span class="o">!</span><span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">execute</span><span class="p">(</span><span class="nv">$website</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC36">
+<span class="k">echo</span> <span class="s1">'&lt;pre&gt;'</span><span class="p">,</span> <span class="nb">print_r</span><span class="p">(</span><span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">errorInfo</span><span class="p">(),</span> <span class="k">true</span><span class="p">),</span> <span class="s1">'&lt;/pre&gt;'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC37">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-index-preview-php-LC38">
+<span class="p">}</span></div>
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+<h2>
+Displaying our Favorite Websites</h2>
+Now that <code>index.php</code> has been cleared we can go ahead and add the code that we<br />
+need to make this website functional.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /><span id="file-index-php-L15" rel="file-index-php-L15"></span>&nbsp;<span id="file-index-php-L38" rel="file-index-php-L38"></span>
+        </td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-index-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC3">
+<span class="cm"> * index.php</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC6">
+<span class="k">include</span> <span class="s1">'global.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC7">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC8">
+<span class="c1">// this will give us access to the Website class</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC9">
+<span class="k">include</span> <span class="s1">'models/website.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC10">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC11">
+<span class="c1">// this time we'll run PDO::query because the SQL is static</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC12">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">query</span><span class="p">(</span><span class="s2">"SELECT `id`, `url`, `title`, `author` FROM `websites`"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC13">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC14">
+<span class="c1">// get all websites through our Website class</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC15">
+<span class="nv">$websites</span> <span class="o">=</span> <span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">fetchAll</span><span class="p">(</span><span class="nx">PDO</span><span class="o">::</span><span class="na">FETCH_CLASS</span><span class="p">,</span> <span class="s1">'Website'</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC16">
+<span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC17">
+<span class="x">&lt;!DOCTYPE html&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC18">
+<span class="x">&lt;html lang="en"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC19">
+<span class="x">&lt;head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC20">
+<span class="x">&lt;title&gt;My Favorite Website&lt;/title&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC21">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC22">
+<span class="x">&lt;/head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC23">
+<span class="x">&lt;body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC24">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC25">
+<span class="x">  &lt;ol&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC26">
+<span class="x">    &lt;!-- loop through each website --&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC27">
+<span class="x">    </span><span class="cp">&lt;?php</span> <span class="k">foreach</span><span class="p">(</span> <span class="nv">$websites</span> <span class="k">as</span> <span class="nv">$website</span> <span class="p">)</span> <span class="o">:</span> <span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC28">
+<span class="x">      &lt;li&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC29">
+<span class="x">        &lt;!-- output: &lt;a href="__URL__"&gt;__TITLE__&lt;/a&gt; by: __AUTHOR__ --&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC30">
+<span class="x">        &lt;a href="</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">url</span> <span class="cp">?&gt;</span><span class="x">"&gt;</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">title</span> <span class="cp">?&gt;</span><span class="x">&lt;/a&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC31">
+<span class="x">        from: </span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">author</span> <span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC32">
+<span class="x">      &lt;/li&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC33">
+<span class="x">    </span><span class="cp">&lt;?php</span> <span class="k">endforeach</span><span class="p">;</span> <span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC34">
+<span class="x">  &lt;/ol&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC35">
+</div>
+</pre>
+<pre><div class="line" id="file-index-php-LC36">
+<span class="x">  &lt;a href="new.php"&gt;New Website&lt;/a&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC37">
+<span class="x">&lt;/body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-index-php-LC38">
+<span class="x">&lt;/html&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<br />&nbsp;</div>
+</div>
+</div>
+This is all we need for our website class<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /><span id="file-modelswebsite-php-L24" rel="file-modelswebsite-php-L24"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-modelswebsite-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC3">
+<span class="cm"> * models/website.php</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC6">
+<span class="k">class</span> <span class="nc">Website</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC7">
+</div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC8">
+<span class="c1">// for our own reference of what's available</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC9">
+<span class="k">public</span> <span class="nv">$url</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC10">
+<span class="nv">$title</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC11">
+<span class="nv">$author</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC12">
+</div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC13">
+<span class="c1">// allows us to easily set attributes</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC14">
+<span class="c1">// on the class</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC15">
+<span class="k">function</span> <span class="nf">__construct</span><span class="p">(</span><span class="k">array</span> <span class="nv">$data</span> <span class="o">=</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC16">
+<span class="k">if</span><span class="p">(</span> <span class="k">empty</span><span class="p">(</span><span class="nv">$data</span><span class="p">)</span> <span class="p">)</span> </div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC17">
+<span class="k">return</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC18">
+</div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC19">
+<span class="k">foreach</span><span class="p">(</span> <span class="nv">$data</span> <span class="k">as</span> <span class="nv">$field</span> <span class="o">=&gt;</span> <span class="nv">$value</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC20">
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nv">$field</span> <span class="o">=</span> <span class="nv">$value</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC21">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC22">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC23">
+</div>
+</pre>
+<pre><div class="line" id="file-modelswebsite-php-LC24">
+<span class="p">}</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<br /></div>
+</div>
+</div>
+<h2>
+Creating the Form</h2>
+We are going to create a single file for the form because it will be used when<br />
+adding and editing website details.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><span id="file-_form-php-L14" rel="file-_form-php-L14"></span> <br /><span id="file-_form-php-L21" rel="file-_form-php-L21"></span>
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-_form-php-LC1">
+<span class="x">&lt;form method="POST"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC2">
+</div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC3">
+<span class="x">  &lt;div class="field"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC4">
+<span class="x">    &lt;label for="url"&gt;URL:&lt;/label&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC5">
+<span class="x">    &lt;input type="text" for="url" name="website[url]" value="</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">url</span> <span class="cp">?&gt;</span><span class="x">" /&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC6">
+<span class="x">  &lt;/div&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC7">
+</div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC8">
+<span class="x">  &lt;div class="field"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC9">
+<span class="x">    &lt;label for="title"&gt;Title:&lt;/label&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC10">
+<span class="x">    &lt;input type="text" for="title" name="website[title]" value="</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">title</span> <span class="cp">?&gt;</span><span class="x">" /&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC11">
+<span class="x">  &lt;/div&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC12">
+</div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC13">
+<span class="x">  &lt;div class="field"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC14">
+<span class="x">    &lt;label for="author"&gt;Author:&lt;/label&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC15">
+<span class="x">    &lt;input type="text" for="author" name="website[author]" value="</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">author</span> <span class="cp">?&gt;</span><span class="x">" /&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC16">
+<span class="x">  &lt;/div&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC17">
+</div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC18">
+<span class="x">  &lt;div class="field"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC19">
+<span class="x">    &lt;input type="submit" name="save_website" /&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC20">
+<span class="x">  &lt;/div&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-_form-php-LC21">
+<span class="x">&lt;/form&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+There are two important things to note inside of our form.<br />
+<ol>
+<li>Each input is set into a <code>website[]</code> array</li>
+</ol>
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight"><tbody>
+<tr><td class="line_numbers"><br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-new-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC3">
+<span class="cm"> * new.php</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC6">
+<span class="k">include</span> <span class="s1">'global.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC7">
+<span class="k">include</span> <span class="s1">'models/website.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC8">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC9">
+<span class="c1">// check if the form was submitted</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC10">
+<span class="k">if</span><span class="p">(</span> <span class="nb">isset</span><span class="p">(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'save_website'</span><span class="p">])</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC11">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC12">
+<span class="c1">// create the website object</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC13">
+<span class="nv">$website</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">Website</span><span class="p">(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'website'</span><span class="p">]);</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC14">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC15">
+<span class="c1">// prepare an SQL query</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC16">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">prepare</span><span class="p">(</span><span class="s2">"INSERT INTO `websites` (`url`, `title`, `author`) VALUES (:url, :title, :author)"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC17">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC18">
+<span class="c1">// run the SQL query</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC19">
+<span class="k">if</span><span class="p">(</span> <span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">execute</span><span class="p">(</span><span class="k">array</span><span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC20">
+<span class="s1">'url'</span> <span class="o">=&gt;</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">url</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC21">
+<span class="s1">'title'</span> <span class="o">=&gt;</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">title</span><span class="p">,</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC22">
+<span class="s1">'author'</span> <span class="o">=&gt;</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">author</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC23">
+<span class="p">))</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC24">
+<span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC25">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC26">
+<span class="c1">// if successful then go back to home page</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC27">
+<span class="nx">header</span><span class="p">(</span><span class="s2">"Location: index.php"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC28">
+<span class="p">}</span><span class="k">else</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC29">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC30">
+<span class="c1">// display an error if it failed</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC31">
+<span class="k">echo</span> <span class="s2">"&lt;p&gt;failed to add website&lt;/p&gt;"</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC32">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC33">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC34">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC35">
+<span class="p">}</span><span class="k">else</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC36">
+<span class="c1">// create the variabel so that we have access to it in our form</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC37">
+<span class="nv">$website</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">Website</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC38">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC39">
+<span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC40">
+<span class="x">&lt;!DOCTYPE html&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC41">
+<span class="x">&lt;html lang="en"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC42">
+<span class="x">&lt;head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC43">
+<span class="x">&lt;title&gt;My Favorite Website&lt;/title&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC44">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC45">
+<span class="x">&lt;/head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC46">
+<span class="x">&lt;body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC47">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC48">
+<span class="x">  </span><span class="cp">&lt;?php</span> <span class="k">include</span> <span class="s1">'_form.php'</span> <span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC49">
+</div>
+</pre>
+<pre><div class="line" id="file-new-php-LC50">
+<span class="x">&lt;/body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-new-php-LC51">
+<span class="x">&lt;/html&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<a href="https://gist.github.com/3850401#file-new-php" style="color: #666666; float: right; margin-right: 10px;"></a> </div>
+</div>
+</div>
+Notice how we check to see if a form has been submitted right at the beginning.<br />
+This let's us choose whether we want to try and insert a new row or display<br />
+the form.<br />
+Both sides of the <code>if</code> statement create the <code>$website</code> variable for the form.<br />
+This is cool because it will automatically fill in the inputs if the value has<br />
+been added to the object.<br />
+<h2>
+Editing a Website</h2>
+The first thing we need to do is add a link to <code>edit.php</code><br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br />
+<br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-edit-link-php-LC1">
+<span class="cp">&lt;?php</span> <span class="c1">// this goes in index.php ?&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC2">
+<span class="o">&lt;</span><span class="nx">li</span><span class="o">&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC3">
+<span class="o">&lt;!--</span> <span class="nx">output</span><span class="o">:</span> <span class="o">&lt;</span><span class="nx">a</span> <span class="nx">href</span><span class="o">=</span><span class="s2">"__URL__"</span><span class="o">&gt;</span><span class="nx">__TITLE</span><span class="o">&lt;/</span><span class="nx">a</span><span class="o">&gt;</span> <span class="nx">by</span><span class="o">:</span> <span class="nx">__AUTHOR__</span> <span class="o">--&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC4">
+<span class="o">&lt;</span><span class="nx">a</span> <span class="nx">href</span><span class="o">=</span><span class="s2">"&lt;?php echo </span><span class="si">$website-&gt;url</span><span class="s2"> ?&gt;"</span><span class="o">&gt;&lt;?</span><span class="nx">php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">title</span> <span class="cp">?&gt;</span><span class="x">&lt;/a&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC5">
+<span class="x">  from: </span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">author</span> <span class="cp">?&gt;</span><span class="x"> |</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC6">
+<span class="x">  &lt;a href="edit.php?id=</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">id</span> <span class="cp">?&gt;</span><span class="x">"&gt;Edit&lt;/a&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-link-php-LC7">
+<span class="x">&lt;/li&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<br /></div>
+</div>
+</div>
+This will create a link to <code>edit.php?id=xxx</code> which we will be able to grab with<br />
+<code>$_GET['id']</code>.<br />
+<div class="gist" id="gist3850401">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-edit-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC2">
+<span class="cm">/*</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC3">
+<span class="cm"> * edit.php</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC4">
+<span class="cm"> */</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC6">
+<span class="k">include</span> <span class="s1">'global.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC7">
+<span class="k">include</span> <span class="s1">'models/website.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC8">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC9">
+<span class="c1">// the id wasn't passed</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC10">
+<span class="k">if</span><span class="p">(</span> <span class="o">!</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$_GET</span><span class="p">[</span><span class="s1">'id'</span><span class="p">])</span> <span class="p">)</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC11">
+<span class="nx">header</span><span class="p">(</span><span class="s2">"Location: index.php"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC12">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC13">
+<span class="c1">// the form wasn't submitted</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC14">
+<span class="c1">// then find the current website</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC15">
+<span class="k">if</span><span class="p">(</span> <span class="o">!</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'save_website'</span><span class="p">])</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC16">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC17">
+<span class="c1">// prepare the query to find the website by id</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC18">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">prepare</span><span class="p">(</span><span class="s2">"SELECT `id`, `url`, `title`, `author` FROM `websites` WHERE `id` = :id"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC19">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC20">
+<span class="c1">// execute the query with the current id</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC21">
+<span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">execute</span><span class="p">(</span><span class="k">array</span><span class="p">(</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC22">
+<span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$_GET</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC23">
+<span class="p">));</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC24">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC25">
+<span class="c1">// set the website variable for the form</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC26">
+<span class="nv">$website</span> <span class="o">=</span> <span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">fetchObject</span><span class="p">(</span><span class="s1">'Website'</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC27">
+<span class="p">}</span><span class="k">else</span> <span class="p">{</span> <span class="c1">// the form was submitted</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC28">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC29">
+<span class="c1">// prepare the query to update the website's information</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC30">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">prepare</span><span class="p">(</span><span class="s2">"UPDATE `websites` SET `url` = :url, `title` = :title, `author` = :author WHERE `id` = :id"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC31">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC32">
+<span class="c1">// try to update the current website</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC33">
+<span class="k">if</span><span class="p">(</span> <span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">execute</span><span class="p">(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'website'</span><span class="p">]</span> <span class="o">+</span> <span class="k">array</span><span class="p">(</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$_GET</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]))</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC34">
+<span class="nx">header</span><span class="p">(</span><span class="s2">"Location: index.php"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC35">
+<span class="p">}</span><span class="k">else</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC36">
+<span class="k">echo</span> <span class="s2">"&lt;p&gt;Failed to update the website&lt;/p&gt;"</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC37">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC38">
+<span class="p">}</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC39">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC40">
+<span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC41">
+<span class="x">&lt;!DOCTYPE html&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC42">
+<span class="x">&lt;html lang="en"&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC43">
+<span class="x">&lt;head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC44">
+<span class="x">&lt;title&gt;My Favorite Website&lt;/title&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC45">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC46">
+<span class="x">&lt;/head&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC47">
+<span class="x">&lt;body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC48">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC49">
+<span class="x">  </span><span class="cp">&lt;?php</span> <span class="k">include</span> <span class="s1">'_form.php'</span> <span class="cp">?&gt;</span><span class="x"></span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC50">
+</div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC51">
+<span class="x">&lt;/body&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-edit-php-LC52">
+<span class="x">&lt;/html&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<br /></div>
+</div>
+</div>
+This requires a little more logic than when inserting a new record because we<br />
+have to find a current record and then update it.<br />
+Most of what I've done in this file is the same as the last few examples,<br />
+perhaps the most complex part is at<br />
+<div class="gist" id="gist3850422">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br />
+        <br />
+</td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-complex-line-php-LC1">
+<span class="x">if( $stmt-&gt;execute($_POST['website'] + array('id' =&gt; $_GET['id'])) ) {</span></div>
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+basically it's concatenating the two arrays together resulting in<br />
+<div class="gist" id="gist3850422">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><span id="file-complex-line-result-php-L1" rel="file-complex-line-result-php-L1"></span><br />
+<br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-complex-line-result-php-LC1">
+<span class="x">array(</span></div>
+</pre>
+<pre><div class="line" id="file-complex-line-result-php-LC2">
+<span class="x">'url' =&gt; '...',</span></div>
+</pre>
+<pre><div class="line" id="file-complex-line-result-php-LC3">
+<span class="x">'title' =&gt; '...',</span></div>
+</pre>
+<pre><div class="line" id="file-complex-line-result-php-LC4">
+<span class="x">'author' =&gt; '...',</span></div>
+</pre>
+<pre><div class="line" id="file-complex-line-result-php-LC5">
+<span class="x">'id' =&gt; 123 // the new item</span></div>
+</pre>
+<pre><div class="line" id="file-complex-line-result-php-LC6">
+<span class="x">)</span></div>
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+<h2>
+Deleting Records</h2>
+The first thing we need to do is add a link to <code>delete.php</code> in <code>index.php</code><br />
+<div class="gist" id="gist3850422">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><br />
+<br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-delete-link-php-LC1">
+<span class="cp">&lt;?php</span> <span class="c1">// this goes in index.php ?&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-delete-link-php-LC2">
+<span class="o">&lt;!--</span> <span class="nx">output</span><span class="o">:</span> <span class="o">&lt;</span><span class="nx">a</span> <span class="nx">href</span><span class="o">=</span><span class="s2">"__URL__"</span><span class="o">&gt;</span><span class="nx">__TITLE</span><span class="o">&lt;/</span><span class="nx">a</span><span class="o">&gt;</span> <span class="nx">by</span><span class="o">:</span> <span class="nx">__AUTHOR__</span> <span class="o">--&gt;</span></div>
+</pre>
+<pre><div class="line" id="file-delete-link-php-LC3">
+</div>
+</pre>
+<pre><div class="line" id="file-delete-link-php-LC4">
+<span class="nx">from</span><span class="o">:</span> <span class="o">&lt;?</span><span class="nx">php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">author</span> <span class="cp">?&gt;</span><span class="x"> |</span></div>
+</pre>
+<pre><div class="line" id="file-delete-link-php-LC5">
+<span class="x">&lt;a href="edit.php?id=</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">id</span> <span class="cp">?&gt;</span><span class="x">"&gt;Edit&lt;/a&gt; |</span></div>
+</pre>
+<pre><div class="line" id="file-delete-link-php-LC6">
+<span class="x">&lt;a href="delete.php?id=</span><span class="cp">&lt;?php</span> <span class="k">echo</span> <span class="nv">$website</span><span class="o">-&gt;</span><span class="na">id</span> <span class="cp">?&gt;</span><span class="x">"&gt;Delete&lt;/a&gt;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+<br /></div>
+</div>
+</div>
+<div class="gist" id="gist3850422">
+<div class="gist-file">
+<div class="gist-data gist-syntax">
+<div class="data">
+<table cellpadding="0" cellspacing="0" class="lines highlight">
+      <tbody>
+<tr>
+        <td class="line_numbers"><span id="file-delete-php-L1" rel="file-delete-php-L1"></span><br />
+<br /></td>
+        <td class="line_data" width="100%"><pre><div class="line" id="file-delete-php-LC1">
+<span class="cp">&lt;?php</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC2">
+<span class="sd">/**</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC3">
+<span class="sd"> * delete.php  </span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC4">
+<span class="sd"> */</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC5">
+</div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC6">
+<span class="k">include</span> <span class="s1">'global.php'</span><span class="p">;</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC8">
+<span class="c1">// the id wasn't passed</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC9">
+<span class="k">if</span><span class="p">(</span> <span class="o">!</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$_GET</span><span class="p">[</span><span class="s1">'id'</span><span class="p">])</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC10">
+<span class="nx">header</span><span class="p">(</span><span class="s2">"Location: index.php"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC11">
+<span class="p">}</span> </div>
+</pre>
+<pre></pre>
+<pre><div class="line" id="file-delete-php-LC13">
+<span class="c1">// prepare the query to find the website by id</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC14">
+<span class="nv">$stmt</span> <span class="o">=</span> <span class="nv">$dbh</span><span class="o">-&gt;</span><span class="na">prepare</span><span class="p">(</span><span class="s2">"DELETE FROM `websites` WHERE `id` = :id"</span><span class="p">);</span></div>
+</pre>
+<pre></pre>
+<pre><div class="line" id="file-delete-php-LC16">
+<span class="c1">// execute the query with the current id</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC17">
+<span class="k">if</span><span class="p">(</span> <span class="nv">$stmt</span><span class="o">-&gt;</span><span class="na">execute</span><span class="p">(</span><span class="k">array</span><span class="p">(</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$_GET</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]))</span> <span class="p">)</span> <span class="p">{</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC18">
+<span class="nx">header</span><span class="p">(</span><span class="s2">"Location: index.php"</span><span class="p">);</span></div>
+</pre>
+<pre><div class="line" id="file-delete-php-LC19">
+<span class="p">}</span></div>
+</pre>
+<pre></pre>
+<pre><div class="line" id="file-delete-php-LC21">
+<span class="k">echo</span> <span class="s2">"failed to delete the item"</span><span class="p">;</span></div>
+</pre>
+</td>
+      </tr>
+</tbody></table>
+</div>
+</div>
+<div class="gist-meta">
+</div>
+</div>
+</div>
+There really isn't anything really special in this part. Once you've added a<br />
+page for inserting and updating, deleting is as easy is falling off a log.<br />
+<h2>
+Conclusion</h2>
+The hardest part of creating a CMS is learning the SQL, which means you'll have<br />
+to practice, practice, practice. Once you have a basic understanding of how to<br />
+write/run different queries based on what needs to be done you'll be good to go.<br />
+For practice I recommend creating a few basic websites to challenge yourself.<br />
+A blog that has posts, comments and categories would be a great start.</div>

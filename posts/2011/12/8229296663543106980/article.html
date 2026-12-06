@@ -1,0 +1,262 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h3>
+&nbsp;</h3>
+<h4>
+What Problem Needs Solving?</h4>
+Have you ever been filling out a long form online or writing an 
+eloquent and spirited comment when suddenly the browser crashes? Or 
+perhaps you closed the browser tab accidentally, or your Internet 
+connection cuts off, or the electricity goes down (and, being ever 
+obedient to Murphy’s Law, you had no backup power supply). If not, then 
+you’re lucky. But no one is protected from such minor catastrophes.<br />
+
+<a href="http://www.flickr.com/photos/bjornmeansbear/5081930704/sizes/m/in/set-72157624427149887/"><img alt="screenshot" height="500" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/11/make-everything-better.jpg" title="Make Everything Better" width="500" /></a><br />
+<em>(Image: <a href="http://www.flickr.com/photos/bjornmeansbear/5081930704/sizes/m/in/set-72157624427149887/">Kristian Bjornard</a>)</em><br />
+
+Imagine the storm of emotions felt by a user who had to add just a 
+bit more information before submitting a form and then loses all data. 
+Horrible, huh? Now, if only there was a way to recover that data, rather
+ than undertake a <a href="http://en.wikipedia.org/wiki/Sisyphus">Sisyphean</a> pursuit.<br />
+
+<h4>
+Existing Solutions</h4>
+One common solution is to write one’s comments in a local document, 
+saving the file periodically, and then copying and pasting the text into
+ the form once it’s complete. Some forms also allow you to save your 
+draft by clicking a button, but not all forms have this feature, and 
+it’s not the most convenient solution. The product that does this best 
+is Gmail, with its auto-save feature for drafts: just type away, and all
+ of the content is stored automatically, without you even needing to 
+press a button.<br />
+
+After releasing Sisyphus.js, I learned of Lazarus, an extension for 
+Firefox and Chrome that helps to recover form data. But browser plugins 
+lead to an even bigger problem: distribution. Some users don’t have a 
+clue what a browser extension is — many users don’t, in fact, which 
+makes this approach inadequate on a large scale.<br />
+
+The people with a direct line to users are Web developers themselves.
+ So, addressing the problem of user input at the stage of development 
+seems more practical than expecting users to add to their skyscraper of 
+extensions.<br />
+<h3>
+&nbsp;</h3>
+<h3>
+A Solution: Sisyphus.js</h3>
+Implementing Gmail-like auto-saving of drafts is not straightforward 
+at all. I wanted the solution to be simple and easy to use, which would 
+rule out the use of server-side magic.<br />
+
+The result is an unassuming script that stores form data to the local
+ storage of the user’s browser and restores it when the user reloads or 
+reopens the page or opens the page in a new tab. The data is cleared 
+from local storage when the user submits or resets the form.<br />
+
+<h4>
+How to Use It</h4>
+Implementing Sisyphus.js is pretty simple. Just select which forms you’d like to protect:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_126488">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">$(</code><code class="string">'#form1, #form2'</code><code class="plain">).sisyphus();</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Or protect all forms on the page:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_177023">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">$(</code><code class="string">'form'</code><code class="plain">).sisyphus();</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The following values are the defaults but are customizable:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_630906">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">customKeyPrefix: </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">timeout: 0,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">onSave: </code><code class="keyword">function</code><code class="plain">() {},</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">onRestore: </code><code class="keyword">function</code><code class="plain">() {},</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">onRelease: </code><code class="keyword">function</code><code class="plain">() {}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Let’s break these options down:<br />
+
+<ul>
+<li><code>customKeyPrefix</code><br />
+An addition to key in local storage details in order to store the values of form fields.</li>
+<li><code>timeout</code><br />
+The interval, in seconds, after which to save data. If set to <code>0</code>, it will save every time a field is updated.</li>
+<li><code>onSave</code><br />
+A function that fires every time data is saved to local storage.</li>
+<li><code>onRestore</code><br />
+A function that fires when a form’s data is restored from local storage. Unlike <code>onSaveCallback</code>, it applies to the whole form, not individual fields.</li>
+<li><code>onRelease</code><br />
+A function that fires when local storage is cleared of stored data.</li>
+</ul>
+Even after Sisyphus.js has been implemented in a form, you can apply 
+it to any other form and the script won’t create redundant instances, 
+and it will use the same options. For example:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_638333">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">// Save form1 data every 5 seconds</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">$(</code><code class="string">'#form1'</code><code class="plain">).sisyphus( {timeout: 5 } );</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">…</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="comments">// If you want to protect second form, too</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">$(</code><code class="string">'#form2'</code><code class="plain">).sisyphus( {timeout: 10} )</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>9</code></td><td class="content"><code class="comments">// Now the data in both forms will be saved every 10 seconds</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Of course, you can change options on the fly:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_684823">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="keyword">var</code> <code class="plain">sisyphus = $(</code><code class="string">'#form1'</code><code class="plain">).sisyphus();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">…</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="comments">// If you decide that saving by timeout would be better</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">$.sisyphus().setOptions( {timeout: 15} );</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">…</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="comments">// Or</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">sisyphus.setOptions( {timeout: 15} );</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Usage Details</h4>
+<strong>Requirements:</strong> Sisyphus.js requires jQuery version 1.2 or higher.<br />
+
+<strong>Browser support:</strong><br />
+
+<ul>
+<li>Chrome 4+,</li>
+<li>Firefox 3.5+,</li>
+<li>Opera 10.5+,</li>
+<li>Safari 4+,</li>
+<li>IE 8+,</li>
+<li>It also works on Android 2.2 (both the native browser and Dolphin HD). Other mobile platforms have not been tested.</li>
+</ul>
+<strong>Download the script:</strong> <a href="http://simsalabim.github.com/sisyphus/">Sisyphus.js and the demo</a> are hosted on GitHub; the minified version is about 3.5 KB. A <a href="https://github.com/simsalabim/sisyphus/issues?labels=feature">road map</a> and <a href="https://github.com/simsalabim/sisyphus/issues?labels=">issue tracker</a> are also available.</div>

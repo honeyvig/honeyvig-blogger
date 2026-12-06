@@ -1,0 +1,665 @@
+<p>&nbsp;</p><p><span style="font-weight: 400;">Quickview has become a popular 
+e-commerce feature used by a large number of e-commerce stores. Using 
+Quickview, site users can see product details and images through an 
+overlay window while on a product listing page (PLP). This way, they can
+ now see all the details of a product without having to clock on it.&nbsp;</span></p>
+<p><span style="font-weight: 400;">While the QuickView feature provides 
+customers with a faster way to check out products, the feature could 
+become useless when added incorrectly. So it is important that you add 
+the Quick View feature to your site properly for the best effect. You'll
+ find the benefits of using Quick View in your Shopify store and a 
+detailed tutorial on how to add a simple Quick View to your Shopify 
+store without app usage in this article.&nbsp;</span></p>
+<p><span style="font-weight: 400;">Benefits of Using Quick View In Your Shopify Store</span></p>
+<p><span style="font-weight: 400;">By adding the Quick View option to 
+your Shopify store, there are several benefits to gain. The first being 
+that customers can now easily find basic and necessary information about
+ products they are interested in. They can now make a quick decision on 
+whether to buy this product by adding it to their cart or whether to 
+find something else. Using the Quick View feature captures customers' 
+attention, giving them smaller but detailed information about your 
+store's products and removing obstacles preventing them from having to 
+reload the site.</span></p>
+<p><span style="font-weight: 400;">With the QuickView feature, your store is even more optimized as it reduces server load and <span style="color: red;">increases</span> checkout rates.&nbsp;</span></p>
+<h2><span style="color: black;"><b>Creating A Simple Quick View Without App Usage on Shopify</b> </span></h2>
+<p><span style="font-weight: 400;">Creating a simple Quick View without 
+app usage on Shopify has never been easier; all you need to do is follow
+ our step-by-step tutorial. Start by:</span></p>
+<p><span style="font-weight: 400;">Logging in to your Shopify store. From your Shopify admin, go to Online Store &gt; Themes.&nbsp;</span></p>
+<p><span style="font-weight: 400;">Click Actions &gt; Edit code.</span></p>
+<br />
+<p><b>Create quickview.js file</b></p>
+<p><span style="font-weight: 400;">In the Assets directory, click Add a new asset. In popup click onto Create a blank file to create a new javascript file.</span></p>
+<br />
+<p><span style="font-weight: 400;">Add the following code into the newly made quickview.js file:</span></p><p><span style="font-weight: 400;">//Quick View</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">$(document).ready(function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;$.getScript("//cdnjs.cloudflare.com/ajax/libs/fancybox/2.1.5/jquery.fancybox.min.js").done(function() {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;quickView();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">});</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">function quickView() {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;$(".quick-view").click(function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if ($('#quick-view').length == 0){$("body").append('&lt;div id="quick-view"&gt;&lt;/div&gt;');}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;var product_handle = $(this).data('handle');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;$('#quick-view').addClass(product_handle);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;jQuery.getJSON('/products/' + product_handle + '.js', function (product) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var title = product.title;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var type = product.type;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var price = 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var original_price = 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var desc = product.description;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var images = product.images;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var variants = product.variants;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var options = product.options;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var url = '/products/' + product_handle;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-title').text(title);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-type').text(type);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-description').html(desc);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.view-product').attr('href', url);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var imageCount = $(images).length;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(images).each(function (i, image) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (i == imageCount - 1) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var image_embed = '&lt;div&gt;&lt;img class="lazy2" data-src="' + image + '"&gt;&lt;/div&gt;';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;image_embed = image_embed.replace('.jpg', '_800x.jpg').replace('.png', '_800x.png');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-images').append(image_embed);</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-images').slick({</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dots': false,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'arrows': false,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'respondTo': 'min',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'useTransform': false</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}).css('opacity', '1');</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;image_embed = '&lt;div&gt;&lt;img class="lazy2" data-src="' + image + '"&gt;&lt;/div&gt;';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;image_embed = image_embed.replace('.jpg', '_800x.jpg').replace('.png', '_800x.png');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-images').append(image_embed);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(options).each(function (i, option) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var opt = option.name;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var selectClass = '.option.' + opt.toLowerCase();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-options').append('&lt;div
+ class="option-selection-' + opt.toLowerCase() + '"&gt;&lt;span 
+class="option"&gt;' + opt + '&lt;/span&gt;&lt;select class="option-' + i
+ + ' option ' + opt.toLowerCase() + '"&gt;&lt;/select&gt;&lt;/div&gt;');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(option.values).each(function (i, value) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.option.' + opt.toLowerCase()).append('&lt;option value="' + value + '"&gt;' + value + '&lt;/option&gt;');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(product.variants).each(function (i, v) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (v.inventory_quantity == 0) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-button').prop('disabled', true).val('Sold Out');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-to-cart').hide();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-price').text('Sold Out').show();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return true</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;price = parseFloat(v.price / 100).toFixed(2);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;original_price = parseFloat(v.compare_at_price / 100).toFixed(2);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-price').text('$' + price);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (original_price &gt; 0) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-original-price').text('$' + original_price).show();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-original-price').hide();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('select.option-0').val(v.option1);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('select.option-1').val(v.option2);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('select.option-2').val(v.option3);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return false</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;$(document).on("change", "#quick-view select", function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var selectedOptions = '';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('#quick-view select').each(function (i) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (selectedOptions == '') {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selectedOptions = $(this).val();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selectedOptions = selectedOptions + ' / ' + $(this).val();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jQuery.getJSON('/products/' + product_handle + '.js', function (product) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(product.variants).each(function (i, v) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (v.title == selectedOptions) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var price = parseFloat(v.price / 100).toFixed(2);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var original_price = parseFloat(v.compare_at_price / 100).toFixed(2);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var v_qty = v.inventory_quantity;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var v_inv = v.inventory_management;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-price').text('$' + price);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-original-price').text('$' + original_price);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (v_inv == null) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-button').prop('disabled', false).val('Add to Cart');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (v.inventory_quantity &lt; 1) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-button').prop('disabled', true).val('Sold Out');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-button').prop('disabled', false).val('Add to Cart');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;$.fancybox({</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;href: '#quick-view',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maxWidth: 1040,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maxHeight: 600,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fitToView: true,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width: '75%',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;height: '70%',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;autoSize: false,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;closeClick: false,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;openEffect: 'none',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;closeEffect: 'none',</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'beforeLoad': function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var product_handle = $('#quick-view').attr('class');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(document).on("click", ".qv-add-button", function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var qty = $('.qv-quantity').val();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var selectedOptions = '';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var var_id = '';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('#quick-view select').each(function (i) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (selectedOptions == '') {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selectedOptions = $(this).val();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selectedOptions = selectedOptions + ' / ' + $(this).val();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jQuery.getJSON('/products/' + product_handle + '.js', function (product) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(product.variants).each(function (i, v) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (v.title == selectedOptions) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var_id = v.id;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;processCart();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;function processCart() {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jQuery.post('/cart/add.js', {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;quantity: qty,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id: var_id</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;null,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"json"</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).done(function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-to-cart-response').addClass('success').html('&lt;span&gt;'
+ + $('.qv-product-title').text() + ' has been added to your cart. &lt;a 
+href="/cart"&gt;Click here to view your cart.&lt;/a&gt;');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.fail(function ($xhr) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;var data = $xhr.responseJSON;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-add-to-cart-response').addClass('error').html('&lt;span&gt;&lt;b&gt;ERROR: &lt;/b&gt;' + data.description);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.fancybox-wrap').css('overflow', 'hidden !important');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'afterShow': function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('#quick-view').hide().html(content).css('opacity', '1').fadeIn(function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-images').addClass('loaded');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'afterClose': function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$('#quick-view').removeClass().empty();</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;});</span></p>
+<p><span style="font-weight: 400;">};</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">$(window).resize(function () {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;if ($('#quick-view').is(':visible')) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;$('.qv-product-images').slick('setPosition');</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">});</span></p><p><span style="font-weight: 400;"><b>Create quickview.css file</b>
+</span></p><p><span style="font-weight: 400;">In the Assets directory, click Add a new asset. In the popup click Create a blank file to create a new css file.</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">Add the following code into the newly made quickview.css.liquid file:</span></p><p><span style="font-weight: 400;">#quick-view {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: flex;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;justify-content: flex-end;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;flex-wrap: wrap;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-ms-overflow-style: -ms-autohiding-scrollbar;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-images {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 60%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;position: absolute;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin: 0 auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;left: 30px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;top: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: 100%;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-list,</span></p>
+<p><span style="font-weight: 400;">#quick-view .slick-track {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: calc(100% - 12px);</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-initialized .slick-slide {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: flex;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;flex-direction: column;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;justify-content: center;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-slide {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 0 50px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-slide img {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin: 0 auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;max-height: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;position: absolute;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;top: 50%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;left: 50%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-webkit-transform: translate(-50%, -50%);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;transform: translate(-50%, -50%);</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-dots {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;right: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;left: 50%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;bottom: 10px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-webkit-transform: translateX(-50%);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;transform: translateX(-50%);</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-dots li {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin: 0 8px 0 0;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-dots li button {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #cacaca;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 12px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: 12px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .slick-dots li.slick-active button {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #f00;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-content {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 36%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-flex;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;float: right;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;flex-direction: row;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;justify-content: space-between;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;height: calc(100% - 40px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-webkit-transform: translateY(20px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;transform: translateY(20px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;flex-wrap: wrap;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;overflow: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;box-sizing: border-box;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-content &gt; * {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: calc(100% - 25px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;box-sizing: border-box;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-title {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding-right: 20px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: lowercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-bottom: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #575757;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-type {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #a18466;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;font-family: 'proxima-nova-semibold';</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: lowercase;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-price,</span></p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-original-price {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #5a5a5a;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-bottom: 0;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-original-price {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-left: 8px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-decoration: line-through;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #000;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .option-selection-title {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: none;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view hr {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border-top: 1px solid #f5f5dc;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin: 15px 0 20px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .quantity {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-bottom: 25px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .quantity span {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: lowercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;min-width: 100px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .quantity input[type="number"] {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 60px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-align: center;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-moz-appearance: textfield;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-left: -4px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 4px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border: 1px solid #d3d3d3;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .quantity input[type="number"]:focus {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;outline: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border: 1px solid #f00;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .quantity input[type=number]::-webkit-inner-spin-button,</span></p>
+<p><span style="font-weight: 400;">#quick-view .quantity input[type=number]::-webkit-outer-spin-button {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;-webkit-appearance: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin: 0;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-options &gt; div {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-bottom: 8px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-product-options span {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: lowercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;min-width: 100px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-button {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #f00;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: uppercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;letter-spacing: 0.1em;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-align: center;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 10px 20px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #fff;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-button:hover {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #f00;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-button:focus {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #3a3a3a;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;outline: none;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-button:disabled {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background-color: #ccc;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-to-cart-response {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-top: 20px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;font-family: 'proxima-nova-semibold';</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.qv-add-to-cart-response.success,</span></p>
+<p><span style="font-weight: 400;">.qv-add-to-cart-response.error {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 8px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border: 1px solid;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.qv-add-to-cart-response.success {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border-color: #008000;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #008000;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.qv-add-to-cart-response.success a {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #000;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-decoration: underline;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">#quick-view .qv-add-to-cart-response.error {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border-color: #f00;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #f00;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.qv-product-description {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 20px 0 30px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.view-product {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-transform: uppercase;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;letter-spacing: 0.05em;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;font-family: 'proxima-nova-semibold';</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.view-product span {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #5a5a5a;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border-bottom: 2px solid #5a5a5a;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.view-product:hover span {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #f00;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;border-bottom: 2px solid #f00;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.quick-view-button {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;text-align: center;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">.quick-view-button a {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;width: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;padding: 10px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;background: #000;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;color: #fff;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;margin-bottom: 10px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">@media (max-width: 1200px) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .qv-product-images,</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .qv-content {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;width: 50%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .qv-content {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;padding-left: 60px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;.slick-slide {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;padding: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">@media (max-width: 900px) {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;height: calc(100% - 40px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;-webkit-transform: translateY(20px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: translateY(20px);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .qv-product-images {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;top: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;left: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;height: 50%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;max-height: 350px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;width: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .slick-slide {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .slick-slide img {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;width: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;display: inline-block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;max-width: 300px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .slick-slide img {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;max-height: 300px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;margin: 0 auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;position: relative;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;top: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;left: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;-webkit-transform: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;height: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;width: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .slick-dots {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;bottom: 0;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .qv-content {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;width: 100%;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;height: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;padding: 0 10px 10px 30px;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;overflow: auto;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;-webkit-transform: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: none;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;#quick-view .slick-initialized .slick-slide {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;display: block;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;text-align: center;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">}</span></p><p><b>Create quickview.liquid file</b></p>
+<p><span style="font-weight: 400;">In the Snippets directory, click Add a
+ new snippet. In popup appear: Give your snippet the name quickview and 
+click Create snippet.</span></p>
+<p><span style="font-weight: 400;">In the online code editor, paste the content from the below text.</span></p><p>&nbsp;</p><p><span style="font-weight: 400;">&lt;div class="qv-product-images" style="opacity: 0"&gt;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&lt;div class="qv-content"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&lt;div class="holder"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h3 class="qv-product-title"&gt;&lt;/h3&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h4 class="qv-product-type"&gt;&lt;/h4&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h5 class="qv-product-price"&gt;&lt;/h5&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h5 class="qv-product-original-price"&gt;&lt;/h5&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;hr /&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="qv-add-to-cart"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="qv-product-options"&gt;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="quantity"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;Quantity&lt;/span&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;input type="number" class="qv-quantity" value="1" min="1"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;input type="submit" class="qv-add-button" value="Add to Cart"&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="qv-add-to-cart-response"&gt;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="qv-product-description"&gt;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&lt;/div&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&lt;a class="view-product" href=""&gt;&lt;span&gt;View Full Product Details&lt;/span&gt;&lt;/a&gt;</span></p>
+<p><span style="font-weight: 400;">&lt;/div&gt;</span></p><p><b>Edit theme.liquid file</b></p>
+<p><span style="font-weight: 400;">In the Layouts folder, locate and 
+click on your theme.liquid file to open it in the online code editor. In
+ the online code editor, scroll down a bit until you see the closing 
+&lt;/head&gt; tag. Right before the closing tag, paste the below code.</span></p>
+
+<p><span style="font-weight: 400;">{{ '//cdnjs.cloudflare.com/ajax/libs/fancybox/2.1.5/jquery.fancybox.min.css' | stylesheet_tag }}</span></p>
+<p><span style="font-weight: 400;">{{ '//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css' | stylesheet_tag }}</span></p>
+<p><span style="font-weight: 400;">&nbsp;{{ 'quickview.css' | asset_url | stylesheet_tag }}&nbsp;</span></p>
+<p><span style="font-weight: 400;">{{ '//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js' | script_tag }}</span></p>
+<p><span style="font-weight: 400;">{{ 'quickview.js' | asset_url | script_tag }}</span></p>
+<p><span style="font-weight: 400;">&lt;script&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;{% capture content %}{% include 'quickview' %}{% endcapture %}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;var content = {{ content | json }};</span></p>
+<p><span style="font-weight: 400;">&lt;/script&gt;</span></p><p><b>Edit theme.liquid file</b></p>
+<p><span style="font-weight: 400;">In the Layouts folder, locate and 
+click on your theme.liquid file to open it in the online code editor. In
+ the online code editor, scroll down a bit until you see the closing 
+&lt;/head&gt; tag. Right before the closing tag, paste the below code.</span></p>
+
+<p><span style="font-weight: 400;">{{ '//cdnjs.cloudflare.com/ajax/libs/fancybox/2.1.5/jquery.fancybox.min.css' | stylesheet_tag }}</span></p>
+<p><span style="font-weight: 400;">{{ '//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css' | stylesheet_tag }}</span></p>
+<p><span style="font-weight: 400;">&nbsp;{{ 'quickview.css' | asset_url | stylesheet_tag }}&nbsp;</span></p>
+<p><span style="font-weight: 400;">{{ '//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js' | script_tag }}</span></p>
+<p><span style="font-weight: 400;">{{ 'quickview.js' | asset_url | script_tag }}</span></p>
+<p><span style="font-weight: 400;">&lt;script&gt;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;{% capture content %}{% include 'quickview' %}{% endcapture %}</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;var content = {{ content | json }};</span></p>
+<p><span style="font-weight: 400;">&lt;/script&gt;</span></p><p><span style="font-weight: 400;">In case you want to change or 
+translate the Quick View button, you will do it here. Replace "Quick 
+View" with the text you want.&nbsp;</span></p>
+<br />
+<p><b>In case this is not working</b></p>
+<p><span style="font-weight: 400;">In case your Quick View button is not
+ working, probably JQuery is not installed on your theme. Go to the 
+theme.liquid in the layouts folder and add the following line into the 
+head tag.&nbsp;</span></p>
+<br />
+<div class="code_sec">
+<p><span style="font-weight: 400;">&lt;script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"&gt;&lt;/script&gt;</span></p>
+</div>
+<br /><br /><br />
+<p><b>Make your Add to card shaky&nbsp;</b></p>
+<br />
+<p><span style="font-weight: 400;">In case you want to boost your Quick view button little more, you can animate it with this small trick.&nbsp;</span></p>
+<br />
+<p><span style="font-weight: 500;">Step 1: Add CSS code</span></p>
+<ul><li style="font-weight: 400;">
+<span style="font-weight: 300;">From your Shopify admin, to to </span><span style="font-weight: 500;">Online Store &gt; Theme</span><span style="font-weight: 300;">.</span>
+</li><li style="font-weight: 400;">
+<span style="font-weight: 300;">Find the theme you want to edit and then click </span><span style="font-weight: 500;">Action &gt; Edit code</span><span style="font-weight: 300;">.</span>
+</li><li style="font-weight: 400;"><span style="font-weight: 300;">In the Assets section, find to CSS file (ex: theme.scss or style.scss…) and open that file in the online code editor.</span></li><li style="font-weight: 400;"><span style="font-weight: 300;">Go to end line and paste the below code <br /></span></li></ul><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">.btn-shake:hover {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;transform: translate3d(0, 0, 0);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;backface-visibility: hidden;</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;perspective: 1000px;</span></p>
+<p><span style="font-weight: 400;">}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">@keyframes shake {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;10%, 90% {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: translate3d(-1px, 0, 0);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;20%, 80% {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: translate3d(2px, 0, 0);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;30%, 50%, 70% {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: translate3d(-4px, 0, 0);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;40%, 60% {</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;transform: translate3d(4px, 0, 0);</span></p>
+<p><span style="font-weight: 400;">&nbsp;&nbsp;}</span></p>
+<p><span style="font-weight: 400;">}</span></p><ul><li style="font-weight: 400;">
+<span style="font-weight: 300;">Click </span><span style="font-weight: 500;">Save</span>
+</li></ul>
+<br />
+<p><span style="font-weight: 500;">Step 2: Add a new class for the buttons</span></p>
+<br />
+<p><span style="font-weight: 300;">Go back to the code you added In the collection-template.liquid file. Replace this line of code:</span></p>
+<br />
+<div class="code_sec">
+<p><span style="font-weight: 400;">&lt;div 
+class="quick-view-button"&gt;&lt;a class="quick-view" data-handle="{{ 
+product.handle }}" href="javascript:void(0);"&gt;Quick 
+View&lt;/a&gt;&lt;/div&gt;</span></p>
+</div>
+<p><span style="font-weight: 300;">With this one</span></p>
+<br />
+<div class="code_sec">
+<p><span style="font-weight: 400;">&lt;div class="quick-view-button 
+btn-shake"&gt;&lt;a class="quick-view" data-handle="{{ product.handle 
+}}" href="javascript:void(0);"&gt;Quick View&lt;/a&gt;&lt;/div&gt;</span></p>
+</div>
+<br />
+<p><span style="font-weight: 300;">C</span><span style="font-weight: 400;">lick on Save.</span></p>
+<br />
+<span style="font-weight: 400;">This step-by-step tutorial would help
+ you add a simple Quick View without app usage to your Shopify store.&nbsp; 
+Be sure to check out our other liquid code tutorials.</span><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p><p>&nbsp;</p><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p>

@@ -1,0 +1,213 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+As a developer, I appreciate how Angular apps are structured and the 
+many options the Angular CLI makes available to configure them. 
+Components provide an amazing means to structure views, facilitate code 
+reusability, interpolation, data binding, and other business logic for 
+views.<br />
+Angular CLI supports multiple built-in CSS preprocessor 
+options for component styling like Sass/SCSS, LESS, and Stylus. However,
+ when it comes to templates, only two options are available: HTML and 
+SVG. This is in spite of many more efficient options such as Pug, Slim, 
+HAML among others being in existence.<br />
+In this article, I’ll cover 
+how you — as an Angular developer — can use Pug to write better 
+templates more efficiently. You’ll learn how to install Pug in your 
+Angular apps and transition existing apps that use HTML to use Pug.<br />
+Pug (formerly known as Jade) is a template engine. This means it’s a 
+tool that generates documents from templates that integrate some 
+specified data. In this case, Pug is used to write templates that are 
+compiled into functions that take in data and render HTML documents.<br />
+In addition to providing a <strong>more streamlined way to write templates</strong>,
+ it offers a number of valuable features that go beyond just template 
+writing like mixins that facilitate code reusability, enable embedding 
+of JavaScript code, provide iterators, conditionals, and so on.<br />
+Although
+ HTML is universally used by many and works adequately in templates, it 
+is not DRY and can get pretty difficult to read, write, and maintain 
+especially with larger component templates. That’s where Pug comes in. 
+With Pug, your templates become simpler to write and read and you can <strong>extend the functionality of your template as an added bonus</strong>. In the rest of this article, I’ll walk you through how to use Pug in your Angular component templates.<br />
+<h3>
+Why You Should Use Pug</h3>
+HTML
+ is fundamentally repetitive. For most elements you have to have an 
+opening and closing tag which is not DRY. Not only do you have to write 
+more with HTML, but you also have to read more. With Pug, there are no 
+opening and closing angle brackets and no closing tags. You are 
+therefore writing and reading a lot less code.<br />
+For example, here’s an HTML table:<br />
+<div class="code-toolbar">
+<pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>table</span><span class="token punctuation">&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>thead</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Country<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Capital<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Population<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>th</span><span class="token punctuation">&gt;</span></span>Currency<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>th</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>thead</span><span class="token punctuation">&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tbody</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Canada<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Ottawa<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>37.59 million<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Canadian Dollar<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>South Africa<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Cape Town, Pretoria, Bloemfontein<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>57.78 million<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>South African Rand<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>tr</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>United Kingdom<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>London<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>66.65 million<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+           <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>td</span><span class="token punctuation">&gt;</span></span>Pound Sterling<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>td</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tr</span><span class="token punctuation">&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>tbody</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>table</span><span class="token punctuation">&gt;</span></span></code></pre>
+</div>
+This is how that same table looks like in Pug:<br />
+<div class="code-toolbar">
+<pre class="  language-pug"><code class="  language-pug"><span class="token tag">table</span>
+ <span class="token tag">thead</span>
+   <span class="token tag">tr</span>
+     <span class="token tag">th</span> <span class="token plain-text">Country</span>
+     <span class="token tag">th</span> <span class="token plain-text">Capital(s)</span>
+     <span class="token tag">th</span> <span class="token plain-text">Population</span>
+     <span class="token tag">th</span> <span class="token plain-text">Currency</span>
+ <span class="token tag">tbody</span>
+   <span class="token tag">tr</span>
+     <span class="token tag">td</span> <span class="token plain-text">Canada</span>
+     <span class="token tag">td</span> <span class="token plain-text">Ottawa</span>
+     <span class="token tag">td</span> <span class="token plain-text">37.59 million</span>
+     <span class="token tag">td</span> <span class="token plain-text">Canadian Dollar</span>
+   <span class="token tag">tr</span>
+     <span class="token tag">td</span> <span class="token plain-text">South Africa</span>
+     <span class="token tag">td</span> <span class="token plain-text">Cape Town, Pretoria, Bloemfontein</span>
+     <span class="token tag">td</span> <span class="token plain-text">57.78 million</span>
+     <span class="token tag">td</span> <span class="token plain-text">South African Rand</span>
+   <span class="token tag">tr</span>
+     <span class="token tag">td</span> <span class="token plain-text">United Kingdom</span>
+     <span class="token tag">td</span> <span class="token plain-text">London</span>
+     <span class="token tag">td</span> <span class="token plain-text">66.65 million</span>
+     <span class="token tag">td</span> <span class="token plain-text">Pound Sterling</span>
+</code></pre>
+</div>
+Comparing
+ the two versions of the table, Pug looks a lot cleaner than HTML and 
+has better code readability. Although negligible in this small example, 
+you write seven fewer lines in the Pug table than in the HTML table. As 
+you create more templates over time for a project, <strong>you end up cumulatively writing less code with Pug</strong>.<br />
+Beyond
+ the functionality provided by the Angular template language, Pug 
+extends what you can achieve in your templates. With features (such as 
+mixins, text and attribute interpolation, conditionals, iterators, and 
+so on), you can use Pug to solve problems more simply in contrast to 
+writing whole separate components or import dependencies and set up 
+directives to fulfill a requirement.<br />
+<h3>
+Some Features Of Pug</h3>
+Pug
+ offers a wide range of features but what features you can use depends 
+on how you integrate Pug into your project. Here are a few features you 
+might find useful.<br />
+<ol>
+<li><strong>Adding external Pug files to a template using <code>include</code></strong>.<br /><br />Let’s
+ say, for example, that you’d like to have a more succinct template but 
+do not feel the need to create additional components. You can take out 
+sections from a template and put them in partial templates then include 
+them back into the original template.<br /><br />For example, in this home 
+page component, the ‘About’ and ‘Services’ section are in external files
+ and are included in the home page component.<br /><div class="code-toolbar">
+<pre class="  language-pug"><code class="  language-pug"><span class="token comment">//- home.component.pug</span>
+<span class="token tag">h1</span> <span class="token plain-text">Leone and Sons</span>
+<span class="token tag">h2</span> <span class="token plain-text">Photography Studio</span>
+
+<span class="token keyword">include partials/about.partial.pug</span>
+<span class="token keyword">include partials/services.partial.pug</span></code></pre>
+</div>
+</li>
+</ol>
+<div class="break-out">
+<div class="code-toolbar">
+<pre class="  language-pug"><code class="  language-pug"><span class="token comment">//- about.partial.pug</span>
+<span class="token tag">h2</span> <span class="token plain-text">About our business</span>
+<span class="token tag">p</span> <span class="token plain-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</span></code></pre>
+</div>
+</div>
+<pre class="  language-pug"><code class="  language-pug"><span class="token comment">//- services.partial.pug</span>
+<span class="token tag">h2</span> <span class="token plain-text">Services we offer</span>
+<span class="token tag">P</span> <span class="token plain-text">Our services include: </span>
+<span class="token tag">ul</span> <span class="token plain-text"> </span>
+    <span class="token tag">li</span> <span class="token plain-text">Headshots</span>
+    <span class="token tag">li</span> <span class="token plain-text">Corporate Event Photography</span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text">&nbsp;</span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><strong>Reusing code blocks using mixins</strong>.
+
+For example, let’s say you wanted to reuse a code block to create some buttons. You’d reuse that block of code using a mixin.</span></code></pre>
+<div class="break-out">
+<div class="code-toolbar">
+<pre class="  language-pug"><code class="  language-pug"><span class="token mixin"><span class="token keyword">mixin</span> menu-<span class="token function">button</span><span class="token punctuation">(</span>text<span class="token punctuation">,</span> action<span class="token punctuation">)</span></span>
+    <span class="token tag">button<span class="token attr-class">.btn</span><span class="token attr-class">.btn-sm</span><span class="token attr-class">.m-1</span><span class="token attributes"><span class="token punctuation">(</span>‘<span class="token punctuation">(</span><span class="token attr-name">click</span><span class="token punctuation">)</span></span></span>’<span class="token punctuation">=</span>action)&amp;attributes(attributes)<span class="token punctuation">=</span> text
+
+<span class="token mixin"><span class="token name function">+menu</span><span class="token operator">-</span><span class="token function">button</span><span class="token punctuation">(</span><span class="token string">'Save'</span><span class="token punctuation">,</span> <span class="token string">'saveItem()'</span><span class="token punctuation">)</span><span class="token punctuation">(</span><span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"btn-outline-success"</span><span class="token punctuation">)</span></span>
+<span class="token mixin"><span class="token name function">+menu</span><span class="token operator">-</span><span class="token function">button</span><span class="token punctuation">(</span><span class="token string">'Update'</span><span class="token punctuation">,</span> <span class="token string">'updateItem()'</span><span class="token punctuation">)</span><span class="token punctuation">(</span><span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"btn-outline-primary"</span><span class="token punctuation">)</span></span>
+<span class="token mixin"><span class="token name function">+menu</span><span class="token operator">-</span><span class="token function">button</span><span class="token punctuation">(</span><span class="token string">'Delete'</span><span class="token punctuation">,</span> <span class="token string">'deleteIte</span></span></code></pre>
+</div>
+</div>
+<code class="  language-pug"><span class="token mixin"><span class="token string">()'</span><span class="token punctuation">)</span><span class="token punctuation">(</span><span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"btn-outline-danger"</span><span class="token punctuation">)</span></span>
+</code><br />
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text">&nbsp;</span></code></pre>
+<br />
+<br />
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text">&nbsp;</span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text">Conditionals make it <strong>easy to display code blocks and comments</strong> based on whether a condition is met or not.
+<code class="  language-pug"><span class="token punctuation">-</span><span class="token code"> <span class="token keyword">var</span> day <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getDay</span><span class="token punctuation">(</span><span class="token punctuation">)</span></span>
+
+<span class="token flow-control"><span class="token branch keyword">if</span> day <span class="token operator">==</span> <span class="token number">0</span></span>
+   <span class="token tag">p</span> <span class="token plain-text">We’re closed on Sundays</span>
+<span class="token flow-control"><span class="token branch keyword">else</span> <span class="token keyword">if</span>  day <span class="token operator">==</span> <span class="token number">6</span></span>
+   <span class="token tag">p</span> <span class="token plain-text">We’re open from 9AM to 1PM</span>
+<span class="token flow-control"><span class="token branch keyword">else</span></span>
+   <span class="token tag">p</span> <span class="token plain-text">We’re open from 9AM to 5PM</span></code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token plain-text">&nbsp;</span></code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token plain-text"><strong>Iterators such as <code>each</code> and <code>while</code> provide iteration functionality</strong>.
+<code class="  language-pug"><span class="token tag">ul</span>
+ <span class="token flow-control"><span class="token each"><span class="token keyword">each</span> item <span class="token keyword">in</span></span> <span class="token punctuation">[</span><span class="token string">'Eggs'</span><span class="token punctuation">,</span> <span class="token string">'Milk'</span><span class="token punctuation">,</span> <span class="token string">'Cheese'</span><span class="token punctuation">]</span></span>
+   <span class="token tag">li</span><span class="token punctuation">=</span><span class="token code"> item</span>
+
+<span class="token tag">ul</span>
+ <span class="token flow-control"><span class="token branch keyword">while</span> n <span class="token operator">&lt;</span> <span class="token number">5</span></span>
+   <span class="token tag">li</span><span class="token punctuation">=</span><span class="token code"> n<span class="token operator">++</span> <span class="token operator">+</span> <span class="token string">' bottles of milk on the wall'</span></span></code></span></code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token code"><span class="token string">&nbsp;</span></span></code></span></code></span></code></pre>
+<br />
+<ol>
+<li><strong>Inline JavaScript can be written in Pug templates</strong> as demonstrated in the examples above.</li>
+<li><strong>Interpolation is possible</strong> and extends to tags and attributes.<br /><div class="code-toolbar">
+<pre class="  language-pug"><code class="  language-pug"><span class="token punctuation">-</span><span class="token code"> <span class="token keyword">var</span> name <span class="token operator">=</span> <span class="token string">'Charles'</span></span>
+<span class="token tag">p</span> <span class="token plain-text">Hi! I’m #{name}.</span>
+
+<span class="token tag">p</span> <span class="token plain-text">I’m a #[strong web developer].</span>
+
+<span class="token tag">a<span class="token attributes"><span class="token punctuation">(</span><span class="token attr-name">href</span><span class="token punctuation">=</span><span class="token attr-value"><span class="token string">'https://about.me/${name}'</span></span><span class="token punctuation">)</span></span></span> <span class="token plain-text">Get to Know Me</span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text">&nbsp;</span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><strong>Filters enable the use of other languages in Pug templates</strong>.
+
+For example, you can use Markdown in your Pug templates after installing a JSTransformer Markdown module.
+<code class="  language-markdown">:markdown-it
+   <span class="token title important"><span class="token punctuation">#</span> Charles the Web Developer</span>
+   <span class="token url">![<span class="token content">Image of Charles</span>](https://charles.com/profile.png)</span>
+
+   <span class="token title important"><span class="token punctuation">##</span> About</span>
+   Charles has been a web developer for 20 years at <span class="token bold"><span class="token punctuation">**</span><span class="token content">Charles and Co Consulting.</span><span class="token punctuation">**</span></span>&nbsp;</code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-markdown">&nbsp;</code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-markdown">&nbsp;</code></span></code></pre>
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-markdown">These are just a few features offered by Pug. You can find a more expansive list of features in <a href="https://pugjs.org/api/getting-started.html">Pug’s documentation</a>.&nbsp;</code> </span></code></pre>
+</div>
+</li>
+</ol>
+<br />
+<pre class="  language-pug"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token plain-text"><code class="  language-pug"><span class="token code"><span class="token string">&nbsp;</span></span></code>&nbsp;</span></code> </span></code></pre>
+<br />
+</div>

@@ -1,0 +1,90 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><strong>What?</strong><br />
+<br />
+How to exclude part of a&nbsp;page / partial page&nbsp;from being indexed by&nbsp;SharePoint Search?<br />
+Out of the box, SharePoint provides a mechanism for excluding publishing  pages  from the search index by any number of criteria, but what if you  want to exclude  only parts of a page?  This becomes useful when you  have content on numerous  pages that contains common keywords.&nbsp; <br />
+<br />
+<strong>Why?</strong><br />
+<br />
+<strong><u><em>Scenario 1:</em></u></strong><br />
+<br />
+For example, say you have a search results  webpart in your page layout to display your latest press release: "<em><strong>Product A  just announced</strong></em>". That means all the pages that are created using that page layout will have "<em><strong>Product A</strong></em>"&nbsp;in them.&nbsp; When someone performs a search for "<em><strong>Product A</strong></em>" they will get  back every page in your site that is created using that page layout, instead of just the press release and related  product pages.  To prevent this,&nbsp;we need&nbsp;to prevent&nbsp;SharePoint from indexing  that content when it’s performing a crawl.<br />
+<br />
+<div style="text-align: center;">OR</div><u><em><strong>Scenario 2:</strong></em></u><br />
+<br />
+You want to index a regular non-SharePoint web site.  Usually, it’s  your company’s public-facing web site.  That site has common navigation  on every page with terms such as Contact, Locations, Privacy Policy,  About, etc. that you don’t want to be indexed.  If it is indexed, every  time a user types in "<em><strong>contact</strong>"</em>, they end up having every page on the site returned in the search results.<br />
+<a href="" name="more"></a><strong>How?</strong><br />
+<br />
+<u><em><strong>Scenario 1:</strong></em></u><br />
+<br />
+Ref: My colleague Scott Tindall has built this control and blogged about it <a href="http://underthehood.ironworks.com/2010/05/sharepoint-search-partial-page-exclusion.html" target="_blank">here</a><br />
+<br />
+<u>Web Control:</u><br />
+<br />
+System.Web.UI.WebControls.Panel control would be a good model to  build&nbsp;the search crawl&nbsp;exclusion&nbsp;control on.  It allows you to easily  drop it in the page layout using SharePoint  Designer, and you can put other html and controls within it.&nbsp;&nbsp;It is not  good to&nbsp; inherit from the Panel control though, because it adds unwanted ‘div’  tags to  the rendered output.  The key to the Panel control’s behavior are the  following  two attributes on the class: [<span style="color: #2b91af;">ParseChildren</span>(<span style="color: #2b00ff;">false</span>), <span style="color: #2b91af;">PersistChildren</span>(<span style="color: #2b00ff;">true</span>)].  These attributes allow the content within  the control to persist as controls and not properties of this control. <br />
+<br />
+<u>User Agent:</u><br />
+<br />
+The second part of the equation is knowing when to show or hide the contents of  the web control.  SharePoint gives us a way to identify that it’s performing a  crawl through the UserAgent property of the http request by adding "ms search"  to it.<br />
+<br />
+<u>Code:</u><br />
+<br />
+<div class="dp-highlighter"><div class="bar"></div><ol class="dp-c"><li class="alt"><span><span>[ParseChildren(</span><span class="keyword">false</span><span>),&nbsp;PersistChildren(</span><span class="keyword">true</span><span>)]&nbsp;&nbsp;</span></span></li>
+<li class=""><span><span class="keyword">public</span><span>&nbsp;</span><span class="keyword">class</span><span>&nbsp;SearchCrawlExclusionControl&nbsp;:&nbsp;WebControl&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>{&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span><span>&nbsp;</span><span class="keyword">string</span><span>&nbsp;userAgentToExclude;&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;<span class="keyword">public</span><span>&nbsp;</span><span class="keyword">string</span><span>&nbsp;UserAgentToExclude&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">get</span><span>&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span><span>&nbsp;(</span><span class="keyword">string</span><span>.IsNullOrEmpty(userAgentToExclude))&nbsp;?&nbsp;</span><span class="string">"ms&nbsp;search"</span><span>&nbsp;:&nbsp;userAgentToExclude;&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">set</span><span>&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;userAgentToExclude&nbsp;=&nbsp;value;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;<span class="keyword">protected</span><span>&nbsp;</span><span class="keyword">override</span><span>&nbsp;</span><span class="keyword">void</span><span>&nbsp;CreateChildControls()&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">string</span><span>&nbsp;userAgent&nbsp;=&nbsp;</span><span class="keyword">this</span><span>.Context.Request.UserAgent;&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">this</span><span>.Visible&nbsp;=&nbsp;(!</span><span class="keyword">string</span><span>.IsNullOrEmpty(userAgent))&nbsp;?&nbsp;!userAgent.ToLower().Contains(UserAgentToExclude)&nbsp;:&nbsp;</span><span class="keyword">true</span><span>;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">base</span><span>.CreateChildControls();&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;</span></li>
+<li class=""><span>}&nbsp;&nbsp;</span></li>
+</ol></div><br />
+<u>Using It:</u><br />
+<br />
+<div class="dp-highlighter"><div class="bar"></div><ol class="dp-c"><li class="alt"><span><span>&lt;SearchUtil:SearchCrawlExclusionControl&nbsp;ID=</span><span class="string">"SearchCrawlExclusionControl1"</span><span>&nbsp;runat=</span><span class="string">"server"</span><span>&gt;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;Some&nbsp;Content&nbsp;To&nbsp;Exclude&lt;/div&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&lt;/SearchUtil:SearchCrawlExclusionControl&gt;&nbsp;&nbsp;</span></li>
+</ol></div><br />
+<strong><u><em>Scenario 2:</em></u></strong> <br />
+<br />
+Ref: Corey Roth has blogged about this trick <a href="http://www.dotnetmafia.com/blogs/dotnettipoftheday/archive/2011/01/26/how-to-exclude-part-of-a-page-from-being-indexed-by-sharepoint-search.aspx" target="_blank">here</a><br />
+<br />
+Let's assume that we have the links "Contact Us" and "Privacy Policy" in the footer of the&nbsp;site.<br />
+<br />
+Our goal here is&nbsp;to exclude the contact us and privacy policy links in  the navigation from our search results.  How do we do that?  It’s pretty  simple actually.  Just put the content that you do not want indexed in a  <em><strong>div</strong> </em>tag with a class of <em><strong>noindex</strong></em>.   Let’s look at the complete HTML of the home page..<br />
+<br />
+<div class="dp-highlighter"><ol class="dp-c"><li class="alt"><span><span>&lt;html&gt;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&lt;head&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;title&gt;Super&nbsp;Neat&nbsp;Home&nbsp;Page&lt;/title&gt;&nbsp;&nbsp;</span></li>
+<li class=""><span>&lt;/head&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&lt;body&gt;&nbsp;&nbsp;</span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Welcome&nbsp;to&nbsp;our&nbsp;awesome&nbsp;site.&nbsp;We&nbsp;are&nbsp;the&nbsp;best!&nbsp;&lt;a&nbsp;href=<span class="string">"test.html"</span><span>&gt;Awesome&nbsp;Stuff&lt;/a&gt;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;If&nbsp;you&nbsp;need&nbsp;to&nbsp;<span class="keyword">get</span><span>&nbsp;a&nbsp;hold&nbsp;of&nbsp;us,&nbsp;click&nbsp;&lt;a&nbsp;href=</span><span class="string">"contactus.html"</span><span>&gt;here&lt;/a&gt;.&nbsp;Worried,&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;we'll&nbsp;&lt;a&nbsp;href=<span class="string">"privacy.html"</span><span>&gt;sell&nbsp;you&nbsp;</span><span class="keyword">out</span><span>?&lt;/a&gt;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;div&nbsp;<span class="keyword">class</span><span>=</span><span class="string">"noindex"</span><span>&gt;&nbsp;&nbsp;</span></span></li>
+<li class=""><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;a&nbsp;href=<span class="string">"contactus.html"</span><span>&gt;Contact&nbsp;Us&lt;/a&gt;&nbsp;&lt;a&nbsp;href=</span><span class="string">"privacy.html"</span><span>&gt;Privacy&nbsp;Policy&lt;/a&gt;&nbsp;&nbsp;</span></span></li>
+<li class="alt"><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;&nbsp;&nbsp;</span></li>
+<li class=""><span>&lt;/body&gt;&nbsp;&nbsp;</span></li>
+<li class="alt"><span>&lt;/html&gt;&nbsp;&nbsp;</span></li>
+</ol></div><br />
+You can see that the <em>Contact Us</em> and <em>Privacy Policy</em> links are inside <em><strong>&lt;div class=”noindex”&gt;</strong></em>.   You might have noticed that the body of the page also has links to  these two pages.&nbsp;&nbsp;We&nbsp;included these so that those pages would get  indexed.  Since the common navigation is excluded there was no way for  the crawler to follow those links.  This is something you will  want  toconsider when you are designing master pages because you will need to  have at least one link to each page on the site somewhere.<br />
+<br />
+The <em>noindex </em>class works great with FAST Search for SharePoint as well as with SharePoint 2010&nbsp;Search.<br />
+<br />
+It is a&nbsp;highly recommended approach to&nbsp;make use of the <em>noindex</em>  attribute any time you want to index a non-SharePoint site, such as your  public-facing company web site.  By excluding redundant sections of the  page, you make your search results much more usable.</div>

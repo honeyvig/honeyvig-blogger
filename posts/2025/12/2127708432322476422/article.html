@@ -1,0 +1,407 @@
+<p>&nbsp;</p><h2 class="subhead" itemprop="alternativeHeadline">What’s often 
+misunderstood about Google’s incrementality testing and how Bayesian 
+models use probability to guide better decisions.</h2>						
+												
+						<div class="body-content" id="articleContent" itemprop="articlebody">
+							
+							<div class="bialty-container">
+<p><a href="https://searchengineland.com/incrementality-testing-advertising-winners-losers-442852">Incrementality testing</a> in Google Ads is suddenly within reach for far more advertisers than before.</p>
+
+
+
+<p>Google has lowered the barriers to running these tests, making lift 
+measurement possible even without <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=enterprise+level+budgets+google+ads&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">enterprise-level budgets</a>, as <a href="https://searchengineland.com/google-makes-incrementality-testing-easier-cheaper-and-faster-464575">recently reported</a> in <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Search+Engine+Land&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Search Engine Land</a>.</p>
+
+
+
+<p>That shift naturally raises a question: How is Google able to measure incrementality with so much less data?</p>
+
+
+
+<p>For years, reliable <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=lift+measurement+Google+Ads&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">lift measurement</a> was assumed to require large 
+budgets, long test windows, and a tolerance for inconclusive results.&nbsp;</p>
+
+
+
+<p>So when Google claims it can now deliver more accurate results with 
+as little as $5,000 in media spend, it understandably sounds like 
+<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=marketing+spin+Google+Ads+testing&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">marketing spin</a>.</p>
+
+
+
+<p>But it’s not. It’s math.</p>
+
+
+
+<p>Behind this change is a fundamentally different testing methodology 
+that prioritizes probability over certainty and learning over rigid 
+proof.&nbsp;</p>
+
+
+
+<p>Understanding how this approach works is essential to interpreting 
+these new incrementality results correctly – and turning them into 
+smarter <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=PPC+decisions+incrementality+testing&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">PPC decisions</a>.</p>
+
+
+
+<h2 class="wp-block-heading" id="glossary-bayesian-terms-for-search-marketers">Glossary: Bayesian terms for search marketers</h2>
+
+
+
+<p>Before we dive in, here are some definitions to refresh your memory from <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Stats+101+statistics+basics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Stats 101</a>.&nbsp;</p>
+
+
+
+<ul class="wp-block-list"><li><b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+prior+bayesian+statistics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Prior</a></b>: What the system believes before the test.</li><li><b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+posterior+bayesian+statistics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Posterior</a></b>: Updated belief after observing data.</li><li><b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+credible+interval&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Credible interval</a></b>: Where the result likely falls (<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+Bayesian+statistics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Bayesian</a>).</li><li><b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+P-value+statistics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">P-value</a></b>: Probability of observing this result if nothing changed (<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+Frequentist+statistics&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Frequentist</a>).</li></ul>
+
+
+
+<h2 class="wp-block-heading" id="why-traditional-ab-testing-fails-modern-marketers">Why traditional A/B testing fails modern marketers</h2>
+
+
+
+<p>Most PPC advertisers are already familiar with frequentist statistics, even if they’ve never heard the term.</p>
+
+
+
+<p>Any classic <a href="https://searchengineland.com/a-guide-to-split-testing-in-ppc-448219">A/B test</a>
+ that asks “Did this change reach <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+statistical+significance&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">statistical significance</a>?” and relies 
+on p-values and fixed sample sizes to answer that question is using a 
+frequentist framework.&nbsp;</p>
+
+
+
+<p>It’s the model that underpins most <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=experimentation+platforms+examples&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">experimentation platforms</a> and has 
+shaped how marketers have been taught to evaluate tests for decades.</p>
+
+
+
+<p>Let’s look at what that means for a realistic, smaller-budget test.&nbsp;</p>
+
+
+
+<p>For simplicity, assume a click-based experiment with equal exposure to both variants.</p>
+
+
+
+<ul class="wp-block-list"><li><b>Total test budget:</b> $5,000.</li><li><b>Split:</b> 50/50 → $2,500 per variant.</li><li><b>Average <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+CPC+marketing&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">CPC</a>:</b> $2.</li><li><b>Clicks per variant:</b> 1,250.</li><li><b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+CPA+target+marketing&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">CPA target</a>:</b> ~$100.</li></ul>
+
+
+
+<p><b>Observed results</b></p>
+
+
+
+<ul class="wp-block-list"><li><b>Control:</b> 1,250 clicks → 25 conversions → 2.00% <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+conversion+rate+marketing&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">conversion rate</a>.</li><li><b>Treatment:</b> 1,250 clicks → 30 conversions → 2.40% conversion rate.</li><li><b>Observed lift:</b> 20% more conversions, ~16.7% lower CPA.</li></ul>
+
+
+
+<p>On paper, that looks promising: better conversion rate and lower CPA for the treatment.</p>
+
+
+
+<p>But when you run a standard <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+two-proportion+z-test&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">two-proportion z-test</a> on those rates, the result tells a very different story.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-full is-resized"><img alt="Formula for standard two-proportion z-test" class="wp-image-466378 entered lazyloaded" data-lazy-src="https://searchengineland.com/wp-content/seloads/2025/12/Formula-for-standard-two-proportion-z-test.png" data-ll-status="loaded" height="873" src="https://searchengineland.com/wp-content/seloads/2025/12/Formula-for-standard-two-proportion-z-test.png" style="width: 520px;" width="1600" /></figure></div>
+
+
+<p>The output looks like this:</p>
+
+
+
+<ul class="wp-block-list"><li>Z ≈ 0.68</li><li>One-tailed p ≈ 0.25</li><li>Two-tailed p ≈ 0.50</li></ul>
+
+
+
+<p>In other words, under a traditional frequentist framework, this test is not statistically significant.&nbsp;</p>
+
+
+
+<p>A 20% lift and a visibly better CPA are still treated as “could easily be noise.”</p>
+
+
+
+<p>The advertiser has spent $5,000, seen encouraging numbers, but can’t claim a clear winner.</p>
+
+
+
+<p>At the budget levels many advertisers can realistically afford, the 
+old-style incrementality tests, which are frequentist in nature, often 
+fail to produce conclusive results.</p>
+
+
+
+<p>That’s the gap Google is trying to close with its newer, 
+<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Bayesian+style+incrementality+methods&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Bayesian-style incrementality methods</a>: keeping tests useful even when 
+the budget is closer to $5,000 than $100,000.</p><p>Here’s why a different approach to the test significantly reduces the required budget.</p><h2 class="wp-block-heading" id="bayesian-testing-what-matters-is-likelihood-not-certainty">Bayesian testing: What matters is likelihood, not certainty</h2>
+
+
+
+<p><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Bayesian+models&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Bayesian models</a> ask different – and often more decision-useful – questions.&nbsp;</p>
+
+
+
+<p>Instead of asking whether a result is statistically significant, they ask a more practical question:&nbsp;</p>
+
+
+
+<ul class="wp-block-list"><li>Given what we already know, how likely is this to be true?</li></ul>
+
+
+
+<p>Now let’s apply that framing to the same $5,000 budget example that produced an inconclusive frequentist result.</p>
+
+
+
+<p>Using a simple Bayesian model with flat priors (Beta(1,1)):</p>
+
+
+
+<ul class="wp-block-list"><li><b>Control:</b> 25 conversions out of 1,250 clicks → Beta(26, 1226)</li><li><b>Treatment:</b> 30 conversions out of 1,250 clicks → Beta(31, 1221)</li></ul>
+
+
+
+<p>From these <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=posterior+distributions&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">posterior distributions</a>, we can compute:</p>
+
+
+
+<ul class="wp-block-list"><li><b>Mean lift:</b> ~18–20%</li><li><b>95% credible interval:</b> roughly spans negative to positive lift (wide, as expected with small data)</li><li><b>Probability that lift &gt; 0:</b> ~75–80%</li></ul>
+
+
+
+<p>A traditional A/B test looked at the same data and said:</p>
+
+
+
+<ul class="wp-block-list"><li>“Inconclusive. Could be noise. Come back with a bigger budget.”</li></ul>
+
+
+
+<p>But a Bayesian read says something more nuanced and infinitely more practical:</p>
+
+
+
+<ul class="wp-block-list"><li>“There’s about an 80% chance the treatment really is better.”</li></ul>
+
+
+
+<p>It’s not proof, but it may be enough to guide the next step, like 
+extending the test, replicating it, or making a small allocation shift.</p>
+
+
+
+<p>Bayesian methods don’t magically create signal where none exists. So what is the magic then, and why does this work?&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading" id="so-how-does-google-make-5000-tests-work">So, how does Google make $5,000 tests work?</h2>
+
+
+
+<p>Short answer: priors + scale.</p>
+
+
+
+<p>Frequentist methods only look at observed test data.&nbsp;</p>
+
+
+
+<p>Bayesian models allow you to bring prior knowledge to the table.&nbsp;</p>
+
+
+
+<p>And guess which company has a ton of data about online ad campaigns? This, indeed, is Google’s advantage.&nbsp;</p>
+
+
+
+<p>Google doesn’t evaluate your test entirely in isolation. Instead, it draws on:</p>
+
+
+
+<ul class="wp-block-list"><li>Informative priors (large volumes of historical campaign data).</li><li><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Hierarchical+modeling&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Hierarchical modeling</a> (grouping your test with similar campaigns).</li><li><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Probabilistic+outputs&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Probabilistic outputs</a> (replacing p-values with likelihoods).</li></ul>
+
+
+
+<p>Google explains these concepts in their <a href="https://developers.google.com/meridian/docs/basics/about-the-project" rel="noopener" target="_blank">Meridian MMM documentation</a>.</p>
+
+
+
+<p>Here’s an example:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td><b>Test type</b></td><td><b>Posterior lift</b></td><td><b>Prob(lift &gt; 0)</b></td><td><b>Interpretation</b></td></tr><tr><td>No prior</td><td>+0.7%</td><td>54%</td><td>Inconclusive</td></tr><tr><td>Prior (~10% lift)</td><td>+20.5%</td><td>76%</td><td>Directionally confident</td></tr></tbody></table></figure>
+
+
+
+<p>The prior belief, in the example above, that similar campaigns often 
+see ~10% lift, stabilizes the result enough to support real decisions.</p>
+
+
+
+<p><b><i>Dig deeper: <a href="https://searchengineland.com/exploring-meridian-googles-new-open-source-marketing-mix-model-438754">Exploring Meridian, Google’s new open-source marketing mix model</a></i></b></p>
+
+
+
+<h2 class="wp-block-heading" id="smart-bidding-already-works-this-way">Smart Bidding already works this way</h2>
+
+
+
+<p>Should we trust this new approach that uses prior knowledge?&nbsp;</p>
+
+
+
+<p>We should, because it underpins a different system from Google Ads that advertisers are happy with – <a href="https://searchengineland.com/your-guide-to-google-ads-smart-bidding-453765">Smart Bidding</a>.&nbsp;</p>
+
+
+
+<p>Consider how Smart Bidding establishes expectations for a new campaign. It doesn’t start from scratch.</p>
+
+
+
+<p>It uses device-level, location-level, time-of-day, vertical, and 
+historical performance data to form an initial expectation and updates 
+those expectations as new data arrives.</p>
+
+
+
+<p>Google applies the same principle to incrementality testing.</p>
+
+
+
+<p>Your $5,000 test inherits learnings from campaigns similar to yours, 
+and that’s what makes insight possible before spending six figures.</p>
+
+
+
+<p>That’s the “memory” behind the math.</p>
+
+
+
+<h2 class="wp-block-heading" id="why-frequentist-thinking-leaves-marketers-stuck">Why frequentist thinking leaves marketers stuck</h2>
+
+
+
+<p>Let’s put Bayesian and frequentist methods side by side:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td><b>Aspect</b></td><td><b>Frequentist</b></td><td><b>Bayesian</b></td></tr><tr><td>Output</td><td>P-value</td><td>Probability of lift</td></tr><tr><td>Sample size</td><td>Large</td><td>Smaller if priors are strong</td></tr><tr><td>Flexibility</td><td>Binary</td><td>Probabilistic</td></tr><tr><td>Real-world relevance</td><td>Limited</td><td>High</td></tr><tr><td>Handles uncertainty</td><td>Poorly</td><td>Explicitly</td></tr></tbody></table></figure>
+
+
+
+<p>Marketers don’t make decisions in black-and-white terms.&nbsp;</p><p>Bayesian outputs speak the language of uncertainty, risk, and trade-offs, which is how budget decisions are actually made.</p></div></div><hr class="wp-block-separator has-text-color has-cyan-bluish-gray-color has-css-opacity has-cyan-bluish-gray-background-color has-background" />
+
+
+
+<h2 class="wp-block-heading" id="googles-data-advantage">Google’s data advantage</h2>
+
+
+
+<p>Google doesn’t guess at priors. They’re informed by:</p>
+
+
+
+<ul class="wp-block-list"><li>Historical campaign performance.</li><li>Cross-campaign learning.</li><li><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Attribution+modeling&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">Attribution modeling</a> (including <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=data+driven+attribution&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">data-driven attribution</a> and <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=modeled+conversions&amp;bbid=9165069509664255576&amp;bpid=2127708432322476422" target="_blank">modeled conversions</a>).</li></ul>
+
+
+
+<p>Then priors are downweighted as test data accumulates, a core 
+principle of Bayesian statistics and one that’s especially relevant for 
+advertisers concerned about bias or “baked-in” assumptions.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-full"><img alt="Prior, data, posterior" class="wp-image-466380 entered lazyloaded" data-lazy-sizes="(max-width: 1600px) 100vw, 1600px" data-lazy-src="https://searchengineland.com/wp-content/seloads/2025/12/Prior-data-posterior.png" data-lazy-srcset="https://searchengineland.com/wp-content/seloads/2025/12/Prior-data-posterior.png 1600w, https://searchengineland.com/wp-content/seloads/2025/12/Prior-data-posterior-768x137.png 768w, https://searchengineland.com/wp-content/seloads/2025/12/Prior-data-posterior-1536x274.png 1536w" data-ll-status="loaded" height="285" src="https://searchengineland.com/wp-content/seloads/2025/12/Prior-data-posterior.png" width="1600" /></figure></div>
+
+
+<p>At the start of a test, when data is sparse and noisy, prior information plays an important stabilizing role.&nbsp;</p>
+
+
+
+<p>It provides a reasonable starting point based on how similar 
+campaigns have performed in the past, preventing early results from 
+swinging wildly based on a handful of conversions.</p>
+
+
+
+<p>But as more data is observed, something important happens.&nbsp;</p>
+
+
+
+<p>The information coming from the test itself, the likelihood becomes sharper and more informative.&nbsp;</p>
+
+
+
+<p>Each additional conversion adds clarity, narrowing the range of plausible outcomes.&nbsp;</p>
+
+
+
+<p>Over time, that growing body of evidence naturally outweighs the influence of the prior.</p>
+
+
+
+<p>In practical terms, this means Bayesian tests don’t stay anchored to their starting assumptions. They evolve.&nbsp;</p>
+
+
+
+<p>Initially, the model relies on historical patterns to interpret limited data.&nbsp;</p>
+
+
+
+<p>Later, it increasingly trusts what actually happened in your campaign.&nbsp;</p>
+
+
+
+<p>Eventually, with enough volume, the results are driven almost entirely by the observed data, much like a traditional experiment.</p>
+
+
+
+<p>This dynamic is what makes Google’s approach viable at both ends of the spectrum.&nbsp;</p>
+
+
+
+<p>It allows small tests to produce usable directional insight without 
+overreacting to noise, while still ensuring that large, data-rich tests 
+converge on conclusions driven by real performance rather than inherited
+ assumptions.</p>
+
+
+
+<h2 class="wp-block-heading" id="what-advertisers-should-watch-for">What advertisers should watch for</h2>
+
+
+
+<p>The system is powerful, but not perfectly transparent. Important open questions remain:</p>
+
+
+
+<ul class="wp-block-list"><li>Are priors fully removed once enough test data exists?</li><li>Can advertisers inspect or validate priors?</li><li>What safeguards prevent irrelevant priors from influencing results?</li></ul><p>Google has indicated that priors diminish as data grows, but advertisers still need to apply judgment when interpreting results.</p><h2 class="wp-block-heading" id="stop-chasing-significance-start-reducing-uncertainty">Stop chasing significance, start reducing uncertainty</h2>
+
+
+
+<p>Statistical significance is a blunt instrument in a world that demands nuance.&nbsp;</p>
+
+
+
+<p>Bayesian testing offers a more practical way to measure impact, especially when budgets are limited and decisions can’t wait.</p>
+
+
+
+<p>The next time Google shows you a lift estimate from a $5,000 test, don’t dismiss it.</p>
+
+
+
+<p>It’s not smoke and mirrors.&nbsp;</p>
+
+
+
+<p>It’s math with all the benefits of Google’s massive knowledge about 
+the performance of ad campaigns that have come before yours.&nbsp;</p>
+
+
+
+<p>And it’s a welcome new capability from Google Ads for all advertisers who want to make better data-driven optimization decisions</p>

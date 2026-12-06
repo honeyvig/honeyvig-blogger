@@ -1,0 +1,571 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">CSS3 is a wonderful thing, but it’s easy to be bamboozled by the  transforms and animations (many of which are vendor-specific) and forget  about the nuts-and-bolts selectors that have also been added to the  specification. A number of powerful new pseudo-selectors (16 are listed  in the <a href="http://www.w3.org/TR/css3-selectors/">latest W3C spec</a>) enable us to select elements based on a range of new criteria.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/css3.jpg"><img alt="Screenshot" class="aligncenter size-full wp-image-93197" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/css3.jpg" title="css3" width="500" /></a><br />
+Before we look at these new CSS3 pseudo-classes, let’s briefly delve  into the dusty past of the Web and chart the journey of these often  misunderstood selectors.<br />
+<div id="textadtarget"><div id="textad">[<strong>Editor's note</strong>: A must-have for professional Web designers and developers: <em>The Printed Smashing Books Bundle</em> is full of practical insight for your daily work.  <a href="http://auslieferung.commindo-media-ressourcen.de/www/delivery/ck.php?oaparams=2__bannerid=2863__zoneid=68__OXLCA=1__cb=fa4064c6f4__oadest=https%3A%2F%2Fshop.smashingmagazine.com%2Fprinted-book-bundle.html%3Fpk_campaign%3Dsmashing_books-bundle%26pk_kwd%3Dsm-ta-02" target="_self">Get the bundle right away</a>!]<div id="beacon_fa4064c6f4" style="left: 0px; position: absolute; top: 0px; visibility: hidden;"><img alt="" height="0" src="http://auslieferung.commindo-media-ressourcen.de/www/delivery/lg.php?bannerid=2863&amp;campaignid=1018&amp;zoneid=68&amp;loc=1&amp;referer=http%3A%2F%2Fcoding.smashingmagazine.com%2F2011%2F03%2F30%2Fhow-to-use-css3-pseudo-classes%2F&amp;cb=fa4064c6f4" style="height: 0px; width: 0px;" width="0" /></div></div></div><h3>A Brief History Of Pseudo-Classes</h3>When the <a href="http://www.w3.org/TR/CSS1/">CSS1</a> spec was  completed back in 1996, a few pseudo-selectors were included, many of  which you probably use almost every day. For example:<br />
+<ul><li><code>:link</code></li>
+<li><code>:visited</code></li>
+<li><code>:hover</code></li>
+<li><code>:active</code></li>
+</ul>Each of these states can be applied to an element, usually <code><a href=""></a></code><a href="">, after which comes the name of the pseudo-class. It’s amazing to think that these pseudo-classes arrived on the scene before </a><a href="http://www.w3.org/TR/html401/">HTML4</a> was published by the W3C a year later in December 1997.<br />
+<h4>CSS2 Arrives</h4>Hot on the heels of CSS1 was <a href="http://www.w3.org/TR/CSS2/">CSS2</a>,  whose recommended spec was published just two years later in May 1998.  Along with exciting things like positioning were new pseudo-classes: <code>:first-child</code> and <code>:lang()</code>.<br />
+<code>:lang</code><br />
+There are a couple of ways to indicate the language of a document, and if you’re using <a href="http://www.w3.org/html/logo/">HTML5</a>, it’ll likely be by putting <code></code> just after the doc type (specifying your local language, of course). You can now use <code>:lang(en)</code> to style elements on a page, which is useful when the language changes dynamically.<br />
+<code>:first-child</code><br />
+You may have already used <code>:first-child</code> in your documents.  It is often used to add or remove a top border on the first element in a  list. Strange, then, that it wasn’t accompanied by <code>:last-child</code>; we had to wait until CSS3 was proposed before it could meet its brother.<br />
+<h4>Why Use Pseudo-Classes?</h4>What makes pseudo-classes so useful is that they <strong>allow you to style content dynamically</strong>. In the <code><a href=""></a></code><a href="">  example above, we are able to describe how links are styled when the  user interacts with them. As we’ll see, the new pseudo-classes allow us  to dynamically style content based on its position in the document or  its state.</a><br />
+<a href=""> </a><a href="">Sixteen new pseudo-classes have been introduced as part of the W3C’s </a><a href="http://www.w3.org/TR/css3-selectors/">CSS Proposed Recommendation</a>,  and they are broken down into four groups: structural pseudo-classes,  pseudo-classes for the states of UI elements, a target pseudo-class and a  negation pseudo-class.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/w3c.jpg"><img alt="Screenshot" class="size-full wp-image-93198" height="283" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/w3c.jpg" title="w3c css3 demo" width="550" /></a><br />
+<em>The W3C is the home of CSS.</em><br />
+Let’s now run through the 16 new pseudo-selectors one at a time and  see how each is used. I’ll use the same notation for naming classes that  the W3C uses, where <code>E</code> is the element, <code>n</code> is a number and <code>s</code> is a selector.<br />
+<h4>Sample Code</h4>For many of these new selectors, I’ll also refer to some sample code  so that you can see what effect the CSS has. We’ll take a regular form  and make it suitable for an iPhone using our new CSS3 pseudo-classes.<br />
+Note that we could arguably use ID and class selectors for much of  this form, but it’s a great opportunity to take our new pseudo-classes  out for a spin and demonstrate how you might use them in a real-world  example. Here’s the HTML: <br />
+<div class="syntaxhighlighter  " id="highlighter_684054"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">form</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">hgroup</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h1</code><code class="plain">&gt;Awesome Widgets<!--</code--><code class="keyword">h1</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;All the cool kids have got one :)<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">hgroup</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">fieldset</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"email"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">legend</code><code class="plain">&gt;Where do we send your receipt?<!--</code--><code class="keyword">legend</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"email"</code><code class="plain">&gt;Email Address<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"email"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"email"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Email Address"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">fieldset</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">fieldset</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"details"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">legend</code><code class="plain">&gt;Personal Details<!--</code--><code class="keyword">legend</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">select</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"title"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"field_title"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">""</code> <code class="color1">selected</code><code class="plain">=</code><code class="string">"selected"</code><code class="plain">&gt;Title<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"Mr"</code><code class="plain">&gt;Mr<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"Mrs"</code><code class="plain">&gt;Mrs<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"Miss"</code><code class="plain">&gt;Miss<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">select</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"firstname"</code><code class="plain">&gt;First Name<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"firstname"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"First Name"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"initial"</code><code class="plain">&gt;Initial<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"initial"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Initial"</code> <code class="color1">size</code><code class="plain">=</code><code class="string">"3"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"surname"</code><code class="plain">&gt;Surname<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"surname"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Surname"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">fieldset</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">fieldset</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"payment"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">legend</code><code class="plain">&gt;Payment Details<!--</code--><code class="keyword">legend</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"cardname"</code><code class="plain">&gt;Name on card<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"cardname"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Name on card"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="plain">for"cardnumber"&gt;Card number<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"cardnumber"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Card number"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">select</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"cardType"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"field_cardType"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">""</code> <code class="color1">selected</code><code class="plain">=</code><code class="string">"selected"</code><code class="plain">&gt;Select Card Type<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"1"</code><code class="plain">&gt;Visa<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2"</code><code class="plain">&gt;American Express<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"3"</code><code class="plain">&gt;MasterCard<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">select</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"cardExpiryMonth"</code><code class="plain">&gt;Expiry Date<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>48</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">select</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"field_cardExpiryMonth"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"cardExpiryMonth"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>49</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">selected</code><code class="plain">=</code><code class="string">"selected"</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"mm"</code><code class="plain">&gt;MM<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>50</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"01"</code><code class="plain">&gt;01<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>51</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"02"</code><code class="plain">&gt;02<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>52</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"03"</code><code class="plain">&gt;03<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>53</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"04"</code><code class="plain">&gt;04<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>54</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"05"</code><code class="plain">&gt;05<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>55</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"06"</code><code class="plain">&gt;06<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>56</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"07"</code><code class="plain">&gt;07<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>57</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"08"</code><code class="plain">&gt;08<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>58</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"09"</code><code class="plain">&gt;09<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>59</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"10"</code><code class="plain">&gt;10<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>60</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"11"</code><code class="plain">&gt;11<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>61</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"12"</code><code class="plain">&gt;12<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>62</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">select</code><code class="plain">&gt; /</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>63</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">select</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"field_cardExpiryYear"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"cardExpiryYear"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>64</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"yyyy"</code><code class="plain">&gt;YYYY<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>65</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2011"</code><code class="plain">&gt;11<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>66</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2012"</code><code class="plain">&gt;12<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>67</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2013"</code><code class="plain">&gt;13<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>68</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2014"</code><code class="plain">&gt;14<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>69</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2015"</code><code class="plain">&gt;15<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>70</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2016"</code><code class="plain">&gt;16<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>71</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2017"</code><code class="plain">&gt;17<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>72</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2018"</code><code class="plain">&gt;18<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>73</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">option</code> <code class="color1">value</code><code class="plain">=</code><code class="string">"2019"</code><code class="plain">&gt;19<!--</code--><code class="keyword">option</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>74</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">select</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>75</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>76</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="plain">for"securitycode"&gt;Security code<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>77</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"securitycode"</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"number"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Security code"</code> <code class="color1">size</code><code class="plain">=</code><code class="string">"3"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>78</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>79</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Would you like Insurance?<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>80</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"radio"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"Insurance"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"insuranceYes"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>81</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"insuranceYes"</code><code class="plain">&gt;Yes Please!<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>82</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"radio"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"Insurance"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"insuranceNo"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>83</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">label</code> <code class="color1">for</code><code class="plain">=</code><code class="string">"insuranceNo"</code><code class="plain">&gt;No thanks<!--</code--><code class="keyword">label</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>84</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>85</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">fieldset</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>86</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>87</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">fieldset</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"submit"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>88</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain">&lt;</code><code class="keyword">button</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"submit"</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"Submit"</code> <code class="plain">disabled&gt;Here I come!<!--</code--><code class="keyword">button</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>89</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="plain"><!--</code--><code class="keyword">fieldset</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>90</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">form</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/before-after.jpg"><img alt="Screenshot" class="size-full wp-image-94122" height="413" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/before-after.jpg" title="before-after" width="550" /></a><br />
+<em>Our form, before and after.</em><br />
+<h3>1. Structural Pseudo-Classes</h3>According to the W3C, structural pseudo-classes do the following:<br />
+<blockquote>… permit selection based on extra information that lies in the  document tree but cannot be represented by other simple selectors or  combinators.<br />
+</blockquote>What this means is that we have selectors that have been  turbo-charged to dynamically select content based on its position in the  document. So let’s start at the beginning of the document, with <code>:root</code>.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/selectors-level-screenshot.jpg"><img alt="Screenshot" class="size-full wp-image-93200" height="300" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/selectors-level-screenshot.jpg" title="selectors-level3" width="501" /></a><br />
+<em>Level 3 selectors on the W3C website.</em><br />
+<h4>E:root</h4>The <code>:root</code> pseudo-class selects the root element on the page. Ninety-nine times out of a hundred, this will be the <code></code> element. For example:<br />
+<div class="syntaxhighlighter  " id="highlighter_358639"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:root { </code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#fcfcfc</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>It’s worth noting that you could style the <code></code> element instead, which is perhaps a little more descriptive:<br />
+<div class="syntaxhighlighter  " id="highlighter_974187"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">html { </code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#fcfcfc</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div><strong>iPhone Form Example</strong><br />
+Let’s move over to our sample code and give the document some basic text and background styles:<br />
+<div class="syntaxhighlighter  " id="highlighter_646203"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:root {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">color</code><code class="plain">: </code><code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="keyword">text-shadow</code><code class="plain">: </code><code class="value">0</code> <code class="value">-1px</code> <code class="value">0</code> <code class="plain">rgba(</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0.8</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="keyword">background</code><code class="plain">: </code><code class="value">url</code><code class="plain">(…/images/background.png) </code><code class="value">no-repeat</code> <code class="value">#282826</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div><h4>E:nth-child(n)</h4>The <code>:nth-child()</code> selector might require a bit of experimentation to fully understand. The easiest implementation is to use the keywords <code>odd</code> or <code>even</code>, which are useful when displaying data that consists of rows or columns. For example, we could use the following:<br />
+<div class="syntaxhighlighter  " id="highlighter_782702"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">ul li:nth-child(odd) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#666</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="keyword">color</code><code class="plain">: </code><code class="value">#fff</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>This would highlight every other row in an unordered list. You might  find this technique extremely handy when using tables. For example:<br />
+<div class="syntaxhighlighter  " id="highlighter_396282"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">table tr:nth-child(even) { … }</code></td></tr>
+</tbody></table></div></div></div>The <code>:nth-child</code> selector can be much more specific and flexible, though. You could select only the third element from a list, like so:<br />
+<div class="syntaxhighlighter  " id="highlighter_359629"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(</code><code class="value">3</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>Note that <code>n</code> does not start at zero, as it might in an array. The first element is <code>:nth-child(1)</code>, the second is <code>:nth-child(2)</code> and so on.<br />
+We can also use some simple algebra to make things even more exciting. Consider the following:<br />
+<div class="syntaxhighlighter  " id="highlighter_483516"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(</code><code class="value">2</code><code class="plain">n) { … }</code></td></tr>
+</tbody></table></div></div></div>Whenever we use <code>n</code> in this way, it stands for all  positive integers (until the document runs out of elements to select!).  In this instance, it would select the following list items:<br />
+<ul><li>Nothing (2 × 0)</li>
+<li>2nd element (2 × 1)</li>
+<li>4th element (2 × 2)</li>
+<li>6th element (2 × 3)</li>
+<li>8th element (2 × 4)</li>
+<li>etc.</li>
+</ul>This actually gives us the same thing as <code>nth-child(even)</code>. So, let’s mix things up a bit:<br />
+<div class="syntaxhighlighter  " id="highlighter_1942"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(</code><code class="value">5</code><code class="plain">n) { … }</code></td></tr>
+</tbody></table></div></div></div>This gives us:<br />
+<ul><li>Nothing (5 × 0)</li>
+<li>5th element (5 × 1)</li>
+<li>10th element (5 × 2)</li>
+<li>15th element (5 × 3)</li>
+<li>20th element (5 × 4)</li>
+<li>etc.</li>
+</ul>Perhaps this would be useful for long lists or tables, perhaps not. We can also add and subtract numbers in this equation:<br />
+<div class="syntaxhighlighter  " id="highlighter_368369"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(</code><code class="value">4</code><code class="plain">n + </code><code class="value">1</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>This gives us:<br />
+<ul><li>1st element ((4 × 0) + 1)</li>
+<li>5th element ((4 × 1) + 1)</li>
+<li>9th element ((4 × 2) + 1)</li>
+<li>13th element ((4 × 3) + 1)</li>
+<li>17th element ((4 × 4) + 1)</li>
+<li>etc.</li>
+</ul><a href="http://reference.sitepoint.com/css/understandingnthchildexpressions">SitePoint points out</a> an interesting quirk here. If you set <code>n</code> as negative, you’ll be able to select the first x number of items like so:<br />
+<div class="syntaxhighlighter  " id="highlighter_935845"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(-n + x) { … }</code></td></tr>
+</tbody></table></div></div></div>Let’s say you want to select the first five items in a list. Here’s the CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_36431"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-child(-n + </code><code class="value">5</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>This gives us:<br />
+<ul><li>5th element (-0 + 5)</li>
+<li>4th element (-1 + 5)</li>
+<li>3rd element (-2 + 5)</li>
+<li>2nd element (-3 + 5)</li>
+<li>1st element (-4 + 5)</li>
+<li>Nothing (-5 + 5)</li>
+<li>Nothing (-6 + 5)</li>
+<li>etc.</li>
+</ul>If you’re listing data in order of popularity, then highlighting, say, the top 10 entries might be useful.<br />
+<a href="http://webdesignandsuch.com/add-zebra-striping-to-a-table-with-css3/">WebDesign &amp; Such</a> has created a <a href="http://webdesignandsuch.com/posts/zebra-striping/index.html">demo of zebra striping</a>, which is a perfect example of how you might use <code>nth-child</code> in practice.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Zebra-Striping-a-Table-with-CSS3.png"><img alt="Screenshot" class="size-full wp-image-94736" height="341" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Zebra-Striping-a-Table-with-CSS3.png" title="Zebra Striping a Table with CSS3" width="500" /></a><br />
+<em>Zebra striping a table with CSS3.</em><br />
+If none of your tables need styling, then you could do what <a href="http://webvisionaryawards.com/">Webvisionary Awards</a> has done and use <code>:nth-child</code> to style alternating sections of its website. Here’s the CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_263673"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">section &gt; section:nth-child(even) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background</code><code class="plain">:rgba(</code><code class="value">255</code><code class="plain">,</code><code class="value">255</code><code class="plain">,</code><code class="value">255</code><code class="plain">,.</code><code class="value">1</code><code class="plain">)</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="value">url</code><code class="plain">(</code><code class="string">"../images/hr-damaged2.png"</code><code class="plain">) </code><code class="value">0</code> <code class="value">bottom</code> <code class="value">no-repeat</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>The effect is subtle on the website, but it adds a layer of detail that would be missed in older browsers.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/WVA-2011.png"><img alt="Screenshot" class="size-full wp-image-94735" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/WVA-2011.png" title="Webvisionary Awards 2011" width="500" /></a><br />
+<em>The :nth-child selectors in action on Webvisionary Awards.</em><br />
+<strong>iPhone Form Example</strong><br />
+We could use <code>:nth-child</code> in a few places in our iPhone form  example, but let’s focus on one. We want to hide the labels for the  first three fieldsets from view and use the placeholder text instead.  Here’s the CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_122195"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">form:nth-child(-n+</code><code class="value">3</code><code class="plain">) label { </code><code class="keyword">display</code><code class="plain">: </code><code class="value">none</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>Here, we’re looking for the first three children of the <code></code><br />
+<form>element (which are all fieldsets in our code) and then selecting the label. We then hide these labels with <code>display: none;</code>.<br />
+<h4>E:nth-last-child(n)</h4>Not content with confusing us all with the <code>:nth-child()</code> pseudo-class, the clever folks over at the W3C have also given us <code>:nth-last-child(n)</code>. It operates much like <code>:nth-child()</code> except in reverse, counting from the last item in the selection.<br />
+<div class="syntaxhighlighter  " id="highlighter_251347"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-last-child(</code><code class="value">1</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>The above will select the last element in a list, whereas the following will select the penultimate element:<br />
+<div class="syntaxhighlighter  " id="highlighter_59765"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-last-child(</code><code class="value">2</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>Of course, you could create other rules, like this one:<br />
+<div class="syntaxhighlighter  " id="highlighter_601887"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-last-child(</code><code class="value">2</code><code class="plain">n+</code><code class="value">1</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>But you would more likely want to use the following to select the  last five elements of a list (based on the logic discussed above):<br />
+<div class="syntaxhighlighter  " id="highlighter_52157"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-last-child(-n+</code><code class="value">5</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>If this still doesn’t make much sense, Lea Verou has created a useful CSS3 structural pseudo-class selector tester, which is definitely worth checking out.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/CSS3-structural-pseudo-class-selector-tester.png"><img alt="Screenshot" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/CSS3-structural-pseudo-class-selector-tester.png" title="CSS3 structural pseudo-class selector tester" width="500" /></a><br />
+<em>CSS3 structural pseudo-class selector tester.</em><br />
+<strong>iPhone Form Example</strong><br />
+We can use <code>:nth-last-child</code> in our example to add rounded  corners to our input for the “Card number.” Here’s our CSS, which is  overly specific but gives you an idea of how we can chain  pseudo-selectors together:<br />
+<div class="syntaxhighlighter  " id="highlighter_997961"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">fieldset:nth-last-child(</code><code class="value">2</code><code class="plain">) input:nth-last-of-type(</code><code class="value">3</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">border-radius: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>We first grab the penultimate fieldset and select the input that is  third from last (in this case, our “Card number” input). We then add a <code>border-radius</code>.<br />
+<h4>:nth-of-type(n)</h4>Now we’ll get even more specific and apply styles only to particular <em>types</em> of element. For example, let’s say you wanted to style the first paragraph in an article with a larger font. Here’s the CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_509059"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article p:nth-of-type(</code><code class="value">1</code><code class="plain">) { </code><code class="keyword">font-size</code><code class="plain">: </code><code class="value">1.5em</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>Perhaps you want to align every other image in an article to the  right, and the others to the left. We can use keywords to control this:<br />
+<div class="syntaxhighlighter  " id="highlighter_309833"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article img:nth-of-type(odd) { </code><code class="keyword">float</code><code class="plain">: </code><code class="value">right</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">article img:nth-of-type(even) { </code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>As with <code>:nth-child()</code> and <code>:nth-last-child()</code>, you can use algebraic expressions:<br />
+<div class="syntaxhighlighter  " id="highlighter_710940"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article p:nth-of-type(</code><code class="value">2</code><code class="plain">n+</code><code class="value">2</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">article p:nth-of-type(-n+</code><code class="value">1</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>It’s worth remembering that if you need to get this specific about  targeting elements, then using descriptive class names instead might be  more useful.<br />
+Simon Foster has created a <a href="http://www.fortherecord.simonfosterdesign.com/">beautiful infographic about his 45 RPM record collection</a>, and he uses <code>:nth-of-type</code> to style some of the data. Here’s a snippet from the CSS, which assigns a different background to each genre type:<br />
+<div class="syntaxhighlighter  " id="highlighter_740419"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">ul#genre li:nth-of-type(</code><code class="value">1</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">:</code><code class="value">32.9%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">:</code><code class="value">url</code><code class="plain">(images/orangenoise.jpg);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">ul#genre li:nth-of-type(</code><code class="value">2</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">:</code><code class="value">15.2%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">:</code><code class="value">url</code><code class="plain">(images/bluenoise.jpg);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">ul#genre li:nth-of-type(</code><code class="value">3</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">:</code><code class="value">13.1%</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">:</code><code class="value">url</code><code class="plain">(images/greennoise.jpg);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>And here’s what it looks like on his website:<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/For-The-Record.png"><img alt="Screenshot" class="size-full wp-image-94747" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/For-The-Record.png" title="For The Record" width="500" /></a><br />
+<em>The :nth-of-type selectors on “For the Record.”</em><br />
+<strong>iPhone Form Example</strong><br />
+Let’s say we want every second input element to have rounded corners on the bottom. We can achieve this with CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_359177"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">input:nth-of-type(even) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">border-bottom-left-radius: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">border-bottom-right-radius: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>In our example, we want to apply this only to the fieldset for  payment, because the fieldset for personal details has three text  inputs. We’ll also get a bit tricky and make sure that we <em>don’t</em> select any of the radio inputs. Here’s the final CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_430862"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#payment input:nth-of-type(even):not([type=radio]) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">border-bottom-left-radius: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">border-bottom-right-radius: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#999</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="keyword">margin-bottom</code><code class="plain">: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>We’ll explain <code>:not</code> later in this article.<br />
+<h4>:nth-last-of-type(n)</h4>Hopefully, by now you see where this is going: <code>:nth-last-of-type()</code> starts at the end of the selected elements and works backwards.<br />
+To select the last paragraph in an article, you would use this:<br />
+<div class="syntaxhighlighter  " id="highlighter_364490"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article p:nth-last-of-type(</code><code class="value">1</code><code class="plain">) { … }</code></td></tr>
+</tbody></table></div></div></div>You might want to choose this selector instead of <code>:last-child</code> if your articles don’t always end with paragraphs.<br />
+<h4>:first-of-type and :last-of-type</h4>If <code>:nth-of-type()</code> and <code>:nth-last-of-type()</code> are too specific for your purposes, then you could use a couple of simplified selectors. For example, instead of this…<br />
+<div class="syntaxhighlighter  " id="highlighter_870348"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article p:nth-of-type(</code><code class="value">1</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">font-size</code><code class="plain">: </code><code class="value">1.5em</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>… we could just use this:<br />
+<div class="syntaxhighlighter  " id="highlighter_409614"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">article p:first-of-type {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">font-size</code><code class="plain">: </code><code class="value">1.5em</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>As you’d expect, <code>:last-of-type</code> works in exactly the same way but from the last element selected.<br />
+<strong>iPhone Form Example</strong><br />
+We can use both <code>:first-of-type</code> and <code>:last-of-type</code> in our iPhone example, particularly when styling the rounded corners. Here’s the CSS:<br />
+<div class="syntaxhighlighter  " id="highlighter_863392"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">fieldset input:first-of-type:not([type=radio]) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">border-top-left-radius: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">border-top-right-radius: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">fieldset input:last-of-type:not([type=radio]) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">border-bottom-left-radius: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">border-bottom-right-radius: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>The first line of CSS adds a top rounded border to all <code>:first-of-type</code> inputs in a fieldset that <em>aren’t</em> radio buttons. The second line adds the bottom rounded border to the last input element in a fieldset.<br />
+<h4>:only-of-type</h4>There’s one more <code>type</code> selector to look at: <code>:only-of-type()</code>. This is useful for selecting elements that are the only one of their kind in their parent element.<br />
+For example, consider the difference between this CSS selector…<br />
+<div class="syntaxhighlighter  " id="highlighter_150124"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">p {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">font-size</code><code class="plain">: </code><code class="value">18px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>… and this one:<br />
+<div class="syntaxhighlighter  " id="highlighter_905149"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">p:only-of-type {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">font-size</code><code class="plain">: </code><code class="value">18px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>The first selector will style every paragraph element on the page. The second element will grab a paragraph that is the <em>only</em> paragraph in its parent.<br />
+This could be handy when you are styling content or data that has  been dynamically outputted from a database and the query returns only  one result.<br />
+<a href="http://devsnippets.com/article/5-advanced-css-pseudo-class.html">Devsnippet</a> has created a demo in which <a href="http://www.devsnippets.com/img/advanced-css/only-type.html">single images are styled differently</a> from multiple images.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/only-of-type-Pseudo-Class.png"><img alt="Screenshot" class="size-full wp-image-94731" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/only-of-type-Pseudo-Class.png" title="Devsnippet's :only-of-type demo" width="500" /></a><br />
+<em>Devsnippet’s demo for :only-of-type.</em><br />
+<strong>iPhone Form Example</strong><br />
+In the case of our iPhone example, we can make sure that all inputs that  are the only children of a fieldset have rounded corners on both the  top and bottom. The CSS would be:<br />
+<div class="syntaxhighlighter  " id="highlighter_246128"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">fieldset input:only-of-type {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">border-radius: </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div><h4>:last-child</h4>It’s a little strange that <code>:first-child</code> was part of the CSS2 spec but that its partner in crime, <code>:last-child</code>,  didn’t appear until CSS3. It takes no expressions or keywords here; it  simply selects the last child of its parent element. For example:<br />
+<div class="syntaxhighlighter  " id="highlighter_27147"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#ccc</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">li:last-child {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">none</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>This is a useful way to remove bottom borders from lists. You’ll see this technique quite often in WordPress widgets.<br />
+Rachel Andrew looks at <code>:last-child</code> and other CSS pseudo-selectors in her 24 Ways article “<a href="http://24ways.org/2009/cleaner-code-with-css3-selectors">Cleaner Code With CSS3 Selectors</a>.” Rachel shows us how to use this selector to create a well-formatted image gallery without additional classes.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Screen-shot-2011-03-22-at-21.49.46.png"><img alt=":last-child CSS in action from Rachel Andrew" class="size-full wp-image-94744" height="350" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Screen-shot-2011-03-22-at-21.49.46.png" title="Screen shot 2011-03-22 at 21.49.46" width="500" /></a><br />
+<em>The CSS for :last-child in action, courtesy of Rachel Andrew.</em><br />
+<h4>:only-child</h4>If an element is the only child of its parent, then you can select it with <code>:only-child</code>. Unlike with <code>:only-of-type</code>, it doesn’t matter what type of element it is. For example:<br />
+<div class="syntaxhighlighter  " id="highlighter_56676"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:only-child { … }</code></td></tr>
+</tbody></table></div></div></div>We could use this to select list elements that are the only list elements in their <code></code><br />
+<ol>or <code></code><ul><code></code> parent. <h4>:empty</h4>Finally, in structural pseudo-classes, we have <code>:empty</code>.  Not surprisingly, this selects only elements that have no children and  no content. Again, this might be useful when dealing with dynamic  content outputted from a database. <div class="syntaxhighlighter  " id="highlighter_507182"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#results:empty {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#fcc</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>You might use the above to draw the user’s attention to an empty search results section. <h3>2. The Target Pseudo-Class</h3><h4>:target</h4>This is one of my favourite pseudo-classes, because it allows us to  style elements on the page based on the URL. If the URL has an  identifier (that follows an <code>#</code>), then the <code>:target</code> pseudo-class will style the element that shares the ID with the identifier. Take a URL that looks like this: <blockquote>http://www.example.com/css3-pseudo-selectors#summary </blockquote>The section with the id <code>summary</code> can now be styled like so: <div class="syntaxhighlighter  " id="highlighter_790951"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:target {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#fcc</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>This is a great way to style elements on pages that have been linked  to from external content. You could also use it with internal anchors to  highlight content that users have skipped to. Perhaps the most impressive use of <code>:target</code> I’ve seen is <a href="http://dev.opera.com/articles/view/css3-target-based-interfaces/">Corey Mwamba’s Scrolling Site of Green</a>. Corey uses some creative CSS3 and the <code>:target</code> pseudo-class to create <a href="http://devfiles.myopera.com/articles/3392/example4.html">animated tabbed navigation</a>.  The demo contains some clever use of CSS3, illustrating how  pseudo-classes are often best used in combination with other CSS  selectors. <a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Coreys-scrolling-site-of-green.png"><img alt="Screenshot" class="size-full wp-image-94732" height="284" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/Coreys-scrolling-site-of-green.png" title="Corey's Scrolling Site of Green" width="500" /></a> <em>Corey’s Scrolling Site of Green.</em> There’s also an interesting example over at <a href="http://webdesignernotebook.com/css/the-css3-target-pseudo-class-and-css-animations/">Web Designer Notebook</a>. In it, <code>:target</code> and Webkit animations are used to highlight blocks of text in target divs. Chris Coyier also creates a <code>:target</code>-based tabbing system at <a href="http://css-tricks.com/css3-tabs/">CSS-Tricks</a>. <strong>iPhone Form Example</strong> As you’ll see on <a href="http://richardshepherd.com/smashing/psuedo/">my demo page</a>,  I’ve added a navigation bar at the top that skips down to different  sections of the form. We can highlight any section the user jumps to  with the following CSS: <div class="syntaxhighlighter  " id="highlighter_120877"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:target {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: rgba(</code><code class="value">255</code><code class="plain">,</code><code class="value">255</code><code class="plain">,</code><code class="value">255</code><code class="plain">,</code><code class="value">0.3</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">-webkit-border-radius:</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="value">10px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div><h3>3. The UI Element States Pseudo-Classes</h3><h4>:enabled and :disabled</h4>Together with <code>:checked</code>, <code>:enabled</code> and <code>:disabled</code>  make up the three pseudo-classes for UI element states. That is, they  allow you to style elements (usually form elements) based on their  state. A state could be set by the user (as with <code>:checked</code>) or by the developer (as with <code>:enabled</code> and <code>:disabled</code>). For example, we could use the following: <div class="syntaxhighlighter  " id="highlighter_161393"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">input:enabled {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#dfd</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">input:disabled {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#fdd</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>This is a great way to give feedback on what users can and cannot  fill in. You’ll often see this dynamic feature enhanced with JavaScript. <strong>iPhone Form Example</strong> To illustrate <code>:disabled</code> in practice, I have disabled the form’s “Submit” button in the HTML and added this line of CSS: <div class="syntaxhighlighter  " id="highlighter_759765"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:disabled {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">color</code><code class="plain">: </code><code class="value">#600</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>The button text is now red! <h4>:checked</h4>The third pseudo-class here is <code>:checked</code>, which deals  with the state of an element such as a checkbox or radio button. Again,  this is very useful for giving feedback on what users have selected. For  example: <div class="syntaxhighlighter  " id="highlighter_292817"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">input[type=radio]:checked {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">font-weight</code><code class="plain">: </code><code class="value">bold</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div><strong>iPhone Form Example</strong> As a flourish, we can use CSS to highlight the text next to each radio button once the button has been pressed: <div class="syntaxhighlighter  " id="highlighter_490965"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">input:checked + label {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">text-shadow</code><code class="plain">: </code><code class="value">0</code> <code class="value">0</code> <code class="value">6px</code> <code class="value">#fff</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>We first select any input that has been checked, and then we look for the very next <code><span></span></code> element that contains our text. Highlighting the text with a simple <code>text-shadow</code> is an effective way to provide user feedback. <h3>4. Negation Pseudo-Class</h3><h4>:not</h4>This is another of my favorites, because it selects everything <em>except</em> the element you specify. For example: <div class="syntaxhighlighter  " id="highlighter_430389"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">:not(footer) { … }</code></td></tr>
+</tbody></table></div></div></div>This selects everything on the page that is not a footer element.  When used with form inputs, they allow us to get a little sneakier: <div class="syntaxhighlighter  " id="highlighter_303922"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">input:not([type=submit]) { … }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">input:not(disabled) { … }</code></td></tr>
+</tbody></table></div></div></div>The first line selects every form input that’s not a “Submit” button,  which is useful for styling forms. The second selects all input  elements that are not enabled; again useful for giving feedback on how  to fill in a form. <strong>iPhone User Example</strong> You’ve already seen the <code>:not</code> selector in action. It’s  particularly powerful when chained with other CSS3 pseudo-selectors.  Let’s take a closer look at one example: <div class="syntaxhighlighter  " id="highlighter_183235"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">fieldset input:not([type=radio]) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="keyword">width</code><code class="plain">: </code><code class="value">290px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="keyword">font-size</code><code class="plain">: </code><code class="value">18px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">border-radius: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="keyword">border-color</code><code class="plain">: </code><code class="value">#999</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="keyword">padding</code><code class="plain">: </code><code class="value">8px</code> <code class="value">10px</code><code class="plain">;}</code></td></tr>
+</tbody></table></div></div></div>Here we are selecting all inputs inside fieldset elements that are <em>not</em>  radio buttons. This is incredibly useful when styling forms because you  will often want to style text inputs different from select boxes, radio  buttons and “Submit” buttons. Check out <a href="http://richardshepherd.com/smashing/pseudo/">our final page</a>. <h3>What’s Old Is New Again</h3>Let’s go back to the beginning of our story and the humble <code>a:link</code>. HTML5 arrived on the scene recently and brought with it an <a href="http://dev.w3.org/html5/spec/Overview.html#the-a-element">exciting change</a> to the <code><a href=""></a></code><a href=""> element that gives the CSS3 pseudo-selector an additive effect.</a> <a href=""> </a><a href="">An <code></code></a><code><a href=""></a></code><a href=""> element can now be wrapped around  block-level elements, turning whole sections of your page into links (as  long as those sections don’t contain other interactive elements).  Whereas JavaScript was once popular for making entire <code></code></a> <div><a href=""> elements clickable, you can now do so by wrapping sections in <code></code></a><code><a href=""></a></code><a href=""> tags, like so: <div class="syntaxhighlighter  " id="highlighter_525903"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://www.smashing-magazine.com/">http://www.smashing-magazine.com</a>"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"advert"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">hgroup</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">h1</code><code class="plain">&gt;Jackson’s Widgets<!--</code--><code class="keyword">h1</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;The finest widgets in Kentucky<!--</code--><code class="keyword">h2</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">hgroup</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Buy Jackson’s Widgets today,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">and be sure of a trouble-free life for you,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">your widget and your machinery.</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">Trusted and sold since 1896.<!--</code--><code class="keyword">p</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">div</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">a</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div>The implication for CSS pseudo-selectors is that you can now style a <code></code></a><div><a href=""> based on whether it is being hovered over (<code>a:hover</code>) or is active (<code>a:active</code>), like so: <div class="syntaxhighlighter  " id="highlighter_917753"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">a:hover #advert {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#f7f7f7</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>Anything that decreases JavaScript and increases semantic code has to be good! <h3>Cross-Browser Compatibility</h3>You had to ask, didn’t you! Unbelievably, Internet Explorer 8 (and  earlier) doesn’t support any of these selectors, whereas the latest  versions of Chrome, Opera, Safari and Firefox all do. Before your blood  boils, consider the following solutions. <h4>Internet Explorer 9</h4>Unless you’ve been living under a rock for the last week, you’ll have  heard that Microsoft unleashed its latest browser on an unsuspecting  public. The good thing is, it’s actually quite good. While I don’t  expect people who are reading this article to change their browsing  habits, <strong>it’s worth remembering</strong> that the majority of the  world uses IE; and thanks to Windows Update and a global marketing  campaign, we can hope to see IE9 as the dominant Windows browser in the  near future. That’s good for Web designers, and it’s good for  pseudo-selectors. But what about IE8 and its ancestors? </a><a href=""></a><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/ie9.png"><img alt="Screenshot" class="size-full wp-image-94124" height="352" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/ie9.png" title="ie9" width="550" /></a> <em>Internet Explorer 9 is here.</em> <h4>JavaScript</h4>Our old friend JavaScript comes to the rescue. I particularly like <a href="http://selectivizr.com/">Selectivizr</a>  by Keith Clark. Keith has put together a lovely script that, in  combination with your JavaScript library of choice, adds CSS3  pseudo-class selector functionality for earlier versions of IE. Be  warned that some libraries fare better than others: if you’re using  MooTools with Selectivizr, then all the pseudo-classes will be  available, but if you’re relying on jQuery to do the heavy lifting, then  a number of the selectors won’t work at all. <a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/selectivizr.jpg"><img alt="Screenshot" class="size-full wp-image-93196" height="344" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/selectivizr.jpg" title="selectivizr" width="550" /></a> <em>Selectivizr.</em> Keith recently released a <a href="https://github.com/keithclark/JQuery-Extended-Selectors">jQuery plug-in</a> that extends jQuery to include support for the following CSS3 pseudo-class selectors: <ul><li><code>:first-of-type</code></li>
+<li><code>:last-of-type</code></li>
+<li><code>:only-of-type</code></li>
+<li><code>:nth-of-type</code></li>
+<li><code>:nth-last-of-type</code></li>
+</ul>It’s also worth looking at the ubiquitous <em>ie7.js</em> script (and its successors) by <a href="http://code.google.com/p/ie7-js/">Dean Edwards</a>. This script solves a number of IE-related problems, including CSS3 pseudo-selectors. <h4>So, Should We Start Using CSS3 Pseudo-Selectors Today?</h4>I guess the answer to that question depends on how you view  JavaScript. It’s true that pseudo-selectors can be completely replaced  with classes and IDs; but it’s also true that, when styling complex  layouts, pseudo-selectors are both incredibly useful and the natural  next step for your CSS. If you find that they<strong> improve the readability of your CSS</strong> and reduce the need for (non-semantic) classes in your HTML, then it I’d definitely recommend embracing them today. You could use two selectors and fall back on a class name, but that  would just duplicate work. It also means that you wouldn’t need the  pseudo-classes in the first place. But if you did choose to go down this  path, the code might look something like this: <div class="syntaxhighlighter  " id="highlighter_913401"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">li:nth-of-type(</code><code class="value">3</code><code class="plain">),</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">li.third { … }</code></td></tr>
+</tbody></table></div></div></div>This method is not as flexible as using pseudo-classes because you  have to keep updating the HTML and CSS when the page content changes. If a lot of your users don’t have JavaScript enabled, that puts you  in a bit of a bind. Many Web designers argue that functionality (i.e.  JavaScript) is different from layout (i.e. CSS), and so you should not  rely on JavaScript to make pseudo-selectors work in IE8 and earlier. While I agree with the principle, in practice I believe that  providing the best possible experience to 99% of your users is better  than accounting for the remaining 1% (or however big your non-JavaScript  base may be). Follow your website’s analytics, and <strong>be prepared to make decisions that improve your skills</strong> as a Web designer and, more importantly, provide the best experience possible to the majority of users. <h3>Final Thoughts</h3>It’s hard not to be depressed by IE8’s complete lack of support for  pseudo-classes. Arguably, having the browser calculate and recalculate  page styles in this fashion will have implications for rendering speed;  but because all other major browsers now support these selectors, it’s  frustrating that most of our users can’t benefit from them without a  JavaScript hack. But as Professor Farnsworth says, “Good news everyone!” Breaking on  the horizon is the dawn of Internet Explorer 9, and Microsoft has made  sure that its new browser <a href="http://msdn.microsoft.com/en-us/library/cc351024%28v=vs.85%29.aspx#pseudoclasses">supports each and every one</a> of the selectors discussed in this article. CSS3 pseudo-selectors won’t likely take up large chunks of your style  sheets. They are specific yet dynamic and are more likely, at least  initially, to add finishing touches to a page than to set an overall  style. Perhaps you want to drop the bottom border in the last item of a  list, or give visual feedback to users as they fill in a form. <strong>This is all possible with CSS3</strong>, and as usage becomes more mainstream, I expect these will become a regular part of the Web designer’s toolbox. If you’ve seen any interesting or exciting uses of these selectors out there in the field, do let us know in the comments below. <h4>Other Resources</h4>You may be interested in the following articles and related resources: <ul><li><a href="http://www.w3.org/TR/css3-selectors/">The Official CSS3 Selectors Proposed Recommendation</a><br />
+Everything you need to know, from the folks in charge.</li>
+<li><a href="http://en.wikipedia.org/wiki/Cascading_Style_Sheets">Wikipedia’s Guide to Cascading Style Sheets</a><br />
+A good background read, and the bibliography is a great resource.</li>
+<li><a href="http://css-tricks.com/how-nth-child-works/">How nth-child Works</a><br />
+A comprehensive guide from the ever-reliable Chris Coyier.</li>
+<li><a href="http://windows.microsoft.com/en-US/internet-explorer/downloads/ie-9/worldwide-languages">Internet Explorer 9</a><br />
+If you haven’t yet played around with Redmond’s latest offering, you’re in for a pleasant surprise.</li>
+</ul></div></div></ul></ol></form></div>

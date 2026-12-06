@@ -1,0 +1,352 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<a href="http://coding.smashingmagazine.com/2012/01/30/the-future-of-screen-typography-is-in-your-hands/" style="border: medium none;"><img alt="The Future Of Screen Typography Is In Your Hands" class="alignnone size-full wp-image-117395" src="http://media.smashingmagazine.com/wp-content/uploads/2012/01/SM_photo_2_screenshot.jpg" title="The Future Of Screen Typography Is In Your Hands" /></a><br />
+We do more reading on the screen today than we did even a year ago. 
+If we are ever to have a golden age of reading on the screen, this might
+ be the start of it.<br />
+Tablets, Nooks and Kindles make buying a book or magazine for the 
+screen almost unavoidable. With smartphones, we carry our reading 
+material with us and enjoy instant Web access, enabling the reading 
+experience to flow smoothly from one device to another. And those 
+devices probably have stunning HD reader-friendly screens. Throw in 
+companion services like Readmill and 24symbols, which allow us to share 
+our reading experiences, and we have perfect screen-based access to all 
+aspects of the written word.<br />
+So, why isn’t Web and screen typography keeping up?<br />
+<br />
+<h3>
+
+
+Good Typography Cannot Be Handcrafted Anymore</h3>
+In the past, typography was viewed as living only when it reached 
+paper. Once a publication was edited, typeset and printed, it was done. 
+Nothing changed after that. Good typography and readability were the 
+result of skilled typesetters and designers.<br />
+Today, typography exists not only on paper but on a multitude of 
+screens. It is subject to many unknown and fluctuating parameters, such 
+as operating system, system fonts, the device and screen itself, the 
+viewport and more. Our experience of typography today changes based on 
+how the page is rendered, because typesetting happens in the browser.<br />
+In all of this, the browser is probably the most important part of 
+the screen typography equation. Ironically, the lack of support in 
+modern browsers is the single biggest hurdle to good Web typography.<br />
+Type-as-service providers are offering an alternative, with an 
+increasing number of fonts that are fairly cheap and easy for us 
+designers to use when typesetting text. But they, too, want better 
+support of Web typography.<br />
+<h4>
+
+
+Identifying What’s Missing</h4>
+Let’s look at some of the basic things that are missing from most, if
+ not all, screen-reading experiences. When we say basic, we mean the 
+things that you read and benefit from whenever you look at a book or 
+magazine on paper or screen.<br />
+<ul>
+<li>Kerning and spacing of individual characters;</li>
+<li>Basic ligatures (fi, fl)</li>
+<li>Other ligatures (fj, ffi, ffl, ffj and more);</li>
+<li>Lining and old-style numerals;</li>
+<li>True small-caps;</li>
+<li>Replacing uppercase with small-caps for abbreviations;</li>
+<li>Superscripted symbols such as © and ™;</li>
+<li>Language-based quotation marks;</li>
+<li>Correct replacement of en and em dashes, and the spacing around them;</li>
+<li>Spacing of ! ( ) [ ] / ; :.</li>
+</ul>
+Doesn’t seem like much. Except that it is. The elements in this list 
+are some of the things that help us read, process and understand 
+information. They represent in many ways the difference between how a 
+soulless machine would relate to text and how thinking, organic humans 
+do it.<br />
+Those of you who were around during the desktop publishing boom might
+ see similarities. In 1999, QuarkXPress did not support OpenType, 
+InDesign was just born, and you had to use “expert” cuts of fonts to be 
+able to work with small-caps and old-style numerals. So, we had to 
+create workarounds for micro-typography — such as Apple-Script 
+frameworks for QuarkXPress, where the script traversed documents and 
+isolated hyphens, dashes, ligatures and small-caps abbreviations, 
+replacing them with the correct typographical equivalents.<br />
+In many ways, 2012 is the new 1999. We have the freedom to work with 
+any font we like via the @font-face selector. But our main tool, the 
+browser, does not have any OpenType features to speak of. We have to 
+create workarounds.<br />
+Can we use the same type of solution that we used back in the old days of print?<br />
+We say yes.<br />
+<h4>
+
+
+Time to Fix the Problem</h4>
+We researched existing JavaScript libraries and found a ton of great 
+stuff. But none focused on micro-typography as a whole. When we started 
+the project, we laid out five clear goals:<br />
+<ul>
+<li>Correct micro-typography, including as many of the elements in the list above as possible;</li>
+<li>Degrades so that devices without @font-face or JavaScript support are not negatively affected;</li>
+<li>OS independence;</li>
+<li>Browser independence;</li>
+<li>Correct markup;</li>
+</ul>
+We named the project&nbsp;<a href="http://opentypography.org/">OpenTypography</a>, and we named the solution Typesetter.js.<br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/degrading_1.gif" title="degrading_1" /><br />
+<i>JavaScript and @font-face and styles disabled.</i><br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/degrading_2.gif" title="degrading_2" /><br />
+<i>JavaScript disabled.</i><br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/degrading_3.gif" title="degrading_3" /><br />
+<i>JavaScript enabled and @font-face-enhanced Web typography.</i><br />
+<h3>
+
+
+Typesetter.js</h3>
+Typesetter.js has two ingredients: a JavaScript and a custom font file<br />
+The JavaScript traverses the DOM, finding and replacing things like 
+quotation marks, ligatures, en and em dashes, ellipses and more. It also
+ finds ©, ®, ™ and wraps them in <code>sup</code> tags.<br />
+Most importantly, it finds uppercase abbreviations and wraps them in <code>abbr</code>
+ tags, giving us true small-caps. This is possible thanks to a bit of 
+CSS and the services of font-on-demand houses such as Fontdeck and 
+Typekit.<br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/dom_traverse.gif" style="border: 1px solid #CCC;" title="dom_traverse" /><br />
+<i>Finding, replacing and wrapping.</i><br />
+Here is a rundown of how Typesetter.js works.<br />
+<h3>
+
+
+1. The JavaScript</h3>
+The code is divided into two parts, giving you the option to use the 
+small-caps replacement. But let’s start by looking at how the small-caps
+ replacement works.<br />
+Here is the sample HTML that we will use to explain what the script actually does:<br />
+<pre class="brush: html">&lt;p class="typo"&gt;The fine details of screen typography can be improved with JS-scripts&nbsp;</pre>
+<pre class="brush: html">and CSS.&lt;/p&gt;
+
+&lt;p class="typo"&gt;That is the goal of "Typesetter.js" — an open-source solution by Andreas</pre>
+<pre class="brush: html"> Carlsson and Jaan Orvet © 2011&lt;/p&gt;</pre>
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/example_default.gif" title="example_default" /><br />
+<i>Our sample text rendered with Georgia and browser-native typographic features.</i><br />
+In this text, we want to find all-uppercase words.<br />
+The code starts by getting all elements of a user-chosen class, in this case <code>.typo</code>. These elements are stored in an array.<br />
+<pre class="brush: js">mainArray[0] = 'The fine details of screen typography can be improved with JS-scripts&nbsp;</pre>
+<pre class="brush: js">and CSS.';
+mainArray[1] = 'That is the goal of "Typesetter.js" — an open-source solution by Andreas</pre>
+<pre class="brush: js"> Carlsson and Jaan Orvet © 2011';</pre>
+Each array element is then looped one at a time and split into a sub-array containing each word as a string.<br />
+<pre class="brush: js">subArray[0] = 'The';
+subArray[1] = 'fine';
+subArray[2] = 'details';
+subArray[3] = 'of';
+subArray[4] = 'screen';
+subArray[5] = 'typography';
+subArray[6] = 'can';
+subArray[7] = 'be';
+subArray[8] = 'improved';
+subArray[9] = 'with';
+subArray[10] = 'JS-scripts';
+subArray[11] = 'and';
+subArray[12] = 'CSS.';</pre>
+Each item in the sub-array is tested to see whether the character 
+count of the word and the count of the uppercase letters (ASCII values 
+between 65 and 90) are equal. If so, the word is treated as an uppercase
+ abbreviation.<br />
+The test actually checks the first and last character of the 
+sub-array item. If they are uppercase, then it is fair to assume that 
+the whole word is an uppercase abbreviation, and then we would run a 
+more specific test. Here is what the script returns from our sample 
+text:<br />
+<ul>
+<li>“The” = <code>false</code> (do not run specific test)</li>
+<li>“details” = <code>false</code> (do not run specific test)</li>
+<li>“Andreas” = <code>false</code> (do not run specific test)</li>
+<li>“CSS.” = <code>true</code> (run specific test)</li>
+<li>“JS-scripts” = <code>true</code> (run specific test)</li>
+</ul>
+As you can see, the test also spots uppercase words when they are used with a hyphen or have an trailing period.<br />
+Our special uppercase test creates an index array that holds the 
+indexes of the uppercase words (i.e. it identifies where in the full 
+sentence they occur). After the whole sub-array is tested, we would have
+ the sub-array and the index array containing the all-uppercase indexes.<br />
+<pre class="brush: js">indexArray[0] = '10';
+indexArray[1] = '12';</pre>
+Now that we know where all of the uppercase words are in the string 
+(i.e. sentence), we can prepare them for small-caps replacement.<br />
+Small-caps replacement is done by extracting the word, converting the letters to lowercase, wrapping the whole word in an <code>abbr</code> tag and inserting it into the sub-array again.<br />
+<pre class="brush: js">subArray[0] = 'The';
+subArray[1] = 'fine';
+subArray[2] = 'details';
+subArray[3] = 'of';
+subArray[4] = 'screen';
+subArray[5] = 'typography';
+subArray[6] = 'can';
+subArray[7] = 'be';
+subArray[8] = 'improved';
+subArray[9] = 'with';
+subArray[10] = '<abbr>js</abbr>-scripts';
+subArray[11] = 'and';
+subArray[12] = '<abbr>css</abbr>.';</pre>
+Now we only need to convert that array into a string and replace the 
+original HTML element with the new small-caps-ified HTML element.<br />
+<b>Before:</b><br />
+<pre class="brush: html">&lt;p class="typo"&gt;The fine details of screen typography can be improved with JS-scripts&nbsp;</pre>
+<pre class="brush: html">and CSS.&lt;/p&gt;
+
+&lt;p class="typo"&gt;That is the goal of "Typesetter.js" — an open-source solution by Andreas</pre>
+<pre class="brush: html"> Carlsson and Jaan Orvet © 2011&lt;/p&gt;</pre>
+<b>After:</b><br />
+<pre class="brush: js">&lt;p class="typo"&gt;The fine details of screen typography can be improved with <abbr>js</abbr>-scripts&nbsp;</pre>
+<pre class="brush: js">and <abbr>css</abbr>.&lt;/p&gt;
+
+&lt;p class="typo"&gt;That is the goal of "Typesetter.js" — an open-source solution by Andreas</pre>
+<pre class="brush: js"> Carlsson and Jaan Orvet © 2011&lt;/p&gt;</pre>
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/example_smallcaps_replaced.gif" title="example_smallcaps_replaced" /><br />
+<i>Our sample text set with Tanger Serif from Typolar, using the @font-face rule. Uppercase words are now wrapped in <code>abbr</code> tags.</i><br />
+Nice and neat. Now for the second part of the script, the one that 
+replaces quotation marks, ligatures, en and em dashes, and ellipses; 
+renders characters such as © in superscript; and converts numerals to 
+old style by wrapping them in a user-defined class.<br />
+The code is fairly self-explanatory:<br />
+<pre class="brush: js">var charReplacements = function() {
+
+/* Quotation marks
+‹ = ‹
+› = ›
+« = «
+» = »
+‘ = ‘
+’ = ’
+“ = “
+” = ”
+*/
+
+var quoteCharClose = "»";
+var quoteCharOpen = "«";
+var triggerID = "#display";
+var smallcapsClass = "old-style"
+
+$(triggerID).each(function() {
+$(this).find('*').each(function() {
+ if (($(this).html()) != 0) {
+  if (($(this).find('img').length) === 0) {
+  // Performs replaces on any element that is not an &lt;img alt="" /&gt;
+    $(this).html( $(this).html().replace(/(\.\.\.(\.)?)|(\.\s\.\s(\.\s)?|(\.\.(\.)?))/g,</pre>
+<pre class="brush: js"> "…"));
+  // Finds and replaces .. | ... | .... with an elipsis
+
+  $(this).html( $(this).html().replace(/fl/g, "ﬂ"));
+  // Replaces fl with ligature
+
+  $(this).html( $(this).html().replace(/fi/g, "ﬁ"));
+  // Replaces fi with ligature
+
+  $(this).html( $(this).html().replace(/\s-\s/g, " ‒ "));
+  // Replaces | space en-dash space | with: | space em-dash space |
+
+      $(this).html( $(this).html().replace(/"([\s\.\,])/g, quoteCharClose + "$1"));
+  // Replaces | " space | with | » space |
+
+  $(this).html( $(this).html().replace(/\s"/g, " " +  quoteCharOpen));
+  // Replaces | space " | with | space « |
+
+  $(this).html( $(this).html().replace(/(\d+)(?=((?!).)*(-tag with the .old-style-class&nbsp;</pre>
+<pre class="brush: js">but ignores digits within a a-tag. Read full explanation here&nbsp;</pre>
+<pre class="brush: js">http://www.phpbuilder.com/board/archive/index.php/t-10221442.html
+
+  if ( (($(this).children().length) === 0) || ($('this:contains("u00a9")')) ) {
+
+   $(this).html( $(this).html().replace(/\u00a9/g, "&lt;sup class="\"sup\""&gt;©&lt;/sup&gt;") );
+   // Superscripts (c)
+
+   $(this).html( $(this).html().replace(/\u00ae/g, "&lt;sup class="\"sup\""&gt;®&lt;/sup&gt;") );
+   // Superscripts (R)
+  };
+ };
+   };
+
+});
+});
+};</pre>
+Most of the typographic details in the script are declared in the 
+variables at the beginning. This is the beginning of a “settings” type 
+of solution that we are working towards building.<br />
+”Settings” is a pretty important feature because typographic rules 
+change depending on the language; for example, quotation marks and the 
+spacing of em dashes. English, French and German each use different 
+quotation marks, so the designer needs to be able to easily change the 
+typographic settings.<br />
+Now we have pretty decent typography in our example:<br />
+<pre class="brush: html">&lt;p class="typo"&gt;The fine details of screen typography can be improved with <abbr>js</abbr>-scripts</pre>
+<pre class="brush: html"> and <abbr>css</abbr>.&lt;/p&gt;
+
+&lt;p class="typo"&gt;That is the goal of «Typesetter.js» — an open-source solution by Andreas</pre>
+<pre class="brush: html"> Carlsson and Jaan Orvet &lt;sup class="sup"&gt;©&lt;/sup&gt;
+
+&lt;span class="old-style"&gt;2011&lt;/span&gt;&lt;/p&gt;</pre>
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/example_complete.gif" title="example_complete" /><br />
+<i>Our sample text with much better micro-typography than what the browser supports natively.</i><br />
+We have covered a lot, but the most important part is still to come!<br />
+<h3>
+
+
+2. The Custom Font File</h3>
+Let’s move on to the font file itself.<br />
+<h4>
+
+
+Putting Small-Caps and Old-Style Numerals in Place</h4>
+Our text is now wrapped in classes; we can use CSS to set it in 
+small-caps and old-style numerals. Since no browser supports OpenType, 
+we cannot use the regular <code>font-variant: small-caps</code> rule, because this would only shrink the uppercase letters, resulting in thinner and lighter characters.<br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/fake_smallcaps.gif" title="fake_smallcaps" /><br />
+<i>The <code>font-variant: small-caps</code> rule merely shrinks 
+uppercase letters, resulting in thinner and lighter characters. To get 
+real small-caps, we have to use our custom subsetted font file.</i><br />
+The font file we need is a subset of the regular cut; in it, the 
+uppercase characters have been replaced with small-caps characters, and 
+the lining numerals have been replaced with old-style numerals. 
+(Remember the days of “expert set fonts”? It’s a bit like that. If you 
+don’t remember, you’re better off for it.)<br />
+We can now specify in our CSS files to use the subset for <code>abbr</code> tags. This will give us true small-caps on the Web and allow us to choose between old-style and lining numerals in our text.<br />
+<pre class="brush: css">abbr {
+   font-family: "Tanger Serif Expert", Cambria, Georgia, serif;
+   letter-spacing: 0.15em;
+   text-transform: lowercase;
+   font-variant: small-caps;
+   font-weight: 650;
+}</pre>
+<h4>
+
+
+Get the Font File</h4>
+<a href="http://www.fontdeck.com/">Fontdeck</a> supports the OpenTypography project by kindly serving subsetted fonts in addition to its main fonts.<br />
+Other type services and foundries make subsets available as well. We keep an updated list with examples at <a href="http://opentypography.org/">OpenTypography</a>.<br />
+<h4>
+
+
+Create Your Own Font File</h4>
+If you have experience working with fonts, then creating your own subsetted font files is fairly straightforward.<br />
+Open the regular cut in your favorite font editor. Copy the 
+small-caps glyphs, and paste them where the uppercase and lowercase 
+glyphs are. Copy the old-style numerals to where the lining numerals 
+are. Once this is done, you only have to generate a new font file and 
+convert it to all the required Web font formats: TTF, OTF, WOFF, EOT, 
+SVG.<br />
+<img alt="" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/replace_uppercase.gif" title="replace_uppercase" /><br />
+<i>You can easily create your own subsetted custom font file. Just 
+replace uppercase and lowercase glyphs with the small-caps versions and 
+the lining numerals with the old-style ones.</i><br />
+Now you have your own custom Web font ready to be used with Typesetter.js<br />
+But be sure to check the license to make sure you are permitted to 
+adjust the font file and to embed it via the @font-face selector.<br />
+<h3>
+
+
+Get Involved In The Future Of Typesetter.js</h3>
+We are currently testing Typesetter.js in our Dropbox- and Markdown-based CMS, <a href="http://www.skrivr.com/">Skrivr</a>,
+ but Typesetter.js is at a very early stage and needs more development 
+in order to work seamlessly with all of the great things that the Web 
+and digital-screen community is creating.<br />
+Mainly, we want it to be faster. Another question we’re facing is 
+whether to use RegEx or not. Also, how do we create a better solution 
+for targeting parts of the DOM and isolating those that shouldn’t be 
+replaced?<br />
+You’ll find all the latest information, examples, code and more at <a href="http://opentypography.org/">OpenTypography</a>,
+ which is also the best place to get in touch and let us know if you are
+ interested in bringing better typography to the screens around us.</div>

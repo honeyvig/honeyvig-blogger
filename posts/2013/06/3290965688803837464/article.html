@@ -1,0 +1,64 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<pre>Sometime you try to catch the submit url to handle your request in backend.
+E.g. http://localhost/Magento/admin/assign_theme/approve/id/10</pre>
+You look at the controller and find you have already declare the delete action as<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_98727">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+<div class="line number7 index6 alt2">
+7</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">class</code> <code class="php plain">Pamysoft_AssignTheme_IndexController</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">{</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">public</code> <code class="php keyword">function</code> <code class="php plain">approve()</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">{</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php string">'The approving processing should go here!'</code><code class="php plain">; </code><code class="php functions">exit</code><code class="php plain">;</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number7 index6 alt2">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<strong>Solution:</strong><br />
+
+Add the hidden input form_key to make your form submit correctly<br />
+
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$formKey</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">'core/session'</code><code class="php plain">)-&gt;getFormKey();</code></div>
+<div class="line number2 index1 alt1">
+&nbsp;</div>
+<div class="line number3 index2 alt2">
+<code class="php plain">&lt;input type=</code><code class="php string">"hidden"</code> <code class="php plain">name=</code><code class="php string">"form_key"</code> <code class="php plain">value=</code><code class="php string">"&lt;?php echo $formKey; ?&gt;"</code> <code class="php plain">/&gt;;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>

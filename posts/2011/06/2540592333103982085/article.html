@@ -1,0 +1,119 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><br />
+<div dir="ltr" style="text-align: left;" trbidi="on"><br />
+Joomla! plugins (mambots) are great! Show a video, play some music, protect an email address, or format that nifty quote. Unfortunately, content plugins don't work by default in VirtueMart 1.0.x. This hack lets you run Joomla! plugins in VirtueMart pages<br />
+<br />
+-------<br />
+Note:<br />
+The files modified in this tutorial are available for download in the Projects section of this site for those of you who just want the results but are not interested in the details. The modifications are marked with the text, gregdev. All modifications are done with respect to VirtueMart 1.0.9.<br />
+------<br />
+Calling Joomla! Plugins<br />
+<br />
+There are three main steps required to call a Joomla! plugin:<br />
+<br />
+Get access to the global $_MAMBOTS object.<br />
+Load a plugin group (in our case, content plugins).<br />
+Trigger an event.<br />
+<br />
+Thus, the code for running some text, say $text_to_process, through the Joomla! content plugins would look like this:<br />
+<br />
+<br />
+<br />
+global $_MAMBOTS;<br />
+$_MAMBOTS-&gt;loadBotGroup( 'content' );<br />
+$tmp_row = new stdClass();<br />
+$tmp_params = new mosParameters('');<br />
+$tmp_row-&gt;text = $text_to_process;<br />
+$_MAMBOTS-&gt;trigger( 'onPrepareContent', array( &amp;$tmp_row, &amp;$tmp_params ), true );<br />
+$text_to_process = $tmp_row-&gt;text;<br />
+<br />
+<br />
+<br />
+So, to make plugins work in VirtueMart pages, we just need to add this code to the VirtueMart files where we'd like the plugins to be called. <br />
+<br />
+NOTE: Be sure to back up the files before making any changes. All the files that you'll need to edit are located in the /administrator/components/com_virtuemart/html directory. <br />
+<br />
+<br />
+Product Details Pages<br />
+<br />
+To show plugins on your product details pages, you'll need to edit shop.product_details.php. Look for the following line, near the bottom of the file (line 394):<br />
+<br />
+<br />
+<br />
+$template = preg_replace("/{vm_lang:([^}]*)}/ie", "\$VM_LANG-&gt;\\1", $template);<br />
+<br />
+<br />
+<br />
+Right after that line, add the plugin calling code:<br />
+<br />
+global $_MAMBOTS;<br />
+$_MAMBOTS-&gt;loadBotGroup( 'content' );<br />
+$tmp_row = new stdClass();<br />
+$tmp_params = new mosParameters('');<br />
+$tmp_row-&gt;text = $template;<br />
+$_MAMBOTS-&gt;trigger( 'onPrepareContent', array( &amp;$tmp_row, &amp;$tmp_params ), true );<br />
+$template = $tmp_row-&gt;text;<br />
+<br />
+<br />
+<br />
+Notice that the text we are running the plugins on is contained in the $template variable.<br />
+<br />
+Now just call the plugin from your product description (the long description) in VirtueMart.<br />
+<br />
+Shop Browse Pages<br />
+<br />
+You might also want to run a plugin on the shop browse pages - for example, on a category description or a product's short description. To do this, you'll need to modify shop.browse.php.<br />
+<br />
+Near the top of the file, look for this line (19):<br />
+<br />
+mm_showMyFileName( __FILE__ );<br />
+<br />
+<br />
+<br />
+Right after this add just the code that loads the plugins:<br />
+<br />
+global $_MAMBOTS;<br />
+$_MAMBOTS-&gt;loadBotGroup( 'content' );<br />
+$plug_row = new stdClass();<br />
+$plug_params = new mosParameters('');<br />
+<br />
+<br />
+<br />
+Notice that we're loading the plugin group at the beginning of the file, but not actually triggering the plugins yet. We'll trigger the plugins later on the category descriptions and short product descriptions separately.<br />
+<br />
+Now, to run plugins on category descriptions, look for these two lines (83-84):<br />
+<br />
+echo '<br />
+<div style="float: left; width: 100%;"><br />
+';<br />
+echo $desc;<br />
+<br />
+<br />
+<br />
+Right between those two lines, add this code to trigger the plugins:<br />
+<br />
+$plug_row-&gt;text = $desc;<br />
+$_MAMBOTS-&gt;trigger( 'onPrepareContent', array( &amp;$plug_row, &amp;$plug_params ), true );<br />
+$desc = $plug_row-&gt;text;<br />
+<br />
+<br />
+<br />
+The variable $desc contains the category description.<br />
+Let's also make plugins work for the short product descriptions that appear on the shop browse pages. In the same file, shop.browse.php, look for this line (476):<br />
+<br />
+echo $product_cell;<br />
+<br />
+<br />
+<br />
+Right before it, add the following plugin code:<br />
+<br />
+$plug_row-&gt;text = $product_cell;<br />
+$_MAMBOTS-&gt;trigger( 'onPrepareContent', array( &amp;$plug_row, &amp;$plug_params ), true );<br />
+$product_cell = $plug_row-&gt;text;<br />
+<br />
+<br />
+<br />
+The variable $product_cell contains the short product description.<br />
+<br />
+Now just add the appropriate plugin call to a category description or short product description in VirtueMart, and you'll have Joomla! plugins displayed in VirtueMart's shop browse page</div></div><br />
+<br />
+</div>

@@ -1,0 +1,68 @@
+<p>&nbsp;</p><h3>Step1: How to Read File in Golang</h3>
+<p>The <strong>Go</strong> programming language has <code>bufio</code> package to read the text by lines or words from a file. We will use <code>bufio</code> package to read the file. We will create Go file <code>main.go</code> and import necessary packages.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"bufio"</span><span class="pln">
+	</span><span class="str">"fmt"</span><span class="pln">
+	</span><span class="str">"log"</span><span class="pln">
+	</span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span></pre>
+<h3>Step2: Read File Line By Line in Golang</h3>
+<p>Now we will create a text file <strong>text.txt</strong> and open file using <code>os.Open()</code> function and it returns pointer of type file. We will read file using <code>bufio.NewScanner()</code> and then read line by line with <code>fileScanner.Split(bufio.ScanLines)</code>.  Then we will loop through lines to append text into variable and finaly loop through to each lines to print each line data.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	readFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="str">"test.txt"</span><span class="pun">)</span><span class="pln">
+ 
+	</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+		log</span><span class="pun">.</span><span class="typ">Fatalf</span><span class="pun">(</span><span class="str">"failed to open file: %s"</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+ 
+	fileScanner </span><span class="pun">:=</span><span class="pln"> bufio</span><span class="pun">.</span><span class="typ">NewScanner</span><span class="pun">(</span><span class="pln">readFile</span><span class="pun">)</span><span class="pln">
+	fileScanner</span><span class="pun">.</span><span class="typ">Split</span><span class="pun">(</span><span class="pln">bufio</span><span class="pun">.</span><span class="typ">ScanLines</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">var</span><span class="pln"> fileTextLines </span><span class="pun">[]</span><span class="kwd">string</span><span class="pln">
+ 
+	</span><span class="kwd">for</span><span class="pln"> fileScanner</span><span class="pun">.</span><span class="typ">Scan</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+		fileTextLines </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="pln">fileTextLines</span><span class="pun">,</span><span class="pln"> fileScanner</span><span class="pun">.</span><span class="typ">Text</span><span class="pun">())</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+ 
+	readFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span><span class="pln">
+ 
+	</span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> eachline </span><span class="pun">:=</span><span class="pln"> range fileTextLines </span><span class="pun">{</span><span class="pln">
+		fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">eachline</span><span class="pun">)</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h3>Step3: Complete Code to Read File Line by Line using Go </h3>
+<p>Here is complete code of go file <code>main.go</code> to read file data line by line. Just run this file to get desired output. </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"bufio"</span><span class="pln">
+	</span><span class="str">"fmt"</span><span class="pln">
+	</span><span class="str">"log"</span><span class="pln">
+	</span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	readFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="str">"test.txt"</span><span class="pun">)</span><span class="pln">
+ 
+	</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+		log</span><span class="pun">.</span><span class="typ">Fatalf</span><span class="pun">(</span><span class="str">"failed to open file: %s"</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+ 
+	fileScanner </span><span class="pun">:=</span><span class="pln"> bufio</span><span class="pun">.</span><span class="typ">NewScanner</span><span class="pun">(</span><span class="pln">readFile</span><span class="pun">)</span><span class="pln">
+	fileScanner</span><span class="pun">.</span><span class="typ">Split</span><span class="pun">(</span><span class="pln">bufio</span><span class="pun">.</span><span class="typ">ScanLines</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">var</span><span class="pln"> fileTextLines </span><span class="pun">[]</span><span class="kwd">string</span><span class="pln">
+ 
+	</span><span class="kwd">for</span><span class="pln"> fileScanner</span><span class="pun">.</span><span class="typ">Scan</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+		fileTextLines </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="pln">fileTextLines</span><span class="pun">,</span><span class="pln"> fileScanner</span><span class="pun">.</span><span class="typ">Text</span><span class="pun">())</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+ 
+	readFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span><span class="pln">
+ 
+	</span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> eachline </span><span class="pun">:=</span><span class="pln"> range fileTextLines </span><span class="pun">{</span><span class="pln">
+		fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">eachline</span><span class="pun">)</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h3>Step4: Run Read File Line by Line using Go Example </h3>
+<p>Now finally we will run our <code>main.go</code> file with above code using go run command to read file line by line and display data.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">C</span><span class="pun">:</span><span class="pln">\golang</span><span class="pun">&gt;</span><span class="pln">go run main</span><span class="pun">.</span><span class="pln">go</span></pre>
+<p>We will see the read text file data line by line as output on console.</p>

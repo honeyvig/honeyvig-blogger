@@ -1,0 +1,99 @@
+CDONTS is mail component used to send messages from an ASP page. Instead of recoding multiple web sites I have created, I am just going to install the component on my Windows Server 2008.<br />
+<br />
+Configuration Information<br />
+<br />
+Platform: Hyper V Host (http://www.microsoft.com/windowsserver2008/en/us/hyperv.aspx)<br />
+OS: Windows Server 2008<br />
+Installation Media: CDONTS.zip – You can download the version I used here.<br />
+CPU: 2 dedicated 2.0Ghz<br />
+RAM: 1024mb<br />
+Disk: 40GB<br />
+Notes: IIS 7 has already been installed<br />
+<br />
+Background<br />
+<br />
+You can see here sendmail.asp is calling CDONTS when it creates the message.<br />
+<br />
+-----------This is just an example---------<br />
+<br />
+Dim bodyText<br />
+bodyText = "..............." & vbcrlf<br />
+'Some text here for variable value<br />
+bodyText= boxyText & "End of mail"<br />
+<br />
+<br />
+Set objMail = Server.CreateObject("CDONTS.Newmail")<br />
+<br />
+.....<br />
+.....<br />
+.....<br />
+-------------------------------------<br />
+<br />
+<br />
+If CDONTS is not installed and I press send on my mail form I get this error<br />
+<br />
+Server Error<br />
+Internal Server Error<br />
+<br />
+There is a problem with the resource you are looking for, and it cannot be displayed.<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+Installing CDONTS<br />
+<br />
+Copy CDONTS.dll to c:\windows\system32 (You can download the version I used here)<br />
+<br />
+Open the command prompt and run "regsvr32 c:\windows\system32\cdonts.dll"<br />
+<br />
+Press OK when registration succeeds<br />
+<br />
+Installing SMTP<br />
+<br />
+Open Server Manager, you can open this several different ways in Windows Server 2008. Probably the quickest way to open Server Manager is to right click "My Computer" and choose "Manage", another way is open "Control Panel" go to "Program and Features" and select "Turn Windows features on or off". A third way to open it is "Server Manager" option under Administrative Tools.<br />
+<br />
+Under Features, select Add Roles<br />
+<br />
+Check the check box off next to "SMTP Server"<br />
+<br />
+IIS will figure out what else it needs and create a list of required features, Press "Add Required Features"<br />
+<br />
+Now there should be a check in the check box next to "SMTP Server", Press "NEXT" to continue<br />
+<br />
+Press "Install" to continue with the installation<br />
+<br />
+You should see a message indicating the Installation has succeeded, Press "Close" to continue<br />
+<br />
+Configure SMTP Server<br />
+<br />
+Make sure when you when you install the SMTP service, you enable Relay for localhost. Go to Administrative Tools > Internet Information Services (IIS6) > SMTP Virtual Server > Right click, Properties > Access Tab > Relay button > Add 127.0.0.1 in the option<br />
+<br />
+Configure SMTP Security<br />
+<br />
+Grant the appropriate permissions on C:\inetpub\mailroot\pickup (I granted USERS group Modify permissions). You could get permission denied if the folder security isn’t adjusted.<br />
+<br />
+Testing<br />
+<br />
+This is my contact form that uses the CDONTS component<br />
+<br />
+No more 500 error, the message was sent out successfully<br />
+<br />
+You can also test using the using the following code in an ASP page. Here is the code to test CDONTS in an ASP page.<br />
+<br />
+Create a TEST.ASP with the following code and put the file in C:\Inetpub\wwwroot. Change the "CDONTSMail.To=" value to your e-mail address. Navigate to http://localhost/test.asp, if all is configured ok then you should receive the mail message. If you do not receive the e-mail check the folders under c:\inetpub\mailroot to see if its queued up.<br />
+<br />
+<%
+
+Dim strBody
+Dim CDONTSMail
+Set CDONTSMail = CreateObject("CDONTS.NewMail")
+CDONTSMail.From= "user@example.com"
+CDONTSMail.To= "user@example.com"
+CDONTSMail.Subject="This is a Test email"
+strBody = "This is a test message." & vbCrLf
+CDONTSMail.Body= strBody
+CDONTSMail.Send
+set CDONTSMail=nothing
+
+%>

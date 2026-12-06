@@ -1,0 +1,247 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Understanding scope in programming is key to appreciating how your  variables interact with the rest of your code. In some languages, this  can be quite straightforward, but JavaScript’s anonymous functions and  event handling features, along with a couple of little quirks, mean that  handling scope in your applications can become frustrating.<br />
+This article discusses how JavaScript handles scope and how various  JavaScript libraries provide methods for dealing with it and how they  smooth out a few bumps. We’ll also look at how you can get back to  basics and do some interesting scope wrangling without a library, a  useful approach if you’re writing code that needs to stand alone.<br />
+<img alt="JavaScript Scope" height="335" src="http://coding.smashingmagazine.com/wp-content/uploads/images/js-scope/js.jpg" width="502" /><br />
+<div id="textadtarget"><div id="textad"><br />
+<div id="beacon_ba32ae8d3e" style="left: 0px; position: absolute; top: 0px; visibility: hidden;"><img alt="" height="0" src="http://auslieferung.commindo-media-ressourcen.de/www/delivery/lg.php?bannerid=2863&amp;campaignid=1018&amp;zoneid=68&amp;loc=1&amp;referer=http%3A%2F%2Fcoding.smashingmagazine.com%2F2009%2F08%2F01%2Fwhat-you-need-to-know-about-javascript-scope%2F&amp;cb=ba32ae8d3e" style="height: 0px; width: 0px;" width="0" /></div></div></div><h3>You Are Here</h3>So what is “scope”? We might say that it refers to your current location. If you run some JavaScript like…<br />
+<div class="syntaxhighlighter  " id="highlighter_180283"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">iAmGlobal = 5 * 5;</code></td></tr>
+</tbody></table></div></div></div>… then you’re running in the global scope, the big wide world, where you can’t go any further out. For something like…<br />
+<div class="syntaxhighlighter  " id="highlighter_733949"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">doSomething() {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">inner = 5 * 5;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">};</code></td></tr>
+</tbody></table></div></div></div>… you’re now boxed in by this function, running within its scope. The  phrase “boxed in” is appropriate; take a look at this code:<br />
+<div class="syntaxhighlighter  " id="highlighter_187184"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">g = </code><code class="string">"global"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">function</code> <code class="plain">go() {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">l = </code><code class="string">"local"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">go();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">alert(l); </code><code class="comments">// throws a reference error</code></td></tr>
+</tbody></table></div></div></div>You’ll see that when we run the <code>go</code> function, the <code>l</code> variable is contained within that function’s scope. It cannot be accessed from a higher level scope.<br />
+<h4>How it Works</h4>As well as variable scope, JavaScript uses the <code>this</code>  keyword to get a reference to the current execution context. That rather  terrifying term boils down this: at any point in your JavaScript code,  you can ask “Help! Where am I?” and get back an object reference. This  reference is for the current context, the object that “owns” the  currently executing code.<br />
+Now, you might think, given what we’ve just learned about scope, the  owner of the current code would be the scope in which it is executed.  After all, in JavaScript, even functions are objects and can be passed  around in variables. But no. Take this function, for instance:<br />
+<div class="syntaxhighlighter  " id="highlighter_381109"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">go() { console.debug(</code><code class="keyword">this</code><code class="plain">); }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">go();</code></td></tr>
+</tbody></table></div></div></div>This gives you a reference to the top-level execution context; in a browser, that’s the browser window itself.<br />
+There are a few exceptions to this. For example, if we create a  JavaScript object and then call a method on it, then the scope is bound  to the object:<br />
+<div class="syntaxhighlighter  " id="highlighter_443399"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">myObject = {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">go: </code><code class="keyword">function</code><code class="plain">() {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">console.debug(</code><code class="keyword">this</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">};</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">myObject.go(); </code><code class="comments">// console.debugs a reference to myObject</code></td></tr>
+</tbody></table></div></div></div>Similarly, when using functions as constructors, you see the same behavior:<br />
+<div class="syntaxhighlighter  " id="highlighter_157411"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="keyword">function</code> <code class="plain">MyClass() {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">this</code><code class="plain">.go = </code><code class="keyword">function</code><code class="plain">() {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">console.debug(</code><code class="keyword">this</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="keyword">var</code> <code class="plain">instance1 = </code><code class="keyword">new</code> <code class="plain">MyClass();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="keyword">var</code> <code class="plain">instance2 = </code><code class="keyword">new</code> <code class="plain">MyClass();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">instance1.go(); </code><code class="comments">// console.debugs a reference to the MyClass instance1</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">instance2.go(); </code><code class="comments">// console.debugs a reference to the MyClass instance2</code></td></tr>
+</tbody></table></div></div></div>However, notice in this case that the reference is to the individual  object instance rather than the class definition, which contrasts with  the previous object literal example in which we will always receive a  reference to the same object.<br />
+With event handlers, things get a little more confusing. If you  specify an event handler inline in HTML, then you end up with it  referencing the global window object. However, if you use JavaScript to  wire your events, then you get a reference to the DOM object that raised  it; for example, a click handler on a button would have the button  element as the reference.<br />
+Event handlers are a common situation in which you would want to bind  a function to a different scope; many JavaScript libraries provide  features to help do just that. Let’s take a look at some common options.<br />
+<h3>Libraries</h3>Many developers use JavaScript libraries to avoid having to deal with  browser inconsistencies and to take advantage of the many shortcuts  they offer. Scope handling is something most libraries give a helping  hand with, so let’s take a look at what a few of the major players  offer.<br />
+<h4>Prototype</h4>Prototype comes with a bind method that allows a developer to specify the bound context for a function.<br />
+<div class="syntaxhighlighter  " id="highlighter_454939"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="keyword">var</code> <code class="plain">products = [</code><code class="string">'Shoes'</code><code class="plain">, </code><code class="string">'Sweater'</code><code class="plain">, </code><code class="string">'Jeans'</code><code class="plain">, </code><code class="string">'Wig'</code><code class="plain">];</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="keyword">function</code> <code class="plain">showCount() {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">for</code><code class="plain">(</code><code class="keyword">var</code> <code class="plain">i = 0; i &lt; number; i++) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">document.body.innerHTML += </code><code class="keyword">this</code><code class="plain">[i] + </code><code class="string">'. '</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="keyword">var</code> <code class="plain">fn = showCount.bind(products);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">fn(2); </code><code class="comments">// outputs Shoes. Sweater. to the document</code></td></tr>
+</tbody></table></div></div></div>It also supports passing arguments that are “remembered” when you  call the function, and these can be used to create shortcut functions;  basically a version of a function that defaults to passing in certain  arguments:<br />
+<div class="syntaxhighlighter  " id="highlighter_856017"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">showOne = showCount.bind(products, 1);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="keyword">var</code> <code class="plain">showFour = showCount.bind(products, 4);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">showOne(); </code><code class="comments">// outputs Shoes.</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">showFour(); </code><code class="comments">// output Shoes. Sweater. Jeans. Wig.</code></td></tr>
+</tbody></table></div></div></div>See Prototype’s <code>Function.curry</code> for more information on this particular aspect of <code>Function.bind</code>. The second useful feature of Prototype’s scope handling is <code>bindAsEventListener</code>. This is very similar to <code>bind</code> but ensures that the first argument passed to the event handler is the event object.<br />
+<div class="syntaxhighlighter  " id="highlighter_221067"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">Event.observe(</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'showCountButton'</code><code class="plain">),</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'click'</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">showCountHandler.bindAsEventListener(products, 2)</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">);</code></td></tr>
+</tbody></table></div></div></div>Here we’re using Prototype’s event functions to set up an event listener when the <code>showCountButton</code> is clicked. We’re passing our <code>products</code> array as the context, which the function is bound to, but in this case the <code>showCountHandler</code> would look something like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_604565"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">showCountHandler(e, number) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">for</code><code class="plain">(</code><code class="keyword">var</code> <code class="plain">i = 0; i &lt; number; i++) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">document.body.innerHTML += </code><code class="keyword">this</code><code class="plain">[i] + </code><code class="string">'. '</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">Event.stop(e);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>So we have the <code>products</code> array as <code>this</code>, but we also have the <code>e</code> event object automatically passed as the first parameter, which we can later use to stop the default event.<br />
+The two Prototype methods for binding context are handy because  they’re used in exactly the same way, so you have a very simple and  consistent method of taming your context.<br />
+<h4>Ext JS</h4>Ext JS is farther reaching than either Prototype or MooTools in that  it provides a full end-to-end framework for UI and application creation.  This means it also provides correspondingly more features to control  scope. To compare it with Prototype, let’s look at how to bind to a  particular context:<br />
+<div class="syntaxhighlighter  " id="highlighter_533190"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">fn = showCount.createDelegate(products, 4);</code></td></tr>
+</tbody></table></div></div></div>This is identical in usage to Prototype’s bind method. But is there a difference when dealing with event handlers?<br />
+<div class="syntaxhighlighter  " id="highlighter_340103"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">Ext.get(</code><code class="string">'showCountButton'</code><code class="plain">).on(</code><code class="string">'click'</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">showCountHandler.createDelegate(products, 4)</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">);</code></td></tr>
+</tbody></table></div></div></div>That’s right: there is no difference. Ext JS will normalize the event object into an <code>Ext.EventObject</code>  for you and then append your additional arguments after that. However,  there are two caveats to this. First, Ext doesn’t just pass the event  object to the handler, but also passes the source of the event (in this  case, the <code>showCountButton</code>) and any options that were passed to the <code>on</code> method. So, our handler now looks like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_266686"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">showCountHandler(e, source, options, number) {}</code></td></tr>
+</tbody></table></div></div></div>However, there is a shortcut to using <code>createDelegate</code>, and it involves understanding the arguments of the <code>on</code> method. We can do this like so:<br />
+<div class="syntaxhighlighter  " id="highlighter_659030"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">Ext.get(</code><code class="string">'showCountButton'</code><code class="plain">).on(</code><code class="string">'click'</code><code class="plain">, showCountHandler, products, { number: 4 });</code></td></tr>
+</tbody></table></div></div></div>The third argument of <code>on</code> is the scope under which the handler should run, which eliminates the need to use <code>createDelegate</code>. However, in order to pass further parameters, we have to use the <code>options</code> parameter. So our handler in this case would be:<br />
+<div class="syntaxhighlighter  " id="highlighter_23664"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">showCountHandler(e, source, options) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">number = options.number;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>This is not quite as elegant on the handler side of things, but it’s  useful to know that Ext JS provides a variety of methods for  accomplishing similar things, and you can use them accordingly when  building your applications.<br />
+<h4>MooTools</h4>The MooTools library provides two methods that are essentially like replacements for Prototype versions: <code>bind</code> and <code>bindWithEvent</code>, a.k.a. <code>bindAsEventListener</code>. However, on top of these familiar features, it provides a couple more that lend some extra flexibility. My favorite is <code>Function.create</code>:<br />
+<div class="syntaxhighlighter  " id="highlighter_635013"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">var</code> <code class="plain">fn = showCount.create({</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">bind: products,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">arguments: 4</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">});</code></td></tr>
+</tbody></table></div></div></div>This is nice and succinct, and to turn this into an event handler, we do this:<br />
+<div class="syntaxhighlighter  " id="highlighter_920026"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">showCount.create({</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">bind: products,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">arguments: 4,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">event: </code><code class="keyword">true</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">});</code></td></tr>
+</tbody></table></div></div></div>We can pass additional options, such as <code>delay</code>, which defers the execution of the function by a specified number of milliseconds, and <code>periodical</code>, which fires the function every time the specified interval elapses.<br />
+One library conspicuous in its absence is jQuery, which doesn’t offer  any context binding facility. But JavaScript does have built-in  features that allow you to manage context in many scenarios, and it also  provides relatively simple methods of building your own solutions to  more complicated problems.<br />
+<h3>On Your Own</h3>I’m no snob: leveraging the hard work of the great developers who  have spent a lot of time on their libraries makes total sense. They will  have worked through all of the bugs and edge cases so that you don’t  have to. On the other hand, understanding what’s happening on the  JavaScript level is important, not only as an academic exercise but also  for those occasions when you can’t rely on a library.<br />
+Sometimes offering standalone and library-independent scripts is  best; for example, if you would like to make your code available  publicly and for widespread use. By relying on a library, you restrict  the use of the code to people who use that library.<br />
+Let’s take a look at how scope and context can be handled without using a library.<br />
+<h4>Call and Apply</h4>JavaScript functions have two methods available to them that are of particular interest for handling context. Let’s look at <code>call</code>:<br />
+<div class="syntaxhighlighter  " id="highlighter_411820"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">showCount.call(products, 4);</code></td></tr>
+</tbody></table></div></div></div><code>Apply</code> is very similar but is used when you don’t know  how many arguments you will be passing. It takes an array as its second  parameter:<br />
+<div class="syntaxhighlighter  " id="highlighter_479732"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">showCount.apply(products, [4]);</code></td></tr>
+</tbody></table></div></div></div>Both of these achieve the same goal, but your usage case will determine which would work best for you.<br />
+<h4>Event Handler Scope</h4>We saw in the explanations of scope how event handlers cause  problems, and we also saw how the various JavaScript libraries provide  means of getting around this. If you’re stuck with bare-bones  JavaScript, then you simply have to write your own means of scoping  event handlers, and we’ll look at how to do that now.<br />
+<code>Call</code> and <code>apply</code> trigger the function  immediately: that’s not what we’re after. Instead, we want to return a  new function, which will then be called when the event fires. So:<br />
+<div class="syntaxhighlighter  " id="highlighter_213338"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">Function.prototype.bindContext = </code><code class="keyword">function</code><code class="plain">() {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// when adding functions using prototype, "this" is the</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// object which the new function was called on</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">callingFunction = </code><code class="keyword">this</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// pass the desired scope object as the first arg</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">scope = arguments[0];</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// create a new arguments array with the first arg removed</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">otherArgs = [];</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">for</code><code class="plain">(</code><code class="keyword">var</code> <code class="plain">i = 1; i &lt; arguments.length; i++){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">otherArgs.push(arguments[i]);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// return a function remembering to include the event</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">return</code> <code class="keyword">function</code><code class="plain">(e) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Add the event object to the arguments array</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">otherArgs.push(e || window.event);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Array is in the wrong order so flip it</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">otherArgs.reverse();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Now use apply to set scope and arguments</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">callingFunction.apply(scope, otherArgs);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>This is a basic implementation with no error handling, but it  provides a useful base to expand on and for understanding the overall  approach. Dealing with event handler scope is essential for most  JavaScript applications, and no developer should be tied to a single  framework, so an appreciation for handling this problem at a low level  is useful for every coder.<br />
+<h3>Conclusion</h3>When building any large JavaScript application, a solid understanding  of scope is not only useful but pretty much necessary. While using a  common JavaScript library is a useful shortcut, it’s certainly never bad  to get back to basics and roll your own solution in order to gain more  control of JavaScript scope.<br />
+<h3>Further Resources</h3><ul><li><a href="http://almaer.com/blog/dealing-with-javascript-scope-issues-the-tale-of-alex-kindly-indulging-me">An introduction to scope in Dojo.</a></li>
+<li>>A discussion of YUI that touches on scope within event handlers.</li>
+<li><a href="http://www.geekdaily.net/2008/06/03/understanding-scope-in-object-oriented-javascript/">Scope from a C# and object-oriented perspective.</a></li>
+<li><a href="http://www.jibbering.com/faq/faq_notes/closures.html">A huge technical reference on scope and closures in JavaScript.</a></li>
+<li><a href="http://happygiraffe.net/blog/2008/08/27/javascript-scope/">Interesting scope “gotcha.”</a></li>
+</ul></div>

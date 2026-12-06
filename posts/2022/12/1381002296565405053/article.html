@@ -1,0 +1,265 @@
+<p>&nbsp;</p><p><em>Since writing this post, these subsequent posts may help with some issues:</em></p>
+<ul><li><em><a href="http://www.troliver.com/?p=232">How to remove .DS_Store and other system-created files in Samba</a></em></li><li><em><a href="http://www.troliver.com/?p=226">Issues with PBIS Active Directory and Samba</a></em></li></ul>
+<h1>Introduction</h1>
+<p>One of the many servers we <em>didn’t </em>lose was the 
+team’s&nbsp;storage server, called Warehouse. In fact, it was the only 
+remaining survivor of what we can in future call the Great Server Loss 
+of 2014 (or 2015. We’ve had two now). However, it had been set up by 
+someone else who worked here and I was keen to see how hard it was to 
+set up for myself, since we’ll be setting something similar up later for
+ students to have their own storage space. With the server’s footprint 
+at over 2TB (deleted files don’t free up any usage, since its a VM), I 
+decided it would just be quicker and more useful to rebuild it from 
+scratch, rather than copy everything over to a new partition in a 
+lengthy disk “downsize” process.</p>
+<p>This – and following – articles should help with&nbsp;making a file server
+ in Ubuntu&nbsp;(the same steps should more or less apply to any other 
+flavour of Linux) that you can then&nbsp;access, and map a drive to, from 
+Windows. We need <strong>Samba</strong> because Linux’s own file system,
+ NFS, can’t be accessed natively by Windows – so we will configure a 
+system that can. Samba is, basically, the Unix way to to use Server 
+Message Blocks (SMB), which is mostly used by Microsoft networks for 
+file-sharing and communication between hosts. If you’ve seen the term <em>CIFS</em> anywhere, it is basically a Microsoft-only implementation of an older (but once newer) version of Samba (<a href="http://blog.varonis.com/the-difference-between-cifs-and-smb/">see here&nbsp;for a more in-depth explanation</a>
+ of how it all fits together). So Samba is the thing we will configure 
+and use for Windows machines to be able to access the file system on our
+ Linux server – from Windows, it should essentially appear to be just 
+the same as a Windows server share.</p>
+<p>For where I work, there are two purposes for our&nbsp;storage server:</p>
+<ul><li>Share files between staff members in Windows, which should be only accessible by certain authenticated users</li><li>Make certain files (desktop backgrounds, some installers, some 
+documents and assets) publicly accessible for&nbsp;other users and computers</li></ul>
+<p>There are a few steps involved and, although not particularly 
+lengthy, I wanted to go into a bit more detail about how to get each 
+step working and explain some of the problems you might also face in a 
+similar environment.</p>
+<h2>Initial Installation</h2>
+<p>When installing a&nbsp;standard Ubuntu 14.04 server installation, select <strong>Samba</strong> and <strong>OpenSSH</strong>.
+ Out of the box&nbsp;you can connect to the server via SFTP, using something 
+like WinSCP. But this isn’t really practical for accessing files – 
+additionally, you have to be authenticated to login and, with only one 
+account, you’d have to make more users manually if you wanted to give 
+access to different people. So, after updates and upgrades, we need to 
+configure Samba to make it work at all and end with the aim of joining 
+an Active Directory domain.</p>
+<h2>Configuring Samba</h2>
+<p>There are two things that are implied a lot throughout the next few 
+step;s the first is that you are editing the samba configuration file 
+which in this case – unless otherwise specified – is at&nbsp;<em>/etc/samba/smb.conf</em></p>
+<p>The second thing is that you will be doing a lot of service restarts.
+ Any time you make a change in the Samba configuration file, you have to
+ restart both the nmbd and smbd services, which you can do using <em>service samba</em>.</p>
+<p>Finally, you’ll likely have to use&nbsp;<em>sudo</em> for everything.</p>
+<pre class="lang:vim decode:true">sudo vim /etc/samba/smb.conf
+
+sudo service samba restart
+Stopping Samba daemons: nmbd smbd.
+Starting Samba daemons: nmbd smbd.</pre>
+<p>&nbsp;</p>
+<h2>Starting to make&nbsp;Samba work</h2>
+<p>Now, by&nbsp;default if you connect to a Ubuntu server through the Windows
+ explorer address bar, for example \\10.1.63.246\, you’ll get a message 
+that Windows can’t access the address.&nbsp;However, with Samba installed, 
+you’ll be able to browse&nbsp;it straight away, since ports 139 and 445 are 
+open, which are used by Samba. Although, until we enable the home 
+directories, we won’t see anything.</p>
+<p>The first thing to do is&nbsp;edit the samba configuration file, 
+smb.conf,&nbsp;which contains different categories and settings. There will 
+be a commented out section called [homes], so uncomment it to read as 
+follows:</p>
+<pre class="lang:vim decode:true">[homes]
+comment = Home Directories
+browseable = yes</pre>
+<p>If you save and exit the configuration and restart the samba service,
+ you can now navigate back to your IP address and should see new folders
+ show up:</p>
+<p><img alt="bar2" class="alignnone size-full wp-image-200" height="104" src="http://www.troliver.com/wp-content/uploads/2015/05/bar2.png" width="435" /></p>
+<p>This will show whether or not it works!&nbsp;However, you don’t need be authenticated for this and, by default, <strong>all</strong>
+ user directories are shown here and, although not editable, they are 
+readable and copyable. In the configuration file, you can change <em>“browseable = yes”</em> and make it <em>“no”</em>
+ instead; this way, you can’t see all the home directories by default 
+and any other shares you make, you can make browseable. However, the 
+user directories are still accessible. This probably still isn’t going 
+to be quite right; we want to create our own shares and control which 
+are public and which require a user to be authenticated to be able to 
+view them.</p>
+<h2>Active Directory with PBIS</h2>
+<p>One way to accomplish this is to make different user accounts and 
+groups on the server itself, but with an Active Directory domain already
+ in existence, we can just join&nbsp;our server to the domain, as previously 
+described <a href="http://www.troliver.com/?p=172">here, under “Change 2”</a>, and use these accounts and groups instead.</p>
+<p>With the server on the domain, you can now login as other users if 
+you wanted to. I modified the configuration file to remove all of the 
+comments and, essentially, rewrite it as follows;</p>
+<pre class="lang:vim decode:true">[global]
+workgroup =&nbsp;Troliver
+realm = troliver.com
+server string = Warehouse Server (%h)
+dns proxy = no
+security = ADS
+encrypt passwords = true
+log file = /var/log/samba/log.%m
+max log size = 1000
+syslog = 0#
+panic action = /usr/share/samba/panic-action %d
+passdb backend = tdbsam
+obey pam restrictions = no
+unix password sync = yes
+passwd program = /usr/bin/passwd %u
+passwd chat = *Enter\snew\s*\spassword:* %n\n *Retype\snew\s*\spassword:* %n$
+pam password change = yes</pre>
+<p>The important things here are the&nbsp;<em>domain name&nbsp;</em>in&nbsp;<em>realm</em> and that&nbsp;<em>security = ads</em> is set. After this comes the different&nbsp;<em>shares –</em> mappings to Unix directories; to make a share, you have to specify the path to a directory.<em>&nbsp;</em></p>
+<h2>Creating shares</h2>
+<p>For this guide, I’ve made two shares – <em>test1</em> and <em>test2</em>. You can&nbsp;do this by simply add the following lines to the configuration file created above:</p>
+<pre class="lang:vim decode:true">[test1]
+comment = Read only, everyone
+path = /home/share/test1
+
+[test2]
+comment = Read only, CST Tech Staff group
+path = /home/share/test2</pre>
+<p>The shares will be visible but you can’t initially access them, with a message that the network name&nbsp;cannot be found.</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/share1.png"><img alt="share1" class="alignnone wp-image-198 size-full" height="567" src="http://www.troliver.com/wp-content/uploads/2015/05/share1.png" width="866" /></a></p>
+<p>This is because the path we have specified in Samba doesn’t actually 
+exist on the server. Samba will show Windows that this path exists but 
+that doesn’t necessarily mean it does; samba acts a front end to Windows
+ and the configuration tells samba, essentially, how to present your 
+server to the rest of the network.</p>
+<p>To resolve this, we just create a new folder with <em>mkdir</em>&nbsp;and it should now work:</p>
+<pre class="lang:sh decode:true">mkdir /home/share/test1
+mkdir /home/share/test2</pre>
+<h2>Restricting shares to specific users or groups – Samba permissions</h2>
+<p>The next thing we can do is to restrict who can actually access the 
+share. We can specify that “test2” can’t be accessed by anyone who isn’t
+ called “testuser1”</p>
+<pre class="lang:sh decode:true">[test2]
+comment = Read only, access only Staff group
+path = /home/share/test2
+valid users = testuser1</pre>
+<p>Alternatively, we can specify a group name by prefixing it with an @, as below:</p>
+<pre class="lang:sh decode:true">[test2]
+comment = Read only, access only Staff group
+path = /home/share/test2
+valid users = @domain^admins</pre>
+<p>Now&nbsp;we are giving a whole group –&nbsp;<em>domain^admins –</em>&nbsp;access to 
+the share instead. You’ll notice that, if you aren’t logged in, you cant
+ access it; but you can still see it if you browse to the address of the
+ samba server.&nbsp;By default, without <em>valid users</em> specified,&nbsp;everyone is able to access the share.</p>
+<p>The last thing to put in, which we will need later, is to make any 
+new files created by a user to be&nbsp;given a specific group association 
+with&nbsp;<em>force group</em>.</p>
+<pre class="lang:vim decode:true">[test2]
+comment = Read only, access only Staff group
+path = /home/share/test2
+valid users = @domain^admins
+force group = domain^admins</pre>
+<p>Normally, in our domain, it seems that any files created from within Windows by an authenticated user will&nbsp;be created with<em> “domain^users”</em> as the group; but the problem is that this would include anyone who isn’t in the group of <em>domain^<strong>admins</strong></em> if they were a member of both. The above change in the configuration forces all files to take on their group membership of<em> domain^admins</em> and, if necessary, <em>“force user”</em> can be added, too, to force ownership of the file by another user.</p>
+<p>Edit: There is an important thing to note here. If you want a share 
+to only be accessible by a specific group – say domain^admins – you may 
+have to prefix it with a plus sign (+domain^admins) if you don’t also 
+specify “valid users”:</p>
+<blockquote><p>In Samba 2.0.5 and above this parameter has extended 
+functionality in the following way. If the group name listed here has a 
+‘+’ character prepended to it then the current user accessing the share 
+only has the primary group default assigned to this group if they are 
+already assigned as a member of that group. This allows an administrator
+ to decide that only users who are already in a particular group will 
+create files with group ownership set to that group. This gives a finer 
+granularity of ownership assignment. For example, the setting <code class="filename">force group = +sys</code>
+ means that only users who are already in group sys will have their 
+default primary group assigned to sys when accessing this Samba share. <strong>All other users will retain their ordinary primary group.</strong></p>
+<p>&nbsp;</p></blockquote>
+<h2>Restricting shares to specific users or groups – Unix&nbsp;permissions</h2>
+<p><em>(For a quick explanation of Unix permissions, see my <a href="http://www.troliver.com/?p=217">previous article</a>&nbsp;on Unix permission</em>s.)</p>
+<p>As I mentioned earlier, Samba relies on the underlying Linux system 
+to have directory availability and permissions to match that which it 
+advertises; in other words, the Linux file system is what really counts 
+here. You can create a share to anywhere, but if that folder doesn’t 
+exist&nbsp;on the system,&nbsp;then it won’t ever be accessible. Similarly, even 
+if you restrict access to a share through Samba’s permissions, there is 
+no guarantee that somebody might not gain access via SSH and access 
+folders that way.</p>
+<p>Since you&nbsp;have to ensure that the underlying shares that Samba can 
+access have the right permissions anyway, you&nbsp;might as well restrict who
+ can access a folder this way too.</p>
+<p>First of all, we need to change the group that owns the folder, which
+ isn’t a Samba-specific thing. You can check the owner and the group of a
+ file or folder with&nbsp;<em>ls -l.</em></p>
+<p><img alt="share4" class="alignnone size-full wp-image-195" height="118" src="http://www.troliver.com/wp-content/uploads/2015/05/share4.png" width="611" /></p>
+<p>Then use the following command to change the group &nbsp;to <em>domain^admins:</em></p>
+<pre class="lang:sh decode:true">chgrp domain^admins /home/share/test2</pre>
+<p>Check the ownership again:</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/share6.png"><img alt="share6" class="alignnone size-full wp-image-193" height="118" src="http://www.troliver.com/wp-content/uploads/2015/05/share6.png" width="611" /></a></p>
+<p>The <em>test2</em> share should now be accessible&nbsp;by the <em>domain^admins</em>
+ group, however nothing will have necessarily changed, since the default
+ permissions for that directory is 755; which means only the owner can 
+modify files, but everybody else can only read and execute them; <i>including the group assigned to it</i>.</p>
+<p>However, this isn’t necessarily too&nbsp;problematic at the moment because newly created files still are only <em>modifiable</em>
+ by their owner, as per the underlying Unix file permissions. But 
+non-authenticated users can view&nbsp;the newly made files and&nbsp;only the owner
+ can modify them, which isn’t necessary what we want; we want the owner <em>and</em> the group to be able to <em>read </em>and<em> write</em> and everyone else to have no access at all.</p>
+<p>So to do that, we want this changed with <em>chmod&nbsp;</em>to 770 or 775
+ – which means that the group associated with a directory, or file, has 
+the same permissions as the owner, whilst still restricting the access 
+of other users. This is an important step to follow, otherwise your 
+restrictions won’t apply how you want them to.</p>
+<pre class="lang:sh decode:true">chmod 771 /home/share/test1
+chmod 770 /home/share/test2</pre>
+<p>&nbsp;</p>
+<p>This needs to be done for the main directories that you want to act 
+as shares. I would recommend setting them to 775 for public folders and 
+770 for restricted folders, with the group set to being that of one that
+ you wish to act as administrators for the folders. But there is another
+ issue; even if we have the share folders’ permissions set and the users
+ and groups of new files set to those that should have appropriate 
+access, we don’t have the default <em>permissions&nbsp;</em>set to match them.</p>
+<h2>Back to Samba again</h2>
+<p>However, from within Samba, we can force a set of permissions for files and directories with two sets of commands;</p>
+<ul><li><em>create mask&nbsp;</em>and&nbsp;<em>directory mask</em></li><li><em>force create mode&nbsp;</em>and&nbsp;<em>force directory mode</em></li></ul>
+<p>These can be used to specify what permissions are granted to new 
+files when they’re created. There are some default behaviours, by 
+default:</p>
+<ul><li>Samba’s default <em>create mask</em> is <em>744</em> and <em>directory mask</em> is&nbsp;<em>755</em></li><li>Samba’s default <em>force create mode</em> is <em>000</em></li><li>Samba ignores the system&nbsp;<em>umask </em>(which is 0022), which is used to give permissions to files normally</li></ul>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>Logically, the way in which permissions are changed by these two sets of commands are (with <a href="http://www.bodenzord.com/archives/53">this site</a> backing it up),</p>
+<ul><li><em>force create mode</em> will do a logical OR on permissions, so modification should <strong>increase</strong> permissions</li><li><em>create mask </em>will do a logical AND on permissions, so modification should <strong>restrict</strong> permissions</li></ul>
+<p>Therefore, I would likely need a combination of both; <em>force create mode</em> to increase permissions for the group and <i>create mask</i> to remove permissions for other users. Because the&nbsp;<em>create mask</em>&nbsp;already
+ has a default, we should just be able to change that to remove the 
+restriction that is inherent with its use.&nbsp;However, even after setting&nbsp;<em>create mask</em>&nbsp;to&nbsp;<em>777,</em>&nbsp;which should get rid of any restrictions, this actually only&nbsp;sets the permissions to <em>766 </em>for new files instead&nbsp;– and it doesn’t seem that there is any logic for this to be happening at all. If the system <em>umask&nbsp;</em>and&nbsp;<em>f</em><em>mask </em>did
+ actually affect these files, then my setting it to 0000 would have had 
+some affect, which it didn’t. It looks like there is something else 
+restricting the permissions, somewhere else; however this isn’t a big 
+deal, since we don’t necessarily want everyone to execute files on the 
+server. So we can stick with the following additions to the file to make
+ files only read/write by the group assigned to that file or directory 
+with:</p>
+<pre class="lang:vim decode:true">create mask = 0660
+directory mask = 0770</pre>
+<p>&nbsp;</p>
+<p>Amend for public readable files and folders with:</p>
+<pre class="lang:vim decode:true">create mask = 0660
+directory mask = 0770</pre>
+<p>&nbsp;</p>
+<p>So no matter what we do with <em>create mask</em>, we are restricted to not being able to execute for group members or other users.&nbsp;But here’s the thing; you <strong>can</strong> force Samba to give you all the permission you want if we then decide to user&nbsp;<em>force create mode</em> – you can get the last two bits you need with setting it to <em>011 </em>(or&nbsp;<em>777, </em>for that matter), although&nbsp;I don’t see what is preventing you from doing this same thing by removing the <em>create mask</em> by setting all permission bits. Feel free to contact me if you have any idea why!!</p>
+<p>So with that finally done, here is the resulting <i>smb.conf</i> file that should give you access to a shared directory that has had its permissions set to 770 and its group assigned to&nbsp;<em>domain^admins.&nbsp;</em>Note that, if you only need one group to be able to access the share, you&nbsp;<strong>don’t need</strong> to include the&nbsp;<em>valid users</em>
+ line, since this is just a Samba restriction – if the underlying file 
+system already has that restriction, its redundant. Uncomment or keep 
+commented as necessary.</p>
+<p>&nbsp;</p>
+<pre class="lang:vim decode:true">[test2]
+comment = Read only, access only Staff group
+path = /home/share/test2
+#browseable = no
+#valid users = @domain^admins
+force group = domain^admins
+create mask = 0740
+directory mask 0750</pre>
+<p>&nbsp;</p>
+<h2>What next?</h2>
+<ul><li>These three options shouldn’t need to be configured, but you might 
+want to if you have a larger group given access that might include other
+ groups, or you want to restrict access without using ACLs:
+<ul><li>guest ok</li><li>write list</li><li>valid users</li></ul>
+</li><li>For more information on getting started and configuring Samba for Ubuntu, take a look at&nbsp;a few of the guides on the&nbsp;<a href="https://help.ubuntu.com/community/Samba">Ubuntu page for Samba</a>&nbsp;as well as&nbsp;some of the following links, which helped me too:
+<ul><li><a href="https://www.samba.org/samba/docs/man/manpages-3/smb.conf.5.html">Samba manual – smb.conf</a></li><li><a href="https://www.samba.org/samba/docs/using_samba/ch09.html">Samba users and security</a></li><li><a href="https://www.samba.org/samba/docs/using_samba/ch01.html">Samba manual</a></li><li><a href="http://www.linuxquestions.org/questions/linux-security-4/how-to-setup-file-permissions-for-multiple-groups-users-that-use-windows-and-linux-841962/">Samba and ACLs</a></li></ul>
+</li></ul>
+<p>If you have any comments or questions, feel free to post them below. I may well have overlooked something!</p>

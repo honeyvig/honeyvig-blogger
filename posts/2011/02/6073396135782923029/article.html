@@ -1,0 +1,687 @@
+How can I programmatically maximize or minimize a form?<br />
+ <br />
+<br />
+The Brushes Sample shows you how to use four different brushes in several shapes. Below is a code snippet showing how to use hatched and gradient brushes.<br />
+<br />
+Rectangle rect = new Rectangle(35, 190, 100, 100);<br />
+LinearGradientBrush brush2 = new LinearGradientBrush(rect,<br />
+Color.DarkOrange, Color.Aquamarine,<br />
+LinearGradientMode.ForwardDiagonal);<br />
+g.FillEllipse(brush2, 35, 190, 100, 100);<br />
+<br />
+HatchBrush brush1 = new HatchBrush(HatchStyle.DiagonalCross,<br />
+Color.DarkOrange, Color.Aquamarine);<br />
+g.FillEllipse(brush1, 35, 190, 100, 100); <br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How can I display a pop up a confirmation dialog when the user closes the form?<br />
+ <br />
+<br />
+You can listen to the Form's Closing event, where you can display a MessageBox as show below:<br />
+[C#]<br />
+private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)<br />
+{<br />
+     if (MessageBox.Show("Do you want to close the application?", "Close Application", MessageBoxButtons.YesNo) == DialogResult.No)<br />
+          e.Cancel = true;<br />
+<br />
+}<br />
+[VB.NET]<br />
+Private Sub Form1_Closing(ByVal sender As Object, ByVal e As System.ComponentModel.CancelEventArgs)<br />
+     If MessageBox.Show("Do you want to close the application?","Close Application",MessageBoxButtons.YesNo) = DialogResult.No Then<br />
+          e.Cancel = True<br />
+     End If<br />
+<br />
+End Sub<br />
+<br />
+<br />
+<br />
+How can I center my form?<br />
+ <br />
+<br />
+You can set the Form's StartPosition property to CenterScreen to achieve this.<br />
+<br />
+<br />
+<br />
+<br />
+How do I prevent users from resizing a form?<br />
+ <br />
+<br />
+You can prevent the users from resizing a form by setting the FormBorderStyle to FixedDialog and setting the MaximizeBox property to false. <br />
+<br />
+<br />
+<br />
+How do I programmatically set an image as Form's Icon ?<br />
+ <br />
+<br />
+You could do so as shown in the code below :<br />
+[C#]<br />
+     Form form1 = new Form();<br />
+     Bitmap bmp = imageList1.Images[index] as Bitmap;<br />
+     form1.Icon = Icon.FromHandle(bmp.GetHicon());<br />
+<br />
+[VB.NET]<br />
+     Dim form1 As Form = New Form()<br />
+     Dim bmp As Bitmap = imageList1.Images(index) as Bitmap<br />
+     form1.Icon = Icon.FromHandle(bmp.GetHicon()) <br />
+<br />
+<br />
+<br />
+How can I add items to the System Menu of a form.<br />
+ <br />
+<br />
+To do this, you can use use iterop to access the GetSystemMenu and AppendMenu Win32 APIs. You also need to override the form's WndProc method to catch and act on the menu message. This idea was posted in the Microsoft newsgroups by Lion Shi.<br />
+<br />
+<br />
+<br />
+How can I have a form with no title bar, but yet keep the resizing borders?<br />
+ <br />
+<br />
+Set your form's Text and ControlBox properties.<br />
+     myForm.Text = "";<br />
+     myForm.ControlBox = false;<br />
+<br />
+<br />
+<br />
+<br />
+How can I tell if a form is closed from the controlbox (system menu) or from a call to Form.Close?<br />
+ <br />
+<br />
+One way to do this is to override the form's WndProc method and check for WM_SYSCOMMAND and SC_CLOSE. Looking for WM_CLOSE in the override is not sufficient as WM_CLOSE is seen in both cases. A sample is available for download (C#, VB).<br />
+public const int SC_CLOSE = 0xF060;<br />
+public const int WM_SYSCOMMAND = 0x0112;<br />
+<br />
+//_closeClick is a bool member of the form initially set false...<br />
+// It can be tested in the Closing event to see how the closing came about.<br />
+<br />
+protected override void WndProc(ref System.Windows.Forms.Message m)<br />
+{<br />
+     if(m.Msg == WM_SYSCOMMAND && (int)m.WParam == SC_CLOSE)<br />
+          this._closeClick = true;<br />
+<br />
+     base.WndProc(ref m);<br />
+}<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+I have two forms. How can I access a textbox on one form from the other form?<br />
+ <br />
+<br />
+One way to do this is to make the TextBox either a public property or a public field. Then you will be able to access it through the instance of its parent form. So, if TextBox1 is a public member of FormA and myFormA is an instance of FormA, then you can use code such as<br />
+[VB.NET]<br />
+     Dim strValue as String = myFormA.TextBox1.Text<br />
+<br />
+[C#]<br />
+     string strValue = myFormA.TextBox1.Text;<br />
+<br />
+anywhere myFormA is known.<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How do I create a non-modal top level form that always stays on top of all the app's windows (like the VS.Net find dialog)?<br />
+ <br />
+<br />
+Make your main form the "Owner" of the form in question. Refer to Form.Owner in class reference for more information.<br />
+<br />
+[C#]<br />
+findReplaceDialog.Owner = this; // Your main form.<br />
+findReplaceDialog.TopLevel = false;<br />
+[VB.Net]<br />
+findReplaceDialog.Owner = Me ' Your main form.<br />
+findReplaceDialog.TopLevel = False <br />
+<br />
+<br />
+<br />
+<br />
+How can I display a form that is 'TopMost' for only my application, but not other applications?<br />
+ <br />
+<br />
+The idea is to create the 'bound' table in your dataset, and then add an extra 'unbound' column. The steps are to derive a custom columnstyle that overrides Paint where you calculate and draw the unbound value. You can also override Edit to prevent the user from selecting your unbound column. Then to get your datagrid to use this special column style, you create a tablestyle and add the column styles to it in the order you want the columns to appear in the datagrid. Here are code snippets that derive the column and use the derived column.<br />
+<br />
+     // custom column style that is an unbound column<br />
+     public class DataGridUnboundColumn : DataGridTextBoxColumn<br />
+     {<br />
+          protected override void Edit(System.Windows.Forms.CurrencyManager source, int rowNum, System.Drawing.Rectangle bounds, bool readOnly, string instantText, bool cellIsVisible)<br />
+          {<br />
+               //do not allow the unbound cell to become active<br />
+               if(this.MappingName == "UnBound")<br />
+                    return;<br />
+<br />
+               base.Edit(source, rowNum, bounds, readOnly, instantText, cellIsVisible);<br />
+          }<br />
+<br />
+          protected override void Paint(System.Drawing.Graphics g, System.Drawing.Rectangle bounds, System.Windows.Forms.CurrencyManager source, int rowNum, System.Drawing.Brush backBrush, System.Drawing.Brush foreBrush, bool alignToRight)<br />
+          {<br />
+          <br />
+               //clear the cell<br />
+               g.FillRectangle(new SolidBrush(Color.White), bounds);<br />
+<br />
+               //compute & draw the value<br />
+               //string s = string.Format("{0} row", rowNum);<br />
+               // col 0 + 2 chars from col 1<br />
+               DataGrid parent = this.DataGridTableStyle.DataGrid;<br />
+               string s = parent[rowNum, 0].ToString() + ((parent[rowNum, 1].ToString())+ " ").Substring(0,2);<br />
+               Font font = new Font("Arial", 8.25f);<br />
+               g.DrawString(s, font, new SolidBrush(Color.Black), bounds.X, bounds.Y);<br />
+               font.Dispose();<br />
+               <br />
+          }<br />
+     }<br />
+<br />
+     <br />
+     //code that uses this unbound column<br />
+     private void Form1_Load(object sender, System.EventArgs e)<br />
+     {<br />
+          // Set the connection and sql strings<br />
+          // assumes your mdb file is in your root<br />
+          string connString = @"Provider=Microsoft.JET.OLEDB.4.0;data source=C:\northwind.mdb";<br />
+          string sqlString = "SELECT * FROM customers";<br />
+<br />
+          OleDbDataAdapter dataAdapter = null;<br />
+          DataSet _dataSet = null;<br />
+<br />
+          try<br />
+          {<br />
+               // Connection object<br />
+               OleDbConnection connection = new OleDbConnection(connString);<br />
+<br />
+               // Create data adapter object<br />
+               dataAdapter = new OleDbDataAdapter(sqlString, connection);<br />
+               <br />
+               // Create a dataset object and fill with data using data adapter's Fill method<br />
+               _dataSet = new DataSet();<br />
+               dataAdapter.Fill(_dataSet, "customers");<br />
+               connection.Close();<br />
+          }<br />
+          catch(Exception ex)<br />
+          {     <br />
+               MessageBox.Show("Problem with DB access-\n\n connection: "<br />
+                    + connString + "\r\n\r\n query: " + sqlString<br />
+                    + "\r\n\r\n\r\n" + ex.ToString());<br />
+               this.Close();<br />
+               return;<br />
+          }<br />
+<br />
+          // Create a table style that will hold the new column style<br />
+          // that we set and also tie it to our customer's table from our DB<br />
+          DataGridTableStyle tableStyle = new DataGridTableStyle();<br />
+          tableStyle.MappingName = "customers";<br />
+<br />
+          // since the dataset has things like field name and number of columns,<br />
+          // we will use those to create new columnstyles for the columns in our DB table<br />
+          int numCols = _dataSet.Tables["customers"].Columns.Count;<br />
+<br />
+          //add an extra column at the end of our customers table<br />
+          _dataSet.Tables["customers"].Columns.Add("Unbound");<br />
+<br />
+          DataGridTextBoxColumn aColumnTextColumn ;<br />
+          for(int i = 0; i < numCols; ++i)
+          {
+               aColumnTextColumn = new DataGridTextBoxColumn();
+               aColumnTextColumn.HeaderText = _dataSet.Tables["customers"].Columns[i].ColumnName;
+
+               aColumnTextColumn.MappingName = _dataSet.Tables["customers"].Columns[i].ColumnName;
+               tableStyle.GridColumnStyles.Add(aColumnTextColumn);
+
+               //display the extra column after column 1.
+               if( i == 1)
+               {
+                    DataGridUnboundColumn unboundColStyle = new DataGridUnboundColumn();
+                    unboundColStyle.HeaderText = "UnBound";
+                    unboundColStyle.MappingName = "UnBound";
+                    tableStyle.GridColumnStyles.Add(unboundColStyle);                    }
+               }
+               
+               // make the dataGrid use our new tablestyle and bind it to our table
+               dataGrid1.TableStyles.Clear();
+               dataGrid1.TableStyles.Add(tableStyle);
+               dataGrid1.DataSource = _dataSet.Tables["customers"];
+
+          }
+     }
+
+
+
+
+
+How do I automatically resize the Form when the screen resolution changes between design-time and runtime?
+ 
+
+The framework automatically resizes the form if the current Font size during runtime is different from the font size in design-time. It however doesn't auto size when the resolution changes. But it should be easy for you to accomplish. You could derive a custom Form, provide a "ScreenResolutionBase" property that could return the current screen resolution (Screen.PrimarScreen.Bounds will give you this). This value will get serialized in code during design time. Then during runtime in the Form's OnLoad you could check for the current screen resolution and resize the Form appropriately.
+
+
+
+
+
+How can I ensure that my form will always be on the desktop?
+ 
+
+To set or control the location of the form using desktop coordinates, you can use the SetDeskTopLocation property. You can do this by setting the child form's TopMost to False and setting its Owner property to the Main Form.
+[C#]
+     this.SetDesktopLocation(1,1);
+
+[VB.NET]
+     Me.SetDesktopLocation(1,1)
+
+
+
+
+
+How can I restrict or control the size of my form?
+ 
+
+You can restrict the size of a form by setting it's MaximumSize and MinimumSize properties. This will help you control the maximum and minimum size the form can be resized to. Also note that WindowState property of the form plays a part in how the form can be resized.
+[C#]
+     //Minimum width = 300, Minimum height= 300
+     this.MinimumSize = new Size(300, 300);
+     
+     //Maximum width = 800, Maximum height= unlimited
+     this.MaximumSize = new Size(800, int.MaxValue);
+
+[VB.NET]
+     'Minimum width = 300, Minimum height= 300
+     Me.MinimumSize = New Size(300, 300)
+
+     'Maximum width = 800, Maximum height= unlimited
+     Me.MaximumSize = New Size(800, Integer.MaxValue) 
+
+
+
+
+
+
+
+How can I prevent a form from being shown in the taskbar?
+ 
+
+You need to set the form's ShowInTaskbar property to False to prevent it from being displayed in the Windows taskbar.
+[C#]
+     this.ShowInTaskbar = false;
+
+[VB.NET]
+     Me.ShowInTaskbar = False
+
+
+
+
+
+
+How do I prevent a user from moving a form at run time?
+ 
+
+The following code snippet (posted in the Windows Forms FAQ forums) shows how you can prevent a user from moving a form at run time:
+[C#]
+protected override void WndProc(ref Message m)
+{
+const int WM_NCLBUTTONDOWN = 161;
+const int WM_SYSCOMMAND = 274;
+const int HTCAPTION = 2;
+const int SC_MOVE = 61456;
+
+if((m.Msg == WM_SYSCOMMAND) && (m.WParam.ToInt32() == SC_MOVE))
+{
+return;
+}
+
+if((m.Msg == WM_NCLBUTTONDOWN) && (m.WParam.ToInt32() == HTCAPTION))
+{
+return;
+}
+
+base.WndProc (ref m);
+}
+
+[VB.NET]
+Protected Overrides Sub WndProc(ByRef m As Message)
+const Integer WM_NCLBUTTONDOWN = 161
+const Integer WM_SYSCOMMAND = 274
+const Integer HTCAPTION = 2
+const Integer SC_MOVE = 61456
+
+If (m.Msg = WM_SYSCOMMAND) &&(m.WParam.ToInt32() = SC_MOVE) Then
+Return
+End If
+
+If (m.Msg = WM_NCLBUTTONDOWN) &&(m.WParam.ToInt32() = HTCAPTION) Then
+Return
+End If
+
+MyBase.WndProc( m)
+End Sub 
+
+
+
+
+
+
+
+How can I create a non rectangular form?
+ 
+
+This MSDN article titled <a href="http://msdn.microsoft.com/library/default.asp?url=/library/en-us/dv_vstechart/html/vbtchShapedWindowsFormsControlsInVisualStudioNET.asp">Shaped Windows Forms and Controls in Visual Studio .NET</a> shows how you can create non rectangular forms.<br />
+<br />
+<br />
+<br />
+<br />
+How can I make my form cover the whole screen including the TaskBar?<br />
+ <br />
+<br />
+The following code snippet demonstrates how you can make your form cover the whole screen including the Windows Taskbar.<br />
+[C#]<br />
+// Prevent form from being resized.<br />
+this.FormBorderStyle = FormBorderStyle.FixedSingle;<br />
+// Get the screen bounds<br />
+Rectangle formrect = Screen.GetBounds(this);<br />
+// Set the form's location and size<br />
+this.Location = formrect.Location;<br />
+this.Size = formrect.Size;<br />
+<br />
+[VB.NET]<br />
+' Prevent form from being resized.<br />
+Me.FormBorderStyle = FormBorderStyle.FixedSingle<br />
+' Get the screen bounds<br />
+Dim formrect As Rectangle = Screen.GetBounds(Me)<br />
+' Set the form's location and size<br />
+Me.Location = formrect.Location<br />
+Me.Size = formrect.Size <br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How can I move a Borderless form?<br />
+ <br />
+<br />
+This code snippet shows how you can move a borderless form.<br />
+[C#]<br />
+public const int WM_NCLBUTTONDOWN = 0xA1;<br />
+public const int HTCAPTION = 0x2;<br />
+[DllImport("User32.dll")]<br />
+public static extern bool ReleaseCapture();<br />
+[DllImport("User32.dll")]<br />
+public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);<br />
+<br />
+private void Form1_MouseDown(object sender, System.Windows.Forms.MouseEventArgs e)<br />
+{<br />
+     if (e.Button == MouseButtons.Left)<br />
+     {<br />
+          ReleaseCapture();<br />
+          SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);<br />
+     }<br />
+} <br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How do I force a Windows Form application to exit?<br />
+ <br />
+<br />
+Your main form is an object of type System.Windows.Forms.Form. Use its Close method to exit the application. If you wish to Exit from a Form's constructor, this will not work. A workaround is to set a boolean flag that you can later check in the Form's Load method to call Close if required.<br />
+<br />
+Another way is to use the Application.Exit() method. <br />
+<br />
+<br />
+<br />
+How do I set the default button for a form?<br />
+ <br />
+<br />
+Set the form's AcceptButton property. You can do this either through the designer, or through code such as<br />
+     Form1.AcceptButton = button1;<br />
+<br />
+<br />
+<br />
+How do I get an HWND for a form?<br />
+ <br />
+<br />
+See the Control.Handle property which returns the HWND. Be careful if you pass this handle to some Win32 API as Windows Forms controls do their own handle management so they may recreate the handle which would leave this HWND dangling.<br />
+<br />
+<br />
+<br />
+How can I detect if the user clicks into another window from my modal dialog?<br />
+ <br />
+<br />
+Use the Form.Deactivate event:<br />
+     this.Deactivate += new EventHandle(OnDeactivate);<br />
+     //...<br />
+<br />
+     private void OnDeactivate(object s, EventArgs e)<br />
+     {<br />
+          this.Close();<br />
+     } <br />
+<br />
+<br />
+<br />
+<br />
+How do I create a form with no border?<br />
+ <br />
+<br />
+Use the Form.FormBorderStyle property to control a form's border.<br />
+     public void InitMyForm()<br />
+     {<br />
+          // Adds a label to the form.<br />
+          Label label1 = new Label();<br />
+          label1.Location = new System.Drawing.Point(80,80);<br />
+           label1.Name = "label1";<br />
+          label1.Size = new System.Drawing.Size(132,80);<br />
+          label1.Text = "Start Position Information";<br />
+          this.Controls.Add(label1);<br />
+<br />
+          // Changes the border to Fixed3D.<br />
+          FormBorderStyle = FormBorderStyle.Fixed3D;<br />
+<br />
+          // Displays the border information.<br />
+          label1.Text = "The border is " + FormBorderStyle;<br />
+     }<br />
+<br />
+(From the .NET Framework SDK documentation) <br />
+<br />
+<br />
+<br />
+<br />
+How do I prevent a Form from closing when the user clicks on the close button on the form's system menu?<br />
+ <br />
+<br />
+Handle the form's Closing event.<br />
+private void Form1_Closing(object sender, System.ComponentModel.CancelEventArgs e)<br />
+{<br />
+     if( NotOkToClose() )<br />
+          e.Cancel = true; //don't close<br />
+}<br />
+<br />
+<br />
+<br />
+<br />
+How do I display a splash screen type form, one with only client area (no border or titlebar)?<br />
+ <br />
+<br />
+     public void CreateMyBorderlessWindow()<br />
+     {<br />
+          this.FormBorderStyle = FormBorderStyle.None;<br />
+          this.MaximizeBox = false;<br />
+          this.MinimizeBox = false;<br />
+          this.StartPosition = FormStartPosition.CenterScreen;<br />
+          this.ControlBox = false;<br />
+     }<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How do I get the window handle (HWND) of my form or control?<br />
+ <br />
+<br />
+Use the Control.Handle property.<br />
+<br />
+<br />
+<br />
+<br />
+How can I make sure I don't open a second instance modeless dialog that is already opened from my main form?<br />
+ <br />
+<br />
+There are a several of ways to do this. Here are a few:<br />
+<br />
+1) Insert a carriage return-linefeed, "\r\n", between your lines.<br />
+          textBox1.Text = "This is line 1.\r\nThis is line 2";<br />
+          // or textBox1.Text = stringvar1 + "\r\n" + stringvar2;<br />
+<br />
+2) Use the Environment.NewLine property. This property is normally set to "\r\n".<br />
+          textBox1.Text = "This is line 1." + Environment.NewLine + "This is line 2";<br />
+<br />
+3) Use the Lines property of the TextBox. Make sure you populate your array before you set the property.<br />
+          string[] arr = new string[2];<br />
+          arr[0] = "this is line1";<br />
+          arr[1] = "this is line 2";<br />
+<br />
+          textBox3.Lines = arr;<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+Is there a way to halt a screen from painting until all the controls on the form are initialized?<br />
+ <br />
+<br />
+Shawn Burke responded to this question in a posting on microsoft.public.dotnet.framework.windowsforms newsgroup. There is not currently a way to do this built into the framework, but WM_SETREDRAW will do what you're looking for. It can't be called recursively, so here's code for a property you can add to your form to handle it.<br />
+<br />
+private const int WM_SETREDRAW = 0xB;<br />
+<br />
+[DllImport("User32")]<br />
+private static extern bool SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);<br />
+<br />
+private bool FreezePainting<br />
+{<br />
+     get { return paintFrozen > 0; }<br />
+     set {<br />
+          if (value && IsHandleCreated && this.Visible)<br />
+          {<br />
+               if (0 == paintFrozen++)<br />
+               {<br />
+                    SendMessage(Handle, WM_SETREDRAW, 0, 0);<br />
+               }<br />
+          }<br />
+          if (!value)<br />
+          {<br />
+               if (paintFrozen == 0)<br />
+               {<br />
+               return;<br />
+          }<br />
+<br />
+          if (0 == --paintFrozen)<br />
+               {<br />
+               SendMessage(Handle, WM_SETREDRAW, 1, 0);<br />
+               Invalidate(true);<br />
+          }<br />
+      }<br />
+      }<br />
+}<br />
+<br />
+<br />
+<br />
+<br />
+How do I return values from a form?<br />
+ <br />
+<br />
+Add public properties to your form. Then these properties can be accessed by any object that creates an instance of your form. <br />
+<br />
+<br />
+<br />
+How can I easily manage whether controls on my form are readonly or not?<br />
+ <br />
+<br />
+One way is to place all the controls into a single GroupBox and then use the GroupBox.Enabled property to manage whether the controls are editable or not.<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+The controls that I've try to add to my form at runtime don't show up. What's wrong?<br />
+ <br />
+<br />
+Make sure you implemented and executed code similar to the InitializeComponent method that VS adds to your Windows Forms project for controls added during design time. Recall that InitializeComponent() is called from your Forms constructor to create the controls, size, position and show the controls, and finally add the controls to the form's Controls collection. So, your code at runtime should also implement these same steps. In particular, don't forget the this.Controls.AddRange call that adds your new controls to the form's Controls collection.<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How to make a form transparent?<br />
+ <br />
+<br />
+The opacity property enables you to specify a level of transparency for the form and its child controls.<br />
+<br />
+The TransparencyKey property will let you make the form transparent while keeping it's child controls visible (provided they have a different BackColor).<br />
+<br />
+See the .NET documentation for Form.Opacity for differences between Opacity and TransparencyKey properties.<br />
+Opacity only works with Windows 2000 and later. <br />
+<br />
+<br />
+<br />
+<br />
+<br />
+How can I create an instance of a Form class just from knowing its name in a string?<br />
+ <br />
+<br />
+You can use the System.Reflection.Assembly.CreateInstance method to create a form from its name. Below is a code snippet. The name in the textbox has to be the full name including its namespace. So if there is a class named Form2 in namespace MyCompanyName, then the textbox would contain MyCompanyName.Form2. This snippet also assumes that the class is defined in the current executing assembly. If not, you would have to create an instance of the assembly that contains the class instead of calling the static method GetExecutingAssembly. As noted on this board, using reflection in this manner might affect performance.<br />
+<br />
+[C#]<br />
+     try<br />
+     {<br />
+          Assembly tempAssembly = Assembly.GetExecutingAssembly();<br />
+          // if class is located in another DLL or EXE, use something like<br />
+          // Assembly tempAssembly = Assembly.LoadFrom("myDLL.DLL");<br />
+          // or<br />
+          // Assembly tempAssembly = Assembly.LoadFrom("myEXE.exe");<br />
+<br />
+          Form frm1 = (Form) tempAssembly.CreateInstance(textBox1.Text);// as Form;<br />
+          frm1.Show();<br />
+     }<br />
+     catch(Exception ex)<br />
+     {<br />
+          MessageBox.Show("Error creating: "+ textBox1.Text);<br />
+     }<br />
+<br />
+[VB.NET]<br />
+     textBox1.Text = "MyNameSpace.Form2"<br />
+     ......<br />
+<br />
+     Try<br />
+     Dim tempAssembly As System.Reflection.Assembly = System.Reflection.Assembly.GetExecutingAssembly()<br />
+<br />
+      ' if class is located in another DLL or EXE, use something like<br />
+      ' tempAssembly = Assembly.LoadFrom("myDLL.DLL")<br />
+     ' or<br />
+     ' tempAssembly = Assembly.LoadFrom("myEXE.exe")<br />
+<br />
+     Dim frm1 As Form = CType(tempAssembly.CreateInstance(textBox1.Text), Form) ' as Form;<br />
+      frm1.Show()<br />
+     Catch ex As Exception<br />
+          MessageBox.Show("Error creating: " + ex.ToString())<br />
+     End Try<br />
+<br />
+<br />
+<br />
+I don't want to have the Close box on my form's title bar. How do I remove this system menu box?<br />
+ <br />
+<br />
+Set the property Form.ControlBox to false.<br />
+<br />
+<br />
+<br />
+<br />
+How do I change my application's icon?<br />
+ <br />
+<br />
+In the Solution Explorer window, you'll see a file called app.ico in your project. This file contains your application icon. You can change this to a different file in the project properties screen which you see by right-clicking the project node in the Solution Explorer, and selecting Properties..

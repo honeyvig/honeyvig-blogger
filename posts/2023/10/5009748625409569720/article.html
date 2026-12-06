@@ -1,0 +1,442 @@
+<p>&nbsp;Gatsby
+ is an exceptionally flexible static site generator with a robust 
+community and ecosystem to extend a Gatsby site with additional 
+features. Did you know that there are more than a dozen image-related 
+plugins alone? Working with media can become a real headache when you 
+have to research plugins and choose the right one, particularly when 
+we’re talking about lots of different image formats and different 
+plugins for handling different formats. Discover how to incorporate a 
+variety of media formats — images, videos, GIFs, SVGs, and so on — in a 
+Gatsby website. Juan Rodriguez shares what he’s learned about optimizing
+ files for improved performance after working with different plugins and
+ techniques.</p><p>Working with media files in Gatsby might 
+not be as straightforward as expected. I remember starting my first 
+Gatsby project. After consulting Gatsby’s documentation, I discovered I 
+needed to use the <code>gatsby-source-filesystem</code> plugin to make queries for local files. Easy enough!</p><p>That’s
+ where things started getting complicated. Need to use images? Check the
+ docs and install one — or more! — of the many, many plugins available 
+for handling images. How about working with SVG files? There is another 
+plugin for that. Video files? You get the idea.</p><p>It’s all great until any of those plugins or packages become outdated and go unmaintained. That’s where the headaches start.</p><p>If you are unfamiliar with <a href="https://www.gatsbyjs.com">Gatsby</a>,
+ it’s a React-based static site generator that uses GraphQL to pull 
+structured data from various sources and uses webpack to bundle a 
+project so it can then be deployed and served as static files. It’s 
+essentially a static site generator with reactivity that can pull data 
+from a vast array of sources.</p><p>Like many static site frameworks in the Jamstack, Gatsby has traditionally enjoyed a great reputation as a <a href="https://www.gatsbyjs.com/blog/comparing-website-performance-gatsby-vs-next-vs-nuxt/">performant framework</a>, although <a href="https://2022.stateofjs.com/en-US/libraries/">it has taken a hit in recent years</a>.
+ Based on what I’ve seen, however, it’s not so much that the framework 
+is fast or slow but how the framework is configured to handle many of 
+the sorts of things that impact performance, including media files.</p><p>So,
+ let’s solve the headaches you might encounter when working with media 
+files in a Gatsby project. This article is the first of a brief two-part
+ series where we will look specifically at the media you are most likely
+ to use: images, video, and audio. After that, the second part of this 
+series will get into different types of files, including Markdown, PDFs,
+ and even 3D models.</p><h2 id="solving-image-headaches-in-gatsby">Solving Image Headaches In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#solving-image-headaches-in-gatsby">#</a></h2><p>I think that the process of optimizing images can fall into four different buckets:</p><ol><li><strong>Optimize image files.</strong><br />Minimizing
+ an image’s file size without losing quality directly leads to shorter 
+fetching times. This can be done manually or during a build process. 
+It’s also possible to use a service, like Cloudinary, to handle the work
+ on demand.</li><li><strong>Prioritize images that are part of the First Contentful Paint (FCP).</strong><br />FCP is a <a href="https://developer.mozilla.org/en-US/docs/Glossary/First_contentful_paint">metric that measures the time</a>
+ between the point when a page starts loading to when the first bytes of
+ content are rendered. The idea is that fetching assets that are part of
+ that initial render earlier results in faster loading rather than 
+waiting for other assets lower on the chain.</li><li><strong>Lazy loading other images.</strong><br />We can prevent the rest of the images from render-blocking other assets using the <code>loading="lazy"</code> attribute on images.</li><li><strong>Load the right image file for the right context.</strong><br />With <a href="https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images">responsive images</a>, we can serve one version of an image file at one screen size and serve another image at a different screen size with the <code>srcset</code> and <code>sizes</code> attributes or with the <code>&lt;picture&gt;</code> element.</li></ol><p>These
+ are great principles for any website, not only those built with Gatsby.
+ But how we build them into a Gatsby-powered site can be confusing, 
+which is why I’m writing this article and perhaps why you’re reading it.</p><h3 id="lazy-loading-images-in-gatsby">Lazy Loading Images In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#lazy-loading-images-in-gatsby">#</a></h3><p>We can apply an image to a React component in a Gatsby site like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> forest <span class="token keyword">from</span> <span class="token string">"./assets/images/forest.jpg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>img src<span class="token operator">=</span><span class="token punctuation">{</span> forest <span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token string">"Forest trail"</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It’s important to <code>import</code>
+ the image as a JavaScript module. This lets webpack know to bundle the 
+image and generate a path to its location in the public folder.</p><p>This
+ works fine, but when are we ever working with only one image? What if 
+we want to make an image gallery that contains 100 images? If we try to 
+load that many <code>&lt;img&gt;</code> tags at once, they will certainly slow things down and could affect the FCP. That’s where the third principle that uses the <code>loading="lazy"</code> attribute can come into play.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> forest <span class="token keyword">from</span> <span class="token string">"./assets/images/forest.jpg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">LazyImageHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>img src<span class="token operator">=</span><span class="token punctuation">{</span> forest <span class="token punctuation">}</span> loading<span class="token operator">=</span><span class="token string">"lazy"</span> alt<span class="token operator">=</span><span class="token string">"Forest trail"</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can do the opposite with <code>loading="eager"</code>. It instructs the browser to load the image as soon as possible, regardless of whether it is onscreen or not.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> forest <span class="token keyword">from</span> <span class="token string">"./assets/images/forest.jpg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">EagerImageHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>img src<span class="token operator">=</span><span class="token punctuation">{</span> forest <span class="token punctuation">}</span> loading<span class="token operator">=</span><span class="token string">"eager"</span> alt<span class="token operator">=</span><span class="token string">"Forest trail"</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="implementing-responsive-images-in-gatsby">Implementing Responsive Images In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#implementing-responsive-images-in-gatsby">#</a></h3><p>This is a basic example of the HTML for responsive images:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span>
+  <span class="token attr-name">srcset</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>./assets/images/forest-400.jpg 400w, ./assets/images/forest-800.jpg 800w<span class="token punctuation">"</span></span>
+  <span class="token attr-name">sizes</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>(max-width: 500px) 400px, 800px<span class="token punctuation">"</span></span>
+  <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Forest trail<span class="token punctuation">"</span></span>
+<span class="token punctuation">/&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>In Gatsby, we must <code>import</code> the images first and pass them to the <code>srcset</code> attribute as template literals so webpack can bundle them:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> forest800 <span class="token keyword">from</span> <span class="token string">"./assets/images/forest-800.jpg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> forest400 <span class="token keyword">from</span> <span class="token string">"./assets/images/forest-400.jpg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ResponsiveImageHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>img
+      srcSet<span class="token operator">=</span><span class="token punctuation">{</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+
+        </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span> forest400 <span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> 400w,
+
+        </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span> forest800 <span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> 800w
+
+      </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">}</span>
+      sizes<span class="token operator">=</span><span class="token string">"(max-width: 500px) 400px, 800px"</span>
+      alt<span class="token operator">=</span><span class="token string">"Forest trail"</span>
+    <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That should take care of any responsive image headaches in the future.</p><h3 id="loading-background-images-in-gatsby">Loading Background Images In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#loading-background-images-in-gatsby">#</a></h3><p>What about pulling in the URL for an image file to use on the CSS <code>background-url</code> property? That looks something like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token string">"./style.css"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageBackground</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"banner"</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* style.css */</span>
+
+<span class="token selector">.banner</span> <span class="token punctuation">{</span>
+    <span class="token property">aspect-ratio</span><span class="token punctuation">:</span> 16/9<span class="token punctuation">;</span>
+      <span class="token property">background-size</span><span class="token punctuation">:</span> cover<span class="token punctuation">;</span>
+
+    <span class="token property">background-image</span><span class="token punctuation">:</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"./assets/images/forest-800.jpg"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span>
+
+  <span class="token comment">/* etc. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div aria-hidden="true" class="c-promotion-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_angular" href="https://bit.ly/kendo_ui_angular">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://files.smashing.media/partners/progress/kendoui-angular.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">It has never been more accessible to have a Data Grid ready in a day.</div>
+            </div>
+            <span class="sponsors--cta">Try Our Grid</span>
+          </a>
+          
+        </li></ul></div><p>This is straightforward, but there is still room for
+ optimization! For example, we can do the CSS version of responsive 
+images, which loads the version we want at specific breakpoints.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* style.css */</span>
+
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 500px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.banner</span> <span class="token punctuation">{</span>
+    <span class="token property">background-image</span><span class="token punctuation">:</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span><span class="token string url">"./assets/images/forest-400.jpg"</span><span class="token punctuation">)</span></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="using-the-gatsby-source-filesystem-plugin">Using The <code>gatsby-source-filesystem</code> Plugin&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-gatsby-source-filesystem-plugin">#</a></h3><p>Before going any further, I think it is worth installing the <code>gatsby-source-filesystem</code> plugin. It’s an essential part of any Gatsby project because it allows us to <a href="https://www.gatsbyjs.com/docs/how-to/sourcing-data/sourcing-from-the-filesystem/">query data from various directories in the local filesystem</a>, making it simpler to fetch assets, like a folder of optimized images.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> i gatsby-source-filesystem
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can add it to our <code>gatsby-config.js</code> file and specify the directory from which we will query our media assets:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      resolve<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-source-filesystem</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+
+      options<span class="token operator">:</span> <span class="token punctuation">{</span>
+        name<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">assets</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+
+        path<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span> __dirname <span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/src/assets</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Remember to restart your development server to see changes from the <code>gatsby-config.js</code> file.</p><p>Now that we have <code>gatsby-source-filesystem</code>
+ installed, we can continue solving a few other image-related headaches.
+ For example, the next plugin we look at is capable of simplifying the 
+cures we used for lazy loading and responsive images.</p><h3 id="using-the-gatsby-plugin-image-plugin">Using The <code>gatsby-plugin-image</code> Plugin&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-gatsby-plugin-image-plugin">#</a></h3><p>The <a href="https://www.gatsbyjs.com/plugins/gatsby-plugin-image/"><code>gatsby-plugin-image</code> plugin</a> (not to be confused with the outdated <a href="https://www.gatsbyjs.com/plugins/gatsby-image/"><code>gatsby-image</code> plugin</a>) uses techniques that <strong>automatically handle various aspects of image optimization</strong>, such as lazy loading, responsive sizing, and even generating optimized image formats for modern browsers.</p><p>Once installed, we can replace standard <code>&lt;img&gt;</code> tags with either the <code>&lt;GatsbyImage&gt;</code> or <code>&lt;StaticImage&gt;</code> components, depending on the use case. These components take advantage of the plugin’s features and use the <code>&lt;picture&gt;</code> HTML element to ensure the most appropriate image is served to each user based on their device and network conditions.</p><p>We can start by installing <code>gatsby-plugin-image</code> and the other plugins it depends on:</p><div class="break-out"><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> gatsby-plugin-image gatsby-plugin-sharp gatsby-transformer-sharp
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Let’s add them to the <code>gatsby-config.js</code> file:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+
+<span class="token comment">// other plugins</span>
+<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-plugin-image</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-plugin-sharp</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-transformer-sharp</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This provides us with some features we will put to use a bit later.</p><h3 id="using-the-staticimage-component">Using The <code>StaticImage</code> Component&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-staticimage-component">#</a></h3><div aria-hidden="true" class="c-promotion-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="sponsors__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><p>The <code>StaticImage</code> component serves <strong>images that don’t require dynamic sourcing or complex transformations</strong>.
+ It’s particularly useful for scenarios where you have a fixed image 
+source that doesn’t change based on user interactions or content 
+updates, like logos, icons, or other static images that remain 
+consistent.</p><p>The main attributes we will take into consideration are:</p><ul><li><strong><code>src</code>:</strong> This attribute is required and should be set to the path of the image you want to display.</li><li><strong><code>alt</code>:</strong> Provides alternative text for the image.</li><li><strong><code>placeholder</code>:</strong> This attribute can be set to either <code>blurred</code> or <code>dominantColor</code> to define the type of placeholder to display while the image is loading.</li><li><strong><code>layout</code>:</strong> This defines how the image should be displayed. It can be set to <code>fixed</code> for, as you might imagine, images with a fixed size, <code>fullWidth</code> for images that span the entire container, and <code>constrained</code> for images scaled down to fit their container.</li><li><strong><code>loading</code>:</strong> This determines when the image should start loading while also supporting the <code>eager</code> and <code>lazy</code> options.</li></ul><p>Using <code>StaticImage</code> is similar to using a regular HTML <code>&lt;img&gt;</code> tag. However, <code>StaticImage</code> requires passing the string directly to the <code>src</code> attribute so it can be bundled by webpack.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> StaticImage <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageStaticGatsby</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>StaticImage
+      src<span class="token operator">=</span><span class="token string">"./assets/images/forest.jpg"</span>
+      placeholder<span class="token operator">=</span><span class="token string">"blurred"</span>
+      layout<span class="token operator">=</span><span class="token string">"constrained"</span>
+      alt<span class="token operator">=</span><span class="token string">"Forest trail"</span>
+      loading<span class="token operator">=</span><span class="token string">"lazy"</span>
+    <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>StaticImage</code> component is great, but you have to take its constraints into account:</p><ul><li><strong>No Dynamically Loading URLs</strong><br />One of the most significant limitations is that the <code>StaticImage</code> component doesn’t support dynamically loading images based on URLs fetched from data sources or APIs.</li><li><strong>Compile-Time Image Handling</strong><br />The <code>StaticImage</code>
+ component’s image handling occurs at compile time. This means that the 
+images you specify are processed and optimized when the Gatsby site is 
+built. Consequently, if you have images that need to change frequently 
+based on user interactions or updates, the static nature of this 
+component might not fit your needs.</li><li><strong>Limited Transformation Options</strong><br />Unlike the more versatile <code>GatsbyImage</code> component, the <code>StaticImage</code>
+ component provides fewer transformation options, e.g., there is no way 
+to apply complex transformations like cropping, resizing, or adjusting 
+image quality directly within the component. You may want to consider 
+alternative solutions if you require advanced transformations.</li></ul><h3 id="using-the-gatsbyimage-component">Using The <code>GatsbyImage</code> Component&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-gatsbyimage-component">#</a></h3><p>The <code>GatsbyImage</code> component is a <strong>more versatile solution</strong> that addresses the limitations of the <code>StaticImage</code>
+ component. It’s particularly useful for scenarios involving dynamic 
+image loading, complex transformations, and advanced customization.</p><p>Some ideal use cases where <code>GatsbyImage</code> is particularly useful include:</p><ul><li><strong>Dynamic Image Loading</strong><br />If you need to load images dynamically based on data from APIs, content management systems, or other sources, the <code>GatsbyImage</code> component is the go-to choice. It can fetch images and optimize their loading behavior.</li><li><strong>Complex transformations</strong><br />The <code>GatsbyImage</code> component is well-suited for advanced transformations, using GraphQL queries to apply them.</li><li><strong>Responsive images</strong><br />For responsive design, the <code>GatsbyImage</code>
+ component excels by automatically generating multiple sizes and formats
+ of an image, ensuring that users receive an appropriate image based on 
+their device and network conditions.</li></ul><p>Unlike the <code>StaticImage</code> component, which uses a <code>src</code> attribute, <code>GatsbyImage</code> has an <code>image</code> attribute that takes a <code>gatsbyImageData</code> object. <code>gatsbyImageData</code> contains the image information and can be queried from GraphQL using the following query.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">query <span class="token punctuation">{</span>
+  <span class="token function">file</span><span class="token punctuation">(</span>name<span class="token operator">:</span> <span class="token punctuation">{</span> eq<span class="token operator">:</span> <span class="token string">"forest"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    childImageSharp <span class="token punctuation">{</span>
+      <span class="token function">gatsbyImageData</span><span class="token punctuation">(</span>width<span class="token operator">:</span> <span class="token number">800</span><span class="token punctuation">,</span> placeholder<span class="token operator">:</span> <span class="token constant">BLURRED</span><span class="token punctuation">,</span> layout<span class="token operator">:</span> <span class="token constant">CONSTRAINED</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+    name
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If you’re following along, you can look around your Gatsby data layer at <code>http://localhost:8000/___graphql</code>.</p><p>From here, we can use the <code>useStaticQuery</code> hook and the <code>graphql</code> tag to fetch data from the data layer:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useStaticQuery<span class="token punctuation">,</span> graphql <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> GatsbyImage<span class="token punctuation">,</span> getImage <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageGatsby</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Query data here:</span>
+
+  <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">useStaticQue</span><span class="token punctuation">(</span>graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next, we can write the GraphQL query inside of the <code>graphql</code> tag:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useStaticQuery<span class="token punctuation">,</span> graphql <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageGatsby</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">useStaticQuery</span><span class="token punctuation">(</span>graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+    query {
+      file(name: { eq: "forest" }) {
+        childImageSharp {
+          gatsbyImageData(width: 800, placeholder: BLURRED, layout: CONSTRAINED)
+        }
+
+        name
+      }
+    }
+  </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Next, we import the <code>GatsbyImage</code> component from <code>gatsby-plugin-image</code> and assign the image’s <code>gatsbyImageData</code> property to the <code>image</code> attribute:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useStaticQuery<span class="token punctuation">,</span> graphql <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> GatsbyImage <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageGatsby</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">useStaticQuery</span><span class="token punctuation">(</span>graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+    query {
+      file(name: { eq: "forest" }) {
+        childImageSharp {
+          gatsbyImageData(width: 800, placeholder: BLURRED, layout: CONSTRAINED)
+        }
+
+        name
+      }
+    }
+  </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span> data<span class="token punctuation">.</span>file<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData <span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span> data<span class="token punctuation">.</span>file<span class="token punctuation">.</span>name <span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Now, we can use the <code>getImage</code> helper function to make the code easier to read. When given a <code>File</code> object, the function returns the <code>file.childImageSharp.gatsbyImageData</code> property, which can be passed directly to the <code>GatsbyImage</code> component.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useStaticQuery<span class="token punctuation">,</span> graphql <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> GatsbyImage<span class="token punctuation">,</span> getImage <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageGatsby</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> data <span class="token operator">=</span> <span class="token function">useStaticQuery</span><span class="token punctuation">(</span>graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+    query {
+      file(name: { eq: "forest" }) {
+        childImageSharp {
+          gatsbyImageData(width: 800, placeholder: BLURRED, layout: CONSTRAINED)
+        }
+
+        name
+      }
+    }
+  </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> image <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>data<span class="token punctuation">.</span>file<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span> image <span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span> data<span class="token punctuation">.</span>file<span class="token punctuation">.</span>name <span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="using-the-gatsby-background-image-plugin">Using The <code>gatsby-background-image</code> Plugin&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-gatsby-background-image-plugin">#</a></h3><p>Another plugin we could use to take advantage of Gatsby’s image optimization capabilities is the <a href="https://www.gatsbyjs.com/plugins/gatsby-background-image/"><code>gatsby-background-image</code> plugin</a>. However, I do not recommend using this plugin since it is outdated and prone to compatibility issues. Instead, <a href="https://www.gatsbyjs.com/plugins/gatsby-background-image/#gatsby-34--gatsby-plugin-image">Gatsby suggests</a> using <code>gatsby-plugin-image</code> when working with the latest Gatsby version 3 and above.</p><p>If this compatibility doesn’t represent a significant problem for your project, you can refer to <a href="https://www.gatsbyjs.com/plugins/gatsby-background-image/#table-of-contents">the plugin’s documentation for specific instructions</a> and use it in place of the CSS <code>background-url</code> usage I described earlier.</p><h2 id="solving-video-and-audio-headaches-in-gatsby">Solving Video And Audio Headaches In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#solving-video-and-audio-headaches-in-gatsby">#</a></h2><p>Working
+ with videos and audio can be a bit of a mess in Gatsby since it lacks 
+plugins for sourcing and optimizing these types of files. In fact, <a href="https://www.gatsbyjs.com/docs/how-to/images-and-media/working-with-video/#hosting-your-own-html5-video-files">Gatsby’s documentation</a> doesn’t name or recommend any official plugins we can turn to.</p><p>That means we will have to use <em>vanilla</em> methods for videos and audio in Gatsby.</p><h3 id="using-the-html-video-element">Using The HTML <code>video</code> Element&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-html-video-element">#</a></h3><p>The HTML <code>video</code> element is capable of serving different versions of the same video using the <code>&lt;source&gt;</code> tag, much like the <code>img</code> element uses the <code>srset</code> attribute to do the same for responsive images.</p><p>That
+ allows us to not only serve a more performant video format but also to 
+provide a fallback video for older browsers that may not support the 
+bleeding edge:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> natureMP4 <span class="token keyword">from</span> <span class="token string">"./assets/videos/nature.mp4"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> natureWEBM <span class="token keyword">from</span> <span class="token string">"./assets/videos/nature.webm"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">VideoHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>video controls<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureMP4 <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/mp4"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureWEBM <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/webm"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>video<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token constant">P</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can also apply lazy loading to videos like we do for images. While videos do not support the <code>loading="lazy"</code> attribute, there is a <code>preload</code> attribute that is similar in nature. When set to <code>none</code>,
+ the attribute instructs the browser to load a video and its metadata 
+only when the user interacts with it. In other words, it’s lazy-loaded 
+until the user taps or clicks the video.</p><p>We can also set the attribute to <code>metadata</code> if we want the video’s details, such as its duration and file size, fetched right away.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>video controls preload<span class="token operator">=</span><span class="token string">"none"</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureMP4 <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/mp4"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureWEBM <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/webm"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>video<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><strong>Note</strong>: <em>I personally do not recommend using the <code>autoplay</code> attribute since it is disruptive and disregards the <code>preload</code> attribute, causing the video to load right away.</em></p><p>And, like images, display a placeholder image for a video while it is loading with the <code>poster</code> attribute pointing to an image file.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>video controls preload<span class="token operator">=</span><span class="token string">"none"</span> poster<span class="token operator">=</span><span class="token punctuation">{</span> forest <span class="token punctuation">}</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureMP4 <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/mp4"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> natureWEBM <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"video/webm"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>video<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="using-the-html-audio-element">Using The HTML <code>audio</code> Element&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-html-audio-element">#</a></h3><p>The <code>audio</code> and <code>video</code> elements behave similarly, so adding an <code>audio</code> element in Gatsby looks nearly identical, aside from the element:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> audioSampleMP3 <span class="token keyword">from</span> <span class="token string">"./assets/audio/sample.mp3"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> audioSampleWAV <span class="token keyword">from</span> <span class="token string">"./assets/audio/sample.wav"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">AudioHTML</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>audio controls<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> audioSampleMP3 <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"audio/mp3"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> audioSampleWAV <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"audio/wav"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>audio<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>As you might expect, the <code>audio</code> element also supports the <code>preload</code> attribute:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>audio controls preload<span class="token operator">=</span><span class="token string">"none"</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span> audioSampleMP3 <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"audio/mp3"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+
+  <span class="token operator">&lt;</span>source src<span class="token operator">=</span><span class="token punctuation">{</span>a udioSampleWAV <span class="token punctuation">}</span> type<span class="token operator">=</span><span class="token string">"audio/wav"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>audio<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ is probably as good as we can do to use videos and images in Gatsby 
+with performance in mind, aside from saving and compressing the files as
+ best we can before serving them.</p><h2 id="solving-iframe-headaches-in-gatsby">Solving iFrame Headaches In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#solving-iframe-headaches-in-gatsby">#</a></h2><p>Speaking of video, what about ones embedded in an <code>&lt;iframe&gt;</code>
+ like we might do with a video from YouTube, Vimeo, or some other third 
+party? Those can certainly lead to performance headaches, but it’s not 
+as we have direct control over the video file and where it is served.</p><p>Not all is lost because the HTML <code>iframe</code> element supports lazy loading the same way that images do.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">VideoIframe</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>iframe
+      src<span class="token operator">=</span><span class="token string">"https://www.youtube.com/embed/jNQXAC9IVRw"</span>
+      title<span class="token operator">=</span><span class="token string">"Me at the Zoo"</span>
+      allow<span class="token operator">=</span><span class="token string">"accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"</span>
+      allowFullScreen
+      loading<span class="token operator">=</span><span class="token string">"lazy"</span>
+    <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Embedding a third-party video player via <code>iframe</code> can possibly be an easier path than using the HTML <code>video</code> element. <code>iframe</code>
+ elements are cross-platform compatible and could reduce hosting demands
+ if you are working with heavy video files on your own server.</p><p>That said, an <code>iframe</code> is essentially a <strong>sandbox serving a page from an outside source</strong>.
+ They’re not weightless, and we have no control over the code they 
+contain. There are also GDPR considerations when it comes to services 
+(such as YouTube) due to cookies, data privacy, and third-party ads.</p><h2 id="solving-svg-headaches-in-gatsby">Solving SVG Headaches In Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#solving-svg-headaches-in-gatsby">#</a></h2><p>SVGs contribute to improved page performance in several ways. Their vector nature results in a <strong>much smaller file size</strong> compared to raster images, and they <strong>can be scaled up without compromising quality</strong>. And SVGs can be compressed with GZIP, further reducing file sizes.</p><p>That said, there are several ways that we can use SVG files. Let’s tackle each one in the contact of Gatsby.</p><h3 id="using-inline-svg">Using Inline SVG&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-inline-svg">#</a></h3><p>SVGs
+ are essentially lines of code that describe shapes and paths, making 
+them lightweight and highly customizable. Due to their XML-based 
+structure, SVG images can be directly embedded within the HTML <code>&lt;svg&gt;</code> tag.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+
+
+<span class="token keyword">const</span> <span class="token function-variable function">SVGInline</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+
+    <span class="token operator">&lt;</span>svg viewBox<span class="token operator">=</span><span class="token string">"0 0 24 24"</span> fill<span class="token operator">=</span><span class="token string">"#000000"</span><span class="token operator">&gt;</span>
+
+      <span class="token operator">&lt;</span><span class="token operator">!</span><span class="token operator">--</span> etc<span class="token punctuation">.</span> <span class="token operator">--</span><span class="token operator">&gt;</span>
+
+    <span class="token operator">&lt;</span><span class="token operator">/</span>svg<span class="token operator">&gt;</span>
+
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Just remember to change certain SVG attributes, such as <code>xmlns:xlink</code> or <code>xlink:href</code>, to JSX attribute spelling, like <code>xmlnsXlink</code> and <code>xlinkHref</code>, respectively.</p><h3 id="using-svg-in-img-elements">Using SVG In <code>img</code> Elements&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-svg-in-img-elements">#</a></h3><p>An SVG file can be passed into an <code>img</code> element’s <code>src</code> attribute like any other image file.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> picture <span class="token keyword">from</span> <span class="token string">"./assets/svg/picture.svg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">SVGinImg</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>img src<span class="token operator">=</span><span class="token punctuation">{</span> picture <span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token string">"Picture"</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Loading SVGs inline or as HTML images are the <em>de facto</em> approaches, but there are React and Gatsby plugins capable of simplifying the process, so let’s look at those next.</p><h3 id="inlining-svg-with-the-react-svg-plugin">Inlining SVG With The <code>react-svg</code> Plugin&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#inlining-svg-with-the-react-svg-plugin">#</a></h3><p><a href="https://github.com/tanem/react-svg"><code>react-svg</code></a> provides an efficient way to render SVG images as React components by swapping a <code>ReactSVG</code> component in the DOM with an inline SVG.</p><p>Once installing the plugin, import the <code>ReactSVG</code> component and assign the SVG file to the component’s <code>src</code> attribute:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> <span class="token punctuation">{</span> ReactSVG <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-svg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> camera <span class="token keyword">from</span> <span class="token string">"./assets/svg/camera.svg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">SVGReact</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>ReactSVG src<span class="token operator">=</span><span class="token punctuation">{</span> camera <span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="using-the-gatsby-plugin-react-svg-plugin">Using The <code>gatsby-plugin-react-svg</code> Plugin&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#using-the-gatsby-plugin-react-svg-plugin">#</a></h3><p>The <a href="https://www.gatsbyjs.com/plugins/gatsby-plugin-react-svg/"><code>gatsby-plugin-react-svg</code> plugin</a> adds <a href="https://github.com/jhamlet/svg-react-loader">svg-react-loader</a> to your Gatsby project’s webpack configuration. The plugin <strong>adds a loader to support using SVG files as React components while bundling them as inline SVG</strong>.</p><p>Once the plugin is installed, add it to the <code>gatsby-config.js</code>
+ file. From there, add a webpack rule inside the plugin configuration to
+ only load SVG files ending with a certain filename, making it easy to 
+split inline SVGs from other assets:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      resolve<span class="token operator">:</span> <span class="token string">"gatsby-plugin-react-svg"</span><span class="token punctuation">,</span>
+
+      options<span class="token operator">:</span> <span class="token punctuation">{</span>
+        rule<span class="token operator">:</span> <span class="token punctuation">{</span>
+          include<span class="token operator">:</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">\.inline\.svg$</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now we can import SVG files like any other React component:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> Book <span class="token keyword">from</span> <span class="token string">"./assets/svg/book.inline.svg"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">GatsbyPluginReactSVG</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>Book <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And just like that, we can use SVGs in our Gatsby pages in several different ways!</p><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/10/gatsby-headaches-working-media-part1/#conclusion">#</a></h2><p>Even though I personally love Gatsby, working with media files has given me more than a few headaches.</p><p>As
+ a final tip, when needing common features such as images or querying 
+from your local filesystem, go ahead and install the necessary plugins. 
+But when you need a minor feature, try doing it yourself with the 
+methods that are already available to you!</p><p>If you have experienced
+ different headaches when working with media in Gatsby or have 
+circumvented them with different approaches than what I’ve covered, 
+please share them! This is a big space, and it’s always helpful to see 
+how others approach similar challenges.</p><p>Again, this article is the
+ first of a brief two-part series on curing headaches when working with 
+media files in a Gatsby project. The following article will be about 
+avoiding headaches when working with different media files, including 
+Markdown, PDFs, and 3D models.</p>

@@ -1,0 +1,534 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Click, touch, load, drag, change, input, error, resize — the list of 
+possible DOM events is lengthy. Events can be triggered on any part of a
+ document, whether by a user’s interaction or by the browser. They&nbsp;don’t
+ just start and end in one place; they flow though the document, on a 
+life cycle of their own. This life cycle is what makes DOM events so 
+extensible and useful. As developers, <b>we should understand how DOM events work</b>, so that we can harness their potential and build engaging experiences.<br />
+Throughout my time as a front-end developer, I felt that I was never 
+given a straight explanation of how DOM events work. My aim here is to 
+give you a clear overview of the subject, to get you up to speed more 
+quickly than I did.<br />
+I&nbsp;will introduce the basics of working with DOM events, then delve 
+into their inner workings, explaining how we can make use of them to 
+solve common problems.<br />
+<h3>
+Listening For Events</h3>
+In the past, browsers have had major inconsistencies in the way they attach event listeners to DOM nodes. Libraries such as <a href="http://jquery.com/" title="jQuery">jQuery</a> have been invaluable in abstracting away these oddities.<br />
+As we move ever closer to standardized browser environments, we can 
+more safely use the APIs from the official specification.&nbsp;To keep it 
+simple, I will describe how to manage events for the modern Web. If you 
+are writing JavaScript for Internet Explorer (IE) 8 or below, I would 
+advise using a <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget.removeEventListener#Polyfill_to_support_older_browsers" title="addEventListener polyfill">polyfill</a> or framework (such as <a href="http://jquery.com/" title="jQuery">jQuery</a>) to manage event listeners.<br />
+In JavaScript, we can listen to events using this:<br />
+<pre class=" language-javascript"><code class=" language-javascript">element<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token operator">&lt;</span>event<span class="token operator">-</span>name<span class="token operator">&gt;</span><span class="token punctuation">,</span> <span class="token operator">&lt;</span>callback<span class="token operator">&gt;</span><span class="token punctuation">,</span> <span class="token operator">&lt;</span>use<span class="token operator">-</span>capture<span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<ul>
+<li><code>event-name</code> (string)<br />
+This is the name or type of event that you would like to listen to. It could be any of the standard DOM events (<code>click</code>, <code>mousedown</code>, <code>touchstart</code>, <code>transitionEnd</code>, etc.) or even your own custom event name (we’ll touch on custom events later).</li>
+<li><code>callback</code> (function)<br />
+This function gets called when the event happens. The <code>event</code> object, containing data about the event, is passed as the first argument.</li>
+<li><code>use-capture</code> (boolean)<br />
+This declares whether the callback should be fired in the “capture” 
+phase. (Don’t worry: We’ll explain what that means a little later.)</li>
+</ul>
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> element <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById<span class="token punctuation">(</span></span><span class="token string">'element'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">callback<span class="token punctuation">(</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">alert<span class="token punctuation">(</span></span><span class="token string">'Hello'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token comment" spellcheck="true">
+// Add listener
+</span>element<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> callback<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/ayatif/2/edit">Demo: addEventListener</a><br />
+<h3>
+Removing Listeners</h3>
+Removing event listeners once they are no longer needed is a best 
+practice (especially in long-running Web applications). To do this, use 
+the <code>element.removeEventListener()</code> method:<br />
+<pre class=" language-javascript"><code class=" language-javascript">element<span class="token punctuation">.</span><span class="token function">removeEventListener<span class="token punctuation">(</span></span><span class="token operator">&lt;</span>event<span class="token operator">-</span>name<span class="token operator">&gt;</span><span class="token punctuation">,</span> <span class="token operator">&lt;</span>callback<span class="token operator">&gt;</span><span class="token punctuation">,</span> <span class="token operator">&lt;</span>use<span class="token operator">-</span>capture<span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+But <code>removeEventListener</code> has one catch: You must have a reference to the callback function that was originally bound. Simply calling <code>element.removeEventListener('click');</code> will not work.<br />
+Essentially, if we have any interest in removing event listeners 
+(which we should in “long-lived” applications), then we need to keep a 
+handle on our callbacks. This means we cannot use anonymous functions.<br />
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> element <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById<span class="token punctuation">(</span></span><span class="token string">'element'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">callback<span class="token punctuation">(</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">alert<span class="token punctuation">(</span></span><span class="token string">'Hello once'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  element<span class="token punctuation">.</span><span class="token function">removeEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> callback<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token comment" spellcheck="true">
+// Add listener
+</span>element<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> callback<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/ayamur/1/edit">Demo: removeEventListener</a><br />
+<h3>
+Maintaining Callback Context</h3>
+An easy gotcha is callbacks being called with the incorrect context. Let’s explain with an example.<br />
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> element <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById<span class="token punctuation">(</span></span><span class="token string">'element'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">var</span> user <span class="token operator">=</span> <span class="token punctuation">{</span>
+ firstname<span class="token punctuation">:</span> <span class="token string">'Wilson'</span><span class="token punctuation">,</span>
+ greeting<span class="token punctuation">:</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+   <span class="token function">alert<span class="token punctuation">(</span></span><span class="token string">'My name is '</span> <span class="token operator">+</span> this<span class="token punctuation">.</span>firstname<span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token comment" spellcheck="true">
+// Attach user.greeting as a callback
+</span>element<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> user<span class="token punctuation">.</span>greeting<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment" spellcheck="true">
+// alert =&gt; 'My name is undefined'
+</span></code></pre>
+<a class="demo-button" href="http://jsbin.com/atoluy/1/edit">Demo: Incorrect callback context</a><br />
+<h4>
+Using Anonymous Functions</h4>
+We expected the callback to correctly alert us with <code>My name is Wilson</code>. In fact, it alerts us with <code>My name is undefined</code>. In order for <code>this.firstName</code> to return <code>Wilson</code>, <code>user.greeting</code> must be called within the context (i.e. whatever is left of the dot when called) of <code>user</code>.<br />
+When we pass the <code>greeting</code> function to the <code>addEventListener</code> method, we are only passing a reference to the function; the context of <code>user</code> is not passed with it. Internally, the callback is called in the context of <code>element</code>, which means that <code>this</code> refers to <code>element</code>, not to <code>user</code>. Therefore, <code>this.firstname</code> is undefined.<br />
+There are two ways to prevent this context mismatch. First, we can call <code>user.greeting()</code> with the correct context inside an anonymous function.<br />
+<pre class=" language-javascript"><code class=" language-javascript">element<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  user<span class="token punctuation">.</span><span class="token function">greeting<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token comment" spellcheck="true"> // alert =&gt; 'My name is Wilson'
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/onomud/1/edit">Demo: Anonymous functions</a><br />
+<h4>
+Function.prototype.bind</h4>
+The last method isn’t so good because now we don’t have a handle on the function when we want to remove it with <code>.removeEventListener()</code>. Plus, it’s pretty ugly. I prefer to use the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind" title="Function.prototype.bind"><code>.bind()</code></a> method (built into all functions, as of ECMAScript 5) to generate a new function (<code>bound</code>) that will always run in the given context. We then pass that function as the callback to <code>.addEventListener()</code>.<br />
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment" spellcheck="true">// Overwrite the original function with
+</span><span class="token comment" spellcheck="true">// one bound to the context of 'user'
+</span>user<span class="token punctuation">.</span>greeting <span class="token operator">=</span> user<span class="token punctuation">.</span>greeting<span class="token punctuation">.</span><span class="token function">bind<span class="token punctuation">(</span></span>user<span class="token punctuation">)</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">
+
+// Attach the bound user.greeting as a callback
+</span>button<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> user<span class="token punctuation">.</span>greeting<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+We also have a reference to the callback at hand, which we can use to unbind the listener if need be.<br />
+<pre class=" language-javascript"><code class=" language-javascript">button<span class="token punctuation">.</span><span class="token function">removeEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> user<span class="token punctuation">.</span>greeting<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/ozolec/1/edit">Demo: Function.prototype.bind</a>
+<br />
+<br />
+<br />
+<br />
+<article class="post-127868 post type-post status-publish format-standard hentry category-javascript category-programming-techniques tag-javascript tag-techniques tag-tools post">
+<li>Check the <a href="http://kangax.github.io/es5-compat-table/#Function.prototype.bind">support page</a>&nbsp;for&nbsp;<code>Function.prototype.bind</code>&nbsp;and&nbsp;<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind#Compatibility">polyfill</a>&nbsp;if you need it.</li>
+<h3>
+The Event Object</h3>
+The event object is created when the event first happens; it travels 
+with the event on its journey through the DOM. The function that we 
+assign as a callback to an event listener is passed the event object as 
+its first argument. We can use this object to access a wealth of 
+information about the event that has occurred:<br />
+
+<ul>
+<li><code>type</code> (string)<br />
+This is the name of the event.</li>
+<li><code>target</code> (node)<br />
+This is the DOM node where the event originated.</li>
+<li><code>currentTarget</code> (node)<br />
+This is the DOM node that the event callback is currently firing on.</li>
+<li><code>bubbles</code> (boolean)<br />
+This indicates whether this is a “bubbling” event (which we’ll <a href="http://coding.smashingmagazine.com/2013/11/12/an-introduction-to-dom-events/#bubble-phase">explain later</a>).</li>
+<li><code>preventDefault</code> (function)<br />
+This prevents any default behaviour from occurring that the user agent 
+(i.e. browser) might carry out in relation to the event (for example, 
+preventing a <code>click</code> event on an <code>&lt;a&gt;</code> element from loading a new page).</li>
+<li><code>stopPropagation</code> (function)<br />
+This prevents any callbacks from being fired on any nodes further along 
+the event chain, but it does not prevent any additional callbacks of the
+ same event name from being fired on the current node. (We’ll talk about
+ that <a href="http://coding.smashingmagazine.com/2013/11/12/an-introduction-to-dom-events/#stopping-propagation">later</a>.)</li>
+<li><code>stopImmediatePropagation</code> (function)<br />
+This prevents any callbacks from being fired on any nodes further along 
+the event chain, including any additional callbacks of the same event 
+name on the current node.</li>
+<li><code>cancelable</code> (boolean)<br />
+This indicates whether the default behaviour of this event can be prevented by calling the <a href="http://coding.smashingmagazine.com/2013/11/12/an-introduction-to-dom-events/#preventing-default"><code>event.preventDefault</code></a> method.</li>
+<li><code>defaultPrevented</code> (boolean)<br />
+This states whether the <code>preventDefault</code> method has been called on the event object.</li>
+<li><code>isTrusted</code> (boolean)<br />
+An event is said to be “trusted” when it originates from the device itself, not synthesized from within JavaScript.</li>
+<li><code>eventPhase</code> (number)<br />
+This number represents the phase that the event is currently in: none (<code>0</code>), capture (<code>1</code>), target (<code>2</code>) or bubbling (<code>3</code>). We’ll go over event phases <a href="http://coding.smashingmagazine.com/2013/11/12/an-introduction-to-dom-events/#event-phases">next</a>.</li>
+<li><code>timestamp</code> (number)<br />
+This is the date on which the event occurred.</li>
+</ul>
+Many other properties can be found on the event object, but they are 
+specific to the type of event in question. For example, mouse events 
+will include <code>clientX</code> and <code>clientY</code> properties on the event object to indicate the location of the pointer in the viewport.<br />
+
+It’s best to use your favorite browser’s debugger or a <code>console.log</code> to look more closely at the event object and its properties.<br />
+
+<h3 id="event-phases">
+Event Phases</h3>
+When a DOM event fires in your app, it doesn’t just fire once where 
+the event originated; it embarks on a journey of three phases. In short,
+ the event flows from the document’s root to the target (i.e. capture 
+phase), then fires on the event target (target phase), then flows back 
+to the document’s root (bubbling phase).<br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/10/eventflow.png" style="border: medium none;"><img alt="eventflow" class="size-full wp-image-129590 aligncenter" src="http://media.smashingmagazine.com/wp-content/uploads/2013/10/eventflow.png" /></a><br />
+<i>(Image source: <a href="http://www.w3.org/TR/DOM-Level-3-Events/#event-flow">W3C</a>)</i><br />
+
+<a class="demo-button" href="http://jsbin.com/exezex/4/edit?css,js,output">Demo: Slow motion event path</a><br />
+
+<h4>
+Capture Phase</h4>
+The first phase is the capture phase. The event starts its journey at
+ the root of the document, working its way down through each layer of 
+the DOM, firing on each node until it reaches the event target. The job 
+of the capture phase is to build the propagation path, which the event 
+will travel back through in the bubbling phase.<br />
+
+As mentioned, you can listen to events in the capture phase by setting the third argument of <code>addEventListener</code> to <code>true</code>.
+ I have not found many use cases for capture phase listeners, but you 
+could potentially prevent any clicks from firing in a certain element if
+ the event is handled in the capture phase.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> form <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector<span class="token punctuation">(</span></span><span class="token string">'form'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+form<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  event<span class="token punctuation">.</span><span class="token function">stopPropagation<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true"> // Note: 'true'
+</span></code></pre>
+If you’re unsure, listen for events in the bubbling phase by setting the <code>useCapture</code> flag to <code>false</code> or <code>undefined</code>.<br />
+
+<h4>
+Target Phase</h4>
+An event reaching the target is known as the target phase. The event 
+fires on the target node, before reversing and retracing its steps, 
+propagating back to the outermost document level.<br />
+
+In the case of nested elements, mouse and pointer events are always 
+targeted at the most deeply nested element. If you have listened for a <code>click</code> event on a <code>&lt;div&gt;</code> element, and the user actually clicks on a <code>&lt;p&gt;</code> element in the div, then the <code>&lt;p&gt;</code> element will become the event target. The fact that events “bubble” means that you are able to listen for clicks on the <code>&lt;div&gt;</code> (or any other ancestor node) and still receive a callback once the event passes through.<br />
+
+<h4 id="bubble-phase">
+Bubbling Phase</h4>
+After an event has fired on the target, it doesn’t stop there. It 
+bubbles up (or propagates) through the DOM until it reaches the 
+document’s root. This means that the same event is fired on the target’s
+ parent node, followed by the parent’s parent, continuing until there is
+ no parent to pass the event onto.<br />
+
+Think of the DOM as an onion and the event target as the core of the 
+onion. In the capture phase, the event drills into the onion through 
+each layer. When the event reaches the core, it fires (the target 
+phase), and then reverses, working its way back up through each layer 
+(the propagation phase). Once the event has returned to the surface, its
+ journey is over.<br />
+
+Bubbling is useful. It frees us from listening for an event on the 
+exact element it came from; instead, we listen on an element further up 
+the DOM tree, waiting for the event to reach us. If events didn’t 
+bubble, we would have to, in some cases, listen for an event on many 
+different elements to ensure that it is caught.<br />
+
+<a class="demo-button" href="http://jsbin.com/unuhec/4/edit">Demo: Identifying event phases</a><br />
+
+The majority of, but not all, events bubble. When events do not bubble, it is usually for a good reason. If in doubt, check <a href="http://www.w3.org/TR/DOM-Level-3-Events/#event-types">the specification</a>.<br />
+
+<h3 id="stopping-propagation">
+Stopping Propagation</h3>
+Interrupting the path of the event at any point on its journey (i.e. 
+in the capture or bubbling phase) is possible simply by calling the <code>stopPropagation</code>
+ method on the event object. Then, the event will no longer call any 
+listeners on nodes that it travels through on its way to the target and 
+back to the document.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">child<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ event<span class="token punctuation">.</span><span class="token function">stopPropagation<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+parent<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token comment" spellcheck="true"> // If the child element is clicked
+</span><span class="token comment" spellcheck="true"> // this callback will not fire
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Calling <code>event.stopPropagation()</code> will not prevent any 
+additional event listeners from being called on the current target if 
+multiple listeners for the same event exist. If you wish to prevent any 
+additional listeners from being called on the current node, you can use 
+the more aggressive <code>event.stopImmediatePropagation()</code> method.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">child<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ event<span class="token punctuation">.</span><span class="token function">stopImmediatePropagation<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+child<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token comment" spellcheck="true"> // If the child element is clicked
+</span><span class="token comment" spellcheck="true"> // this callback will not fire
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/aparot/3/edit?html,js,output">Demo: Stopping propagation</a><br />
+
+<h3 id="preventing-default">
+Prevent The Browser’s Default Behavior</h3>
+The browser has default behaviors that will respond when certain 
+events occur in the document. The most common event is a link being 
+clicked. When a <code>click</code> event occurs on an <code>&lt;a&gt;</code> element, it will bubble up to the document level of the DOM, and the browser will interpret the <code>href</code> attribute and reload the window at the new address.<br />
+
+In Web applications, developers usually want to manage the navigation
+ themselves, without causing the page to refresh. To do this, we need to
+ prevent the browser’s default response to clicks and instead do our own
+ thing. To do this, we call <code>event.preventDefault()</code>.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">anchor<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  event<span class="token punctuation">.</span><span class="token function">preventDefault<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ <span class="token comment" spellcheck="true"> // Do our own thing
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+We can prevent many other default behaviors in the browser. For 
+example, we could prevent presses of the space bar from scrolling the 
+page in an HTML5 game, or we could prevent clicks from selecting text.<br />
+
+Calling <code>event.stopPropagation()</code> here will only prevent 
+callbacks that are attached further down the propagation chain from 
+being fired. It will not prevent the browser from doing its thing.<br />
+
+<a class="demo-button" href="http://jsbin.com/ibotap/1/edit">Demo: Preventing default behavior</a><br />
+
+<h3>
+Custom Events</h3>
+The browser is not the only thing that is able to trigger DOM events.
+ We can create our own custom events and dispatch them on any element in
+ the document. This type of event would behave just the same as a 
+regular DOM event.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> myEvent <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">CustomEvent</span><span class="token punctuation">(</span><span class="token string">"myevent"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  detail<span class="token punctuation">:</span> <span class="token punctuation">{</span>
+    name<span class="token punctuation">:</span> <span class="token string">"Wilson"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  bubbles<span class="token punctuation">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+  cancelable<span class="token punctuation">:</span> <span class="token boolean">false</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment" spellcheck="true">
+// Listen for 'myevent' on an element
+</span>myElement<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'myevent'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">alert<span class="token punctuation">(</span></span><span class="token string">'Hello '</span> <span class="token operator">+</span> event<span class="token punctuation">.</span>detail<span class="token punctuation">.</span>name<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment" spellcheck="true">
+// Trigger the 'myevent'
+</span>myElement<span class="token punctuation">.</span><span class="token function">dispatchEvent<span class="token punctuation">(</span></span>myEvent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Synthesizing “untrusted” DOM events on elements (for example, <code>click</code>)
+ to simulate user interaction is also possible. This can be useful when 
+testing DOM-related libraries. If you’re interested, the Mozilla 
+Developer Network has a <a href="https://developer.mozilla.org/en-US/docs/Web/Guide/DOM/Events/Creating_and_triggering_events#Triggering_built-in_events">write-up on it</a>.<br />
+
+Note the following:<br />
+
+<ul>
+<li>The <code>CustomEvent</code> API is not available in IE 8 and below.</li>
+<li>The <a href="http://flightjs.github.io/">Flight</a> framework from 
+Twitter makes use of custom events to communicate between modules. This 
+enforces a highly decoupled, modular architecture.</li>
+</ul>
+<a class="demo-button" href="http://jsbin.com/emuhef/1/edit">Demo: Custom events</a><br />
+
+<h3>
+Delegate Event Listeners</h3>
+Delegate event listeners are a more convenient and performant way to 
+listen for events on a large number of DOM nodes using a single event 
+listener. For example, if a list contains 100 items that all need to 
+respond to a <code>click</code> event in a similar way, then we could 
+query the DOM for all of the list items and attach an event listener to 
+each one. This would result in 100 separate event listeners. Whenever a 
+new item is added to the list, the <code>click</code> event listener would have to be added to it. Not only does this risk getting expensive, but it is tricky to maintain.<br />
+
+Delegate event listeners can make our lives a lot easier. Instead of listening for the <code>click</code> event on each element, we listen for it on the parent <code>&lt;ul&gt;</code> element. When an <code>&lt;li&gt;</code> is clicked, then the event bubbles up to the <code>&lt;ul&gt;</code>, triggering the callback. We can identify which <code>&lt;li&gt;</code> element has been clicked by inspecting the <code>event.target</code>. Below is a crude example to illustrate:<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">var</span> list <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector<span class="token punctuation">(</span></span><span class="token string">'ul'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+list<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> target <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">;</span>
+ 
+  <span class="token keyword">while</span> <span class="token punctuation">(</span>target<span class="token punctuation">.</span>tagName <span class="token operator">!</span><span class="token operator">==</span> <span class="token string">'LI'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    target <span class="token operator">=</span> target<span class="token punctuation">.</span>parentNode<span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>target <span class="token operator">==</span><span class="token operator">=</span> list<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+ <span class="token comment" spellcheck="true"> // Do stuff here
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+This is better because we have only the overhead of a single event 
+listener, and we no longer have to worry about attaching a new event 
+listener when an item is added to the list. The concept is pretty simple
+ but super-useful.<br />
+
+I wouldn’t recommend using such a crude implementation in your app. 
+Instead, use an event delegate JavaScript library, such as FT Lab’s <a href="https://github.com/ftlabs/ftdomdelegate" title="ftdomdelegate">ftdomdelegate</a>. If you’re using jQuery, you can seamlessly use event delegation by passing a selector as the second parameter to the <code>.on()</code> method.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment" spellcheck="true">// Not using event delegation
+</span>$<span class="token punctuation">(</span><span class="token string">'li'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">on<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">
+
+// Using event delegation
+</span>$<span class="token punctuation">(</span><span class="token string">'ul'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">on<span class="token punctuation">(</span></span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token string">'li'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/isojul/1/edit" title="Demo: Delegate event listeners">Demo: Delegate event listeners</a><br />
+
+<h3>
+Useful Events</h3>
+<h4>
+load</h4>
+The <code>load</code> event fires on any resource that has finished 
+loading (including any dependent resources). This could be an image, 
+style sheet, script, video, audio file, document or window.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">image<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'load'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  image<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">add<span class="token punctuation">(</span></span><span class="token string">'has-loaded'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<a class="demo-button" href="http://jsbin.com/uhimir/1/edit">Demo: Image load event</a><br />
+
+<h4>
+onbeforeunload</h4>
+<code>window.onbeforeunload</code> enables developers to ask the user
+ to confirm that they want to leave the page. This can be useful in 
+applications that require the user to save changes that would get lost 
+if the browser’s tab were to be accidentally closed.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">window<span class="token punctuation">.</span>onbeforeunload <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>textarea<span class="token punctuation">.</span>value <span class="token operator">!</span><span class="token operator">=</span> textarea<span class="token punctuation">.</span>defaultValue<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token string">'Do you want to leave the page and discard changes?'</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+Note that assigning an <code>onbeforeunload</code> handler prevents the browser <a href="https://developer.mozilla.org/en-US/docs/Using_Firefox_1.5_caching">from caching the page</a>, thus making return visits a lot slower. Also, <code>onbeforeunload</code> handlers must be synchronous.<br />
+
+<a class="demo-button" href="http://jsbin.com/inelaj/2/edit">Demo: onbeforeunload</a><br />
+
+<h4>
+Stopping Window bounce in Mobile Safari</h4>
+At the Financial Times, we use a simple <code>event.preventDefault</code> technique to prevent mobile Safari from bouncing the window when it is scrolled.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">document<span class="token punctuation">.</span>body<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'touchmove'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ event<span class="token punctuation">.</span><span class="token function">preventDefault<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Be warned that this will also prevent any native scrolling from working ( such as <code>overflow: scroll</code>).
+ To allow native scrolling on a subset of elements that need it, we 
+listen for the same event on the scrollable element and set a flag on 
+the event object. In the callback at the document level, we decide 
+whether to prevent the default behavior of the touch event based on the 
+existence of the <code>isScrollable</code> flag.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment" spellcheck="true">// Lower down in the DOM we set a flag
+</span>scrollableElement<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'touchmove'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ event<span class="token punctuation">.</span>isScrollable <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">
+
+// Higher up the DOM we check for this flag to decide
+</span><span class="token comment" spellcheck="true">// whether to let the browser handle the scroll
+</span>document<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'touchmove'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>event<span class="token punctuation">.</span>isScrollable<span class="token punctuation">)</span> event<span class="token punctuation">.</span><span class="token function">preventDefault<span class="token punctuation">(</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Manipulating the event object is not possible in IE 8 and below. As a workaround, you can set properties on the <code>event.target</code> node.<br />
+
+<h4>
+resize</h4>
+Listening to the resize event on the <code>window</code> object is 
+super-useful for complex responsive layouts. Achieving a layout with CSS
+ alone is not always possible. Sometimes JavaScript has to help us 
+calculate and set the size of elements. When the window is resized or 
+the device’s orientation changes, then we would likely need to readjust 
+these sizes.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">window<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'resize'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+ <span class="token comment" spellcheck="true"> // update the layout
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+I recommended using a <a href="http://davidwalsh.name/function-debounce">debounced</a> callback to normalize the callback rate and prevent extreme thrashing in the layout.<br />
+
+<a class="demo-button" href="http://jsbin.com/usevow/1/edit">Demo: Window resizing</a><br />
+
+<h4>
+transitionEnd</h4>
+Today we use CSS to power the majority of transitions and animations 
+in our applications. Sometimes, though, we still need to know when a 
+particular animation has finished.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">el<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'transitionEnd'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token comment" spellcheck="true"> // Do stuff
+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Note the following:<br />
+
+<ul>
+<li>If you’re using <code>@keyframe</code> animations, use the <code>animationEnd</code> event name, instead of <code>transitionEnd</code>.</li>
+<li>Like a lot of events, <code>transitionEnd</code> bubbles. Remember either to call <code>event.stopPropagation()</code> on any descendant transition events or to check the <code>event.target</code> to prevent callback logic from running when it’s not supposed to.</li>
+<li>Event names are still widely vendor-prefixed (for example, <code>webkitTransitionEnd</code>, <code>msTransitionEnd</code>, etc). Use a library such as <a href="http://modernizr.com/" title="Modernizr">Modernizr</a> to get the event name’s correct prefix.</li>
+</ul>
+<a class="demo-button" href="http://jsbin.com/ijogok/1/edit">Demo: Transition end</a><br />
+
+<h4>
+animationiteration</h4>
+The <code>animationiteration</code> event will fire every time a 
+currently animating element completes an iteration. This is useful if we
+ want to stop an animation but not midway through.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">start<span class="token punctuation">(</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  div<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">add<span class="token punctuation">(</span></span><span class="token string">'spin'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">stop<span class="token punctuation">(</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  div<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'animationiteration'</span><span class="token punctuation">,</span> callback<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">function</span> <span class="token function">callback<span class="token punctuation">(</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    div<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">remove<span class="token punctuation">(</span></span><span class="token string">'spin'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    div<span class="token punctuation">.</span><span class="token function">removeEventListener<span class="token punctuation">(</span></span><span class="token string">'animationiteration'</span><span class="token punctuation">,</span> callback<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+If you’re interested, I’ve <a href="http://wilsonpage.co.uk/animation-iteration-event">written about the <code>animationiteration</code> event</a> in a little more detail on my blog.<br />
+
+<a class="demo-button" href="http://jsbin.com/AwoYuxE/2">Demo: Animation iteration</a><br />
+
+<h4>
+error</h4>
+If an error occurs when a resource loads, we might want to do 
+something about it, especially if our users are on a flaky connection. 
+The Financial Times uses this event to detect any images that might have
+ failed to load in an article and instantly hide them. Because the “<a href="http://www.w3.org/TR/DOM-Level-3-Events/#event-type-error">DOM Level 3 Events</a>” specification has redefined the <code>error</code> event to “not bubble,” we can handle the event in one of two ways.<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">imageNode<span class="token punctuation">.</span><span class="token function">addEventListener<span class="token punctuation">(</span></span><span class="token string">'error'</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>event<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  image<span class="token punctuation">.</span>style<span class="token punctuation">.</span>display <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+Unfortunately, <code>addEventListener</code> does not address all use cases. My colleague <a href="http://twitter.com/pornelski">Kornel</a> has kindly pointed me to an <a href="http://jsbin.com/esimAWA/2/quiet">example that demonstrates</a> that the only way, sadly, to guarantee the execution of image <code>error</code> event callbacks is to use (the often frowned upon) inline event handlers.<br />
+
+<pre class=" language-markup"><code class=" language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>http://example.com/image.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">onerror</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>this.style.display<span class="token punctuation">=</span>'none';<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+</code></pre>
+The reason for this is that you cannot be sure that the code that binds the <code>error</code> event handler will be executed before the <code>error</code> event actually happens. Using inline handlers means that when the markup is parsed and the image is requested, our <code>error</code> listeners will be attached.<br />
+
+<a class="demo-button" href="http://jsbin.com/ekulop/2/edit">Demo: Image error</a><br />
+
+<h3>
+Lessons From The Event Model</h3>
+A lot can be learned from the success of the DOM events model. We can
+ employ similar decoupled concepts in our own projects. Modules in an 
+application can be as complex as they need to be, so long as that 
+complexity is sealed away behind a simple interface. Many front-end 
+frameworks (such as Backbone.js) are heavily event-based, solving 
+cross-module communication in a publish and subscribe model that is very
+ similar to the DOM.<br />
+
+<b>Event-based architectures are great.</b> They give us a 
+simple common interface in which to write applications that respond to 
+physical interactions across thousands of devices! Via events, devices 
+tell us exactly what has happened and when it occurred, letting us 
+respond however we please. What goes on behind the scenes is not of 
+concern; we get a level of abstraction that frees us to get on with 
+building our awesome app.<br />
+
+<h4>
+Further Reading</h4>
+<ul>
+<li>“<a href="http://www.w3.org/TR/DOM-Level-3-Events">Document Object Model Level 3 Events Specification</a>,” W3C</li>
+<li>“<a href="http://www.w3.org/TR/DOM-Level-3-Events/#dom-event-architecture">Graphical representation of an event dispatched in a DOM tree using the DOM event flow</a>” (image) W3C</li>
+<li>“<a href="https://developer.mozilla.org/en/docs/Web/API/Event">Event</a>,” Mozilla Developer Network</li>
+<li>“<a href="http://alistapart.com/article/domtricks2">DOM Design Tricks II</a>,” J. David Eisenberg, A List Apart</li>
+<li>“<a href="http://www.quirksmode.org/dom/events/">Event compatibility tables</a>,” Quirksmode</li>
+</ul>
+</article></div>

@@ -1,0 +1,215 @@
+<p>&nbsp;Many
+ of the latest CSS features released in the past several years are 
+designed to write “smarter” styles that apply when they meet certain 
+conditions, many of which are directly related to responsive design. 
+What does this mean for media queries? Juan Diego Rodriguez explains why
+ media queries still occupy a vital role in responsive layouts; only 
+they are now one tool in a larger toolbox with modern techniques that 
+are best when used together.</p><p>Media queries have been 
+around almost as long as CSS itself — and with no flex, no grid, no 
+responsive units, and no math functions, media queries were <strong>the most pragmatic choice</strong> available to make a somewhat responsive website.</p><p>In the early 2010s, with the proliferation of mobile devices and the timely publication of <a href="https://alistapart.com/article/responsive-web-design/">Ethan Marcotte’s classic article “Responsive Web Design”</a>,
+ media queries became much needed for crafting layouts that could morph 
+across screens and devices. Even when the CSS Flexbox and Grid 
+specifications rolled out, media queries for resizing never left.</p><p><a href="https://chromestatus.com/features">While data on the actual usage of media queries is elusive</a>, the fact that they have <em>grown over time</em> with additional features that go well beyond the viewport and into things like user preferences continues to make them a <strong>bellwether ingredient for responsive design</strong>.</p><p>Today,
+ there are more options and tools in CSS for establishing layouts that 
+allow page elements to adapt to many different conditions besides the 
+size of the viewport. Some are more widely used — Flexbox and Grid for 
+certain — but also things like responsive length units and, most 
+notably, <a href="https://www.smashingmagazine.com/2021/05/complete-guide-css-container-queries/">container queries</a>, a concept we will come back to in a bit.</p><p>But media queries are still often the <em>de facto</em>
+ tool that developers reach for. Maybe it’s muscle memory, inconsistent 
+browser support, or that we’re stuck in our ways, but adoption of the 
+modern approaches we have for responsive interfaces seems slow to take 
+off.</p><p>To be clear, <strong>I am all for media queries</strong>. 
+They play a significant role in the work we do above and beyond watching
+ the viewport size to make better and more accessible user experiences 
+based on a user’s OS preferences, the type of input device they’re 
+using, and more.</p><p>But should media queries continue to be the gold standard for responsive layouts? As always, it depends, but</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aIt%20is%20undeniable%20that%20media%20queries%20have%20evolved%20toward%20accessibility%20solutions,%20making%20space%20for%20other%20CSS%20features%20to%20take%20responsibility%20for%20responsiveness.%0a&amp;url=https://smashingmagazine.com%2f2024%2f05%2fbeyond-css-media-queries%2f">It
+ is undeniable that media queries have evolved toward accessibility 
+solutions, making space for other CSS features to take responsibility 
+for responsiveness.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><h2 id="the-problem-with-media-queries">The Problem With Media Queries</h2><p>Media
+ queries seemed like a great solution for most responsive-related 
+problems, but as the web has grown towards bigger and more complex 
+layouts, <strong>the limits of media queries are more prevalent than ever</strong>.</p><h3 id="problem-1-they-are-viewport-focused">Problem #1: They Are Viewport-Focused</h3><p>When writing media query breakpoints where we want the layout to adapt, we only have access to the viewport’s properties, like <code>width</code> or <code>orientation</code>. Sometimes, all we need is to tweak a font size, and the viewport is our best bud for that, but most times, <strong>context is important</strong>.</p><p>Components on a page share space with others and are positioned <em>relative</em>
+ to each other according to normal document flow. If all we have access 
+to is the viewport width, knowing exactly where to establish a 
+particular breakpoint becomes a task of compromises where some 
+components will respond well to the adapted layout while others will 
+need additional adjustments at that specific breakpoint.</p><p>So, there we are, resizing our browser and looking for the correct breakpoint where our content becomes too squished.</p><p>The
+ following example probably has the worst CSS you will see in a while, 
+but it helps to understand one of the problems with media queries.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/xxNwbob">Old Media Queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>It’s a pretty embarrassing example, but why exactly is it bad?</p><p>If we try to convert the CSS verbatim, it would say, <em>When the page width is smaller than <code>600px</code>, these elements will grow and collapse.</em>
+ This statement is completely agnostic to the element’s contents or its 
+siblings. What happens if there are more siblings or just one? Or what 
+happens if the element is inside a smaller container? The media query 
+simply lacks the information we need to account for these things, which 
+leads us to a second problem with media queries.</p><h3 id="problem-2-they-are-difficult-to-manage">Problem #2: They Are Difficult To Manage</h3><p>Nowadays
+ everything is a component. Like nomads, components wander from place to
+ place, sharing space with other components and bringing along their 
+ever-changing content. Again, media queries are completely unaware of 
+the context surrounding a component, and the burden lies on the 
+developer to find that sweet spot for each and every case.</p><p>This is cumbersome work because the ideal breakpoint in a media query is <a href="https://css-tricks.com/magic-numbers-in-css/">kind of a hardcoded _magic number</a>
+ that we find by resizing our page, and also because it will differ 
+depending on the context surrounding each component, necessitating 
+multiple media queries. If we want to change an element’s content or 
+container, then the media query needs to change, too.</p><p>And where do
+ you manage media queries in your stylesheet? Some developers will plop 
+them in at the end, while others may manage them in partial files and 
+rely on a preprocessor to compile them.</p><p>The recent CSS Nesting 
+feature makes things cleaner now that we can attach a media query to a 
+component in the same style rule, but now we have to do that for each 
+and every component in the system, which makes for more and more 
+instances to account for when editing styles. This leads to the next 
+problem with media queries as a responsive silver bullet.</p><h3 id="problem-3-they-aren-t-that-responsive">Problem #3: They Aren’t That Responsive</h3><p>Most
+ times, we want an element to resize itself fluidly with the screen, but
+ writing a new media query each time a component “breaks” at a specific 
+breakpoint is a lot to manage. If a component becomes too tall on a 
+narrow screen when the viewport is between <code>960px</code> and <code>970px</code>, do we really need to write a new set of styles that we now have to look after?</p><p>I wouldn’t exactly call that <em>responsive</em>
+ design but rather some form of adaptive design based on hard numbers 
+for a super-specific situation. There’s no fluidity in that.</p><h2 id="you-don-t-need-media-queries-for-resizing">You Don’t Need Media Queries (For Resizing)</h2><p>Fortunately,
+ we’re no longer living in 2012, and there are far better options than 
+media queries, most of them largely adopted and widely supported, led by
+ the likes of <a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">Flexbox</a> and <a href="https://css-tricks.com/snippets/css/complete-guide-grid/">Grid</a>, <a href="https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/Values_and_units#numbers_lengths_and_percentages">responsive units</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Functions/Using_CSS_math_functions">math functions</a>, while others like <a href="https://developer.mozilla.org/es/docs/Web/CSS/CSS_containment/Container_queries">container queries</a> are on the cusp, but still in relatively early days.</p><p>I
+ am not going to act like I discovered hot water by pointing out that 
+these modern CSS features exist and are now commonplace tools used by 
+nearly every CSS developer. However, media queries still find their way 
+into CSS for resizing, particularly in situations where a <code>clamp()</code>
+ function or a bit of creative thinking with responsive units would not 
+only accomplish the task but do it better than a media query because 
+they are designed for this purpose.</p><p>So rather than me trying to 
+teach all these not-entirely-new CSS features (you are awesome, and I am
+ confident you are already aware of them), my focus is on swapping your 
+existing media queries for modern responsive techniques.</p><h3 id="flexbox">Flexbox</h3><p>Flexbox
+ and media queries are often paired together so that Flexbox establishes
+ a layout in a certain direction, and media queries are used to change 
+direction at certain viewport widths.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/MWdaYNx">Using Media Queries with Flex Items [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>This very simple — but common — pattern runs into each of the three problems we discussed earlier:</p><ol><li><strong>It’s viewport-focused.</strong><br />We
+ are only considering the viewport width when choosing where the 
+container changes direction. I found the magic breakpoint number is <code>700px</code> after testing, so that is where we would need to establish a new media query.</li><li><strong>It’s hard to reuse and manage.</strong><br />Since
+ we are only considering the viewport width, the element can’t be used 
+inside a smaller container or may look awkward if the element has 
+different content within it or around it.</li><li><strong>It isn’t that responsive.</strong><br />We have a breakpoint at <code>700px</code>, so devices with narrow screens beyond the threshold may squish the content too much while others get the optimal experience.</li></ol><p>If we try to fix it by adding more media queries, we’ll be back at Problem #2.</p><p>The best solution for this case is to avoid media queries altogether. I would replace them with the <code>flex</code> shorthand property that allows the <code>&lt;article&gt;</code> elements to grow and shrink based on the available space up to a certain point that’s set to <code>400px</code>.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">main</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">flex-flow</span><span class="token punctuation">:</span> row wrap<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">main article</span> <span class="token punctuation">{</span>
+  <span class="token property">flex</span><span class="token punctuation">:</span> 1 1 400px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If we translated the CSS, the former example with the media query says, <em>When the viewport is smaller than <code>700px</code>, I will make the elements wrap. Why? I don’t really know.</em> Again, the query is aloof to an article’s context. If we translate the updated example, it says something along the lines of, <em>No matter where the element is, I will try my best to make it <code>400px</code> but will adjust it if the available space changes.</em></p><p>Resize the following demo. See how much nicer the articles flow as the screen changes size?</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/jOobPNe">Flex Items without Media Queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>And we pulled it off with less code and zero magic numbers.</p><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="partners-sm-progress "><a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/SB_March_KendoUI" href="https://bit.ly/SB_March_KendoUI"><div class="partners--content-wrapper">
+              
+              <div class="partners--text" data-title="">Leverage robust data-fetching and optimized bundle size with the KendoReact Server Data Grid</div>
+            </div>
+            <span class="partners--cta">Try no</span>
+          </a>
+          
+        </li></ul></div><h3 id="grid">Grid</h3><p>The
+ last example is nice, but you may notice that the last flexible item is
+ able to take all the available space in the last row instead of 
+remaining the same size as its siblings. If you want all flexible items 
+to be the same size, you would have to mess with their width and maybe 
+again with media queries. In most cases <strong>where you find yourself slapping a <code>width</code> on a flexible item, it’s a sign that you are better off switching to Grid instead</strong>, as we can establish specific tracks for columns and rows.</p><p>Fortunately, we can make it happen with just two lines of CSS:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">main</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>auto-fit<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>500px<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>To briefly break down what happened:</p><ul><li><strong><code>auto-fit</code></strong> fits as many columns as it can and also expands them if there is any leftover space.</li><li><strong><code>minmax</code></strong> specifies a minimum width for the columns, <code>500px</code> in this case.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/RwmWPwV">Grid without Media Queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><blockquote><strong>Note</strong>: Sara Soueidan has what may be <a href="https://css-tricks.com/auto-sizing-columns-css-grid-auto-fill-vs-auto-fit/">the best explanation of this approach</a>, and it is definitely worth a read. It may just be your new favorite CSS snippet.</blockquote><h3 id="math-functions-responsive-units">Math Functions &amp; Responsive Units</h3><p>Math
+ functions and responsive units cover most problems related to resizing 
+elements. They set responsive limits without having to painstakingly 
+define specific breakpoints. They are fully supported in modern browsers
+ and already in widespread use, so we’ll simply summarize the <em>what</em> and <em>why</em> of what’s available.</p><p>Using the <strong><code>min()</code> function</strong>, we can make elements resize depending on a responsive unit like <strong>viewport width (<code>vw</code>)</strong>
+ or a relative unit like a percentage to establish an upper limit so 
+they don’t grow too much. This element will try to cover its parent full
+ width but won’t grow past <code>300px</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.min</span> <span class="token punctuation">{</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 400px<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">min</span><span class="token punctuation">(</span>100%<span class="token punctuation">,</span> 300px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can make the height resize along the width using the <code>aspect-ratio</code> property:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.min-and-aspect-ratio</span> <span class="token punctuation">{</span>
+  <span class="token property">aspect-ratio</span><span class="token punctuation">:</span> 1/1<span class="token punctuation">;</span> <span class="token comment">/* or 1 */</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">min</span><span class="token punctuation">(</span>100%<span class="token punctuation">,</span> 300px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Using the <strong><code>max()</code> function</strong>,
+ we can apply a lower limit. The following CSS allows the element to 
+increase its size to cover up to half of its parent element but won’t 
+ever shrink below <code>300px</code>;</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.max</span> <span class="token punctuation">{</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 400px<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">max</span><span class="token punctuation">(</span>50%<span class="token punctuation">,</span> 300px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It’s a bit of a mind-bender, right? We use <code>min()</code> to establish a maximum width and <code>max()</code> to establish a minimum.</p><p>Then there is the very popular <strong><code>clamp()</code> function</strong>
+ that establishes both maximum and minimum limits — but with the added 
+bonus of setting an “ideal” size as the middle argument. We’re 
+“clamping” values with a range it adheres to while attempting to hit 
+that ideal target.</p><p>The element in the following demo tries to cover the full available width of its parent element but will not go above <code>300px</code> or below <code>200px</code>.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/wvbKaBj">math functions [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><h3 id="it-is-a-combination">It Is A Combination&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/05/beyond-css-media-queries/#it-is-a-combination">#</a></h3><p>Making
+ a website that looks great no matter the device relies on more than 
+responsive units or math functions alone. We need the combination of all
+ techniques to create a seamless responsive experience. You can sort of 
+think of it like the <a href="https://www.smashingmagazine.com/2024/02/reporting-core-web-vitals-performance-api/">Performance API in JavaScript</a> that is a group of standards that work together for performance-related work.</p><p><strong>What we have is a group of CSS specifications built around responsive design. They aren’t necessarily</strong> <strong><em>replacing</em></strong> <strong>CSS media queries but are additive and designed to work together for the best possible coverage.</strong></p><p>For example, we may want a <code>font-size</code>
+ value to increase or decrease depending on the width of the viewport. 
+Easy enough with media queries, but now we have additional ways to 
+approach this that could be more efficient or maintainable depending on 
+your project.</p><p>We certainly could use <strong>media queries</strong> to update the <code>font-size</code>
+ value at specific browser widths. We’d likely need to write more than 
+one to get the right size at each breakpoint, but it is possible and 
+valid.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/oNRjXXz">Resizing text using media queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>Instead of updating the <code>font-size</code> with fixed pixels at multiple breakpoints, we can reach for responsive length units instead. For example, the <code>vw</code> unit is relative to the viewport width, where each unit represents 1% of the current browser width.</p><p>But
+ we can go further than that because viewport units alone will not save 
+us from font sizes that are far too small and large for their contexts. 
+Let’s combine them with the <code>clamp()</code> function to establish minimum and maximum limits with our ideal size defined.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLWYNNw">Resizing text individually using clamp() and vw [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>But wait! We can improve this even more by declaring this directly on the <code>&lt;html&gt;</code> element’s <code>font-size</code>, making all other fonts resize by the same factor. Then, using the <code>rem</code> unit, we can write how big or small each element <code>font-size</code> should be or opt out and use <code>clamp(),</code> or even fixed pixel units in specific elements.</p><blockquote>It’s worth noting that the difference between <code>rem</code> and <code>em</code> units is that the former is relative to the “root” element, i.e., <code>&lt;html&gt;</code>, while the latter is relative to the selector’s parent element.</blockquote><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/YzbyXyZ">Resizing text by the same factor [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>So, yes, none of this is meant to be used in isolation or as a one-to-one replacement for media queries. <strong>Building responsive interfaces takes a village</strong>, so to speak, and we have a knapsack of hammers, wrenches, nails, and screws we can use to put it all together.</p><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="partners__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="hello-container-queries">Hello, Container Queries&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/05/beyond-css-media-queries/#hello-container-queries">#</a></h2><p>Media
+ queries are adept at modifying layouts on a page-wide basis. Take, for 
+example, a shopping cart. When the viewport width is wide enough to 
+accommodate it, we can display the included products in a wide <code>&lt;table&gt;</code> where they can breathe comfortably.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/beyond-css-media-queries/cart-desktop.png"><img alt="Cart UI on desktop" height="366" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/beyond-css-media-queries/cart-desktop.png" width="800" /></a><figcaption class="op-vertical-bottom">Cart UI on desktop. (<a href="https://files.smashing.media/articles/beyond-css-media-queries/cart-desktop.png">Large preview</a>)</figcaption></figure><p>That
+ same layout in mobile simply does not work. Tables have their own set 
+of responsive challenges as it is, and while there is <a href="https://css-tricks.com/responsive-data-table-roundup/">no shortage of solutions</a>, we may be able to consider another layout using modern techniques that are way less engineered.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/beyond-css-media-queries/cart-mobile.png"><img alt="Cart UI on mobile" height="549" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/beyond-css-media-queries/cart-mobile.png" width="800" /></a><figcaption class="op-vertical-bottom">Cart UI on mobile. (<a href="https://files.smashing.media/articles/beyond-css-media-queries/cart-mobile.png">Large preview</a>)</figcaption></figure><p>We
+ are doing much more than simply changing the width or height of 
+elements! Border colors, element visibility, and flex directions need to
+ be changed, and it can only be done through a media query, right? Well,
+ even in cases where we have to completely switch a layout depending on 
+the viewport size, we can better achieve it with <em>container queries</em>.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aAgain,%20Problem%20#1%20of%20media%20queries%20is%20that%20they%20only%20consider%20the%20viewport%20size%20when%20making%20decisions%20and%20are%20completely%20ignorant%20of%20an%20element%e2%80%99s%20surrounding%20context.%0a&amp;url=https://smashingmagazine.com%2f2024%2f05%2fbeyond-css-media-queries%2f">Again,
+ Problem #1 of media queries is that they only consider the viewport 
+size when making decisions and are completely ignorant of an element’s 
+surrounding context.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>That
+ may not be a big concern if all we’re talking about is a series of 
+elements that are allowed to take up the full page width because the 
+full page width is very much related to the viewport size, making media 
+queries a perfectly fine choice for making adjustments.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ExzVjPj">Responsive Cards Using Media Queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>But
+ say we want to display those same elements as part of a multi-column 
+layout where they are included in a narrow column as an <code>&lt;aside&gt;</code> next to a larger column containing a <code>&lt;main&gt;</code> element. Now we’re in trouble.</p><p>A
+ more traditional solution is to write a series of media queries 
+depending on where the element is used and where its content breaks. But
+ media queries completely miss the relationship between the <code>&lt;main&gt;</code> and <code>&lt;aside&gt;</code> elements, which is a big deal since the size of one influences the size of the other according to normal document flow.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/gOJapPo">Responsive Cards Using Media Queries Inside Container [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p>The <code>.cards</code> element is in the context of the <code>&lt;aside&gt;</code> element and is squished as a result of being in a narrow column. What would be great is to change the layout of each <code>.card</code> component when the <code>.cards</code> element that contains them reaches a certain size rather than when the viewport is a certain size.</p><p>That’s where <strong>container queries</strong>
+ come into play, allowing us to conditionally apply styles based on an 
+element’s size. We register an element as a “container,” which, in our 
+current example, is the unordered list containing the series of <code>.card</code> components. We’re essentially giving the parent selector a great deal of power to influence the current layout.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.cards</span> <span class="token punctuation">{</span>
+  <span class="token property">container-name</span><span class="token punctuation">:</span> cards<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Container queries monitor an element by its size, and we need to tell the browser exactly how to interpret that size by giving <code>.cards</code> a <code>container-type</code>, which can be the container’s <code>size</code> (i.e., in the block and inline directions) or its <code>inline-size</code> (i.e., the total length in the inline direction). There’s a <code>normal</code> value that removes sizing considerations but allows the element to be queried by its styles.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.cards</span> <span class="token punctuation">{</span>
+  <span class="token property">container-name</span><span class="token punctuation">:</span> cards<span class="token punctuation">;</span>
+  <span class="token property">container-type</span><span class="token punctuation">:</span> inline-size<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can simplify things down a bit using the <code>container</code> shorthand property.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.cards</span> <span class="token punctuation">{</span>
+  <span class="token property">container</span><span class="token punctuation">:</span> cards / inline-size<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, we can adjust the layout of the <code>.card</code> components when the <code>.cards</code> container is a certain inline size. Container queries use the same syntax as media queries but use the <code>@container</code> at-rule instead of <code>@media</code>.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.cards</span> <span class="token punctuation">{</span>
+  <span class="token property">container</span><span class="token punctuation">:</span> cards / inline-size<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@container</span> cards <span class="token punctuation">(</span>width &lt; 700px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.cards li</span> <span class="token punctuation">{</span>
+    <span class="token property">flex-flow</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, each <code>.card</code> is a flexible container that flows in the <code>column</code> direction when the width of the <code>.cards</code> container is less than <code>700px</code>. Any wider than that, we have the same to lay them out in a <code>row</code> direction instead.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/VwOvLap">Responsive Cards Using Container Queries [forked]</a> by <a href="https://codepen.io/monknow">Monknow</a>.</figcaption></figure><p><strong>Style queries</strong>
+ are a cousin to container queries in the sense that we can query the 
+container’s styles and conditionally apply style changes to its 
+children, say changing a child element’s <code>color</code> to white when the container’s <code>background-color</code> is set to a dark color. We’re still in the early days, and support for style queries and <a href="https://caniuse.com/css-container-queries-style">browser support is still evolving</a>.</p><p>I hope this gives you a sense of how amazing it is that we have this <strong>context-aware way of establishing responsive layouts</strong>.
+ Containers are a completely new idea in CSS (although we’ve used the 
+term synonymously with “parent element” for ages) that is novel and 
+elegant.</p><h2 id="so-are-media-queries-useless">So, Are Media Queries Useless?</h2><p><em>NO!</em>
+ While media queries have been the go-to solution for responsive design,
+ their limitations are glaringly obvious now that we have more robust 
+tools in CSS that are designed to solve those limits.</p><p>That doesn’t
+ make media queries obsolete — merely a different tool that’s part of a 
+larger toolset for building responsive interfaces. Besides, media 
+queries still address vital accessibility concerns thanks to their 
+ability to recognize a user’s visual and motion preferences — among 
+other settings — at the operating system level.</p><p>So, yes, <em>keep using media queries!</em> But maybe reach for them sparingly since CSS has a lot more to offer us.</p>

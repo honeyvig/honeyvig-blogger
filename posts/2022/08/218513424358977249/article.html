@@ -1,0 +1,113 @@
+<p>&nbsp;</p><p>Up until now, you learned about the basic concepts and some of the 
+architectural aspects of HTTP. This leads us to the next important 
+subject to the HTTP: client identification.</p>
+<p>In this article, you’ll learn why client identification is important 
+and how can Web servers identify you (your Web client). You will also 
+get to see how that information is used and stored.</p><h2>Client Identification and Why It’s Extremely Important</h2>
+<p>As you are most definitely aware, every website, or at least those 
+that care enough about you and your actions, include some form of 
+content personalization.</p>
+<p>What do I mean by that?</p>
+<p>Well, that includes suggested items if you visit an e-commerce 
+website, or “the people you might know/want to connect with” on social 
+networks, recommended videos, ads that almost spookily know what you 
+need, news articles that are relevant to you and so on.</p>
+<p>This effect feels like a double-edged sword. On one hand, it’s pretty
+ nifty having personalized, custom content delivered to you. On the 
+other hand, it can lead to the <a href="https://en.wikipedia.org/wiki/Confirmation_bias" rel="nofollow noopener noreferrer" target="_blank">Confirmation bias</a> that can result in all kinds of stereotypes and prejudice. There is an <a href="http://dilbert.com/strip/2011-07-02" rel="nofollow noopener noreferrer" target="_blank">excellent&nbsp;Dilbert comic</a> that touches upon Confirmation bias.</p>
+<p>Yet, how can we live without knowing how our favorite team scored last night, or what celebrities did last night?</p><p>Either way, content personalization has become part of our daily 
+lives we can’t and we probably don’t even want to do anything about it.</p>
+<p>Let’s see how the Web servers can identify you to achieve this effect.</p>
+<h2><a id="differentwaysidentify"></a>Different Ways to Identify the Client</h2><p>There are several ways that a Web&nbsp;server can identify you:</p>
+<ul><li><strong>HTTP request headers</strong></li><li><strong>IP address</strong></li><li><strong>Long URLs</strong></li><li><strong>Cookies</strong></li><li><strong>Login information (authentication)</strong></li><li><h2>HTTP Request Headers Used for Identification</h2>
+<p>Web servers have a few ways to extract information about you directly from the <a href="https://code-maze.com/the-http-reference/#headers" rel="noopener noreferrer" target="_blank">HTTP request headers</a>.</p>
+<p>Those headers are:</p>
+</li><li><strong>From –&nbsp;</strong>contains users email address, if it’s provided</li><li><strong>User-Agent –&nbsp;</strong>contains the information about Web client</li><li><strong>Referer –&nbsp;</strong>contains the source user came from</li><li><strong>Authorization –&nbsp;</strong>contains username and password</li><li><strong>Client-IP – </strong>contains the users IP address</li><li><strong>X-Forwarded-For –&nbsp;</strong>contains user’s IP address (when going through the <a href="https://code-maze.com/http-series-part-2/#proxyservers" rel="noopener noreferrer" target="_blank">proxy server</a>)</li><li><strong>Cookie –&nbsp;</strong>contains server-generated ID label</li></ul>
+<p>In theory, the&nbsp;<strong>From header</strong> would be ideal to 
+uniquely identify the user, but in practice, this header is rarely used 
+due to the security concerns of email collection.</p>
+<p>The<strong> user-agent header</strong> contains information like the 
+browser version, operating system. While this is important for 
+customizing content, it doesn’t identify the user in a more relevant 
+way.</p>
+<p>The&nbsp;<strong>Referer header</strong> tells the server where the user 
+is coming from. This information is used to improve the understanding of
+ user behavior, but less so to identify it.</p>
+<p>While these headers provide some useful information about the client,
+ it is not enough to personalize content in a meaningful way.</p>
+<p>The remaining headers offer more precise mechanisms of identification.</p>
+<h2><a id="ipaddress"></a>IP Address</h2>
+<p>The method of client identification by IP address has been used more 
+in the past when IP addresses weren’t so easily faked/swapped. Although 
+it can be used as an additional security check, it just isn’t reliable 
+enough to be used on its own.</p><div class="code-block code-block-5" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CNuSqKnY3PkCFYoW1Qod-E8IJQ" id="codemaze_incontent_1" name="codemaze_incontent_1">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_1_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Here are some of the reasons why:</p>
+<ul><li>It <strong>describes the machine</strong>, not the user</li><li><strong>NAT firewalls –&nbsp;</strong>many ISPs (Internet service providers) use NAT firewalls to enhance security and deal with IP address shortage</li><li><strong>Dynamic IP addresses –&nbsp;</strong>users often get the dynamic IP address from the ISP</li><li><strong>HTTP <a href="https://code-maze.com/http-series-part-2/#proxyservers" rel="noopener noreferrer" target="_blank">proxies</a>&nbsp;and <a href="https://code-maze.com/http-series-part-2/#gateways" rel="noopener noreferrer" target="_blank">gateways</a>&nbsp;–&nbsp;</strong>these can hide the original IP address. Some proxies use Client-IP or X-Forwarded-For to preserve the original IP address</li></ul>
+<h2><a id="longurls"></a>Long (Fat) URLs</h2>
+<p>It is not that uncommon to see websites utilize URLs to improve the 
+user experience. They add more information as the user browses the 
+website until URLs look complicated and illegible.</p>
+<p>You can see what the long URL looks like by browsing the Amazon store.<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">https</span><span class="enlighter-c0">://www.amazon.com/gp/product/1942788002/ref=s9u_psimh_gw_i2?ie=UTF8&amp;fpl=fresh&amp;pd_rd_i=1942788002&amp;pd_rd_r=70BRSEN2K19345MWASF0&amp;pd_rd_w=KpLza&amp;pd_rd_wg=gTIeL&amp;pf_rd_m=ATVPDKIKX0DER&amp;pf_rd_s=&amp;pf_rd_r=RWRKQXA6PBHQG52JTRW2&amp;pf_rd_t=36701&amp;pf_rd_p=1cf9d009-399c-49e1-901a-7b8786e59436&amp;pf_rd_i=desktop</span></div></div></div></div>
+There are several problems when using this approach.<p></p>
+<ul><li>It’s ugly</li><li>Not shareable</li><li>Breaks caching</li><li>It’s limited to that session</li><li>Increases the load on the server</li></ul>
+<h2><a id="cookies"></a>Cookies</h2>
+<p>The best client identification method up to date excluding the 
+authentication. Developed by Netscape, but now every browser supports 
+them.</p>
+<p>There are two types of cookies: <strong>session cookies</strong> and <strong>persistent cookies</strong>.
+ A session cookie is deleted upon leaving the browser, and persistent 
+cookies are saved on disk and can last longer. For the session cookie to
+ be treated as the persistent cookie, Max-Age or Expiry property needs 
+to be set.</p>
+<p>Modern browsers like Chrome and Firefox can keep background processes
+ working when you shut them down so you can resume where you left off. 
+This can result in the <a href="https://bugs.chromium.org/p/chromium/issues/detail?id=128513" rel="nofollow noopener noreferrer" target="_blank">preservation of the session cookies</a>, so be careful.</p>
+<p>So how do the cookies work?</p>
+<p>Cookies contain a list of name=value pairs that server sets using <a href="https://code-maze.com/the-http-reference/#headers" rel="noopener noreferrer" target="_blank">Set-Cookie or Set-Cookie2 response header</a>. Usually, the information stored in a cookie is some kind of client id, but some websites store other information as well.</p><div class="code-block code-block-6" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CNySqKnY3PkCFYoW1Qod-E8IJQ" id="codemaze_incontent_2" name="codemaze_incontent_2">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>The browser stores this information in its cookie database and 
+returns it when the user visits the page/website next time. The browser 
+can handle thousands of different cookies and it knows when to serve 
+each one.</p>
+<h3>Here is an <strong>example flow</strong>.</h3>
+<p>1. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">POST /acme/login HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">[</span><span class="enlighter-text">form data</span><span class="enlighter-g1">]</span></div></div></div></div>
+The user identifies itself via form input<p></p>
+<p>2. Server -&gt; User Agent<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1 200 OK</span></div></div><div class=""><div><span class="enlighter-text">Set-Cookie2: Customer=</span><span class="enlighter-s0">"WILE_E_COYOTE"</span><span class="enlighter-text">; Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">; Path=</span><span class="enlighter-s0">"/acme"</span></div></div></div></div>
+The server sends the Set-Cookie2 response header to instruct the User 
+Agent (browser) to set the information about the user in a cookie.<p></p>
+<p>3. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">POST /acme/pickitem HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Cookie: $Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">; Customer=</span><span class="enlighter-s0">"WILE_E_COYOTE"</span><span class="enlighter-text">; $Path=</span><span class="enlighter-s0">"/acme"</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">[</span><span class="enlighter-text">form data</span><span class="enlighter-g1">]</span></div></div></div></div>
+The user selects the item to the shop basket.<p></p>
+<p>4. Server -&gt; User Agent<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1 200 OK</span></div></div><div class=""><div><span class="enlighter-text">Set-Cookie2: Part_Number=</span><span class="enlighter-s0">"Rocket_Launcher_0001"</span><span class="enlighter-text">; Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">; Path=</span><span class="enlighter-s0">"/acme"</span></div></div></div></div>
+Shopping basket contains an item.<p></p>
+<p>5. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">POST /acme/shipping HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Cookie: $Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">; Customer=</span><span class="enlighter-s0">"WILE_E_COYOTE"</span><span class="enlighter-text">; $Path=</span><span class="enlighter-s0">"/acme"</span><span class="enlighter-text">; </span></div></div><div class=""><div><span class="enlighter-text">        Part_Number=</span><span class="enlighter-s0">"Rocket_Launcher_0001"</span><span class="enlighter-text">;</span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">[</span><span class="enlighter-text">form data</span><span class="enlighter-g1">]</span></div></div></div></div>
+The user selects the shipping method.<p></p>
+<p>6. Server -&gt; User Agent<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1 200 OK</span></div></div><div class=""><div><span class="enlighter-text">Set-Cookie2: Shipping=</span><span class="enlighter-s0">"FedEx"</span><span class="enlighter-text">; Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">; Path=</span><span class="enlighter-s0">"/acme"</span></div></div></div></div>
+The new cookie reflects the shipping method.<p></p>
+<p>7. User Agent -&gt; Server<br />
+</p><p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-text">POST /acme/process HTTP/</span><span class="enlighter-m3">1</span><span class="enlighter-text">.1</span></div></div><div class=""><div><span class="enlighter-text">Cookie: $Version=</span><span class="enlighter-s0">"1"</span><span class="enlighter-text">;</span></div></div><div class=""><div><span class="enlighter-text">        Customer=</span><span class="enlighter-s0">"WILE_E_COYOTE"</span><span class="enlighter-text">; $Path=</span><span class="enlighter-s0">"/acme"</span><span class="enlighter-text">;</span></div></div><div class=""><div><span class="enlighter-text">        Part_Number=</span><span class="enlighter-s0">"Rocket_Launcher_0001"</span><span class="enlighter-text">; $Path=</span><span class="enlighter-s0">"/acme"</span><span class="enlighter-text">;</span></div></div><div class=""><div><span class="enlighter-text">        Shipping=</span><span class="enlighter-s0">"FedEx"</span><span class="enlighter-text">; $Path=</span><span class="enlighter-s0">"/acme"</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">[</span><span class="enlighter-text">form data</span><span class="enlighter-g1">]</span></div></div></div></div>
+That’s it.<p></p><div class="code-block code-block-7" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CN2SqKnY3PkCFYoW1Qod-E8IJQ" id="codemaze_incontent_3" name="codemaze_incontent_3">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_3_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>There is one more thing I want you to be aware of. The cookies are 
+not perfect either. Besides security concerns, there is also a problem 
+with <a href="https://www.infoq.com/articles/rest-anti-patterns" rel="nofollow noopener noreferrer" target="_blank">cookies colliding with the REST architectural style</a>. (The section about misusing cookies).</p>
+<p>You can learn more about cookies in the <a href="https://www.ietf.org/rfc/rfc2965.txt" rel="nofollow noopener noreferrer" target="_blank">RFC 2965</a>.</p>

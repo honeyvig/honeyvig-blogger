@@ -1,0 +1,193 @@
+<p>&nbsp;</p><p><strong>REST (Representational State Transfer)</strong> is the most 
+used interface to populate the dynamic data and perform operations such 
+as add, update and delete in web applications. The REST APIs are used in
+ all kinds applications to make <strong>GET, POST, PUT or DELETE HTTP</strong> requests to perform CRUD operations on data.</p><p>
+In this tutorial, we are going to explain to create simple <strong>REST API with Golang</strong>
+ to perform GET, POST, DELETE and PUT on dynamic data. We will mainly 
+focus on the basic concepts of this, so we will perform actions on 
+employee JSON data instead of database. So you can use this by 
+connection with database as per your application requirement.&nbsp;</p><p>&nbsp;</p><h2>1. Create Server to Handle API Requests</h2>
+<p>We need to create server to handle HTTP requests to the API. So we will create a function <code>apiRequests()</code> in <code>main.go</code> file and called within <code>func main()</code>. The function <code>apiRequests()</code> will handle all requests to the root URL. </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"log"</span><span class="pln">
+    </span><span class="str">"net/http"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func homePage</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">){</span><span class="pln">
+    fmt</span><span class="pun">.</span><span class="typ">Fprintf</span><span class="pun">(</span><span class="pln">w</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Welcome to the API Home page!"</span><span class="pun">)</span><span class="pln">    
+</span><span class="pun">}</span><span class="pln">
+
+func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    http</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/"</span><span class="pun">,</span><span class="pln"> homePage</span><span class="pun">)</span><span class="pln">
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">http</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">nil</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    apiRequests</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>When we run the above code, the API will start on post 3000. The URL <code>http://localhost:3000/</code> will be loaded on browser and see the API home page welcome message and it means we have created the base of our REST API.</p>
+<h2>2. Create Employee Dummy Data for REST API</h2>
+<p>In this tutorial we will create simple REST API to perform CRUD operations <code> GET, POST, DELETE and PUT</code> employee data. We will create some dummy employee data in <code>func main()</code>. We will perform </p>
+<pre class="prettyprint prettyprinted"><span class="pln">func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	</span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[]</span><span class="typ">Employee</span><span class="pun">{</span><span class="pln">
+		</span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"1"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Jhon Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"New Jersy USA"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"20000"</span><span class="pun">},</span><span class="pln">
+		</span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"2"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"William"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Wellington Newziland"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"12000"</span><span class="pun">},</span><span class="pln">
+		</span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"3"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Adam"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"London England"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"15000"</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h2>3. Get All Employee</h2>
+<p>Now we will start implementing our REST API methods. We will implement function <code>getAllEmployees()</code> to get all employee data.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func getAllEmployees</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+    json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>We will also handle routing and call function <code>getAllEmployees()</code> on action <code>employees</code> to get all employee in JSON format. We will use <code>gorilla/mux</code> based HTTP router in place of the standard library and use in this tutorial example.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="pln">func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    route </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">NewRouter</span><span class="pun">().</span><span class="typ">StrictSlash</span><span class="pun">(</span><span class="kwd">true</span><span class="pun">)</span><span class="pln">    
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employees"</span><span class="pun">,</span><span class="pln"> getAllEmployees</span><span class="pun">)</span><span class="pln">   
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">route</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> route</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>When we load URL <code>http://localhost:3000/employees</code> on method <code>GET</code> then it will display all employee in JSON format.</p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="str">"Id"</span><span class="pun">:</span><span class="str">"1"</span><span class="pun">,</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"Jhon Smith"</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"New Jersy USA"</span><span class="pun">,</span><span class="str">"Salary"</span><span class="pun">:</span><span class="str">"20000"</span><span class="pun">},</span><span class="pln">
+</span><span class="pun">{</span><span class="str">"Id"</span><span class="pun">:</span><span class="str">"2"</span><span class="pun">,</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"William"</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"Wellington Newziland"</span><span class="pun">,</span><span class="str">"Salary"</span><span class="pun">:</span><span class="str">"12000"</span><span class="pun">},</span><span class="pln">
+</span><span class="pun">{</span><span class="str">"Id"</span><span class="pun">:</span><span class="str">"3"</span><span class="pun">,</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"Adam"</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"London England"</span><span class="pun">,</span><span class="str">"Salary"</span><span class="pun">:</span><span class="str">"15000"</span><span class="pun">}</span></pre>
+<p>We can also get the specific employee record by passing employee id. For this we will create function <code>getEmployee()</code> to get employee data.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func getEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    vars </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">Vars</span><span class="pun">(</span><span class="pln">r</span><span class="pun">)</span><span class="pln">
+    key </span><span class="pun">:=</span><span class="pln"> vars</span><span class="pun">[</span><span class="str">"id"</span><span class="pun">]</span><span class="pln">
+    </span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> employee </span><span class="pun">:=</span><span class="pln"> range </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pln"> employee</span><span class="pun">.</span><span class="typ">Id</span><span class="pln"> </span><span class="pun">==</span><span class="pln"> key </span><span class="pun">{</span><span class="pln">
+            json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>we will call function <code>getEmployee()</code> on route <code>/employee/{id}</code> to get the employee  by id.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    route </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">NewRouter</span><span class="pun">().</span><span class="typ">StrictSlash</span><span class="pun">(</span><span class="kwd">true</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee/{id}"</span><span class="pun">,</span><span class="pln"> getEmployee</span><span class="pun">)</span><span class="pln">
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">http</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> route</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>When we load URL <code>http://localhost:3000/employee/3</code> then it will display employee by that id in JSON format.</p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="str">"Id"</span><span class="pun">:</span><span class="str">"3"</span><span class="pun">,</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"Adam"</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"London England"</span><span class="pun">,</span><span class="str">"Salary"</span><span class="pun">:</span><span class="str">"15000"</span><span class="pun">}</span></pre>
+<h2>4. Create Employee Record</h2>
+<p>We will implement functionality to create a new employee record. We will create function <code>createEmployee()</code> to add a new employee record.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func createEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">        
+    reqBody</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> ioutil</span><span class="pun">.</span><span class="typ">ReadAll</span><span class="pun">(</span><span class="pln">r</span><span class="pun">.</span><span class="typ">Body</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">var</span><span class="pln"> employee </span><span class="typ">Employee</span><span class="pln"> 
+    json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">reqBody</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">    
+    </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">,</span><span class="pln"> employee</span><span class="pun">)</span><span class="pln">
+    json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>We will call function <code>createEmployee()</code> on method <code>POST</code> and route <code>employee</code> to post employee details to add a new record.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee"</span><span class="pun">,</span><span class="pln"> createEmployee</span><span class="pun">).</span><span class="typ">Methods</span><span class="pun">(</span><span class="str">"POST"</span><span class="pun">)</span><span class="pln">   
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">http</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> route</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>When we run our API and <code>POST</code> with following post body then it will create a new employee record.  </p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="pln">
+    </span><span class="str">"Id"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"4"</span><span class="pun">,</span><span class="pln"> 
+    </span><span class="str">"Name"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Peter"</span><span class="pun">,</span><span class="pln"> 
+    </span><span class="str">"Address"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"London, UK"</span><span class="pun">,</span><span class="pln"> 
+    </span><span class="str">"Salary"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"40000"</span><span class="pln"> 
+</span><span class="pun">}</span></pre>
+<p>When we access URL with employee id 4 like <code>http://localhost:3000/employee/4</code> then it will display employee by that id in JSON format.</p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="str">"Id"</span><span class="pun">:</span><span class="str">"4"</span><span class="pun">,</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"Peter"</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"London, UK"</span><span class="pun">,</span><span class="str">"Salary"</span><span class="pun">:</span><span class="str">"40000"</span><span class="pun">}</span></pre>
+<h2>5. Delete Employee Record</h2>
+<p>We will implement employee delete functionality by creating function <code>deleteEmployee()</code> to delete employee by id.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func deleteEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    vars </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">Vars</span><span class="pun">(</span><span class="pln">r</span><span class="pun">)</span><span class="pln">
+    id </span><span class="pun">:=</span><span class="pln"> vars</span><span class="pun">[</span><span class="str">"id"</span><span class="pun">]</span><span class="pln">
+    </span><span class="kwd">for</span><span class="pln"> index</span><span class="pun">,</span><span class="pln"> employee </span><span class="pun">:=</span><span class="pln"> range </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pln"> employee</span><span class="pun">.</span><span class="typ">Id</span><span class="pln"> </span><span class="pun">==</span><span class="pln"> id </span><span class="pun">{</span><span class="pln">
+            </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">[:</span><span class="pln">index</span><span class="pun">],</span><span class="pln"> </span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">index</span><span class="pun">+</span><span class="lit">1</span><span class="pun">:]...)</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>We will call  function <code>deleteEmployee()</code> on route <code>/employee/{id}</code> to delete employee.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    route </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">NewRouter</span><span class="pun">().</span><span class="typ">StrictSlash</span><span class="pun">(</span><span class="kwd">true</span><span class="pun">)</span><span class="pln">    
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee/{id}"</span><span class="pun">,</span><span class="pln"> deleteEmployee</span><span class="pun">).</span><span class="typ">Methods</span><span class="pun">(</span><span class="str">"DELETE"</span><span class="pun">)</span><span class="pln">  
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">http</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> route</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>When we will make HTTP request with method <code>DELETE</code> to URL <code>http://localhost:3000/employee/3</code> with employee id. It will delete that employee.</p>
+<h2>6. Complete REST API Code</h2>
+<p>Here is the complete running code for this example.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"encoding/json"</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"log"</span><span class="pln">
+    </span><span class="str">"io/ioutil"</span><span class="pln">
+    </span><span class="str">"net/http"</span><span class="pln">
+
+    </span><span class="str">"github.com/gorilla/mux"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Id</span><span class="pln">      </span><span class="kwd">string</span><span class="pln">    </span><span class="str">`json:"Id"`</span><span class="pln">
+    </span><span class="typ">Name</span><span class="pln">    </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"Name"`</span><span class="pln">
+    </span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"Address"`</span><span class="pln">
+    </span><span class="typ">Salary</span><span class="pln">  </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"Salary"`</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+</span><span class="kwd">var</span><span class="pln"> </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">[]</span><span class="typ">Employee</span><span class="pln">
+
+func homePage</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    fmt</span><span class="pun">.</span><span class="typ">Fprintf</span><span class="pun">(</span><span class="pln">w</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Welcome to the API Home page!"</span><span class="pun">)</span><span class="pln">    
+</span><span class="pun">}</span><span class="pln">
+
+func getAllEmployees</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+    json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func getEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    vars </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">Vars</span><span class="pun">(</span><span class="pln">r</span><span class="pun">)</span><span class="pln">
+    key </span><span class="pun">:=</span><span class="pln"> vars</span><span class="pun">[</span><span class="str">"id"</span><span class="pun">]</span><span class="pln">
+    </span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> employee </span><span class="pun">:=</span><span class="pln"> range </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pln"> employee</span><span class="pun">.</span><span class="typ">Id</span><span class="pln"> </span><span class="pun">==</span><span class="pln"> key </span><span class="pun">{</span><span class="pln">
+            json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+
+func createEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">        
+    reqBody</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> ioutil</span><span class="pun">.</span><span class="typ">ReadAll</span><span class="pun">(</span><span class="pln">r</span><span class="pun">.</span><span class="typ">Body</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">var</span><span class="pln"> employee </span><span class="typ">Employee</span><span class="pln"> 
+    json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">reqBody</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">    
+    </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">,</span><span class="pln"> employee</span><span class="pun">)</span><span class="pln">
+    json</span><span class="pun">.</span><span class="typ">NewEncoder</span><span class="pun">(</span><span class="pln">w</span><span class="pun">).</span><span class="typ">Encode</span><span class="pun">(</span><span class="pln">employee</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func deleteEmployee</span><span class="pun">(</span><span class="pln">w http</span><span class="pun">.</span><span class="typ">ResponseWriter</span><span class="pun">,</span><span class="pln"> r </span><span class="pun">*</span><span class="pln">http</span><span class="pun">.</span><span class="typ">Request</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    vars </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">Vars</span><span class="pun">(</span><span class="pln">r</span><span class="pun">)</span><span class="pln">
+    id </span><span class="pun">:=</span><span class="pln"> vars</span><span class="pun">[</span><span class="str">"id"</span><span class="pun">]</span><span class="pln">
+    </span><span class="kwd">for</span><span class="pln"> index</span><span class="pun">,</span><span class="pln"> employee </span><span class="pun">:=</span><span class="pln"> range </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pln"> employee</span><span class="pun">.</span><span class="typ">Id</span><span class="pln"> </span><span class="pun">==</span><span class="pln"> id </span><span class="pun">{</span><span class="pln">
+            </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> append</span><span class="pun">(</span><span class="typ">Employees</span><span class="pun">[:</span><span class="pln">index</span><span class="pun">],</span><span class="pln"> </span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">index</span><span class="pun">+</span><span class="lit">1</span><span class="pun">:]...)</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func apiRequests</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    route </span><span class="pun">:=</span><span class="pln"> mux</span><span class="pun">.</span><span class="typ">NewRouter</span><span class="pun">().</span><span class="typ">StrictSlash</span><span class="pun">(</span><span class="kwd">true</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/"</span><span class="pun">,</span><span class="pln"> homePage</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employees"</span><span class="pun">,</span><span class="pln"> getAllEmployees</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee"</span><span class="pun">,</span><span class="pln"> createEmployee</span><span class="pun">).</span><span class="typ">Methods</span><span class="pun">(</span><span class="str">"POST"</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee/{id}"</span><span class="pun">,</span><span class="pln"> deleteEmployee</span><span class="pun">).</span><span class="typ">Methods</span><span class="pun">(</span><span class="str">"DELETE"</span><span class="pun">)</span><span class="pln">
+    route</span><span class="pun">.</span><span class="typ">HandleFunc</span><span class="pun">(</span><span class="str">"/employee/{id}"</span><span class="pun">,</span><span class="pln"> getEmployee</span><span class="pun">)</span><span class="pln">
+    log</span><span class="pun">.</span><span class="typ">Fatal</span><span class="pun">(</span><span class="pln">http</span><span class="pun">.</span><span class="typ">ListenAndServe</span><span class="pun">(</span><span class="str">":3000"</span><span class="pun">,</span><span class="pln"> route</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[]</span><span class="typ">Employee</span><span class="pun">{</span><span class="pln">
+        </span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"1"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Jhon Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"New Jersy USA"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"20000"</span><span class="pun">},</span><span class="pln">
+        </span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"2"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"William"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Wellington Newziland"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"12000"</span><span class="pun">},</span><span class="pln">
+		</span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Id</span><span class="pun">:</span><span class="pln"> </span><span class="str">"3"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Adam"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"London England"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Salary</span><span class="pun">:</span><span class="pln"> </span><span class="str">"15000"</span><span class="pun">},</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    apiRequests</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h2>Conclusion</h2>
+<p>Here in this tutorial, we have implemented HTTP methods <code>GET</code>, <code>POST</code> and <code>DELETE</code> to read, add and delete employee data. We have not implemented <code>PUT</code> method to update employee data. You can try this at your end and share your suggestion if any regarding this.</p>

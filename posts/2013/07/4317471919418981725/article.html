@@ -1,0 +1,653 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+There is no arguing the importance and effectiveness of a well 
+structured and planned out blog on your site and WordPress is one of the
+ easiest and most robust blog tools in the industry. So, how do you get 
+this wonderful tool to work with your Magento store and help your SEO?<span id="more-774"></span><br />
+This post will painlessly teach you how to do so and how to integrate many other web applications.<br />
+Integration can be done just in two steps:<br />
+1. Using Magento’s header and footer.<br />
+2. Matching Magento’s styles if needed.<br />
+So, as an example we are integrating WordPress. First, you need to 
+install it to your Magento’s directory. So here is our WordPress: 
+magento_folder/blog.<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhh1ZXUTCu4n6NNUN2-u8WLeuJwfIsE8pGhMuPnvgIZXhFC85o0HEnUceCVAFQLnW1hAZfRBcfrC9WFIeIo8Sr6JABzUftIitPm2HRY3nBLfEaeZBKArO2LBkW6KZJqFRt3aQJU27b9KA/s1600/folder-strucure.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img border="0" height="196" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhh1ZXUTCu4n6NNUN2-u8WLeuJwfIsE8pGhMuPnvgIZXhFC85o0HEnUceCVAFQLnW1hAZfRBcfrC9WFIeIo8Sr6JABzUftIitPm2HRY3nBLfEaeZBKArO2LBkW6KZJqFRt3aQJU27b9KA/s320/folder-strucure.png" width="320" /></a></div>
+Next, we need to make Magento’s functions available for using in WordPress.<br />
+
+Some tweak required since there is an existing function collision 
+between Magento and WordPress because both applications have an existing
+ translator function named __():<br />
+1. Copy <em>functions.php</em> from your Magento core folder <em>magento_folder/app/code/core/Mage/Core/</em> to <em>magento_folder/app/code/local/Mage/Core/</em>.<br />
+2. Open it and find function <em>__()</em>.<br />
+3. Replace<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_515562">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">function</code> <code class="php plain">__()</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">{</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php plain">Mage::app()-&gt;getTranslator()-&gt;translate(func_get_args());</code></div>
+<div class="line number4 index3 alt1">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+with<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_546651">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">if</code> <code class="php plain">(!function_exists(</code><code class="php string">'__'</code><code class="php plain">)) {</code></div>
+<div class="line number2 index1 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">function</code> <code class="php plain">__()</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">{</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php plain">Mage::app()-&gt;getTranslator()-&gt;translate(func_get_args());</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number6 index5 alt1">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<br />
+
+There is a plugin, Mage Enabler that enables Magento’s session to run
+ within WordPress. Install it and set absolute URL of the Mage.php file 
+under plugin setting page:<br />
+
+<div align="center">
+<a href="http://www.atwix.com/wp-content/uploads/2012/01/mage-path.png"><img alt="mage path" class="aligncenter size-medium wp-image-808" height="97" src="http://www.atwix.com/wp-content/uploads/2012/01/mage-path-300x97.png" width="300" /></a></div>
+If you are integrating different application or can not use plugin, choose manual method by placing this PHP code to <em>header.php</em> file iside your active WordPress theme folder:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_973384">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+<div class="line number7 index6 alt2">
+7</div>
+<div class="line number8 index7 alt1">
+8</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;?php</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$mage_php_url</code> <code class="php plain">= </code><code class="php string">"/home/&lt;username&gt;/public_html/app/Mage.php"</code> <code class="php comments">//here is your Absolute URL of the Mage.php file&nbsp; </code></div>
+<div class="line number3 index2 alt2">
+<code class="php keyword">if</code> <code class="php plain">( !</code><code class="php functions">empty</code><code class="php plain">( </code><code class="php variable">$mage_php_url</code> <code class="php plain">) &amp;&amp; </code><code class="php functions">file_exists</code><code class="php plain">( </code><code class="php variable">$mage_php_url</code> <code class="php plain">) &amp;&amp; !</code><code class="php functions">is_dir</code><code class="php plain">( </code><code class="php variable">$mage_php_url</code> <code class="php plain">)) {</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">// Include Magento's Mage.php file</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">require_once</code> <code class="php plain">( </code><code class="php variable">$mage_php_url</code> <code class="php plain">);</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">umask(0);</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">Mage::app();</code></div>
+<div class="line number8 index7 alt1">
+<code class="php plain">?&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Now it is time time to edit our <em>header.php</em>.<br />
+This code creates Magento’s head, header blocks, place it to the top part of <em>header.php</em>:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_407318">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+<div class="line number7 index6 alt2">
+7</div>
+<div class="line number8 index7 alt1">
+8</div>
+<div class="line number9 index8 alt2">
+9</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+<div class="line number14 index13 alt1">
+14</div>
+<div class="line number15 index14 alt2">
+15</div>
+<div class="line number16 index15 alt1">
+16</div>
+<div class="line number17 index16 alt2">
+17</div>
+<div class="line number18 index17 alt1">
+18</div>
+<div class="line number19 index18 alt2">
+19</div>
+<div class="line number20 index19 alt1">
+20</div>
+<div class="line number21 index20 alt2">
+21</div>
+<div class="line number22 index21 alt1">
+22</div>
+<div class="line number23 index22 alt2">
+23</div>
+<div class="line number24 index23 alt1">
+24</div>
+<div class="line number25 index24 alt2">
+25</div>
+<div class="line number26 index25 alt1">
+26</div>
+<div class="line number27 index26 alt2">
+27</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$layout</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">'core/layout'</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+<code class="php comments">// head block</code></div>
+<div class="line number3 index2 alt2">
+<code class="php variable">$headBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_head'</code><code class="php plain">);</code></div>
+<div class="line number4 index3 alt1">
+<code class="php comments">// add JS</code></div>
+<div class="line number5 index4 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'prototype/prototype.js'</code><code class="php plain">);</code></div>
+<div class="line number6 index5 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'lib/ccard.js'</code><code class="php plain">);</code></div>
+<div class="line number7 index6 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'prototype/validation.js'</code><code class="php plain">);</code></div>
+<div class="line number8 index7 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/builder.js'</code><code class="php plain">);</code></div>
+<div class="line number9 index8 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/effects.js'</code><code class="php plain">);</code></div>
+<div class="line number10 index9 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/dragdrop.js'</code><code class="php plain">);</code></div>
+<div class="line number11 index10 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/controls.js'</code><code class="php plain">);</code></div>
+<div class="line number12 index11 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/slider.js'</code><code class="php plain">);</code></div>
+<div class="line number13 index12 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/js.js'</code><code class="php plain">);</code></div>
+<div class="line number14 index13 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/form.js'</code><code class="php plain">);</code></div>
+<div class="line number15 index14 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/menu.js'</code><code class="php plain">);</code></div>
+<div class="line number16 index15 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'mage/translate.js'</code><code class="php plain">);</code></div>
+<div class="line number17 index16 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'mage/cookies.js'</code><code class="php plain">);</code></div>
+<div class="line number18 index17 alt1">
+<code class="php comments">// add CSS</code></div>
+<div class="line number19 index18 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addCss(</code><code class="php string">'css/styles.css'</code><code class="php plain">);</code></div>
+<div class="line number20 index19 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;getCssJsHtml();</code></div>
+<div class="line number21 index20 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;getIncludes();</code></div>
+<div class="line number22 index21 alt1">
+<code class="php comments">// header block</code></div>
+<div class="line number23 index22 alt2">
+<code class="php variable">$headerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_header'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/header.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number24 index23 alt1">
+<code class="php comments">// footer block</code></div>
+<div class="line number25 index24 alt2">
+<code class="php variable">$footerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_footer'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/footer.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number26 index25 alt1">
+<code class="php comments">// links block</code></div>
+<div class="line number27 index26 alt2">
+<code class="php variable">$linksBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/template_links'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/template/links.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<b>Update.</b> Note that for <em>linksBlock</em> to show links inside <em>header</em> block you need to set it as child of header block and add links manually. So this part will looks like:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_504471">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$headerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_header'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/header.phtml'</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$linksBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/template_links'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/template/links.phtml'</code><code class="php plain">);</code></div>
+<div class="line number3 index2 alt2">
+<code class="php variable">$linksBlock</code><code class="php plain">-&gt;addLink(</code><code class="php string">'My Account'</code><code class="php plain">,</code><code class="php string">'/customer/account/'</code><code class="php plain">,</code><code class="php string">'My Account'</code><code class="php plain">,</code><code class="php string">''</code><code class="php plain">,</code><code class="php string">''</code><code class="php plain">,10);</code></div>
+<div class="line number4 index3 alt1">
+<code class="php variable">$linksBlock</code><code class="php plain">-&gt;addLink(</code><code class="php string">'My Cart'</code><code class="php plain">,</code><code class="php string">'/checkout/cart/'</code><code class="php plain">,</code><code class="php string">'My Cart'</code><code class="php plain">,</code><code class="php string">''</code><code class="php plain">,</code><code class="php string">''</code><code class="php plain">,10);</code></div>
+<div class="line number5 index4 alt2">
+<code class="php variable">$headerBlock</code><code class="php plain">-&gt;setChild(</code><code class="php string">'topLinks'</code><code class="php plain">,</code><code class="php variable">$linksBlock</code><code class="php plain">);</code></div>
+<div class="line number6 index5 alt1">
+<code class="php variable">$headerBlock</code> <code class="php plain">= </code><code class="php variable">$headerBlock</code><code class="php plain">-&gt;toHtml();</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Insert head block into template, pasting following code after &lt;/title&gt; tag:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_95271">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;?php </code><code class="php functions">echo</code> <code class="php variable">$headBlock</code><code class="php plain">-&gt;toHtml(); ?&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Header block can be inserted after &lt;body&gt; tag, also we are 
+going to insert template links block and navigation block. So here is an
+ example of complete file:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_307423">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+<div class="line number7 index6 alt2">
+7</div>
+<div class="line number8 index7 alt1">
+8</div>
+<div class="line number9 index8 alt2">
+9</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+<div class="line number14 index13 alt1">
+14</div>
+<div class="line number15 index14 alt2">
+15</div>
+<div class="line number16 index15 alt1">
+16</div>
+<div class="line number17 index16 alt2">
+17</div>
+<div class="line number18 index17 alt1">
+18</div>
+<div class="line number19 index18 alt2">
+19</div>
+<div class="line number20 index19 alt1">
+20</div>
+<div class="line number21 index20 alt2">
+21</div>
+<div class="line number22 index21 alt1">
+22</div>
+<div class="line number23 index22 alt2">
+23</div>
+<div class="line number24 index23 alt1">
+24</div>
+<div class="line number25 index24 alt2">
+25</div>
+<div class="line number26 index25 alt1">
+26</div>
+<div class="line number27 index26 alt2">
+27</div>
+<div class="line number28 index27 alt1">
+28</div>
+<div class="line number29 index28 alt2">
+29</div>
+<div class="line number30 index29 alt1">
+30</div>
+<div class="line number31 index30 alt2">
+31</div>
+<div class="line number32 index31 alt1">
+32</div>
+<div class="line number33 index32 alt2">
+33</div>
+<div class="line number34 index33 alt1">
+34</div>
+<div class="line number35 index34 alt2">
+35</div>
+<div class="line number36 index35 alt1">
+36</div>
+<div class="line number37 index36 alt2">
+37</div>
+<div class="line number38 index37 alt1">
+38</div>
+<div class="line number39 index38 alt2">
+39</div>
+<div class="line number40 index39 alt1">
+40</div>
+<div class="line number41 index40 alt2">
+41</div>
+<div class="line number42 index41 alt1">
+42</div>
+<div class="line number43 index42 alt2">
+43</div>
+<div class="line number44 index43 alt1">
+44</div>
+<div class="line number45 index44 alt2">
+45</div>
+<div class="line number46 index45 alt1">
+46</div>
+<div class="line number47 index46 alt2">
+47</div>
+<div class="line number48 index47 alt1">
+48</div>
+<div class="line number49 index48 alt2">
+49</div>
+<div class="line number50 index49 alt1">
+50</div>
+<div class="line number51 index50 alt2">
+51</div>
+<div class="line number52 index51 alt1">
+52</div>
+<div class="line number53 index52 alt2">
+53</div>
+<div class="line number54 index53 alt1">
+54</div>
+<div class="line number55 index54 alt2">
+55</div>
+<div class="line number56 index55 alt1">
+56</div>
+<div class="line number57 index56 alt2">
+57</div>
+<div class="line number58 index57 alt1">
+58</div>
+<div class="line number59 index58 alt2">
+59</div>
+<div class="line number60 index59 alt1">
+60</div>
+<div class="line number61 index60 alt2">
+61</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;?php</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$layout</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">'core/layout'</code><code class="php plain">);</code></div>
+<div class="line number3 index2 alt2">
+<code class="php comments">// head block</code></div>
+<div class="line number4 index3 alt1">
+<code class="php variable">$headBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_head'</code><code class="php plain">);</code></div>
+<div class="line number5 index4 alt2">
+<code class="php comments">// add JS</code></div>
+<div class="line number6 index5 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'prototype/prototype.js'</code><code class="php plain">);</code></div>
+<div class="line number7 index6 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'lib/ccard.js'</code><code class="php plain">);</code></div>
+<div class="line number8 index7 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'prototype/validation.js'</code><code class="php plain">);</code></div>
+<div class="line number9 index8 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/builder.js'</code><code class="php plain">);</code></div>
+<div class="line number10 index9 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/effects.js'</code><code class="php plain">);</code></div>
+<div class="line number11 index10 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/dragdrop.js'</code><code class="php plain">);</code></div>
+<div class="line number12 index11 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/controls.js'</code><code class="php plain">);</code></div>
+<div class="line number13 index12 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'scriptaculous/slider.js'</code><code class="php plain">);</code></div>
+<div class="line number14 index13 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/js.js'</code><code class="php plain">);</code></div>
+<div class="line number15 index14 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/form.js'</code><code class="php plain">);</code></div>
+<div class="line number16 index15 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'varien/menu.js'</code><code class="php plain">);</code></div>
+<div class="line number17 index16 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'mage/translate.js'</code><code class="php plain">);</code></div>
+<div class="line number18 index17 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addJs(</code><code class="php string">'mage/cookies.js'</code><code class="php plain">);</code></div>
+<div class="line number19 index18 alt2">
+<code class="php comments">// add CSS</code></div>
+<div class="line number20 index19 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;addCss(</code><code class="php string">'css/styles.css'</code><code class="php plain">);</code></div>
+<div class="line number21 index20 alt2">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;getCssJsHtml();</code></div>
+<div class="line number22 index21 alt1">
+<code class="php variable">$headBlock</code><code class="php plain">-&gt;getIncludes();</code></div>
+<div class="line number23 index22 alt2">
+<code class="php comments">// header block</code></div>
+<div class="line number24 index23 alt1">
+<code class="php variable">$headerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_header'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/header.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number25 index24 alt2">
+<code class="php comments">// footer block</code></div>
+<div class="line number26 index25 alt1">
+<code class="php variable">$footerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_footer'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/footer.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number27 index26 alt2">
+<code class="php comments">// links block</code></div>
+<div class="line number28 index27 alt1">
+<code class="php variable">$linksBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/template_links'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/template/links.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number29 index28 alt2">
+<code class="php plain">?&gt;</code></div>
+<div class="line number30 index29 alt1">
+<code class="php plain">&lt;html&gt;</code></div>
+<div class="line number31 index30 alt2">
+<code class="php plain">&lt;head&gt;</code></div>
+<div class="line number32 index31 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;title&gt;&lt;?php</code></div>
+<div class="line number33 index32 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">global</code> <code class="php variable">$page</code><code class="php plain">, </code><code class="php variable">$paged</code><code class="php plain">;</code></div>
+<div class="line number34 index33 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">wp_title( </code><code class="php string">'|'</code><code class="php plain">, true, </code><code class="php string">'right'</code> <code class="php plain">);</code></div>
+<div class="line number35 index34 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">bloginfo( </code><code class="php string">'name'</code> <code class="php plain">);</code></div>
+<div class="line number36 index35 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$site_description</code> <code class="php plain">= get_bloginfo( </code><code class="php string">'description'</code><code class="php plain">, </code><code class="php string">'display'</code> <code class="php plain">);</code></div>
+<div class="line number37 index36 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">if</code> <code class="php plain">( </code><code class="php variable">$site_description</code> <code class="php plain">&amp;&amp; ( is_home() || is_front_page() ) )</code></div>
+<div class="line number38 index37 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php string">" | $site_description"</code><code class="php plain">;</code></div>
+<div class="line number39 index38 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">?&gt;</code></div>
+<div class="line number40 index39 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;/title&gt;</code></div>
+<div class="line number41 index40 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;?php </code><code class="php functions">echo</code> <code class="php variable">$headBlock</code><code class="php plain">-&gt;toHtml(); ?&gt;</code></div>
+<div class="line number42 index41 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;meta charset=</code><code class="php string">"&lt;?php bloginfo( 'charset' ); ?&gt;"</code> <code class="php plain">/&gt;</code></div>
+<div class="line number43 index42 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;meta name=</code><code class="php string">"viewport"</code> <code class="php plain">content=</code><code class="php string">"width=device-width"</code> <code class="php plain">/&gt;</code></div>
+<div class="line number44 index43 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;link rel=</code><code class="php string">"profile"</code> <code class="php plain">href=</code><code class="php string">"<a href="http://gmpg.org/xfn/11">http://gmpg.org/xfn/11</a>"</code> <code class="php plain">/&gt;</code></div>
+<div class="line number45 index44 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;link rel=</code><code class="php string">"stylesheet"</code> <code class="php plain">type=</code><code class="php string">"text/css"</code> <code class="php plain">media=</code><code class="php string">"all"</code> <code class="php plain">href=</code><code class="php string">"&lt;?php bloginfo( 'stylesheet_url' ); ?&gt;"</code> <code class="php plain">/&gt;</code></div>
+<div class="line number46 index45 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;link rel=</code><code class="php string">"pingback"</code> <code class="php plain">href=</code><code class="php string">"&lt;?php bloginfo( 'pingback_url' ); ?&gt;"</code> <code class="php plain">/&gt;</code></div>
+<div class="line number47 index46 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;?php</code></div>
+<div class="line number48 index47 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">wp_head();</code></div>
+<div class="line number49 index48 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">?&gt;</code></div>
+<div class="line number50 index49 alt1">
+<code class="php plain">&lt;/head&gt;</code></div>
+<div class="line number51 index50 alt2">
+<code class="php plain">&lt;body </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">" cms-index-index cms-home"</code><code class="php plain">&gt;</code></div>
+<div class="line number52 index51 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"wrapper"</code><code class="php plain">&gt;</code></div>
+<div class="line number53 index52 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"page"</code><code class="php plain">&gt;</code></div>
+<div class="line number54 index53 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;?php</code></div>
+<div class="line number55 index54 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php variable">$headerBlock</code><code class="php plain">;</code></div>
+<div class="line number56 index55 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php variable">$linksBlock</code><code class="php plain">;</code></div>
+<div class="line number57 index56 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$navBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'catalog/navigation'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'catalog/navigation/top.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number58 index57 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php variable">$navBlock</code><code class="php plain">;</code></div>
+<div class="line number59 index58 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">?&gt;</code></div>
+<div class="line number60 index59 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"main-container"</code><code class="php plain">&gt;</code></div>
+<div class="line number61 index60 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"main"</code><code class="php plain">&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Next, edit <em>footer.php</em>.<br />
+Use this code to insert footer block:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_992085">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;?php</code></div>
+<div class="line number2 index1 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$layout</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">'core/layout'</code><code class="php plain">);</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$footerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_footer'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/footer.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php variable">$footerBlock</code><code class="php plain">;</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">?&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Complete footer.php file can look like this:<br />
+
+<div>
+<div class="syntaxhighlighter notranslate php" id="highlighter_597445">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+<div class="line number7 index6 alt2">
+7</div>
+<div class="line number8 index7 alt1">
+8</div>
+<div class="line number9 index8 alt2">
+9</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;/div&gt;&lt;!-- main --&gt;</code></div>
+<div class="line number2 index1 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;/div&gt;&lt;!-- main container --&gt;</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;?php</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$layout</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">'core/layout'</code><code class="php plain">);</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$footerBlock</code> <code class="php plain">= </code><code class="php variable">$layout</code><code class="php plain">-&gt;createBlock(</code><code class="php string">'page/html_footer'</code><code class="php plain">)-&gt;setTemplate(</code><code class="php string">'page/html/footer.phtml'</code><code class="php plain">)-&gt;toHtml();</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php functions">echo</code> <code class="php variable">$footerBlock</code><code class="php plain">;</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">?&gt;</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;/div&gt;&lt;!-- page --&gt;</code></div>
+<div class="line number9 index8 alt2">
+<code class="php plain">&lt;/div&gt;&lt;!-- wrapper --&gt;</code></div>
+<div class="line number10 index9 alt1">
+<code class="php plain">&lt;/body&gt;</code></div>
+<div class="line number11 index10 alt2">
+<code class="php plain">&lt;/html&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+The last task is to edit CSS styles to match your Magento theme.<br />
+Lets see what we’ve got.<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_2o4HkjTr5lLx0U0qXUvc-ObEYwwCkNTUC3ASMxrm0fzWiAZQsejfYFSECQQiWtTwhZ-71_3qP32qoe8JK_32_qO0jiIv97B6ZJRzA3xUTb49PSgXsPGcshPeYdQkgt-ECwkeMgEAXA/s1600/final-page.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img border="0" height="247" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_2o4HkjTr5lLx0U0qXUvc-ObEYwwCkNTUC3ASMxrm0fzWiAZQsejfYFSECQQiWtTwhZ-71_3qP32qoe8JK_32_qO0jiIv97B6ZJRzA3xUTb49PSgXsPGcshPeYdQkgt-ECwkeMgEAXA/s320/final-page.png" width="320" /></a></div>
+</div>

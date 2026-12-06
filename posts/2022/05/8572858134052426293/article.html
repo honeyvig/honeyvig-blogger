@@ -1,0 +1,114 @@
+<p>&nbsp;</p><p>“Middleware” isn’t a new term in computing. It is often used as a 
+term to describe a piece of software that holds two systems together. 
+You could call it “glue” for software, and essentially, that’s how 
+Next.js’ middleware works.</p><p>Next.js’ middleware allows you to 
+create functions that execute after a user’s request is made and before 
+the request is completed — in the middle of the two processes. This 
+enables you to process a user’s request and then modify the response by 
+rewriting, redirecting, modifying headers, or even streaming HTML.</p><p>Within
+ Next.js, middleware operates in a limited runtime described as the 
+“Edge Runtime”. The code which ran through the runtime has access to a 
+set of standard Web APIs, that’ll be discussed later in the article. For
+ Vercel customers, middleware functions will be executed as <a href="https://vercel.com/features/edge-functions">Vercel Edge Functions</a>.</p><h2 id="what-about-api-routes">What About API Routes?</h2><p>As
+ you read this article, you may be thinking about how middleware sounds 
+awfully like Next.js’ API routes that have been around for a while. The 
+key difference is how they are used: the more restricted runtime of 
+middleware functions, individual requests are made to API routes, whilst
+ Middleware functions operate in between a user’s request to a page, and
+ that page’s being rendered.</p><p>This also means that Middleware can 
+be scoped to multiple pages allowing you to avoid repeating code. For 
+example, if you need to change each page in the <code>app</code> 
+directory based on whether a user is logged in, you could create a 
+Middleware function within that directory to process users’ cookies to 
+see if they’re logged in, and then pass that information onto the page. 
+In comparison, achieving a similar effect would require extra code 
+within an API route.</p><p>The primary technical difference between the 
+two is that Next.js’ API routes were designed to be hosted on a single 
+node server hosted in one place, whilst Middleware functions are 
+designed to be deployed on the “edge”, which is essentially a marketing 
+term for deploying code in multiple locations around the world. 
+Alongside the difference in physical distance, the “edge” is commonly 
+associated with aggressive caching and efficient cache invalidation 
+which reduces unnecessary computation.</p><p>The goal of this is speed. A
+ server’s response generally arrives faster when the user is closer to 
+the server, so when you have only one server, those speeds are only 
+accessible to a subset of your users. However, with your code being 
+deployed in multiple locations, more users will have access to fast 
+responses.</p><p>Lastly, Middleware is designed to have no cold boot 
+time. An API route’s boot time is a significant cause of slow responses.
+ On Vercel, Serverless Functions (which are used to deploy API routes) 
+normally take around 250 milliseconds to boot. Middleware is also 
+designed to startup in much less time than API routes, Vercel claims 
+that their Edge Functions (which are used to deploy Next.js Middleware) 
+have a “100x faster startup” than their Serverless Functions.</p><h2 id="when-should-i-use-middleware">When Should I Use Middleware?</h2><p>Middleware
+ should be used in cases where a small amount of processing is required,
+ this is because Middleware needs to return a response in less than 1.5 
+seconds, otherwise the request will time out.</p><h3 id="geolocation">Geolocation&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/04/next-js-middleware-feature/#geolocation">#</a></h3><p>The <code>NextRequest</code> object which is available within Middleware has geographic information available in the <code>geo</code>
+ key. Using this information, you could then rewrite your user to pages 
+with localized information. For example, if you were creating a site for
+ a global restaurant chain, you could show a different menu depending on
+ the user’s location. Vercel’s <a href="https://github.com/vercel/examples/tree/main/edge-functions/power-parity-pricing">example here</a> uses this geolocation to provide Power Parity Pricing.</p><p>This can work alongside Next.js’ i8n / localization feature, like <a href="https://github.com/vercel/examples/tree/main/edge-functions/i18n">this</a>.</p><h3 id="security">Security</h3><p>Through the <code>NextRequest</code> object, the cookie information is available (on the <code>cookies</code> key), and by using <code>NextResponse</code> you can set cookies. These cookies can be used to authenticate users on your site.</p><p>You
+ may also want to block access to your sites from certain users, such as
+ bots or users in a certain country. To achieve this you can 
+conditionally return a 404 or rewrite the request to a “blocked” page. 
+Vercel has an example of blocking based on location <a href="https://github.com/vercel/examples/tree/main/edge-functions/geolocation-country-block">here</a>.</p><h3 id="a-b-testing">A/B Testing</h3><p>Previously,
+ to show a different page to a user on a static site as part of A/B 
+testing (or a similar exercise) you would have had to process the user’s
+ request on the client-side which can cause cumulative layout shifts or a
+ flash. However, if we process it on a server this can be avoided.</p><p>To
+ achieve this you can place users in “buckets” through cookies, and then
+ redirect them based on the bucket their cookie places them in. View <a href="https://github.com/vercel/examples/tree/main/edge-functions/ab-testing-simple">Vercel’s example</a> to see how that can work.</p><h2 id="the-limitations-of-middleware">The Limitations of Middleware</h2><p>Middleware
+ is starting to sound pretty wonderful, isn’t it? Whilst it is 
+wonderful, there are some drawbacks which means that you’ll probably 
+still be needing API routes for certain use cases.</p><p>Some of these 
+limitations are specific to Vercel deployments of Next.js sites, 
+however, similar limitations exist on other platforms.</p><h3 id="execution-time-vercel-specific">Execution Time (Vercel specific)</h3><p>A
+ middleware function can execute for a maximum of thirty seconds, 
+however, as I mentioned above, it must return a response within one and a
+ half seconds. This means that your function should return a response as
+ soon as possible, and you can then continue any other workloads in the 
+background if you need to. For example, if you were looking to do 
+server-side analytics, you could extract the information you need, 
+return a response, and then make a call to your database to log the 
+information after returning the response.</p><h3 id="function-size-vercel-specific">Function Size (Vercel specific)</h3><p>A
+ Middleware function can be at most 1MB, this includes all other code 
+bundled with the function. Most use cases won’t require such a large 
+code bundle, but it’s certainly something to keep an eye on.</p><h3 id="native-node-js-apis-aren-t-supported">Native Node.js APIs Aren’t Supported</h3><p>Middleware
+ functions don’t run through Node.js like the rest of Next.js’ 
+server-side code does (such as API Routes). One of the key things that 
+limit Middleware functions from performing is reading and writing to the
+ filesystem.</p><p>This also means that JavaScript modules that rely on native Node.js APIs also can’t be used.</p><h3 id="es-modules-only">ES Modules Only</h3><p>Node
+ Modules can be used within middleware, however, they must be ES 
+Modules. Whilst there is a growing shift within the ecosystem to switch 
+to ES Modules, there are still many packages that use CommonJS or rely 
+on other packages through CommonJS.</p><h3 id="no-string-evaluation">No String Evaluation</h3><p>Neither JavaScript’s <code>eval</code> or <code>new Function(evalString)</code> are allowed within the runtime.</p><h2 id="implementing-middleware">Implementing Middleware</h2><p>To explore how Middleware works we’ll be creating a link shortener that’ll be much faster than those that use API routes.</p><p>To get started, clone the starter for the app:</p><div class="break-out"><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> create next-app -e https://github.com/sampoder/middleware-demo/tree/starter</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The starter has two key files: <code>routes.js</code> &amp; <code>pages/index.js</code>. <code>routes.js</code>
+ will contain all the routes for our link shortener. Normally, you’d use
+ a database, but for the purpose of this exercise, we’ll keep it simple 
+with a hardcoded key/value object. <code>pages/index.js</code> will serve as our link shortener’s homepage with a list of all the available routes.</p><p>Then we’ll create our Middleware function by creating a new file named <code>_middleware.js</code> in the <code>pages</code> directory. A middleware function is scoped to the directory, affecting sibling and children routes. For example, as the <code>/pages</code> directory is linked to the <code>/</code> routes, thus if the middleware is placed in the <code>/pages</code> directory, it will apply to routes, such as <code>/about</code> or <code>/about/team/john</code>. Meanwhile, if the middleware was placed in the <code>/pages/blog</code> directory, it would apply to routes, such as <code>/blog/middleware</code> or <code>/blog/about/submit</code>, but not <code>/info</code>.</p><p>We then will need to import <code>NextResponse</code> from <code>next/server</code>:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> NextResponse <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'next/server'</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>As the <code>NextResponse</code> object is an extension of the Node.js’ <code>Response</code> interface, it’ll allow us to modify the response.</p><p>We’ll also need to import the routes file:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> routes <span class="token keyword">from</span> <span class="token string">"../routes"</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Each Middleware file needs to export a function named <code>middleware</code>. This will be what Next.js runs on request:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">middleware</span><span class="token punctuation">(</span><span class="token parameter">req</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The middleware function will be passed through a request object. Similar to the <code>NextResponse</code> object, this request object is an extension of the Node.js’ <code>Request</code> interface. It’ll give us information about the client’s request.</p><p>Through this request object we can then access the path name of the current request via the <code>nextUrl</code> key:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> <span class="token punctuation">{</span> pathname <span class="token punctuation">}</span> <span class="token operator">=</span> req<span class="token punctuation">.</span>nextUrl<span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>For our link shortener we will need to check whether our <code>routes</code> object contains a key with the same value as the pathname:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">if</span> <span class="token punctuation">(</span>routes<span class="token punctuation">[</span>pathname<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Then we can use the <code>NextResponse</code> object to modify the response. The <code>NextResponse</code> object enables us to both <code>redirect()</code> and <code>rewrite()</code> responses to different locations. As we’re building a URL shortener, we’ll use the <code>redirect()</code> method to transport users to their intended destination:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">if</span> <span class="token punctuation">(</span>routes<span class="token punctuation">[</span>pathname<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> NextResponse<span class="token punctuation">.</span><span class="token function">redirect</span><span class="token punctuation">(</span>routes<span class="token punctuation">[</span>req<span class="token punctuation">.</span>nextUrl<span class="token punctuation">.</span>pathname<span class="token punctuation">]</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We’ve created a new <code>NextResponse</code> object, applied the redirect method, and then returned that object.</p><p>We
+ also need to handle cases in which the pathname doesn’t have a matching
+ destination. In these cases, we’ll redirect the users to our homepage:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">else</span><span class="token punctuation">{</span>
+  <span class="token keyword">const</span> url <span class="token operator">=</span> request<span class="token punctuation">.</span>nextUrl<span class="token punctuation">.</span><span class="token function">clone</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  url<span class="token punctuation">.</span>pathname <span class="token operator">=</span> <span class="token string">'/'</span>
+  <span class="token keyword">return</span> NextResponse<span class="token punctuation">.</span><span class="token function">redirect</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We can’t redirect to <code>/</code> directly, because support for relative URLs within Middleware will be <a href="https://nextjs.org/docs/messages/middleware-relative-urls">deprecated soon</a>. Instead, we make a clone of the request’s URL and change the pathname, before passing that URL object to the <code>redirect()</code> function.</p><p>And just like that we’ve got a functioning link shortener! For those curious, our entire middleware function ended up as:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> NextResponse <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"next/server"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> routes <span class="token keyword">from</span> <span class="token string">"../routes"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">middleware</span><span class="token punctuation">(</span><span class="token parameter">req</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">let</span> <span class="token punctuation">{</span> pathname <span class="token punctuation">}</span> <span class="token operator">=</span> req<span class="token punctuation">.</span>nextUrl
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>routes<span class="token punctuation">[</span>pathname<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> NextResponse<span class="token punctuation">.</span><span class="token function">redirect</span><span class="token punctuation">(</span>routes<span class="token punctuation">[</span>req<span class="token punctuation">.</span>nextUrl<span class="token punctuation">.</span>pathname<span class="token punctuation">]</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">else</span><span class="token punctuation">{</span>
+    <span class="token keyword">const</span> url <span class="token operator">=</span> request<span class="token punctuation">.</span>nextUrl<span class="token punctuation">.</span><span class="token function">clone</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    url<span class="token punctuation">.</span>pathname <span class="token operator">=</span> <span class="token string">'/'</span>
+    <span class="token keyword">return</span> NextResponse<span class="token punctuation">.</span><span class="token function">redirect</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And the entire codebase is available at <a href="https://github.com/sampoder/middleware-demo">https://github.com/sampoder/middleware-demo</a>.</p><p>Whilst
+ this example is short, it shows how handy middleware can be in building
+ things. When you run the web app, you’ll also see how fast it can be.</p><p>Last but not least, middleware has a lot of promise, and I hope you enjoyed exploring the feature with me!</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>

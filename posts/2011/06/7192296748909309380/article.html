@@ -1,0 +1,236 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><h2 id="section-introduction">Introduction to .htaccess..</h2>This work in constant progress is some collected wisdom, stuff I've  learned on the topic of .htaccess hacking, commands I've used  successfully in the past, on a variety of server setups, and in most  cases still do. You may have to tweak the examples some to get the  desired result, though, and a reliable test server is a powerful ally,  preferably one with a very similar setup to your "live" server. Okay, to  begin..<br />
+<br />
+<div class="right-text image-title"><small><b>..a win32 Apache mirror of corz.org&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></small><br />
+<img alt="peecee Explorer view with invisible files" src="http://corz.org/serv/tricks/img/peecee-mirror.png" title="peecee Explorer view with invisible files" />  </div><i><b>.htaccess files are invisible</b></i><br />
+<br />
+There's a good reason why you won't see .htaccess files on the web;  almost every web server in the world is configured to ignore them, by  default. Same goes for most operating systems. <a href="http://corz.org/serv/tricks/htaccess.php#section-hide_and_deny_files" id="jump-hide-files" title="But not, entirely">Mainly</a> it's the dot "." at the start, you see?<br />
+<br />
+If you <i>don't</i>&nbsp; see, you'll need to disable your operating  system's invisible file functions, or use a text editor that allows you  to open hidden files, something like bbedit on the Mac platform. On  windows, showing invisibles in explorer should allow any text editor to  open them, and most decent editors to <i>save</i> them too<a href="http://corz.org/serv/tricks/htaccess.php#windows-invisible-save-tricks"><span class="cb-ref">**</span></a>. Linux dudes know how to find them without any help.<br />
+<div class="image-left"><img alt="Mac Finder view with invisible files" src="http://corz.org/serv/tricks/img/mac-view.png" title="Mac Finder view with invisible files" /><br />
+<small><b>that same folder, as seen from Mac OS X</b></small>  </div><br />
+<br />
+In both images, the operating system has been instructed to <i>display</i> invisible files. ugly, but necessary sometimes. You will also need to instruct your ftp client to do the same.<br />
+<br />
+By the way; the windows screencap is more recent than the mac one, moved files are likely being handled by my clever 404 script.<br />
+<br />
+<div class="tiny-space" id="windows-invisible-save-tricks"></div><blockquote><div class="blockquote"><div class="reftext">** even notepad can save files beginning with a  dot, if you put double-quotes around the name when you save it; i.e..  ".htaccess". You can also use your ftp client to rename files beginning  with a dot, even on your local filesystem; works great in <a href="http://filezilla-project.org/" id="link-FileZilla-ftp-client" title="A rather neat FTP client, or rather two ftp clients, it's all rather confusing, but version 2 is still better!">FileZilla</a>.</div></div></blockquote><br />
+<div class="small-space" id="section-what_is_htaccess"></div><h2>What <i>are</i> .htaccess files anyway?</h2>Simply put, they are invisible plain text files where one can store <b>server directives</b>. Server directives are anything you might put in an Apache config file (<tt>httpd.conf</tt>) or even a <tt>php.ini</tt><span class="cb-ref">**</span>,  but unlike those "master" directive files, these .htaccess directives  apply only to the folder in which the .htaccess file resides, <i>and all the folders inside</i>. <br />
+<br />
+This ability to plant .htaccess files in any directory of our site  allows us to set up a finely-grained tree of server directives, each  subfolder inheriting properties from its parent, whilst at the same time  adding to, or over-riding certain directives with its own .htaccess  file. For instance, you could use .htacces to enable indexes all over  your site, and then deny indexing in only certain subdirectories, <i>or</i> deny index listings site-wide, and <i>allow</i>  indexing in certain subdirectories. One line in the .htaccess file in  your root and your whole site is altered. From here on, I'll probably  refer to the main .htaccess in the root of your website as "the master  .htaccess file", or "main" .htaccess file.<br />
+<br />
+There's a small performance penalty for all this .htaccess file checking, but not noticeable, and you'll find most of the time <i>it's just on</i> and there's nothing you can do about it anyway, so let's make the most of it..<br />
+<br />
+<div class="small brown">** Your main <tt>php.ini</tt>, that is, unless you are running under phpsuexec, in which case the directives would go inside <i>individual</i>&nbsp; <tt>php.ini</tt> files</div><div class="small-space" id="section-is-it-enabled"></div><h2>Is .htaccess enabled?</h2>It's unusual, but possible that .htaccess is not enabled on your site.  If you are hosting it yourself, it's easy enough to fix; open your <tt>httpd.conf</tt> in a text editor, and locate this <tt><directory></directory></tt> section..<br />
+<blockquote><div class="blockquote"><div class="codetop"><i>Your </i> <tt> DocumentRoot</tt> may be different, of course..   </div><div class="codeblock"># This should be changed to whatever you set DocumentRoot to.<br />
+#<br />
+<directory "="" htdocs"="" var="" www=""><br />
+#   </directory></div></div></blockquote><br />
+..locate the line that reads..<br />
+<blockquote><div class="blockquote"><div class="codeblock">AllowOverride None   </div></div></blockquote><br />
+..and change it to..<br />
+<blockquote><div class="blockquote"><div class="codeblock">AllowOverride All   </div></div></blockquote><br />
+Restart Apache. Now .htaccess will work. You can also make this change  inside a virtual host, which would normally be preferable.<br />
+<br />
+If your site is hosted with someone else, check your control panel  (Plesk. CPanel, etc.) to see if you can enable it there, and if not,  contact your hosting admins. Perhaps they don't allow this. In which  case, switch to a better web host.<br />
+<br />
+<div class="small-space" id="What-Can-I-Do-with-htaccess"></div><h2>What can I do with .htaccess files?</h2>Almost any directive that you can put inside an <tt>httpd.conf</tt> file will also function perfectly inside an .htaccess file. Unsurprisingly, the most common use of .htaccess is to..<br />
+<div class="small-space" id="section-control_and_deny_access"></div><h2>Control access..</h2>.htaccess is most often used to restrict or deny access to individual  files and folders. A typical example would be an "includes" folder. Your  site's pages can call these included scripts all they like, but you  don't want users accessing these files directly, over the web. In that  case you would drop an .htaccess file in the includes folder with  content something like this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">NO ENTRY!   </div><div class="codeblock"># no one gets in here!<br />
+deny from all</div></div></blockquote><br />
+which would deny ALL direct access to ANY files in that folder. You can  be more specific with your conditions, for instance limiting access to a  particular IP range, here's a handy top-level rule for a local test  server..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">NO ENTRY outside of the LAN!   </div><div class="codeblock"># no nasty crackers in here!<br />
+order deny,allow<br />
+deny from all<br />
+allow from 192.168.0.0/24<br />
+# this would do the same thing..<br />
+#allow from 192.168.0</div></div></blockquote><br />
+Generally these sorts of requests would bounce off your firewall  anyway, but on a live server (like my dev mirror sometimes is) they  become useful for filtering out undesirable IP blocks, known risks, lots  of things. By the way, in case you hadn't spotted; lines beginning with  "#" are ignored by Apache; handy for comments.<br />
+<br />
+Sometimes, you will only want to ban one IP, perhaps some persistent robot that doesn't play by the rules..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">post user agent every fifth request only. hmmm. ban IP..   </div><div class="codeblock"># someone else giving the ruskies a bad name..<br />
+order allow,deny<br />
+deny from 83.222.23.219<br />
+allow from all</div></div></blockquote><br />
+The usual rules for IP addresses apply, so you can use partial matches,  ranges, and so on. Whatever, the user gets a 403 "access denied" error  page in their client software (browser, usually), which certainly gets  the message across. This is probably fine for most situations, but in <a href="http://corz.org/serv/tricks/htaccess2.php#cooldenial" title="redirecting with mod_rewrite (vodoo)"> part two</a>  I'll demonstrate some cooler ways to deny access, as well as how to  deny those nasty web suckers, bad referrers, script kiddies and more.<br />
+<br />
+<div class="small-space" id="section-custom_error_documents"></div><h2>Custom error documents..</h2>I guess I should briefly mention that .htaccess is where most folk  configure their error documents. Usually with sommething like this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">the usual method. the "err" folder (with the custom pages) is in the root   </div><div class="codeblock"># custom error documents<br />
+ErrorDocument 401 /err/401.php<br />
+ErrorDocument 403 /err/403.php<br />
+ErrorDocument 404 /err/404.php<br />
+ErrorDocument 500 /err/500.php</div></div></blockquote><br />
+You can also specify external URLs, though this can be problematic, and  is best avoided. One quick and simple method is to specify the text in  the directive itself, you can even use HTML (though there is probably a  limit to how much HTML you can squeeze onto one line). Remember, for  Apache 1; begin with a <b>"</b>, but DO NOT end with one. For Apache 2, you can put a second quote at the end, as normal.<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">measure twice, quote once..   </div><div class="codeblock"># quick custom error "document"..<br />
+ErrorDocument 404  "<title>NO!</title><br />
+<h2><tt>There  is nothing here.. go away  quickly!</tt></h2></div></div></blockquote><br />
+Using a custom error document is a Very Good Idea, and will give you a  second chance at your almost-lost visitors. I recommend you <a href="http://corz.org/engine?section=php&amp;download=menu" id="link-404-be-clever" title="catch those lost visitors!">download mine</a>. But then, I would.<br />
+<div class="small-space" id="section-password_protection"></div><h2>Password protected directories..</h2>The next most obvious use for our .htaccess files is to allow access to  only specific users, or user groups, in other words; password protected  folders. a simple authorisation mechanism might look something like  this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">a simple sample .htaccess file for password protection:   </div><div class="codeblock">AuthType Basic<br />
+AuthName "restricted area"<br />
+AuthUserFile /usr/local/var/www/html/.htpasses<br />
+require valid-user</div></div></blockquote><br />
+You can use this same mechanism to limit only <i>certain kinds</i> of requests, too..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">only valid users can POST in here, anyone can GET, PUT, etc:   </div><div class="codeblock">AuthType Basic<br />
+AuthName "restricted area"<br />
+AuthUserFile /usr/local/var/www/html/.htpasses<br />
+<limit post=""><br />
+&nbsp;require valid-user<br />
+</limit></div></div></blockquote><br />
+You can find loads of <a href="http://httpd.apache.org/docs/howto/auth.html" title="apache docs - essential viewing (opens in a new window - apple-click (shift-click on peecees) for a new tab instead)">online examples</a> of how to setup authorization using .htaccess, and so long as you have a <i>real</i>&nbsp; user (or create one, in this case, 'jimmy') with a <i>real</i>&nbsp; password (you will be prompted for this, twice) in a <i>real</i>&nbsp; password file (the <tt>-c</tt> switch will create it)..<br />
+<br />
+<tt>htpasswd -c /usr/local/var/www/html/.htpasses jimmy</tt><br />
+<br />
+..the above will work just fine. <tt>htpasswd</tt> is a tool that comes  free with Apache, specifically for making and updating password files,  check it out. The windows version is the same; only the file path needs  to be changed; to wherever you want to put the password file.<br />
+<br />
+<b>Note:</b> if the Apache <tt>bin/</tt> folder isn't in your PATH, you will need to <tt>cd</tt> into that directory before performing the command. Also note: You can  use forward and back-slashes interchangeably with Apache/php on Windows,  so this would work just fine..<br />
+<br />
+<tt>htpasswd -c c:/unix/usr/local/Apache2/conf/.htpasses jimmy</tt><br />
+<br />
+Relative paths are fine too; assuming you were inside the <tt>bin/</tt> directory of our fictional Apache install, the following would do exactly the same as the above..<br />
+<br />
+<tt>htpasswd -c ../conf/.htpasses jimmy</tt><br />
+<br />
+Naming the password file <tt>.htpasses</tt> is a habit from when I had  to keep that file inside the web site itself, and as web servers are  configured to ignore files beginning with <tt>.ht</tt>, they too, remain hidden. If you keep your password file <i>outside</i> the web root (a better idea), then you can call it whatever you like, but the <tt>.ht_something</tt> habit is a good one to keep, even inside the web tree, it is secure enough for our <i>basic</i>&nbsp; purpose..<br />
+<br />
+Once they are logged in, you can access the <tt>remote_user</tt> environmental variable, and do stuff with it..<br />
+<blockquote><div class="blockquote" id="rewrite-preview"><div class="codetop">the <tt>remote_user</tt> variable is now available..   </div><div class="codeblock">RewriteEngine on<br />
+RewriteCond %{remote_user} !^$ [nc]<br />
+RewriteRule ^(.*)$ /users/%{remote_user}/$1</div></div></blockquote><br />
+Which is a handy directive, utilizing <tt>mod_rewrite</tt>; a subject I delve into <i>far</i> more deeply, in <a href="http://corz.org/serv/tricks/htaccess2.php" title=".htaccess mod_rewrite tricks and tips, URL shortening, and more..">part two</a>.<br />
+<div class="small-space" id="dont-htaccess-password-userauth"></div><h2>Get better protection..</h2>The authentication examples above assume that your web server supports  "Basic" http authorisation, as far as I know they all do (it's in the  Apache core). Trouble is, some browsers aren't sending password this way  any more, personally I'm looking to <a href="http://corz.org/engine?source=menu&amp;section=php%2Fsecurity" id="link-php-security--auth-javascript-login" title="php and javascript advanced md5 authentication system, and more..">php</a>  to cover my authorization needs. Basic auth works okay though, even if  it isn't actually very secure - your password travels in <b>plain text</b> over the wire, not clever.<br />
+<br />
+If you have php, and are looking for a more secure login facility, check out <a href="http://corz.org/serv/security/pajamas.php" id="link-pajamas" title="php and javascript advanced md5 authentication system">pajamas</a>. It's free. If you are looking for a password-protected download facility (and much more, besides), check out my <a href="http://corz.org/serv/tools/distromachine/" id="link-pajamas-security" title="and the admin login uses pajamas!">distro machine</a>, also free.     <br />
+<div class="small-space" id="section-500_error"></div><h2>500 error..</h2>If you add something that the server doesn't understand or support, you  will get a 500 error page, aka.. "the server did a boo-boo". Even  directives that work perfectly on your test server at home may fail  dramatically at your real site. In fact this is a great way to find out  if .htaccess files are enabled on your site; create one, put some  gibberish in it, and load a page in that folder, wait for the 500 error.  if there isn't one, probably they are <i>not</i> enabled.<br />
+<br />
+If they are, we need a way to safely do live-testing without bringing the whole site to a 500 standstill.<br />
+<br />
+Fortunately, in much the same way as we used the <tt><limit></limit></tt> tag above, we can create <i>conditional</i> directives, things which will only come into effect if <i>certain conditions</i> are true. The most useful of these is the "ifModule" condition, which goes something like this.. <br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">only if PHP is loaded, will this directive have any effect (switch the 4 for a 5 if using php5)   </div><div class="codeblock"><ifmodule mod_php4.c=""><br />
+&nbsp;php_value default_charset utf-8<br />
+</ifmodule></div></div></blockquote><br />
+..which placed in your master .htaccess file, that would set the  default character encoding of your entire site to utf-8 (a good idea!),  at least, anything output by PHP. If the PHP4<sup><tt>**</tt></sup>  module isn't running on the server, the above .htaccess directive will  do exactly nothing; Apache just ignores it. As well as proofing us  against knocking the server into 500 mode, this also makes our .htaccess  directives that wee bit more portable. Of course, if your syntax is  messed-up, no amount of if-module-ing is going to prevent a error of  some kind, all the more reason to practice this stuff on a local test  server.<br />
+<br />
+<blockquote><div class="blockquote"><div class="reftext"><tt>**</tt> note: if you are using php5, you would obviously instead use <tt><ifmodule mod_php5.c=""></ifmodule></tt>.</div></div></blockquote><br />
+<div class="small-space" id="section-custom_indexing"></div><h2>Groovy things to do with .htaccess..</h2>So far we've only scratched the surface. Aside from authorisation, the  humble .htaccess file can be put to all kinds of uses. If you've ever  had a look in my <a href="http://corz.org/public/" title="free stuff to download, scripts, files, mac tools, that sort of thing">public archives</a>  you will have noticed that that the directories are fully browsable,  just like in the old days before adult web hosts realized how to turn  that feature off! A line like this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">bring back the directories!   </div><div class="codeblock">Options +Indexes +MultiViews +FollowSymlinks   </div></div></blockquote><br />
+..will almost certainly turn it back on again. And if you have <tt>mod_autoindex.c</tt> installed on your server (probably, yes), you can get nice fancy indexing, too..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">show me those files!   </div><div class="codeblock"><ifmodule mod_autoindex.c=""><br />
+&nbsp;IndexOptions FancyIndexing <br />
+</ifmodule>   </div></div></blockquote><br />
+..which, as well as being neater, allows users to click the titles and,  for instance, order the listing by date, or file size, or whatever.  It's all for free too, built-in to the server, we're just switching it  on. You can control certain parameters too..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">let's go all the way!   </div><div class="codeblock"><ifmodule mod_autoindex.c=""><br />
+&nbsp;IndexOptions FancyIndexing IconHeight=16 IconWidth=16<br />
+</ifmodule>   </div></div></blockquote><br />
+Other parameters you could add include..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codeblock">NameWidth=30<br />
+DescriptionWidth=30<br />
+IconsAreLinks    SuppressHTMLPreamble  (handy!)   </div></div></blockquote><br />
+I'm not mentioning the "XHTML" parameter in Apache2, because it still isn't! Anyways, I've chucked one of my old <a href="http://corz.org/serv/resources/file_view.htaccess.txt" title="if you use it, do leave the corz.org notice in, ta!">fancy indexing .htaccess file</a> onsite for you to have some fun with. Just add readme.html and away you go! note: these days I use a single header files for <i>all</i>&nbsp; the indexes..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codeblock">HeaderName /inc/header.html   </div></div></blockquote><br />
+.. and only drop in local "readme" files. Check out the example, and my <a href="http://corz.org/public/" id="link-public-archives" title="Fancy Indexing is only used in certain parts">public archives </a>for more details.<br />
+<div class="small-space" id="custom-index-files"></div><h2>custom directory index files</h2>While I'm here, it's worth mentioning that <tt>.htaccess</tt> is where you can specify which files you want to use as your indexes, that is, if a user requests <tt>/foo/</tt>, Apache will serve up <tt>/foo/index.html</tt>, or whatever file you specify. <br />
+<br />
+You can also specify multiple files, and Apache will look for each in  order, and present the first one it finds. It's generally setup  something like..   <br />
+<blockquote><div class="blockquote"><div class="codeblock">DirectoryIndex index.html index.php index.htm   </div></div></blockquote><br />
+<br />
+It really is worth scouting around the Apache documentation, often you  will find controls for things you imagined were uncontrollable, thereby  creating new possibilities, better options for your website. My  experience of the magic "LAMP" (Linux-Apache-MySQL-PHP) has been.. "If  you can imagine that it can be done, it can be done". Swap "Linux" for  any decent operating system, the "AMP" part runs on most of them.<br />
+<br />
+Okay, so now we have nice fancy directories, and some of them password protected, if you don't watch out, you're site will get <i>popular</i>, and that means <i>bandwidth</i>..<br />
+<div class="small-space" id="section-save_hard_cash"></div><h2>Save bandwidth with .htaccess!</h2>If you pay for your bandwidth, this wee line could save you hard <b>cash</b>..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">save me hard cash! and help the internet!   </div><div class="codeblock"><ifmodule mod_php4.c=""><br />
+&nbsp;php_value zlib.output_compression 16386<br />
+</ifmodule></div></div></blockquote><br />
+All it does is enables PHP's built-in transparent zlib compression.  This will half your bandwidth usage in one stroke, more than that, in  fact. Of course it only works with data being output by the PHP module,  but if you design your pages with this in mind, you can use php echo  statements, or better yet, php "includes" for your plain html output and  just compress <i>everything!</i> Remember, if you run phpsuexec, you'll need to put php directives in a local <tt>php.ini</tt> file, not .htaccess. See <a href="http://corz.org/devblog/2006-Q1/phpsuexec" id="link-devblog-phpsuexec" title="phpsuexec, it's alright, actually.">here</a> for more details.<br />
+<div class="small-space" id="section-hide_and_deny_files"></div><h2>Hide and deny files..</h2>Do you remember I mentioned that any file beginning with .ht is  invisible? .."almost every web server in the world is configured to  ignore them, by default" and that is, of course, because .ht_anything  files generally have server directives and passwords and stuff in them, <i>most</i>&nbsp; servers will have something like this in their main configuration..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">Standard setting..   </div><div class="codeblock"><files "^\.ht"="" ~=""><br />
+&nbsp;Order allow,deny<br />
+&nbsp;Deny from all<br />
+&nbsp;Satisfy All<br />
+</files></div></div></blockquote><br />
+which instructs the server to deny access to any file beginning with  .ht, effectively protecting our .htaccess and other files. The "." at  the start prevents them being displayed in an index, and the .ht  prevents them being accessed. This version..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">ignore what you want   </div><div class="codeblock"><files "^.*\.([ll][oo][gg])"="" ~=""><br />
+&nbsp;Order allow,deny<br />
+&nbsp;Deny from all<br />
+&nbsp;Satisfy All<br />
+</files></div></div></blockquote><br />
+tells the server to deny access to *.log files. You can insert multiple  file types into each rule, separating them with a pipe "|", and you can  insert multiple blocks into your .htaccess file, too. I find it  convenient to put all the files starting with a dot into one, and the  files with denied extensions into another, something like this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">the whole lot   </div><div class="codeblock"># deny all .htaccess, .DS_Store $hî†é and ._* (resource fork) files<br />
+<files "^\.([hh][tt]|[dd][ss]_[ss]|[_])"="" ~=""><br />
+&nbsp;Order allow,deny<br />
+&nbsp;Deny from all<br />
+&nbsp;Satisfy All<br />
+</files><br />
+<br />
+# deny access to all .log and .comment files<br />
+<files "^.*\.([ll][oo][gg]|[cc][oo][mm][mm][ee][nn][tt])"="" ~=""><br />
+&nbsp;Order allow,deny<br />
+&nbsp;Deny from all<br />
+&nbsp;Satisfy All<br />
+</files></div></div></blockquote><br />
+would cover all  ._* resource fork files, .DS_Store files (which the Mac Finder creates <i>all over the place</i>)  *.log files, *.comment files and of course, our .ht* files. You can add  whatever file types you need to protect from direct access. I think  it's clear now why the file is called ".htaccess". <br />
+<div class="small-space" id="section-filesmatch"></div><h2><filesmatch></filesmatch></h2>These days, using <tt><filesmatch></filesmatch></tt> is preferred over <tt><files></files></tt>,  mainly because you can use regular expression in the conditions (very  handy), produce clean, more readable code. Here's an example. which I  use for my php-generated style sheets..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">parse file.css and file.style with the php machine..   </div><div class="codeblock"># handler for phpsuexec..<br />
+<filesmatch "\.(css|style)$"=""><br />
+&nbsp;SetHandler application/x-httpd-php<br />
+</filesmatch></div></div></blockquote><br />
+Any files with a <tt>*.css</tt> or <tt>*.style</tt> extension will now  be handled by php, rather than simply served up by Apache. And because  you can use regexp, you could do stuff like <tt><filesmatch "\.s?html$"=""></filesmatch></tt>, which is handy. Any <tt><files></files></tt> statements you come across can be advantageously replaced by <tt><filesmatch></filesmatch></tt> statements. Good to know.<br />
+<div class="small-space" id="section-php_directives"></div><h2>More stuff..</h2>At the end of my .htaccess files, there always seems to be a section of  "stuff"; miscellaneous commands, mainly php flags and switches; so it  seems logical to finish up the page with a wee selection of those..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">php flags, switches and other stuff..   </div><div class="codeblock"># let's enable php (non-cgi, aka. 'module') for <i>EVERYTHING</i>..'<br />
+AddType application/x-httpd-php5 .htm .html .php .blog .comment .inc<br />
+<br />
+# better yet..<br />
+AddHandler php5-script .php<br />
+<br />
+# legacy php4 version..'<br />
+AddType application/x-httpd-php .htm .html .php .blog .comment .inc<br />
+<br />
+# don't even think about setting this to 'on'<br />
+php_value register_globals off<br />
+<br />
+# no session id's in the URL PULEEZE!<br />
+php_value session.use_trans_sid 0<br />
+# should be the same as..<br />
+php_flag session.use_trans_sid off<br />
+# using both should also work fine!<br />
+<br />
+# php error logs..<br />
+php_flag display_errors off<br />
+php_flag log_errors on<br />
+php_value track_errors on<br />
+php_value error_log /home/cor/errors/phperr.log<br />
+<br />
+# if you like to collect interesting php system shell access and web hack scripts<br />
+# get yourself a SECURE upload facility, and just let the script-kiddies come …<br />
+# in no time you will have a huge selection of fascinating code. If you want folk to<br />
+# also upload zips and stuff, you might want to increase the upload capacities..<br />
+php_value upload_max_filesize 12M<br />
+php_value post_max_size 12M<br />
+<br />
+# php 5 only, afaik. handy when your server isn't where YOU are.<br />
+php_value date.timezone Europe/Aberdeen<br />
+# actually, Europe/Aberdeen isn't a valid php timezone, so that won't work.<br />
+# I recommend you check the php manual for this function, because many crazy places ARE!    </div></div></blockquote><br />
+Note: For most of the flags I've tested, you can use <tt>on</tt>/<tt>off</tt> and <tt>true</tt>/<tt>false</tt> interchangeably, as well as <tt>0</tt>/<tt>1</tt>, also <tt>php_value</tt> and <tt>php_flag</tt> can be switched around while things continue to work as expected! I guess, logically, booleans should always be <tt>php_flag</tt>, and values, <tt>php_value</tt>; but suffice to say, if some php erm, <i>directive</i>&nbsp; isn't working, these would all be good things to fiddle with!<br />
+<br />
+Of course, the php manual explains all. The bottom line is; both will  work fine, but if you use the wrong type in .htaccess, say, set a <tt>php_flag</tt> using <tt>php_value</tt>, a php <tt>ini_get()</tt> command, for instance, would return <tt>true</tt>, even though you had set the value to <tt>off</tt>, because it reads <tt>off</tt> value as a <i>string</i>, which of course evaluates to not-zero, i.e. 1, or "true". If you don't rely on <tt>get_ini()</tt>, or similar, it's not a problem, though clearly it's better to get it right from the start. By the way; one of the values above is incorrectly set. Did you spot it?<br />
+<br />
+Most php settings, you can override inside your actual scripts, but I  do find it handy to be able to set defaults for a folder, or an entire  site, using .htaccess.</div>

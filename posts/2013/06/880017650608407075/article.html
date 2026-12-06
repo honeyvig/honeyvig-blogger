@@ -1,0 +1,84 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Sometime you want to use Magento to write raw insert/update queries 
+directly, and you also want to take care of SQL Injection but you are 
+unable to find how Magento does this.  <br />
+
+E.g. this is your initial query<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_598937">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$write</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">"core/resource"</code><code class="php plain">)-&gt;getConnection(</code><code class="php string">"core_write"</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$query</code> <code class="php plain">= "INSERT INTO Contact(Name, Email, Company, Description, Status, </code><code class="php functions">Date</code><code class="php plain">)</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">VALUES (</code><code class="php string">'$name'</code><code class="php plain">, </code><code class="php string">'$email'</code><code class="php plain">, </code><code class="php string">'$company'</code><code class="php plain">, </code><code class="php string">'$desc'</code><code class="php plain">, </code><code class="php string">'0'</code><code class="php plain">, NOW())";</code></div>
+<div class="line number4 index3 alt1">
+<code class="php variable">$write</code><code class="php plain">-&gt;query(</code><code class="php variable">$query</code><code class="php plain">);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+Now you want to change the above query to prevent the possible SQL 
+Injection. You don’t want to use the default 
+“mysql_real_escape_string()” built-in function of PHP. <br />
+
+You can take care of SQL Injection in above query like following<br />
+
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$write</code> <code class="php plain">= Mage::getSingleton(</code><code class="php string">"core/resource"</code><code class="php plain">)-&gt;getConnection(</code><code class="php string">"core_write"</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+<code class="php variable">$query</code> <code class="php plain">= "INSERT INTO Contact(Name, Email, Company, Description, Status, </code><code class="php functions">Date</code><code class="php plain">) </code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">VALUES (:name, :email, :company, :desc, </code><code class="php string">'0'</code><code class="php plain">, NOW())";</code></div>
+<div class="line number4 index3 alt1">
+<code class="php variable">$binds</code> <code class="php plain">= </code><code class="php keyword">array</code><code class="php plain">(</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php string">'name'</code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <code class="php plain">=&gt; </code><code class="php variable">$name</code><code class="php plain">,</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php string">'email'</code>&nbsp;&nbsp;&nbsp;&nbsp; <code class="php plain">=&gt; </code><code class="php variable">$email</code><code class="php plain">,</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php string">'company'</code>&nbsp;&nbsp; <code class="php plain">=&gt; </code><code class="php variable">$company</code><code class="php plain">,</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php string">'desc'</code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <code class="php plain">=&gt; </code><code class="php variable">$desc</code><code class="php plain">,</code></div>
+<div class="line number9 index8 alt2">
+<code class="php plain">);</code></div>
+<div class="line number10 index9 alt1">
+<code class="php variable">$write</code><code class="php plain">-&gt;query(</code><code class="php variable">$query</code><code class="php plain">, </code><code class="php variable">$binds</code><code class="php plain">);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>

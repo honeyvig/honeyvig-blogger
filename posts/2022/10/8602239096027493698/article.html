@@ -1,0 +1,76 @@
+<p>&nbsp;</p><p>This tutorial helps you to integrate login with Google in JAVA websites. This works with the principle of oAuth2.<br />
+Here is the step by step process for that,</p>
+<ol><li style="list-style-type: none;">
+<ol><li>Login to the Google console API&nbsp;<a href="https://console.developers.google.com/apis/library">https://console.developers.google.com/apis/library</a><br />
+Get the Client ID and Client secret, For that</li></ol>
+</li></ol>
+<p>1.1 After Login in Click on Credentials<br />
+1.2 Then Click on Create<br /><br /></p>
+<p>2. Give a project name and Create a Project as shown<br /><br /></p>
+<p>3.1 Click Create credentials again to access APIs.<br />
+3.2 Click OAuth client ID.<br /><br /></p>
+<p>4. Now it will ask for create consent screen, Just click on Configure consent screen<br /><br /></p>
+<p>5. Now fill the form below as shown, Just fill the product name only. All others are optional<br /><br /></p>
+<p>6.1 Select the Application type as Web Application<br />
+6.2 Authorized Javascript origins as <b>http://localhost:8080/</b>. You can put link of your Application or website here. In our test project since we are running it as localhost, I gave here <b>http://localhost:8080</b><br />
+6.3 Now in Authorized redirect URIs put <b>http://localhost:8080/google_login_to_website/success.jsp</b><br />
+Now just click Create<br /><br /></p>
+<p>7. Now it will Popup with You client ID and client secret as Shown<br /><br />
+
+</p><ul><li>8. The project structure in Eclipse is as shown,<br />
+Download the project from below and Open in Eclipse.<br /><br /></li><li>9. index.jsp<br />
+Update the Client ID in the Below Code.<p></p>
+<pre>&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+   &lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+   &lt;title&gt;Insert title here&lt;/title&gt;
+   &lt;script src="https://apis.google.com/js/platform.js" async defer&gt;&lt;/script&gt;
+   &lt;meta name="google-signin-client_id" content="<span style="color: red;"><strong>COPY YOUR CLIENT ID HERE</strong></span>"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+   &lt;div class="g-signin2" data-onsuccess="onSignIn" id="myP"&gt;&lt;/div&gt;
+      &lt;img id="myImg"&gt;&lt;br&gt;
+      &lt;p id="name"&gt;&lt;/p&gt;
+      &lt;div id="status"&gt;
+   &lt;/div&gt;
+   &lt;script type="text/javascript"&gt;
+      function onSignIn(googleUser) {
+      // window.location.href='success.jsp';
+      var profile = googleUser.getBasicProfile();
+      var imagurl=profile.getImageUrl();
+      var name=profile.getName();
+      var email=profile.getEmail();
+      document.getElementById("myImg").src = imagurl;
+      document.getElementById("name").innerHTML = name;
+      document.getElementById("myP").style.visibility = "hidden";
+      document.getElementById("status").innerHTML = 'Welcome '+name+'!&lt;a href=success.jsp?                  
+      email='+email+'&amp;name='+name+'/&gt;Continue with Google login&lt;/a&gt;&lt;/p&gt;'
+   }
+   &lt;/script&gt;
+   &lt;button onclick="myFunction()"&gt;Sign Out&lt;/button&gt;
+   &lt;script&gt;
+      function myFunction() {
+      gapi.auth2.getAuthInstance().disconnect();
+      location.reload();
+   }
+   &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>
+10.success.jsp<p></p>
+<pre> &lt;%
+ String name=(String)request.getParameter("name");
+ String email=(String)request.getParameter("email");
+  %&gt;<br />
+&lt;%=name %&gt;<br />
+&lt;%=email %&gt;<br />
+</pre>
+</li><li>
+11. After Running the index.jsp in Local host server. You will get the below screen after successful running.<br /><br /><p></p>
+<p>12. After clicking log in, You will get the login screen,<br /><br /></p>
+<p>13. After Successful login, The User info you will get as shown<br /><br /></p>
+<p>14. Click on Continue with Google login to get name and email id of user</p></li></ul>

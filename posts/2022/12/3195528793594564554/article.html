@@ -1,0 +1,39 @@
+<p>&nbsp;</p><p>A colleague and I both work on a number of our systems using two 
+different approaches; I will often go for a more technically creative 
+approach, whereas he will often find something that exists which&nbsp;gets 
+the job done. The great thing about his approach is that he has some 
+very cool tools that do some interesting and useful things, but I like 
+to try and find out the more technical side of them and work out why 
+they do what they do.</p>
+<p>A critical point for me – and my wanting to understand everything – was reached recently when he showed me&nbsp;<strong>SoftPerfect Network Scanner</strong>.&nbsp;This tool can show you all active hosts in a given network range – something like&nbsp;<em>nmap</em>
+ perhaps, but you can also use it to send WOL packets and remotely 
+connect to a given machine. This is great stuff, and it doesn’t elude me
+ how these two things are accomplished, but what really bugge my mind 
+was how this tool could find not only a hostname, but that&nbsp;system’s MAC 
+address&nbsp;too!</p>
+<p><img alt="nn1" class="alignnone size-full wp-image-312" height="645" src="http://www.troliver.com/wp-content/uploads/2015/07/nn1.png" width="627" /></p>
+<p>Anyone who knows about networking would probably agree that you can 
+only learn about the MAC addresses of neighbouring machines on the same 
+local subnet (broadcast domain). You can do this by performing an 
+arp/rarp lookup on known hosts and this information is stored in a 
+table. But since you communicate on layer 3 – IP addresses and all that 
+stuff – between subnets, how on earth can you find out a system’s 
+MAC&nbsp;address from a remote subnet? Because the screenshot above shows 
+hosts that are even routed from a different network entirely.</p>
+<p>There is one odd thing though; the only clients that actually show 
+off their MAC address are all Windows machines (and an Apple Mac 
+server!). Then, after using trusty&nbsp;<em>Wireshark</em>, I found out the cause and you can have a look in the options menu of <i>Network Scanner</i> too and find out how it does it; it uses a mixture of ARP and&nbsp;<strong>NetBIOS</strong>.</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/07/nn2.png"><img alt="nn2" class="alignnone size-full wp-image-313" height="468" src="http://www.troliver.com/wp-content/uploads/2015/07/nn2.png" width="506" /></a></p>
+<p><em>Wireshark&nbsp;</em>reliably informed me that it uses NBSTAT packets 
+to send and receive information on port 137. In essence, if a machine is
+ running Windows, it seems to just responds to anyone who queries it for
+ its hostname and MAC addresses – and it can even be used to find out 
+who is logged in, too.</p>
+<p>So if you want to try this yourself, you can use the command&nbsp;<strong>nbtstat&nbsp;</strong>from the command line in Windows (where xxx.xxx.xxx.xxx is the address of the machine you want to find the MAC address of):</p>
+<pre class="lang:batch decode:true">nbtstat -a xxx.xxx.xxx.xxx</pre>
+<p>Note that this will fail if the remote firewall blocks port 137 – which Windows Server does by default.</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/07/nn3.png"><img alt="nn3" class="alignnone size-full wp-image-314" height="292" src="http://www.troliver.com/wp-content/uploads/2015/07/nn3.png" width="677" /></a></p>
+<p>Here you can see that the remote PC – TESTPCLAB – is on the TROLIVER 
+domain with its MAC address available to all who may want to probe on 
+port 137! Hopefully someone will find this useful for finding MACs too, 
+securing PCs, or just as an interesting use of NetBIOS.</p>

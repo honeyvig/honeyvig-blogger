@@ -1,0 +1,245 @@
+<p>CSS can be unpredictable — and specificity is often the culprit. It breaks down how and why your styles might not behave as 
+expected, and why understanding specificity is better than relying on <code>!important</code> flags.</p><p>CSS is wild, really wild. And tricky. But let’s talk specifically about <strong>specificity</strong>.</p><p>When
+ writing CSS, it’s close to impossible that you haven’t faced the 
+frustration of styles not applying as expected — that’s specificity. You
+ applied a style, it worked, and later, you try to override it with a 
+different style and… nothing, it just ignores you. Again, specificity.</p><p>Sure, there’s the option of resorting to <code>!important</code> flags, but like all developers before us, it’s always <a href="https://cssguidelin.es/#important">risky and discouraged</a>.
+ It’s way better to fully understand specificity than go down that route
+ because otherwise you wind up fighting your own important styles.</p><h2 id="specificity-101">Specificity 101&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/06/css-cascade-layers-bem-utility-classes-specificity-control/#specificity-101">#</a></h2><p>Lots of developers understand the concept of specificity in different ways.</p><blockquote>The
+ core idea of specificity is that the CSS Cascade algorithm used by 
+browsers determines which style declaration is applied when two or more 
+rules match the same element.</blockquote><p>Think about it. As a project expands, so do the specificity challenges. Let’s say Developer A adds <code>.cart-button</code>, then maybe the button style looks good to be used on the sidebar, but with a little tweak. Then, later, Developer B adds <code>.cart-button .sidebar</code>, and from there, any future changes applied to <code>.cart-button</code> might get overridden by <code>.cart-button .sidebar</code>, and just like that, the specificity war begins.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/1-specificity-tension.png"><img alt="Specifity tension represented by a pile of different elements" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/1-specificity-tension.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/1-specificity-tension.png">Large preview</a>)</figcaption></figure><p>I’ve
+ written CSS long enough to witness different strategies that developers
+ have used to manage the specificity battles that come with CSS.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Traditional approach */</span>
+<span class="token selector">#header .nav li a.active</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token comment">/* BEM approach */</span>
+<span class="token selector">.header__nav-item--active</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token comment">/* Utility classes approach */</span>
+<span class="token selector">.text-blue</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token comment">/* Cascade Layers approach */</span>
+<span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.nav-link.active</span> <span class="token punctuation">{</span> <span class="token property">color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>All these methods reflect different strategies on how to control or at least maintain CSS specificity:</p><ul><li><strong>BEM</strong>: tries to simplify specificity by being explicit.</li><li><strong>Utility-first CSS</strong>: tries to bypass specificity by keeping it all atomic.</li><li><strong>CSS Cascade Layers</strong>: manage specificity by organizing styles in layered groups.</li></ul><p>We’re going to put all three side by side and look at how they handle specificity.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops"></a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><br /></div></a></div></aside></div><h2 id="my-relationship-with-specificity">My Relationship With Specificity&nbsp;</h2><p>I
+ actually used to think that I got the whole picture of CSS specificity.
+ Like the usual inline greater than ID greater than class greater than 
+tag. But, reading <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Cascade">the MDN docs on how the CSS Cascade truly works</a> was an eye-opener.</p><p>There’s a code I worked on in an old codebase provided by a client, which looked something like this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Legacy code */</span>
+<span class="token selector">#main-content .product-grid button.add-to-cart</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> #3a86ff<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px 15px<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 4px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* 100 lines of other code here */</span>
+
+<span class="token comment">/* My new CSS */</span>
+<span class="token selector">.btn-primary</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> #4361ee<span class="token punctuation">;</span> <span class="token comment">/* New brand color */</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 12px 20px<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 4px<span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 2px 5px <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span>0<span class="token punctuation">,</span>0<span class="token punctuation">,</span>0.1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Looking at this code, no way that the <code>.btn-primary</code>
+ class stands a chance against whatever specificity chain of selectors 
+was previously written. As far as specification goes, CSS gives the 
+first selector a specificity score of <code>1, 2, 1</code>: one point 
+for the ID, two points for the two classes, and one point for the 
+element selector. Meanwhile, the second selector is scored as <code>0, 1, 0</code> since it only consists of a single class selector.</p><p>Sure, I had some options:</p><ul><li>I could <strong>use <code>!important</code> on the properties</strong> in <code>.btn-primary</code>
+ to override the ones declared in the stronger selector, but the moment 
+that happens, be prepared to use it everywhere. So, I’d rather avoid it.</li><li>I could try <strong>going more specific</strong>, but personally, that’s just being cruel to the next developer (who might even be me).</li><li>I could <strong>change the styles of the existing code</strong>, but that’s adding to the specificity problem:</li></ul><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">#main-content .product-grid .btn-primary</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* edit styles directly */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Eventually, I ended up writing the whole CSS from scratch.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/3-legacy-modern-button.png"><img alt="Legacy button vs modern button" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/3-legacy-modern-button.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/3-legacy-modern-button.png">Large preview</a>)</figcaption></figure><p>When <em>nesting</em> was introduced, I tried it to control specificity that way:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.profile-widget</span> <span class="token punctuation">{</span>
+  <span class="token selector">// ... other styles
+  .header</span> <span class="token punctuation">{</span>
+    <span class="token selector">// ... header styles
+    .user-avatar</span> <span class="token punctuation">{</span>
+      <span class="token property">border</span><span class="token punctuation">:</span> 2px solid blue<span class="token selector">;
+      &amp;.is-admin</span> <span class="token punctuation">{</span>
+        <span class="token property">border-color</span><span class="token punctuation">:</span> gold<span class="token punctuation">;</span> // This becomes .profile-widget .header .user-avatar.is-admin
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And
+ just like that, I have unintentionally created high-specificity rules. 
+That’s how easily and naturally we can drift toward specificity 
+complexities.</p><p>So, to save myself a lot of these issues, I have one principle I always abide by: <a href="https://css-tricks.com/strategies-keeping-css-specificity-low/"><strong>keep specificity as low as possible</strong></a>. And if the selector complexity is becoming a complex chain, I rethink the whole thing.</p><h2 id="bem-the-og-system">BEM: The OG System</h2><p>The
+ Block-Element-Modifier (BEM, for short) has been around the block (pun 
+intended) for a long time. It is a methodological system for writing CSS
+ that forces you to make every style hierarchy explicit.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Block */</span>
+<span class="token selector">.panel</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+
+<span class="token comment">/* Element that depends on the Block */</span>
+<span class="token selector">.panel__header</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+<span class="token selector">.panel__content</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+<span class="token selector">.panel__footer</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+
+<span class="token comment">/* Modifier that changes the style of the Block */</span>
+<span class="token selector">.panel--highlighted</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+<span class="token selector">.panel__button--secondary</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>When
+ I first experienced BEM, I thought it was amazing, despite contrary 
+opinions that it looked ugly. I had no problems with the double hyphens 
+or underscores because they made my CSS predictable and simplified.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/4-bem.png"><img alt="Illustration for BEM methodological system" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/4-bem.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/4-bem.png">Large preview</a>)</figcaption></figure><h3 id="how-bem-handles-specificity">How BEM Handles Specificity</h3><p>Take a look at these examples. Without BEM:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Specificity: 0, 3, 0 */</span>
+<span class="token selector">.site-header .main-nav .nav-link</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #472EFE<span class="token punctuation">;</span>
+  <span class="token property">text-decoration</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Specificity: 0, 2, 0 */</span>
+<span class="token selector">.nav-link.special</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #FF5733<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With BEM:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Specificity: 0, 1, 0 */</span>
+<span class="token selector">.main-nav__link</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #472EFE<span class="token punctuation">;</span>
+  <span class="token property">text-decoration</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Specificity: 0, 1, 0 */</span>
+<span class="token selector">.main-nav__link--special</span> <span class="token punctuation">{</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> #FF5733<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>You
+ see how BEM makes the code look predictable as all selectors are 
+created equal, thus making the code easier to maintain and extend. And 
+if I want to add a button to <code>.main-nav</code>, I just add <code>.main-nav__btn</code>, and if I need a disabled button (modifier), <code>.main-nav__btn--disabled</code>. Specificity is low, as I don’t have to increase it or fight the cascade; I just write a new class.</p><p>BEM’s naming principle made sure components lived in isolation, which, for a part of CSS, the specificity part, it worked, i.e, <code>.card__title</code> class will never accidentally clash with a <code>.menu__title</code> class.</p><h3 id="where-bem-falls-short">Where BEM Falls Short</h3><p>I like the idea of BEM, but it is not perfect, and a lot of people noticed it:</p><ul><li>The class names can get <em>really</em> long.</li></ul><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>product-carousel__slide--featured product-carousel__slide--on-sale<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- yikes --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><ul><li><strong>Reusability might not be prioritized</strong>, which somewhat contradicts the native CSS ideology. Should a button inside a card be <code>.card__button</code> or reuse a global <code>.button</code> class? With the former, styles are being duplicated, and with the latter, the BEM strict model is being broken.</li><li>One of the core pains in software development starts becoming a reality — <strong>naming things</strong>. <a href="https://css-tricks.com/naming-things-is-only-getting-harder/">I’m sure you know the frustration of that already.</a></li></ul><p>BEM is good, but sometimes you may need to be flexible with it. A <strong>hybrid system</strong> (maybe using BEM for core components but simpler classes elsewhere) can still keep specificity as low as needed.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Base button without BEM */</span>
+<span class="token selector">.button</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Button styles */</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Component-specific button with BEM */</span>
+<span class="token selector">.card__footer .button</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Minor overrides */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="utility-classes-specificity-by-avoidance">Utility Classes: Specificity By Avoidance</h2><p>This is also called <a href="https://css-tricks.com/lets-define-exactly-atomic-css/">Atomic CSS</a>. And in its entirety, it <em>avoids specificity.</em></p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-red-300 hover:bg-red-500 text-white py-2 px-4 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  A button
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><blockquote>The
+ idea behind utility-first classes is that every utility class has the 
+same specificity, which is one class selector. Each class is a tiny CSS 
+property with a single purpose.</blockquote><p><code>p-2</code>? Padding, nothing more. <code>text-red</code>? Color red for text. <code>text-center</code>?
+ Text alignment. It’s like how LEGOs work, but for styling. You stack 
+classes on top of each other until you get your desired appearance.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/5-specificity-by-avoidance.png"><img alt="An illustration with a title: Avoiding specifity - one utility at a time" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/5-specificity-by-avoidance.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/css-cascade-layers-bem-utility-classes-specificity-control/5-specificity-by-avoidance.png">Large preview</a>)</figcaption></figure><h3 id="how-utility-classes-handle-specificity">How Utility Classes Handle Specificity</h3><p>Utility
+ classes do not solve specificity, but rather, they take the BEM 
+ideology of low specificity to the extreme. Almost all utility classes 
+have the same lowest possible specificity level of (<code>0</code>, <code>1</code>, <code>0</code>). And because of this, overrides become easy; if more padding is needed, bump <code>.p-2</code> to <code>.p-4</code>.</p><p>Another example:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>bg-orange-300 hover:bg-orange-700<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  This can be hovered
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If another class, <code>hover:bg-red-500</code>,
+ is added, the order matters for CSS to determine which to use. So, even
+ though the utility classes avoid specificity, the other parts of the 
+CSS Cascade come in, which is the order of appearance, with the last 
+matching selector declared being the winner.</p><h3 id="utility-class-trade-offs">Utility Class Trade-Offs</h3><p>The most common issue with utility classes is that <strong>they make the code look ugly</strong>. And frankly, I agree. But being able to picture what a component looks like without seeing it rendered is just priceless.</p><p>There’s
+ also the argument of reusability, that you repeat yourself every single
+ time. But once one finds a repetition happening, just turn that part 
+into a reusable component. It also has its genuine <strong>limitations</strong> when it comes to specificity:</p><ul><li>If
+ your brand color changes, which is a global change, and you’re deep in 
+the codebase, you can’t just change one and have others follow like 
+native CSS.</li><li>The parent-child relationship that happens naturally in native CSS is out the window due to how atomic utility classes behave.</li><li>Some
+ argue the HTML part should be left as markup and the CSS part for 
+styling. Because now, there’s more markup to scan, and if you decide to 
+clean up:</li></ul><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- Too long --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>p-4 bg-yellow-100 border border-yellow-300 text-yellow-800 rounded<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- Better? --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>alert-warning<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Just like that, we’ve ended up writing CSS. Circle of life.</p><p>In my experience with utility classes, they work best for:</p><ul><li><strong>Speed</strong><br />Writing the markup, styling it, and seeing the result swiftly.</li><li><strong>Predictability</strong><br />A utility class does exactly what it says it does.</li></ul><h2 id="cascade-layers-specificity-by-design">Cascade Layers: Specificity By Design</h2><p>Now,
+ this is where it gets interesting. BEM offers structure, utility 
+classes gain speed, and CSS Cascade Layers give us something paramount: <strong>control</strong>.</p><p>Anyways, Cascade Layers (<code>@layers</code>) groups styles and declares what order the groups should be, regardless of the specificity scores of those rules.</p><p>Looking at a set of independent rulesets:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">button</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> orange<span class="token punctuation">;</span> <span class="token comment">/* Specificity: 0, 0, 1 */</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.button</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> /<span class="token comment">/* Specificity: 0, 1, 0*/</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">#button</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span> <span class="token comment">/* Specificity: 1, 0, 0 */</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* No matter what, the button is red */</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>But with <code>@layer</code>, let’s say, I want to prioritize the <code>.button</code> class selector. I can shape how the specificity order should go:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> utilities<span class="token punctuation">,</span> defaults<span class="token punctuation">,</span> components<span class="token punctuation">;</span></span>
+
+<span class="token atrule"><span class="token rule">@layer</span> defaults</span> <span class="token punctuation">{</span>
+  <span class="token selector">button</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> orange<span class="token punctuation">;</span> <span class="token comment">/* Specificity: 0, 0, 1 */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span> /<span class="token comment">/* Specificity: 0, 1, 0*/</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@layer</span> utilities</span> <span class="token punctuation">{</span>
+  <span class="token selector">#button</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span> <span class="token comment">/* Specificity: 1, 0, 0 */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Due to how <code>@layer</code> works, <code>.button</code> would win because the <code>components</code> layer is the highest priority, even though <code>#button</code>
+ has higher specificity. Thus, before CSS could even check the usual 
+specificity rules, the layer order would first be respected.</p><p>You 
+just have to respect the folks over at W3C, because now one can 
+purposely override an ID selector with a simple class, without even 
+using <code>!important</code>. Fascinating.</p><h3 id="cascade-layers-nuances">Cascade Layers Nuances</h3><p>Here are some things that are worth calling out when we’re talking about CSS Cascade Layers:</p><ul><li>Specificity is still part of the game.</li><li><code>!important</code> acts differently than expected in <code>@layer</code> (they work in reverse!).</li><li><code>@layers</code> aren’t selector-specific but rather style-property-specific.</li></ul><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@layer</span> base</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> blue<span class="token punctuation">;</span>
+    <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@layer</span> theme</span> <span class="token punctuation">{</span>
+  <span class="token selector">.button</span> <span class="token punctuation">{</span>
+    <span class="token property">background-color</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span>
+    <span class="token comment">/* No color property here, so white from base layer still applies */</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><ul><li><code>@layer</code> can easily be abused. I’m sure there’s a developer out there with over 20+ layer declarations that’s grown into a monstrosity.</li></ul><h3 id="comparing-all-three">Comparing All Three</h3><p>Now, for the TL;DR folks out there, here’s a side-by-side comparison of the three: BEM, utility classes, and CSS Cascade Layers.</p><table class="tablesaw break-out"><thead><tr><th>Feature</th><th>BEM</th><th>Utility Classes</th><th>Cascade Layers</th></tr></thead><tbody><tr><td data-label="Feature">Core Idea</td><td data-label="BEM">Namespace components</td><td data-label="Utility Classes">Single purpose classes</td><td data-label="Cascade Layers">Control cascade order</td></tr><tr><td data-label="Feature">Specificity Control</td><td data-label="BEM">Low and flat</td><td data-label="Utility Classes">Avoids entirely</td><td data-label="Cascade Layers">Absolute control due to Layer supremacy</td></tr><tr><td data-label="Feature">Code Readability</td><td data-label="BEM">Clear structure due to naming</td><td data-label="Utility Classes">Unclear if unfamiliar with the class names</td><td data-label="Cascade Layers">Clear if layer structure is followed</td></tr><tr><td data-label="Feature">HTML Verbosity</td><td data-label="BEM">Moderate class names (can get long)</td><td data-label="Utility Classes">Many small classes that adds up quickly</td><td data-label="Cascade Layers">No direct impact, stays only in CSS</td></tr><tr><td data-label="Feature">CSS Organization</td><td data-label="BEM">By component</td><td data-label="Utility Classes">By property</td><td data-label="Cascade Layers">By priority order</td></tr><tr><td data-label="Feature">Learning Curve</td><td data-label="BEM">Requires understanding conventions</td><td data-label="Utility Classes">Requires knowing the utility names</td><td data-label="Cascade Layers">Easy to pick up, but requires a deep understanding of CSS</td></tr><tr><td data-label="Feature">Tools Dependency</td><td data-label="BEM">Pure CSS</td><td data-label="Utility Classes">Often depends of third-party e.g Tailwind</td><td data-label="Cascade Layers">Native CSS</td></tr><tr><td data-label="Feature">Refactoring Ease</td><td data-label="BEM">High</td><td data-label="Utility Classes">Medium</td><td data-label="Cascade Layers">Low</td></tr><tr><td data-label="Feature">Best Use Case</td><td data-label="BEM">Design Systems</td><td data-label="Utility Classes">Fast builds</td><td data-label="Cascade Layers">Legacy code or third-party codes that need overrides</td></tr><tr><td data-label="Feature">Browser Support</td><td data-label="BEM">All</td><td data-label="Utility Classes">All</td><td data-label="Cascade Layers">All (except IE)</td></tr></tbody></table><p>Among the three, each has its sweet spot:</p><ul><li><strong>BEM</strong> is best when:<ul><li>There’s a clear design system that needs to be consistent,</li><li>There’s a team with different philosophies about CSS (BEM can be the middle ground), and</li><li>Styles are less likely to leak between components.</li></ul></li><li><strong>Utility classes</strong> work best when:<ul><li>You need to build fast, like prototypes or MVPs, and</li><li>Using a component-based JavaScript framework like React.</li></ul></li><li><strong>Cascade Layers</strong> are most effective when:<ul><li>Working on legacy codebases where you need full specificity control,</li><li>You need to integrate third-party libraries or styles from different sources, and</li><li>Working on a large, complex application or projects with long-term maintenance.</li></ul></li></ul><p>If I had to choose or rank them, I’d go for utility classes with Cascade Layers over using BEM. But that’s just me!</p><h2 id="where-they-intersect-how-they-can-work-together">Where They Intersect (How They Can Work Together)</h2><p>Among the three, Cascade Layers should be seen as an orchestrator, as it can work with the other two strategies. <code>@layer</code>
+ is a fundamental tenet of the CSS Cascade’s architecture, unlike BEM 
+and utility classes, which are methodologies for controlling the 
+Cascade’s behavior.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Cascade Layers + BEM */</span>
+<span class="token atrule"><span class="token rule">@layer</span> components</span> <span class="token punctuation">{</span>
+  <span class="token selector">.card__title</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 1.5rem<span class="token punctuation">;</span>
+    <span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Cascade Layers + Utility Classes */</span>
+<span class="token atrule"><span class="token rule">@layer</span> utilities</span> <span class="token punctuation">{</span>
+  <span class="token selector">.text-xl</span> <span class="token punctuation">{</span>
+    <span class="token property">font-size</span><span class="token punctuation">:</span> 1.25rem<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token selector">.font-bold</span> <span class="token punctuation">{</span>
+    <span class="token property">font-weight</span><span class="token punctuation">:</span> 700<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>On the other hand, using BEM with utility classes would just end up clashing:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span><span class="token operator">!</span><span class="token operator">--</span> This feels wrong <span class="token operator">--</span><span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"card__container p-4 flex items-center"</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>p <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"card__title text-xl font-bold"</span><span class="token operator">&gt;</span>Something seems wrong<span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>I’m putting all my cards on the table: I’m a utility-first developer. And most utility class frameworks use <code>@layer</code> behind the scenes (e.g., <a href="https://tailwindcss.com/blog/tailwindcss-v4#designed-for-the-modern-web">Tailwind</a>). So, those two are already together in the bag.</p><p>But,
+ do I dislike BEM? Not at all! I’ve used it a lot and still would, if 
+necessary. I just find naming things to be an exhausting exercise.</p><p>That
+ said, we’re all different, and you might have opposing thoughts about 
+what you think feels best. It truly doesn’t matter, and that’s the 
+beauty of this web development space. <em>Multiple routes can lead to the same destination</em>.</p><h2 id="conclusion">Conclusion</h2><p>So,
+ when it comes to comparing BEM, utility classes, and CSS Cascade 
+Layers, is there a true “winning” approach for controlling specificity 
+in the Cascade?</p><p>First of all, CSS Cascade Layers are arguably the 
+most powerful CSS feature that we’ve gotten in years. They shouldn’t be 
+confused with BEM or utility classes, which are strategies rather than 
+part of the CSS feature set.</p><p>That’s why I like the idea of 
+combining either BEM with Cascade Layers or utility classes with Cascade
+ Layers. Either way, the idea is to <strong>keep specificity low and leverage Cascade Layers to set priorities on those styles</strong></p>

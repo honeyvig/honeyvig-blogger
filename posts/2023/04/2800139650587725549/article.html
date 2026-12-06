@@ -1,0 +1,129 @@
+<p>We will explain how to work with regular expressions in Golang.
+A regular expression or regex is a sequence of characters to define a
+ search pattern. It’a powerful technique used in most of programming 
+language. Instead of writing many code lines, regex provides fast 
+solution to handle everything in a single line of code to search, 
+replace, extract, pattern matching etc.&nbsp;</p><p>&nbsp;</p><p>In Golang, there are built-in package <code>regexp</code> for regular
+ expressions. The package uses RE2 syntax standards that is also used by
+ other languages like Python, C, and Perl. The package contains 
+functions to deal with regular expressions. The major regex functions 
+are <code>MatchString()</code>, <code>FindString()</code>, <code>FindStringIndex()</code>, <code>FindStringSubmatch()</code>, <code>FindStringSubmatchIndex()</code>, <code>Compile()</code>, <code>MustCompile()</code> and more.</p>
+<p>So here in this tutorial, we will explain regex functions with examples to work with regular expressions.&nbsp;</p><p>&nbsp;</p><h2>1. MatchString Method</h2>
+<p>We can use the method <code>regexp.MatchString()</code> from regex package for matching substring. Here in below example code, we want test if string starts with <strong>G</strong>
+ character. We will use caret(^) to match the beginning of a text in a 
+string. so we will use substring as “^G” to match in a string.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"regexp"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">   
+    
+    str </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"Golang regular expressions example"</span><span class="pln"> 
+    
+    match</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">MatchString</span><span class="pun">(</span><span class="str">`^G`</span><span class="pun">,</span><span class="pln"> str</span><span class="pun">)</span><span class="pln"> 	
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Match: "</span><span class="pun">,</span><span class="pln"> match</span><span class="pun">,</span><span class="pln"> </span><span class="str">" Error: "</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln"> 
+    
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>when we run the above example code, it will match the substring and return true. So it will display the output like below:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Match</span><span class="pun">:</span><span class="pln">  </span><span class="kwd">true</span><span class="pln">  </span><span class="typ">Error</span><span class="pun">:</span><span class="pln">  </span><span class="str">&lt;nil&gt;</span></pre>
+<h2>2. Compile or MustCompile method</h2>
+<p>We can use the <code>Compile()</code> or <code>MustCompile()</code> method to create the object of regex. The <code>Compile()</code> method return error if there regular expression is invalid while <code>MustCompile()</code> run without any error when there are invalid regular expression. So its always recommended to use <code>Compile()</code> to create regex object. We can use these like below.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">regexp1</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">Compile</span><span class="pun">(</span><span class="str">`regexp`</span><span class="pun">)</span><span class="pln">
+	
+regexp2 </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">MustCompile</span><span class="pun">(</span><span class="str">`regexp`</span><span class="pun">)</span></pre>
+<h2>3. FindString method</h2>
+<p>We can use the <code>FindString()</code> method to get the result of 
+the first match. If there are no match, the return value is an empty 
+string. Here in below example code, we will match the text <strong>ple</strong>
+ to exit at end of string. If string match then it will return the match
+ otherwise return empty string. In this example code, we have also used 
+method <code>Compile()</code> to create a Regexp object. If we don’t want to get an error, we can use <code>MustCompile()</code> method for the same.  </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"regexp"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">   
+    
+    str </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"Golang regular expressions example"</span><span class="pln"> 
+    
+    regexp </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">Compile</span><span class="pun">(</span><span class="str">"ple$"</span><span class="pun">)</span><span class="pln">
+  
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">regexp</span><span class="pun">.</span><span class="typ">FindString</span><span class="pun">(</span><span class="pln">str</span><span class="pun">))</span><span class="pln">	
+    
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>when we run the above code, it display the following match string.</p><pre class="prettyprint prettyprinted"><span class="typ">Match</span><span class="pun">:</span><span class="pln">  ple  </span><span class="typ">Error</span><span class="pun">:</span><span class="pln">  </span><span class="str">&lt;nil&gt;</span></pre>
+<h2>4. FindStringIndex method</h2>
+<p>We can use the method <code>FindStringIndex()</code> to get the the 
+starting and ending index of the leftmost match of the regular 
+expression. If there no match then it will return null value.</p>
+<p>In below example code, we will find index of text <strong>p</strong> in a string.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"regexp"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">   
+    
+    str </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"Golang regular expressions example"</span><span class="pln"> 
+    
+    regexp</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">Compile</span><span class="pun">(</span><span class="str">`p`</span><span class="pun">)</span><span class="pln">
+	
+	match </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">FindStringIndex</span><span class="pun">(</span><span class="pln">str</span><span class="pun">)</span><span class="pln">
+	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Match: "</span><span class="pun">,</span><span class="pln"> match</span><span class="pun">,</span><span class="pln"> </span><span class="str">" Error: "</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln"> 
+    
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>when we will run above example code, it will return following output.</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Match</span><span class="pun">:</span><span class="pln">  </span><span class="pun">[</span><span class="lit">17</span><span class="pln"> </span><span class="lit">18</span><span class="pun">]</span><span class="pln">  </span><span class="typ">Error</span><span class="pun">:</span><span class="pln">  </span><span class="str">&lt;nil&gt;</span></pre>
+<h2>5. FindStringSubmatch method</h2>
+<p>We can use the method <code>FindStringSubmatch()</code> to find the leftmost substring that matches the regex pattern. If there are no match  then it will return a null value.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"regexp"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">   
+    
+    str </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"Golang regular expressions example"</span><span class="pln"> 
+    
+    regexp</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">Compile</span><span class="pun">(</span><span class="str">`l([a-z]+)g`</span><span class="pun">)</span><span class="pln">
+	
+	match </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">FindStringSubmatch</span><span class="pun">(</span><span class="pln">str</span><span class="pun">)</span><span class="pln">
+	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Match: "</span><span class="pun">,</span><span class="pln"> match</span><span class="pun">,</span><span class="pln"> </span><span class="str">" Error: "</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln"> 
+    
+</span><span class="pun">}</span></pre>
+<p>when we run above example code, it will return following result with leftmost substring from match.</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Match</span><span class="pun">:</span><span class="pln">  </span><span class="pun">[</span><span class="pln">lang an</span><span class="pun">]</span><span class="pln">  </span><span class="typ">Error</span><span class="pun">:</span><span class="pln">   </span><span class="str">&lt;nil&gt;</span></pre>
+<h2>6. FindStringSubmatchIndex Method</h2>
+<p>We can use the method <code>FindStringSubmatchIndex()</code> to find index of leftmost substring that matches the regex pattern.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main 
+  
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> 
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"regexp"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> 
+  
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">   
+    
+    str </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"Golang regular expressions example"</span><span class="pln"> 
+    
+    regexp</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">Compile</span><span class="pun">(</span><span class="str">`l([a-z]+)g`</span><span class="pun">)</span><span class="pln">
+	
+	match </span><span class="pun">:=</span><span class="pln"> regexp</span><span class="pun">.</span><span class="typ">FindStringSubmatchIndex</span><span class="pun">(</span><span class="pln">str</span><span class="pun">)</span><span class="pln">
+	
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Match: "</span><span class="pun">,</span><span class="pln"> match</span><span class="pun">,</span><span class="pln"> </span><span class="str">" Error: "</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln"> 
+    
+</span><span class="pun">}</span><span class="pln"> </span></pre>
+<p>when we run above example code, it will return following result with index from leftmost substring from match.</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Match</span><span class="pun">:</span><span class="pln">  </span><span class="pun">[</span><span class="lit">2</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pun">]</span><span class="pln">  </span><span class="typ">Error</span><span class="pun">:</span><span class="pln">  </span><span class="str">&lt;nil&gt;</span></pre><p>&nbsp;</p>

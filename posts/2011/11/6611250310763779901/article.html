@@ -1,0 +1,28 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Here, I would show you how to create a simple linux driver that does  nothing! This just a demo to show you how to compile, install and remove  the device driver.<br />
+Before we get started, you need to make sure that you have the kernel  source installed. The following instructions will guide you through the  steps to install the kernel source for RedHat Enterprice 4 (RHEL4).  Issue the following command to get the kernel source.<strong>up2date –get-source kernel</strong><br />
+This would dump the kernel-<version>.src.rpm in the <strong>/var/spool/up2date</strong> folder. Then you must install the source using the following command.</version><br />
+<strong>rpm -Uvh kernel-<version>.src.rpm</version></strong><br />
+This would install the kernel source in the <strong>/usr/src/redhat</strong>. You need to change the directory to <strong>/usr/src/redhat/SPECS/</strong> and issue the following command.<br />
+<strong>rpmbuild -bp –target=<arch> kernel-2.6.spec</arch></strong> where &lt;<strong>arch</strong>&gt; is the desired target architecture.<br />
+Then copy the configuration file from the <strong>/usr/src/redhat/BUILD/kernel-2.6.9/linux-2.6.9/configs/kernel-<version>.config </version></strong>to<strong><br />
+/usr/src/redhat/BUILD/.config</strong><br />
+<span></span><br />
+<span><span class="command">Then issue the following command </span></span><br />
+<span><span class="command"></span><strong class="command">make oldconfig</strong></span><br />
+Build all the modules before you could compile your linux device drivers.<br />
+<strong>make modules</strong><br />
+Now that we have the proper kernel source and modules compiled, create a file ‘nothing.c’ as follows:<br />
+<em>#include <linux module.h=""></linux></em><br />
+<em> </em><em>MODULE_LICENSE(“DUAL BSD/GPL”);</em><br />
+and save it your home folder <strong>~/nothing/nothing.c</strong><br />
+In ~/nothing, create Makefile as follows:<br />
+<pre class="screen"><tt><tt class="computeroutput">obj-m    := nothing.o
+
+KDIR    := /lib/modules/$(shell uname -r)/build
+PWD    := $(shell pwd)
+
+default:</tt></tt></pre><pre class="screen"><tt><tt class="computeroutput">   $(MAKE) -C $(KDIR) SUBDIRS=$(PWD) modules</tt></tt></pre>Change directory to ‘<strong>~/nothing</strong>‘ and then issue the ‘<strong>make</strong>‘ command, this will create the ‘nothing.ko’ file in the current folder.<br />
+You can load the module in the kernel space using the following command.<br />
+<strong>insmod nothing.ko</strong><br />
+and remove the module using the command.<br />
+<strong>rmmod nothing</strong></div>

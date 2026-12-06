@@ -1,0 +1,245 @@
+<p>&nbsp;</p><p>Many giants like&nbsp;Facebook, Google, Github, Netflix, Amazon, and 
+Twitter have their own REST(ful) APIs that you can access to get or even
+ write data.</p>
+<p>But why all the need for REST?</p>
+<p>Is it that good and why is it so prevalent?</p>
+<p>Surely it’s not the only way to convey messages?</p>
+<p>What is the difference between REST and HTTP?</p><div class="code-block code-block-2" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COCTjNyu4vkCFUXbaAodq58Nzg" id="codemaze_leaderboard_mid_1" name="codemaze_leaderboard_mid_1" style="height: auto !important; width: 100% !important;">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_1_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Well, it turns out <strong>REST is pretty flexible and compatible with HTTP</strong>&nbsp;that is the main protocol the internet is based upon. Since it is an architectural style and not the standard, it <strong>provides a lot of freedom to implement various design best practices</strong>. Did I mention it’s language agnostic?</p>
+
+<div class="wrap-collabsible">
+    
+    <label class="lbl-toggle" for="collapsible">Recommended Articles</label>
+    <div class="collapsible-content">
+      <div class="content-inner">
+        <p class="innerContent" id="innerContent"></p>
+        
+      </div>
+    </div>
+</div>
+
+<p>In this blog post, our goal will be to explain REST as clearly as 
+possible so you can clearly understand when and how to use it, as well 
+as what it is in essence.</p>
+<p>We’ll go through some basics and definitions as well as show off some <strong>REST API best practices</strong>. This should give you all the knowledge you need to implement REST API in any language you prefer to code in.</p>
+<p>If you are not that familiar with HTTP, I recommend reading our <a href="https://code-maze.com/http-series/" rel="noopener noreferrer" target="_blank">HTTP series</a>, or at least <a href="https://code-maze.com/http-series-part-1/" rel="noopener noreferrer" target="_blank">part 1 </a>of it, so you can digest this material more easily.</p><div class="code-block code-block-3" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COGTjNyu4vkCFUXbaAodq58Nzg" id="codemaze_leaderboard_mid_2" name="codemaze_leaderboard_mid_2" style="height: auto !important; width: 100% !important;">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>So, in this post we’ll talk about:</p>
+<p><strong>About REST:</strong></p>
+<ul><li><a href="https://code-maze.com/top-rest-api-best-practices/#whatisrest">What Is REST?</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#restbound">Is REST Bound to HTTP?</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#hateoas">REST and HATEOAS Support</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#whatdoesitmean">What Does RESTful API Mean?</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#restafarian">Too Much REST Aka RESTafarian Syndrome</a></li></ul>
+<p><strong>REST API best practices:</strong></p>
+<ul><li><a href="https://code-maze.com/top-rest-api-best-practices/#abstractvsconcrete">Abstract vs Concrete API</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#urlformat">URI Formatting (Nouns, Not Verbs). Good URL vs Bad URL Examples</a></li><li style="font-weight: 400;"><a href="https://code-maze.com/top-rest-api-best-practices/#errorhandling">Error Handling</a></li><li style="font-weight: 400;"><a href="https://code-maze.com/top-rest-api-best-practices/#statuscodes">Status Codes</a></li><li><a href="https://code-maze.com/top-rest-api-best-practices/#security">Security</a></li><li style="font-weight: 400;"><a href="https://code-maze.com/top-rest-api-best-practices/#versioning">Versioning REST API</a></li><li style="font-weight: 400;"><a href="https://code-maze.com/top-rest-api-best-practices/#documentation">Importance of Documentation</a></li></ul>
+<h2><a id="whatisrest"></a>So What Is REST Essentially?</h2>
+<p>REST (Representational State Transfer) is an architectural style founded by <a href="https://en.wikipedia.org/wiki/Roy_Fielding" rel="nofollow noopener noreferrer" target="_blank">Roy Fielding</a> in his Ph.D. dissertation “<a href="http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm" rel="nofollow noopener noreferrer" target="_blank">Architectural Styles and the Design of Network-based Software Architectures</a>” at&nbsp;UC Irvine.<sup class="reference" id="cite_ref-Fielding-Ch5_2-1"></sup>&nbsp;He developed it in parallel with HTTP 1.1 (no pressure).</p>
+<p>We use REST primarily as a way <strong>to communicate between computer systems on the World Wide Web</strong>.</p><div class="code-block code-block-4" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COKTjNyu4vkCFUXbaAodq58Nzg" id="codemaze_leaderboard_mid_3" name="codemaze_leaderboard_mid_3">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_3_0__container__" style="border: 0pt none;"></div></div></div>
+
+<h2><a id="restbound"></a>Is REST Bound to HTTP?</h2>
+<p>By definition, it’s not. Although you can use some other application protocol with REST, <a href="https://code-maze.com/http-series/" rel="noopener noreferrer" target="_blank">HTTP</a> has remained the undisputed champion among application protocols when it comes to the implementation of REST.</p>
+<h2><a id="hateoas"></a>REST and HATEOAS Support</h2>
+<p>HATEOAS or <b>Hypermedia As The Engine Of Application State&nbsp;</b>is the important feature of every scalable and flexible REST API.</p>
+<p>The <a href="https://en.wikipedia.org/wiki/HATEOAS" rel="nofollow noopener noreferrer" target="_blank">HATEOAS</a> constraint proposes that the client and server communicate entirely utilizing the <a href="https://en.wikipedia.org/wiki/Hypermedia" rel="noopener noreferrer" target="_blank">hypermedia</a>.</p>
+<p>There are several advantages to using hypermedia:</p>
+<ul><li>Enables API designers rather than to include everything they can in 
+each response, to provide one thing properly and hypermedia links to 
+related endpoints and thus decouple the design</li><li>Helps an API evolve and mature more gracefully</li><li>Provides a user with the means to explore the API more deeply</li></ul>
+<p>So it is clear that the HATEOAS was <strong>designed with durability in mind</strong>.</p>
+<p>Here is how GitHub does it:</p>
+<p></p><p></p><div class="enlighter-default enlighter-v-inline enlighter-t-monokai notranslate"><span class="enlighter"><span class="enlighter-text">GET https://api.github.com/users/codemazeblog</span></span></div><p></p>
+<p>Response:</p><div class="code-block code-block-5" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COOTjNyu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_1" name="codemaze_incontent_1">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_1_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-g1">{</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"login"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"CodeMazeBlog"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"id"</span><span class="enlighter-text">: </span><span class="enlighter-n1">29179238</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"avatar_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://avatars0.githubusercontent.com/u/29179238?v=4"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"gravatar_id"</span><span class="enlighter-text">: </span><span class="enlighter-s0">""</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"html_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://github.com/CodeMazeBlog"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"followers_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/followers"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"following_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/following{/other_user}"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"gists_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/gists{/gist_id}"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"starred_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/starred{/owner}{/repo}"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"subscriptions_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/subscriptions"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"organizations_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/orgs"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"repos_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/repos"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"events_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/events{/privacy}"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"received_events_url"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://api.github.com/users/CodeMazeBlog/received_events"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"type"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"User"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"site_admin"</span><span class="enlighter-text">: </span><span class="enlighter-e0">false</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"name"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"Code Maze"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"company"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"Code Maze"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"blog"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"https://code-maze.com"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  </span><span class="enlighter-s0">"bio"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"A practical programmers' resource."</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">  ...</span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">}</span></div></div></div></div>
+<p>As you can see, besides the crucial information requested by the 
+client, you can find a bunch of related hypermedia links in the response
+ which lead you to other parts of the API you can freely explore.</p>
+<h2><a id="whatdoesitmean"></a>What Does RESTful API Mean?</h2>
+<p>“RESTful”, implies a few features:</p>
+<ul><li><strong><a href="https://code-maze.com/http-series-part-2" rel="noopener noreferrer" target="_blank">Client-server architecture</a>:</strong>
+ The complete service is comprised of the “Client” which is the front 
+end and the “Server” which is the backend part of the whole system</li><li><strong>Stateless:</strong> The server should not save any states 
+between different requests. The state of the session is exclusively left
+ to the responsibility of the client. As per REST definition:&nbsp;<strong><em>All
+ REST interactions are stateless. That is, each request contains all of 
+the information necessary for a connector to understand the request, 
+independent of any requests that may have preceded it. (<a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm" rel="nofollow noopener noreferrer" target="_blank">Roy’s dissertation ch. 5.2.2</a>)</em></strong></li><li><strong><a href="https://code-maze.com/http-series-part-2/#caching" rel="noopener noreferrer" target="_blank">Cacheable</a>:</strong> The client should be able to store responses in a cache for the greater performance</li></ul>
+<p>So, the RESTful API is a service that follows these rules (hopefully) and uses <a href="https://code-maze.com/the-http-reference/#requestmethods" rel="noopener noreferrer" target="_blank">HTTP methods</a> to manipulate the set of resources.</p>
+<p>But why do we need or use RESTful APIs?</p>
+<p>Because they give us an easy, flexible, and scalable way to make distributed applications that communicate over the internet.</p>
+<h2><a id="restafarian"></a>Can We Have Too Much REST?</h2>
+<p>Yes, you guessed it. Yes, we can 🙂</p>
+<p>There is even a phrase for the people that follow the REST fanatically as defined by&nbsp;<a href="http://mikeschinkel.com/about/" rel="noopener noreferrer" target="_blank">Mike Schinkel.</a></p>
+<blockquote><p>A&nbsp;<strong>RESTifarian</strong>&nbsp;is a zealous proponent of the REST&nbsp;<em><a href="http://www.ics.uci.edu/~fielding/pubs/dissertation/abstract.htm" rel="noopener noreferrer" target="_blank" title="Definition of Software Architecture Style">software architectural style</a></em>&nbsp;as defined by&nbsp;<a href="http://roy.gbiv.com/" rel="noopener noreferrer" target="_blank">Roy T. Fielding</a>&nbsp;in&nbsp;<a href="http://www.ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm" rel="noopener noreferrer" target="_blank" title="Definition of the REST software architectural style">Chapter 5</a>&nbsp;of his&nbsp;<a href="http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm" rel="noopener noreferrer" target="_blank" title="Roy T. Fielding's PhD. disseration at UCIrvine: Architectural Styles and the Design of Network-based Software Architectures">PhD. dissertation</a>&nbsp;at&nbsp;<a href="http://www.ics.uci.edu/" rel="noopener noreferrer" target="_blank" title="Donald Bren School of Information and Computer Science at University of California at Irvine">UCIrvine</a>.
+ You can find RESTifarians in the wild on the&nbsp;REST-discuss mailing list.
+ But be careful, RESTifarians can be extremely meticulous when 
+discussing the finer points of REST, as&nbsp;I learned recently while 
+participating on the list. 🙂</p></blockquote>
+<p>Too much of anything can be bad.</p><div class="code-block code-block-6" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COSTjNyu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_2" name="codemaze_incontent_2">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>We need a bit <strong>pragmatism</strong> to make good applications 
+and services. A theory is important to know and understand, but the 
+implementation of that theory is what differentiate bad vs good vs 
+excellent applications. So be smart, have the end-user in mind.</p>
+<p>So let’s go some important points that make the API “shine”, and the lives of the users a whole lot easier.</p>
+<h2><a id="abstractvsconcrete"></a>Abstract vs Concrete APIs</h2>
+<p>When developing software we often use abstraction and polymorphism to
+ get most of our applications. We want to reuse as much of the code as 
+possible.</p>
+<p>So should we write our APIs that way too?</p>
+<p>Well, that is not exactly the case with APIs. For the REST APIs, the <strong>concrete is better than the abstract</strong>. Can you guess why?</p>
+<p>Let me show you a few examples:</p>
+<p>Let’s look at two API versions. Is it better to have an API that has one <code>/entities</code> or an API that has <code>/owners</code>, <code>/blogs</code> and&nbsp; <code>/blogposts</code>&nbsp;separately?</p>
+<p>Which one seems more descriptive to you as a developer? Which API would you rather use?</p><div class="code-block code-block-7" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPPq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_3" name="codemaze_incontent_3">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_3_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>I would always choose the second one.</p>
+<h2><strong><a id="urlformat"></a>URI Formatting (Nouns, Not Verbs). Good URL vs Bad URL Examples</strong></h2>
+<p>Here are another one of the REST API best practices. How should you format your endpoints?</p>
+<p>If you use the software development approach you will end up with something like this:</p>
+<p><code>/getAllBlogPosts<br />
+</code><code>/updateBlogPost/12<br />
+</code><code>/deleteBlogPost/12<br />
+</code><code>/getAuthorById/3<br />
+</code><code>/deleteAuthor/3<br />
+</code><code>/updateAuthor/3</code></p>
+<p>You get the point… There will be a ton of endpoints, each one doing 
+something else. There is a better system to sort this mess out.</p>
+<p>Treat the resource like a noun, and the HTTP method as a verb. If you do it like that, you’ll end up with something like this:</p>
+<p><code>GET /blogposts</code> – gets all the blog posts<br />
+<code>GET /blogposts/12</code> – gets the blog post with the id 12<br />
+<code>POST /blogposts</code> – adds a new blog post and returns the details<br />
+<code>DELETE /blogposts/12</code> – removes the blog post with the id 12<br />
+<code>GET /authors/3/blogposts</code> – gets all the blog posts of the author with id 3</p>
+<p>This is a cleaner and more precise way to create an API. It is 
+immediately clear to the end-user, and there is a method to the madness.</p><div class="code-block code-block-8" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPTq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_4" name="codemaze_incontent_4">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_4_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>You can make it even cleaner by using singular instead of the plural for the resource names. That one is up to you.</p>
+<h2><strong><a id="errorhandling"></a>Error Handling</strong></h2>
+<p>Another important aspect of the API building. There are a few good ways to handle errors.</p>
+<p>Let’s see how the top dogs do it:</p>
+<p><strong>Twitter:</strong></p>
+<ul><li>Request: <code>GET https://api.twitter.com/1.1/account/settings.json</code></li><li>Response: Status Code 400
+<p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-g1">{</span><span class="enlighter-s0">"errors"</span><span class="enlighter-text">:</span><span class="enlighter-g1">[</span><span class="enlighter-g1">{</span><span class="enlighter-s0">"code"</span><span class="enlighter-text">:</span><span class="enlighter-n1">215</span><span class="enlighter-text">,</span><span class="enlighter-s0">"message"</span><span class="enlighter-text">:</span><span class="enlighter-s0">"Bad Authentication data."</span><span class="enlighter-g1">}</span><span class="enlighter-g1">]</span><span class="enlighter-g1">}</span></div></div></div></div>
+</li></ul>
+<p>Twitter gives you the Status Code and Error Code with a short 
+description of the nature of the error that occurred. They leave it up 
+to you to look the codes up on their <a href="https://developer.twitter.com/en/docs/basics/response-codes" rel="nofollow noopener noreferrer" target="_blank">Response Codes</a> page.</p>
+<p><strong>Facebook:</strong></p>
+<ul><li>Request: <code>GET https://graph.facebook.com/me/photos</code></li><li>Response:&nbsp;Status Code 400
+<p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-g1">{</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">   </span><span class="enlighter-s0">"error"</span><span class="enlighter-text">: </span><span class="enlighter-g1">{</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">      </span><span class="enlighter-s0">"message"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"An active access token must be used to query information about the current user."</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">      </span><span class="enlighter-s0">"type"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"OAuthException"</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">      </span><span class="enlighter-s0">"code"</span><span class="enlighter-text">: </span><span class="enlighter-n1">2500</span><span class="enlighter-text">,</span></div></div><div class=""><div><span class="enlighter-text">      </span><span class="enlighter-s0">"fbtrace_id"</span><span class="enlighter-text">: </span><span class="enlighter-s0">"DzkTMkgIA7V"</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">   </span><span class="enlighter-g1">}</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">}</span></div></div></div></div>
+</li></ul>
+<p>Facebook gives you a more descriptive error message.</p>
+<p><strong>Twilio:</strong></p><div class="code-block code-block-9" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPXq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_5" name="codemaze_incontent_5">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_5_0__container__" style="border: 0pt none;"></div></div></div>
+
+<ul><li>Request: <code>GET https://api.twilio.com/2010-04-01/Accounts/1234/IncomingPhoneNumbers/1234</code></li><li>Response:&nbsp;Status Code 404
+<p></p><div class="enlighter-default enlighter-v-standard enlighter-t-monokai enlighter-hover enlighter-overflow-scroll notranslate"><div class="enlighter"><div class=""><div><span class="enlighter-k4">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">TwilioResponse</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">    </span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">RestException</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">        </span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">Code</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">20404</span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">Code</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">        </span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">Message</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">The requested resource /2010-04-01/Accounts/1234/IncomingPhoneNumbers/1234 was not found</span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">Message</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">        </span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">MoreInfo</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">https://www.twilio.com/docs/errors/20404</span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">MoreInfo</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">        </span><span class="enlighter-g1">&lt;</span><span class="enlighter-x1">Status</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text">404</span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">Status</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text">    </span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">RestException</span><span class="enlighter-g1">&gt;</span><span class="enlighter-text"></span></div></div><div class=""><div><span class="enlighter-text"></span><span class="enlighter-g1">&lt;/</span><span class="enlighter-x1">TwilioResponse</span><span class="enlighter-g1">&gt;</span></div></div></div></div>
+</li></ul>
+<p>Twilio gives you XML response by default and the link to the documentation where you can find the error details.</p>
+<p>As you can see, the approaches to error handling differ from the implementation to the implementation.</p>
+<p>The important thing is&nbsp;<strong>not to leave the user of the REST API “hanging”</strong>, not knowing what happened or aimlessly wandering through the wastes of StackOverflow searching for the explanation.</p>
+<h2><strong><a id="statuscodes"></a>Status Codes</strong></h2>
+<p>When designing a REST API, we communicate with the API user by utilizing&nbsp;<a href="https://code-maze.com/the-http-reference/#statuscodes" rel="noopener noreferrer" target="_blank">HTTP Status Codes</a>. There are a lot of status codes, describing multiple possible responses.</p>
+<p>But just how many should we use?&nbsp;<strong>Should we have a strict status code for every situation?</strong></p>
+<p>As with many things in life, the&nbsp;<a href="https://en.wikipedia.org/wiki/KISS_principle" rel="nofollow noopener noreferrer" target="_blank">KISS principle</a>&nbsp;applies
+ here too. There are over 70 status codes out there. Do you know them by
+ heart? Will the potential API user know them all, or will it once again
+ result in googling stuff?</p>
+<p>Most developers are familiar with the most common status codes:</p>
+<ul><li><strong><code>200 OK</code></strong></li><li><strong><code>400 Bad Request</code></strong></li><li><strong><code>500 Internal Server Error</code></strong></li></ul>
+<p>By starting with these three, you can cover most of the functionalities of your REST API.</p><div class="code-block code-block-10" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPbq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_6" name="codemaze_incontent_6">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_6_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Other commonly seen codes include:</p>
+<ul><li><strong><code>201 Created</code></strong></li><li><strong><code>204 No Content</code></strong></li><li><strong><code>401 Unauthorized</code></strong></li><li><strong><code>403 Forbidden</code></strong></li><li><strong><code>404 Not Found</code></strong></li></ul>
+<p>We can use these to help the user figure out quickly what the result 
+was. We should probably include some kind of message if you feel the 
+status code is not descriptive enough like we discussed in the Error 
+handling section. Once again, we need to be pragmatic, help the user by 
+using a<strong>&nbsp;limited number of codes</strong>&nbsp;and descriptive messages.</p>
+<p>You can find the complete HTTP Status codes list, as well as other helpful HTTP stuff&nbsp;<a href="https://code-maze.com/the-http-reference" rel="noopener noreferrer" target="_blank">here, summarized on CodeMaze</a>.</p>
+<h2><strong><a id="security"></a>Security</strong></h2>
+<p>There is not much to be said about <a href="https://blog.restcase.com/top-5-rest-api-security-guidelines/" rel="noopener noreferrer" target="_blank">REST API security</a> because&nbsp;<strong>REST doesn’t deal with security</strong>. It relies upon standard HTTP mechanisms like&nbsp;<a href="https://code-maze.com/http-series-part-4/" rel="noopener noreferrer" target="_blank">basic or digest authentication</a>.</p>
+<p>Every request should be made&nbsp;<strong>over HTTPS</strong>.</p>
+<p>There are many tricks to improve the security of your REST API, but 
+you must be cautious when implementing them, because of the stateless 
+nature of REST. Remembering the state of the last request goes out of 
+the window, and the&nbsp;<strong>client is where the state should be stored and verified.</strong></p>
+<p><strong>Timestamping and logging</strong>&nbsp;requests can help a bit too.</p>
+<p>There is much more to be said on this topic, but it is out of the scope of this post. We have a nice post on<strong>&nbsp;<a href="https://code-maze.com/http-series-part-5/" rel="noopener noreferrer" target="_blank">HTTP Security</a></strong>&nbsp;here on CodeMaze if you want to learn more about that.</p><div class="code-block code-block-11" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPfq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_7" name="codemaze_incontent_7">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_7_0__container__" style="border: 0pt none;"></div></div></div>
+
+<h2><strong><a id="versioning"></a>REST API Versioning</strong></h2>
+<p>You’ve already written your REST API and it has been very successful 
+and many people have used it and are happy with it. But you have that 
+juicy new functionality that breaks other parts of the system. The 
+breaking change.</p>
+<p>Never fear, there is a solution for that!</p>
+<p>Before we start making your API, we can version it by prefixing the endpoints with the API version:<br />
+<code>https://api.example.com/v1/authors/2/blogposts/13</code></p>
+<p>This way we can always increment our API version number (eg. v2, v3…)
+ whenever there are breaking changes in our API. This also signals the 
+users something drastic has changed and they should be careful when 
+using the new version.</p>
+<h2><strong><a id="documentation"></a>Importance of Documentation</strong></h2>
+<p>This one is the no-brainer. You could be the best API designer in the world, but&nbsp;<strong>without documentation, your API is as good as dead.</strong></p>
+<p><strong>Proper documentation is essential</strong>&nbsp;for every software product and web service alike.</p>
+<p>We can help the user by being consistent and using clear and 
+descriptive syntax, sure. But there is no real replacement for the good 
+ol’ documentation pages.</p>
+<p>Some of the great examples:</p><div class="code-block code-block-12" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CPjq8duu4vkCFUXbaAodq58Nzg" id="codemaze_incontent_8" name="codemaze_incontent_8">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_8_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p><a href="https://www.twilio.com/docs/api/rest/" rel="nofollow noopener noreferrer" target="_blank">https://www.twilio.com/docs/api/rest/</a></p>
+<p><a href="https://developers.facebook.com/docs/">https://developers.facebook.com/docs/</a></p>
+<p><a href="https://developers.google.com/maps/documentation/">https://developers.google.com/maps/documentation/</a></p>
+<p>and many others…</p>
+<p>There are many tools that can help you document your API, but don’t 
+forget to add the human touch, only one human can properly understand 
+another. For now at least (looking at you AI). 🙂</p>
+<h2>Conclusion</h2>
+<p>We went through many concepts of the REST API building and covered 
+some of the top REST API best practices. These might seem a bit strange 
+or overwhelming when served at once, but try making your own REST API. 
+And try to implement some the REST API best practices you learned here.</p>
+<p>Make the tiniest API possible and see how it looks. You’ll be 
+surprised how well it can turn out by just following these few 
+practices.</p>

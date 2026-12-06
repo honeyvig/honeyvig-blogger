@@ -1,0 +1,133 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In today's blog post, I will be discussing how to use SecretManager to store secrets in an ASP.NET 5 web application.&nbsp; <br />
+<br />
+Earlier, we used to store our passwords or other secret information in 
+config file. The secret information could be your database connection 
+passwords or OAuth related shared secrets. It's very easy to send your 
+config file to another team mate or by mistake check it in into source 
+control which could some times be even public. Such a mistake could be a
+ major security problem and increases the hassle for developers. <br />
+<br />
+<br />
+<h2 style="text-align: left;">
+Secret Manager&nbsp; </h2>
+So instead of saving the secrets in config files, we can store them 
+outside source control using Secret Manager. To begin with, let's take a
+ look at Startup.cs inside our ASP.NET5 web application. <br />
+Here, we have:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public Startup(IHostingEnvironment env)
+
+{
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; // Setup configuration sources.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; var configuration = new Configuration()
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; .AddJsonFile("config.json")
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; .AddJsonFile($"config.{env.EnvironmentName}.json", 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; optional: true);
+
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (env.IsEnvironment("Development"))
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; // This reads the configuration keys 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; //from the secret store.
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; configuration.AddUserSecrets();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; configuration.AddEnvironmentVariables();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Configuration = configuration;
+
+&nbsp;&nbsp; } 
+
+</pre>
+</div>
+<br />
+So here what it says is that the configuration information is first 
+retrieved from config.json. If we are in debug environment (e.g. 
+env.EnvironmentName = "debug") and we have same key in config.debug.json
+ then the value in config.debug.json will override the value in 
+config.json. Similarly, if we have the same key in environment 
+variables, then that value will be used and all others will be ignored. 
+The value added last, will override the previous values.<br />
+<br />
+Here, we also have configuration.AddUserSecrets() which adds the config 
+values from Secret Manager. The User Secrets configuration system 
+consists of two parts: i) Global Tool and, ii) Configuration Source.<br />
+<br />
+&nbsp;In order to install global tool, in my command prompt, I first ran:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&nbsp;dnu commands install SecretManager
+
+</pre>
+</div>
+<br />
+And I got an output like this:<br />
+<br />
+The following commands were installed: user-secret<br />
+<br />
+The second part, Configuration Source is already set up by configuration.AddUserSecrets() <br />
+<br />
+Now we are all set, we can add our secrets to the secret manager and use them in our application.<br />
+<br />
+In Last Post, I posted on how to set up Facebook authentication in ASP.NET5 application.
+ In that project, I added the Facebook AppId and Facebook AppSecret to 
+my config.json directly. Now, I want to add them to Secret Manager and 
+use them in my application.<br />
+<br />
+So inside Visual Studio 2015RC, Package Manager Console I was able to add my AppId and AppSecret to SecretManager like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">user-secret set Authentication:Facebook:AppId 8xxxxxxxxxxx
+
+user-secret set Authentication:Facebook:AppSecret dxxxxxxx
+
+</pre>
+</div>
+<br />
+Now, behind the scenes, they were stored in<br />
+<br />
+%APPDATA%\Microsoft\UserSecrets\aspnet5-TestAuth-axxxxxxxxxxxxxxxxxx\secrets.json<br />
+<br />
+&nbsp;and APPDATA value was:<br />
+<br />
+&nbsp;C:\Users\&lt;username&gt;\AppData\Roaming<br />
+<br />
+The AppData folder is hidden by default. I was able to see the file 
+contents and even manually edit them if needed. In future, the 
+secrets.json file content might be encrypted. <br />
+<br />
+<h3 style="text-align: left;">
+How to Use</h3>
+Now I can simply use them in my application<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">Configuration["Authentication:Facebook:AppId"];
+
+Configuration["Authentication:Facebook:AppSecret"];
+
+</pre>
+</div>
+<br />
+In this way, I was able to store the secrets in a separate folder 
+outside source control. I can set them once per environment and I don't 
+need to worry about accidentally checking them in my source control.<br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+So we saw how to use SecretManager to store secret information in 
+ASP.NET5 application without worrying about accidentally checking them 
+into source control. I think that its a nice addition to developers' 
+arsenal.<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe By Email" feature at the right.</div>

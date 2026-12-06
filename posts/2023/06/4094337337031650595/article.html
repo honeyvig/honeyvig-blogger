@@ -1,0 +1,791 @@
+<p>&nbsp;Choosing
+ the right plugin for Gatsby can be quite a headache, especially if you 
+don’t know their purpose, what they can do, and if they are compatible 
+with your existing codebase. In this first part of a two-part hands-on 
+guide, Juan Rodriguez explains how to use several i18n plugins for 
+Gatsby and reviews some others.</p><p>Internationalization, 
+or i18n, is making your content understandable in other languages, 
+regions, and cultures to reach a wider array of people. However, a more 
+interesting question would be, “Why is i18n important?”. The answer is 
+that we live in an era where hundreds of cultures interact with each 
+other every day, i.e., we live in a globalized world. However, our 
+current internet doesn’t satisfy its globalized needs.</p><blockquote>Did you know that 60.4% of the internet is in English, but only 16.2% percent of the world speaks English?<br /><br />Source: <a href="https://www.visualcapitalist.com/the-most-used-languages-on-the-internet/">Visual Capitalist</a></blockquote><p>Yes, it’s an enormous gap, and until perfect AI translators are created, the internet community must close it.</p><p>As developers, we must adapt our sites’ to support translations and formats for other countries, languages, and dialects, i.e., <b>localize</b> our pages. There are two main problems when implementing i18n on our sites.</p><ol><li><b>Storing and retrieving content.</b><br />We
+ will need files to store all our translations while not bloating our 
+page’s bundle size and a way to retrieve and display the correct 
+translation on each page.</li><li><b>Routing content.</b><br />Users must be redirected to a localized route with their desired language, like <code>my-site.com/es</code> or <code>en.my-site.com</code>. How are we going to create pages for each locale?</li></ol><p>Fortunately, in the case of <b>Gatsby</b>
+ and other static site generators, translations don’t bloat up the page 
+bundle size since they are delivered as part of the static page. The 
+rest of the problems are widely known, and there are a lot of plugins 
+and libraries available to address them, but it can be difficult to 
+choose one if you don’t know their purpose, what they can do, and if 
+they are compatible with your existing codebase. That’s why in the 
+following hands-on guide, we will see how to use several i18n plugins 
+for Gatsby and review some others.</p><h2 id="the-starter">The Starter</h2><p>Before showing what each plugin can do and how to use them, we first have to start with a base example. (You can skip this and <a href="https://github.com/Monknow/starter-gatsby-headaches-and-how-to-cure-them-i18n">download the starter here</a>).
+ For this tutorial, we will work with a site with multiple pages created
+ from an array of data, like a blog or wiki. In my case, I choose a 
+cooking blog that will initially have support only for English.</p><h3 id="start-a-new-project">Start A New Project</h3><p>To get started, let’s start a plain JavaScript Gatsby project without any plugins at first.</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> init gatsby
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token builtin class-name">cd</span> my-new-site
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>For
+ this project, we will create pages dynamically from markdown files. To 
+be able to read and parse them to Gatsby’s data layer, we will need to 
+use the <code>gatsby-source-filesystem</code> and <code>gatsby-transformer-remark</code> plugins. Here you can see a more <a href="https://www.gatsbyjs.com/docs/how-to/routing/adding-markdown-pages">in-depth tutorial</a>.</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> i gatsby-source-filesystem gatsby-transformer-remark
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Inside our <code>gatsby-config.js</code> file, we will add and configure our plugins to read all the files in a specified directory.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment">//...</span>
+  plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      resolve<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-source-filesystem</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      options<span class="token operator">:</span> <span class="token punctuation">{</span>
+        name<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">content</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+        path<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>__dirname<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/src/content</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-transformer-remark</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="add-your-content">Add Your Content&nbsp;</h3><p>As you can see, we will use a new <code>./src/content/</code>
+ directory where we will save our posts. We will create a couple of 
+folders with each recipe’s content in markdown files, like the 
+following:</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash">├── src
+│ ├── content
+<span class="token operator">|</span> <span class="token operator">|</span> ├── mac-and-cheese
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+<span class="token operator">|</span> <span class="token operator">|</span> ├── burritos
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+<span class="token operator">|</span> <span class="token operator">|</span> ├── pizza
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+│ ├── pages
+│ ├── images
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Each markdown file will have the following structure:</p><div class="code-toolbar"><pre class="language-html"><code class="language-html">---
+slug: "mac-and-cheese"
+date: "2023-01-20"
+title: "How to make mac and cheese"
+cover_image:
+    image: "./cover.jpg"
+    alt: "Macaroni and cheese"
+locale: "en"
+---
+
+Step 1
+Lorem ipsum...
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>You can see that the first part of the markdown file has a distinct structure and is surrounded by <code>---</code> on both ends. This is called the <a href="https://daily-dev-tips.com/posts/what-exactly-is-frontmatter/">frontmatter</a> and is used to save the file’s metadata. In this case, the post’s title, date, locale, etc.</p><p>As you can see, we will be using a <code>cover.jpg</code> file for each post, so to parse and use the images, we will need to install the <code>gatsby-plugin-image</code> <code>gatsby-plugin-sharp</code> and <code>gatsby-transformer-sharp</code> plugins (I know there are a lot 😅).</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> i gatsby-plugin-image gatsby-plugin-sharp gatsby-transformer-sharp
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We will also need to add them to the <code>gatsby-config.js</code> file.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment">//...</span>
+  plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      resolve<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-source-filesystem</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      options<span class="token operator">:</span> <span class="token punctuation">{</span>
+        name<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">content</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+        path<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>__dirname<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/src/content</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-plugin-sharp</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-transformer-sharp</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-transformer-remark</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-plugin-image</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="querying-your-content">Querying Your Content</h3><p>We can finally start our development server:</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> run develop
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And go to <code>http://localhost:8000/___graphql</code>, where we can make the following query:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query Query <span class="token punctuation">{</span>
+  allMarkdownRemark <span class="token punctuation">{</span>
+    nodes <span class="token punctuation">{</span>
+      frontmatter <span class="token punctuation">{</span>
+        slug
+        title
+        date
+        cover_image <span class="token punctuation">{</span>
+          image <span class="token punctuation">{</span>
+            childImageSharp <span class="token punctuation">{</span>
+              gatsbyImageData
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+          alt
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And get the following result:</p><pre class="language-javascript"><code class="language-javascript"><span class="token punctuation">{</span>
+  <span class="token string">"data"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"allMarkdownRemark"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string">"nodes"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+        <span class="token punctuation">{</span>
+          <span class="token string">"frontmatter"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"/mac-and-cheese"</span><span class="token punctuation">,</span>
+            <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"How to make mac and cheese"</span><span class="token punctuation">,</span>
+            <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"2023-01-20"</span><span class="token punctuation">,</span>
+            <span class="token string">"cover_image"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+              <span class="token comment">/* ... */</span>
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token punctuation">{</span>
+          <span class="token string">"frontmatter"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"/burritos"</span><span class="token punctuation">,</span>
+            <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"How to make burritos"</span><span class="token punctuation">,</span>
+            <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"2023-01-20"</span><span class="token punctuation">,</span>
+            <span class="token string">"cover_image"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+              <span class="token comment">/* ... */</span>
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token punctuation">{</span>
+          <span class="token string">"frontmatter"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"/pizza"</span><span class="token punctuation">,</span>
+            <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"How to make Pizza"</span><span class="token punctuation">,</span>
+            <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"2023-01-20"</span><span class="token punctuation">,</span>
+            <span class="token string">"cover_image"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+              <span class="token comment">/* ... */</span>
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>&nbsp;</code></pre><pre class="language-javascript"><code class="language-javascript">&nbsp;</code></pre><p>Now the data is accessible through Gatsby’s data layer, but to access it, we will need to <a href="https://www.gatsbyjs.com/docs/how-to/querying-data/page-query/">run a query</a> from the <code>./src/pages/index.js</code> page.</p><p>Go ahead and delete all the boilerplate on the <code>index</code> page. Let’s add a short header for our blog and create the page query:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// src/pages/index.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>graphql<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">IndexPage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Welcome to my English cooking blog<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2<span class="token operator">&gt;</span>Written by Juan Diego Rodríguez<span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> indexQuery <span class="token operator">=</span> graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+  query IndexQuery {
+    allMarkdownRemark {
+      nodes {
+        frontmatter {
+          slug
+          title
+          date
+          cover_image {
+            image {
+              childImageSharp {
+                gatsbyImageData
+              }
+            }
+            alt
+          }
+        }
+      }
+    }
+  }
+</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> IndexPage<span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="displaying-your-content">Displaying Your Content</h3><p>The result from the query is injected into the <code>IndexPage</code> component as a <code>props</code> property called <code>data</code>. From there, we can render all the recipes’ information.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// src/pages/index.js</span>
+
+<span class="token comment">// ...</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>RecipePreview<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../components/RecipePreview"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">IndexPage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> recipes <span class="token operator">=</span> data<span class="token punctuation">.</span>allMarkdownRemark<span class="token punctuation">.</span>nodes<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Welcome to my English cooking blog<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2<span class="token operator">&gt;</span>Written by Juan Diego Rodríguez<span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>recipes<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token operator">&lt;</span>RecipePreview key<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">.</span>slug<span class="token punctuation">}</span> data<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// ...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>RecipePreview</code> component will be the following in a new directory: <code>./src/components/</code>:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/components/RecipePreview.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>Link<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>GatsbyImage<span class="token punctuation">,</span> getImage<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">RecipePreview</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>cover_image<span class="token punctuation">,</span> title<span class="token punctuation">,</span> slug<span class="token punctuation">}</span> <span class="token operator">=</span> data<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cover_image_data <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>cover_image<span class="token punctuation">.</span>image<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Link to<span class="token operator">=</span><span class="token punctuation">{</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/recipes/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>slug<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span>cover_image_data<span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span>cover_image<span class="token punctuation">.</span>alt<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Link<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="creating-pages-from-your-content">Creating Pages From Your Content</h3><p>If we go to <code>http://localhost:8000/</code>, we will see all our recipes listed, but now we have to create a custom page for each recipe. We can do it using Gatsby’s <a href="https://www.gatsbyjs.com/docs/reference/routing/file-system-route-api/">File System Route API</a>.
+ It works by writing a GraphQL query inside the page’s filename, 
+generating a page for each query result. In this case, we will make a 
+new directory <code>./src/pages/recipes/</code> and create a file called <code>{markdownRemark.frontmatter__slug}.js</code>. This filename translates to the following query:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query MyQuery <span class="token punctuation">{</span>
+  allMarkdownRemark <span class="token punctuation">{</span>
+    nodes <span class="token punctuation">{</span>
+      frontmatter <span class="token punctuation">{</span>
+        slug
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And it will create a page for each recipe using its <code>slug</code> as the route.</p><p>Now we just have to create the post’s component to render all its data. First, we will use the following query:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query RecipeQuery <span class="token punctuation">{</span>
+  markdownRemark <span class="token punctuation">{</span>
+    frontmatter <span class="token punctuation">{</span>
+      slug
+      title
+      date
+      cover_image <span class="token punctuation">{</span>
+        image <span class="token punctuation">{</span>
+          childImageSharp <span class="token punctuation">{</span>
+            gatsbyImageData
+          <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+        alt
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    html
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ will query the first markdown file available in our data layer, but to 
+specify the markdown file needed for each page, we will need to use <a href="https://www.gatsbyjs.com/docs/graphql-reference/#query-variables">variables in our query</a>. The File System Route API injects the <code>slug</code> in the page’s context in a property called <code>frontmatter__slug</code>. When a property is in the page’s context, it can be used as a query variable under a <code>$</code> followed by the property name, so the slug will be available as <code>$frontmatter__slug</code>.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query RecipeQuery <span class="token punctuation">{</span>
+  query <span class="token function">RecipeQuery</span><span class="token punctuation">(</span><span class="token parameter">$frontmatter__slug<span class="token operator">:</span> String</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">markdownRemark</span><span class="token punctuation">(</span><span class="token parameter">frontmatter<span class="token operator">:</span> <span class="token punctuation">{</span>slug<span class="token operator">:</span> <span class="token punctuation">{</span>eq<span class="token operator">:</span> $frontmatter__slug<span class="token punctuation">}</span><span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      frontmatter <span class="token punctuation">{</span>
+        slug
+        title
+        date
+        cover_image <span class="token punctuation">{</span>
+          image <span class="token punctuation">{</span>
+            childImageSharp <span class="token punctuation">{</span>
+              gatsbyImageData
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+          alt
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+      html
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The page’s component is pretty simple. We just get the query data from the component’s <code>props</code>. Displaying the title and date is straightforward, and the <code>html</code> can be injected into a <code>p</code> tag. For the image, we just have to use the <code>GatsbyImage</code> component exposed by the <a href="https://www.gatsbyjs.com/plugins/gatsby-plugin-image"><code>gatsby-plugin-image</code></a>.</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// src/pages/recipes/{markdownRemark.frontmatter__slug}.js</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">RecipePage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>html<span class="token punctuation">,</span> frontmatter<span class="token punctuation">}</span> <span class="token operator">=</span> data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>title<span class="token punctuation">,</span> cover_image<span class="token punctuation">,</span> date<span class="token punctuation">}</span> <span class="token operator">=</span> frontmatter<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cover_image_data <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>cover_image<span class="token punctuation">.</span>image<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span>date<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span>cover_image_data<span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span>cover_image<span class="token punctuation">.</span>alt<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p dangerouslySetInnerHTML<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>__html<span class="token operator">:</span> html<span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">//...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The last thing is to use the <a href="https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-head/">Gatsby Head API</a> to change the page’s title to the recipe’s title. This can be easily done since the query’s <code>data</code> is also available in the <code>Head</code> component.</p><p><code class="language-javascript"><span class="token comment">// src/pages/recipes/{markdownRemark.frontmatter__slug}.js</span>
+
+<span class="token comment">//...</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">Head</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token operator">&lt;</span>title<span class="token operator">&gt;</span><span class="token punctuation">{</span>data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">.</span>frontmatter<span class="token punctuation">.</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>title<span class="token operator">&gt;</span><span class="token punctuation">;</span>&nbsp;</code></p><p><code class="language-javascript">&nbsp;</code></p><p>Summing all up results in the following code:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// src/pages/recipes/{markdownRemark.frontmatter__slug}.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>GatsbyImage<span class="token punctuation">,</span> getImage<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-plugin-image"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>graphql<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">RecipePage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>html<span class="token punctuation">,</span> frontmatter<span class="token punctuation">}</span> <span class="token operator">=</span> data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>title<span class="token punctuation">,</span> cover_image<span class="token punctuation">,</span> date<span class="token punctuation">}</span> <span class="token operator">=</span> frontmatter<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cover_image_data <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>cover_image<span class="token punctuation">.</span>image<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span>date<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span>cover_image_data<span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span>cover_image<span class="token punctuation">.</span>alt<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p dangerouslySetInnerHTML<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>__html<span class="token operator">:</span> html<span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> recipeQuery <span class="token operator">=</span> graphql<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+  query RecipeQuery($frontmatter__slug: String) {
+    markdownRemark(frontmatter: {slug: {eq: $frontmatter__slug}}) {
+      frontmatter {
+        slug
+        title
+        date
+        cover_image {
+          image {
+            childImageSharp {
+              gatsbyImageData
+            }
+          }
+          alt
+        }
+      }
+      html
+    }
+  }
+</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> RecipePage<span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">Head</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token operator">&lt;</span>title<span class="token operator">&gt;</span><span class="token punctuation">{</span>data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">.</span>frontmatter<span class="token punctuation">.</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>title<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="creating-localized-content">Creating Localized Content</h3><p>With
+ all this finished, we have a functioning recipe blog in English. Now we
+ will use each plugin to add i18n features and localize the site (for 
+this tutorial) for Spanish speakers. But first, we will make a Spanish 
+version for each markdown file in <code>./src/content/</code>. Leaving a structure like the following:</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash">├── src
+│ ├── content
+<span class="token operator">|</span> <span class="token operator">|</span> ├── mac-and-cheese
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.es.md
+<span class="token operator">|</span> <span class="token operator">|</span> ├── burritos
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.es.md
+<span class="token operator">|</span> <span class="token operator">|</span> ├── pizza
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── cover.jpg
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.en.md
+<span class="token operator">|</span> <span class="token operator">|</span> <span class="token operator">|</span> ├── index.es.md
+│ ├── pages
+│ ├── images
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Inside
+ our new Spanish markdown files, we will have the same structure in our 
+frontmatter but translated to our new language and change the <code>locale</code> property in the frontmatter to <code>es</code>. However, it’s important to note that the <code>slug</code> field must be the same in each locale.</p><h2 id="gatsby-plugin-i18n"><code>gatsby-plugin-i18n</code></h2><p>This plugin is displayed in Gatsby’s <a href="https://www.gatsbyjs.com/docs/how-to/adding-common-features/localization-i18n/">Internationalization Guide</a>
+ as its first option when implementing i18n routes. The purpose of this 
+plugin is to create localized routes by adding a language code in each 
+page filename, so, for example, a <code>./src/pages/index.en.js</code> file would result in a <code>my-site.com/en/</code> route.</p><p>I
+ strongly recommend not using this plugin. It is outdated and hasn’t 
+been updated since 2019, so it is kind of a disappointment to see it 
+promoted as one of the main solutions for i18n in Gatsby’s official 
+documentation. It also <a href="https://github.com/angeloocana/gatsby-plugin-i18n/issues/163">breaks the File System API</a>, so you must use another method for creating pages, like the <code>createPages</code> function in the <a href="https://www.gatsbyjs.com/docs/reference/config-files/gatsby-node/#createPages">Gatsby Node API</a>.
+ Its only real use would be to create localized routes for certain 
+pages, but considering that you must create a file for each page and 
+each locale, it would be impossible to manage them on even medium sites.
+ A 20 pages site with support for five languages would need 100 files!</p><h2 id="gatsby-theme-i18n"><code>gatsby-theme-i18n</code></h2><p>Another plugin for implementing localized routes is <code>gatsby-theme-i18n</code>, which will be pretty easy to use in our prior example.</p><p>We will first need to install the <code>gatsby-theme-i18n</code> plugin and the <code>gatsby-plugin-react-helmet</code> and <code>react-helmet</code> plugins to help add useful language metadata in our <code>&lt;head&gt;</code> tag.</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> <span class="token function">install</span> gatsby-theme-i18n gatsby-plugin-react-helmet react-helmet
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next, we can add it to the <code>gatsby-config.js</code>:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-config.js</span>
+
+module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment">//...</span>
+  plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token comment">//other plugins ...</span>
+    <span class="token punctuation">{</span>
+      resolve<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">gatsby-theme-i18n</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      options<span class="token operator">:</span> <span class="token punctuation">{</span>
+        defaultLang<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">en</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+        prefixDefault<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+        configPath<span class="token operator">:</span> require<span class="token punctuation">.</span><span class="token function">resolve</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">./i18n/config.json</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>As you can see, the plugin <code>configPath</code> points to a JSON file. This file will have all the information necessary to add each locale. We will create it in a new <code>./i18n/</code> directory at the root of our project:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token string">"code"</span><span class="token operator">:</span> <span class="token string">"en"</span><span class="token punctuation">,</span>
+    <span class="token string">"hrefLang"</span><span class="token operator">:</span> <span class="token string">"en-US"</span><span class="token punctuation">,</span>
+    <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"English"</span><span class="token punctuation">,</span>
+    <span class="token string">"localName"</span><span class="token operator">:</span> <span class="token string">"English"</span><span class="token punctuation">,</span>
+    <span class="token string">"langDir"</span><span class="token operator">:</span> <span class="token string">"ltr"</span><span class="token punctuation">,</span>
+    <span class="token string">"dateFormat"</span><span class="token operator">:</span> <span class="token string">"MM/DD/YYYY"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+
+  <span class="token punctuation">{</span>
+    <span class="token string">"code"</span><span class="token operator">:</span> <span class="token string">"es"</span><span class="token punctuation">,</span>
+    <span class="token string">"hrefLang"</span><span class="token operator">:</span> <span class="token string">"es-ES"</span><span class="token punctuation">,</span>
+    <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"Spanish"</span><span class="token punctuation">,</span>
+    <span class="token string">"localName"</span><span class="token operator">:</span> <span class="token string">"Español"</span><span class="token punctuation">,</span>
+    <span class="token string">"langDir"</span><span class="token operator">:</span> <span class="token string">"ltr"</span><span class="token punctuation">,</span>
+    <span class="token string">"dateFormat"</span><span class="token operator">:</span> <span class="token string">"DD.MM.YYYY"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><b>Note:</b> <i>To see changes in the <code>gatsby-config.js</code> file, we will need to restart the development server.</i></p><p>And just as simple as that, we added i18n routes to all our pages. Let’s head to <code>http://localhost:8000/es/</code> or <code>http://localhost:8000/en/</code> to see the result.</p><h3 id="querying-localized-content">Querying Localized Content</h3><p>At
+ first glance, you will see a big problem: the Spanish and English pages
+ have all the posts from both locales because we aren’t filtering the 
+recipes for a specific locale, so we get all the available recipes. We 
+can solve this by once again adding variables to our GraphQL queries. 
+The <code>gatsby-theme-i18n</code> injects the current locale into the page’s context, making it available to use as a query variable under the <code>$locale</code> name.</p><p><code>index</code> page query:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query <span class="token function">IndexQuery</span><span class="token punctuation">(</span><span class="token parameter">$locale<span class="token operator">:</span> String</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">allMarkdownRemark</span><span class="token punctuation">(</span><span class="token parameter">filter<span class="token operator">:</span> <span class="token punctuation">{</span>frontmatter<span class="token operator">:</span> <span class="token punctuation">{</span>locale<span class="token operator">:</span> <span class="token punctuation">{</span>eq<span class="token operator">:</span> $locale<span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    nodes <span class="token punctuation">{</span>
+      frontmatter <span class="token punctuation">{</span>
+        slug
+        title
+        date
+        cover_image <span class="token punctuation">{</span>
+          image <span class="token punctuation">{</span>
+            childImageSharp <span class="token punctuation">{</span>
+              gatsbyImageData
+            <span class="token punctuation">}</span>
+          <span class="token punctuation">}</span>
+          alt
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><code>{markdownRemark.frontmatter__slug}.js</code> page query:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">query <span class="token function">RecipeQuery</span><span class="token punctuation">(</span><span class="token parameter">$frontmatter__slug<span class="token operator">:</span> String<span class="token punctuation">,</span> $locale<span class="token operator">:</span> String</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">markdownRemark</span><span class="token punctuation">(</span><span class="token parameter">frontmatter<span class="token operator">:</span> <span class="token punctuation">{</span>slug<span class="token operator">:</span> <span class="token punctuation">{</span>eq<span class="token operator">:</span> $frontmatter__slug<span class="token punctuation">}</span><span class="token punctuation">,</span> locale<span class="token operator">:</span> <span class="token punctuation">{</span>eq<span class="token operator">:</span> $locale<span class="token punctuation">}</span><span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    frontmatter <span class="token punctuation">{</span>
+      slug
+      title
+      date
+      cover_image <span class="token punctuation">{</span>
+        image <span class="token punctuation">{</span>
+          childImageSharp <span class="token punctuation">{</span>
+            gatsbyImageData
+          <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+        alt
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    html
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="localizing-links">Localizing Links</h3><p>You
+ will also notice that all Gatsby links are broken since they point to 
+the non-localized routes instead of the new routes, so they will direct 
+the user to a 404 page. To solve this, <code>gatsby-theme-i18n</code> exposes a <code>LocalizedLink</code> component that works exactly like Gatsby’s <code>Link</code> but points to the current locale. We just have to switch each <code>Link</code> component for a <code>LocalizedLink</code>.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/components/RecipePreview.js</span>
+
+<span class="token operator">+</span> <span class="token keyword">import</span> <span class="token punctuation">{</span>LocalizedLink <span class="token keyword">as</span> Link<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-theme-i18n"</span><span class="token punctuation">;</span>
+<span class="token operator">-</span> <span class="token keyword">import</span> <span class="token punctuation">{</span>Link<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+
+<span class="token comment">//...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="changing-locales">Changing Locales</h3><p>Another
+ vital feature to add will be a component to change from one locale to 
+another. However, making a language selector isn’t completely 
+straightforward. First, we will need to know the current page’s path, 
+like <code>/en/recipes/pizza</code>, to extract the <code>recipes/pizza</code> part and add the desired locale, getting <code>/es/recipes/pizza</code>.</p><p>To access the page’s location information (URL, HREF, path, and so on) in all our components, we will need to use the <code>wrapPageElement</code> function available in the <a href="https://www.gatsbyjs.com/docs/reference/config-files/gatsby-browser/#wrapPageElement"><code>gatsby-browser.js</code></a> and <a href="https://www.gatsbyjs.com/docs/reference/config-files/gatsby-ssr/#wrapPageElement"><code>gatsby-ssr.js</code></a> files. In short, this function lets you access the <code>props</code> used on each page, including a <code>location</code> object. We can set up a context provider with the location information and pass it down to all components.</p><p>First, we will create the location context in a new directory: <code>./src/context/</code>.</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/context/LocationContext.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>createContext<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> LocationContext <span class="token operator">=</span> <span class="token function">createContext</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">LocationProvider</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>location<span class="token punctuation">,</span> children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>LocationContext<span class="token punctuation">.</span>Provider value<span class="token operator">=</span><span class="token punctuation">{</span>location<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>children<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>LocationContext<span class="token punctuation">.</span>Provider<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>As you can imagine, we will pass the page’s <code>location</code> object to the provider’s <code>location</code> attribute on each Gatsby file:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-ssr.js &amp; ./gatsby-browser.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocationProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocationContext"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">wrapPageElement</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>element<span class="token punctuation">,</span> props<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>location<span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>LocationProvider location<span class="token operator">=</span><span class="token punctuation">{</span>location<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>element<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>LocationProvider<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><b>Note</b>: <i>Since we just created the <code>gatsby-ssr.js</code> and <code>gatsby-browser.js</code> files, we will need to restart the development server.</i></p><p>Now
+ the page’s location is available in all components through context, and
+ we can use it in our language selector. We have also to pass down the 
+current locale to all components, and the <code>gatsby-theme-i18n</code> exposes a useful <code>useLocalization</code>
+ hook that let you access the current locale and the i18n config. 
+However, a caveat is that it can’t get the current locale on Gatsby 
+files like <code>gatsby-browser.js</code> and <code>gatsby-ssr.js</code>, only the i18n config.</p><p>Ideally, we would want to render our language selector using <code>wrapPageElement</code> so it is available on all pages, but we can’t use the <code>useLocazication</code> hook. Fortunately, the <code>wrapPageElement</code> <code>props</code> argument also exposes the page’s context and, inside, its current locale.</p><p>Let’s create another context to pass down the locale:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/context/LocaleContext.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>createContext<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> LocaleContext <span class="token operator">=</span> <span class="token function">createContext</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">LocaleProvider</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>locale<span class="token punctuation">,</span> children<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>LocaleContext<span class="token punctuation">.</span>Provider value<span class="token operator">=</span><span class="token punctuation">{</span>locale<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>children<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>LocaleContext<span class="token punctuation">.</span>Provider<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And use it in our <code>wrapPageElement</code> function:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-ssr.js &amp; ./gatsby-browser.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocationProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocationContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocaleProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocaleContext"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">wrapPageElement</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>element<span class="token punctuation">,</span> props<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>location<span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>locale<span class="token punctuation">}</span> <span class="token operator">=</span> element<span class="token punctuation">.</span>props<span class="token punctuation">.</span>pageContext<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>LocationProvider location<span class="token operator">=</span><span class="token punctuation">{</span>location<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>LocaleProvider locale<span class="token operator">=</span><span class="token punctuation">{</span>locale<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>element<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>LocaleProvider<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>LocationProvider<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The last thing is how to remove the locale (<code>es</code> or <code>en</code>) from the path (<code>/es/recipes/pizza</code>). Using the following simple but ugly regex, we can remove all the <code>/en/</code> and <code>/es/</code> at the beginning of the path:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">(\/e(s|n)|)(\/*|)</span><span class="token regex-delimiter">/</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It’s important to note that the regex pattern only works for the <code>en</code> and <code>es</code> combination of locales.</p><p>Now we have to create our <code>LanguageSelector.js</code>:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/components/LanguageSelector</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>useContext<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>useLocalization<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby-theme-i18n"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>Link<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"gatsby"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocationContext<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../context/LocationContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocaleContext<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../context/LocaleContext"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">LanguageSelector</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>config<span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useLocalization</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> locale <span class="token operator">=</span> <span class="token function">useContext</span><span class="token punctuation">(</span>LocaleContext<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>pathname<span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useContext</span><span class="token punctuation">(</span>LocationContext<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> removeLocalePath <span class="token operator">=</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">(\/e(s|n)|)(\/*|)</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> pathnameWithoutLocale <span class="token operator">=</span> pathname<span class="token punctuation">.</span><span class="token function">replace</span><span class="token punctuation">(</span>removeLocalePath<span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>config<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>code<span class="token punctuation">,</span> localName<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+          code <span class="token operator">!==</span> locale <span class="token operator">&amp;&amp;</span> <span class="token punctuation">(</span>
+            <span class="token operator">&lt;</span>Link key<span class="token operator">=</span><span class="token punctuation">{</span>code<span class="token punctuation">}</span> to<span class="token operator">=</span><span class="token punctuation">{</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>code<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>pathnameWithoutLocale<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+              <span class="token punctuation">{</span>localName<span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>Link<span class="token operator">&gt;</span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Let’s break down what is happening:</p><ol><li>Get our i18n config through the <code>useLocalization</code> hook.</li><li>Get the current locale through context.</li><li>Get the page’s current pathname through context, which is the part that comes after the domain (like <code>/en/recipes/pizza</code>).</li><li>We remove the locale part of the pathname using a regex pattern (leaving just <code>recipes/pizza</code>).</li><li>We
+ want to render a link for each available locale except the current one,
+ so we will check if the locale is the same as the page before rendering
+ a common Gatsby <code>Link</code> to the desired locale.</li></ol><p>Now inside our <code>gatsby-ssr.js</code> and <code>gatsby-browser.js</code> files, we can add our <code>LanguageSelector</code>:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-ssr.js &amp; ./gatsby-browser.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocationProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocationContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocaleProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocaleContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LanguageSelector<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/components/LanguageSelector"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">wrapPageElement</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>element<span class="token punctuation">,</span> props<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>location<span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>locale<span class="token punctuation">}</span> <span class="token operator">=</span> element<span class="token punctuation">.</span>props<span class="token punctuation">.</span>pageContext<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>LocationProvider location<span class="token operator">=</span><span class="token punctuation">{</span>location<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>LocaleProvider locale<span class="token operator">=</span><span class="token punctuation">{</span>locale<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>LanguageSelector <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token punctuation">{</span>element<span class="token punctuation">}</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>LocaleProvider<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>LocationProvider<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="redirecting-users">Redirecting Users</h3><p>The last detail to address is that now the non-i18n routes like <code>http://localhost:8000/</code> or <code>http://localhost:8000/recipes/pizza</code> are empty. To solve this, we can redirect the user to their desired locale using Gatsby’s redirect in <code>gatsby-node.js</code>.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-node.js</span>
+
+exports<span class="token punctuation">.</span><span class="token function-variable function">createPages</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>actions<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>createRedirect<span class="token punctuation">}</span> <span class="token operator">=</span> actions<span class="token punctuation">;</span>
+
+  <span class="token function">createRedirect</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    fromPath<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/*</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    toPath<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/en/*</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    isPermanent<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">createRedirect</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    fromPath<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/*</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    toPath<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/es/*</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    isPermanent<span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+    conditions<span class="token operator">:</span> <span class="token punctuation">{</span>
+      language<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">es</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><b>Note</b>: <i>Redirects only work in production! Not in the local development server.</i></p><p>With
+ this, each page that doesn’t start with the English or Spanish locale 
+will be redirected to a localized route. The wildcard <code>*</code> at the end of each route says it will redirect them to the same path, e.g., it will redirect <code>/recipes/mac-and-cheese/</code> to <code>/en/recipes/mac-and-cheese/</code>.
+ Also, it will check for the specified language in the request’s origin 
+and redirect to the locale if available; else, it will default to 
+English.</p><h2 id="react-intl"><code>react-intl</code></h2><p><code>react-intl</code>
+ is an internationalization library for any React app that can be used 
+with Gatsby without any extra configuration. It provides a component to 
+handle translations and many more to format numbers, dates, times, etc. 
+Like the following:</p><ul><li><code>FormattedNumber</code>,</li><li><code>FormattedDate</code>,</li><li><code>FormattedTime</code>.</li></ul><p>It works by adding a provider called <code>IntlProvider</code> to pass down the current locale to all the <code>react-intl</code> components. Among others, the provider takes three main attributes:</p><ul><li><code>message</code><br />An object with all your translations.</li><li><code>locale</code><br />The current page’s locale.</li><li><code>defaultLocale</code><br />The default page’s locale.</li></ul><p>So, for example:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript">  <span class="token operator">&lt;</span>IntlProvider messages<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">}</span> locale<span class="token operator">=</span><span class="token string">"es"</span> defaultLocale<span class="token operator">=</span><span class="token string">"en"</span> <span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>FormattedNumber value<span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">15000</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>br <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>FormattedDate value<span class="token operator">=</span><span class="token punctuation">{</span>Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>br <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>FormattedTime value<span class="token operator">=</span><span class="token punctuation">{</span>Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>br <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>IntlProvider<span class="token operator">&gt;</span><span class="token punctuation">,</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Will format the given values to Spanish and render:</p><div class="code-toolbar"><pre class="language-html"><code class="language-html">15.000
+
+23/1/2023
+
+19:40
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>But if the <code>locale</code> attribute in <code>IntlProvider</code> was <code>en</code>, it would format the values to English and render:</p><div class="code-toolbar"><pre class="language-html"><code class="language-html">15,000
+
+1/23/2023
+
+7:42 PM
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Pretty cool and simple!</p><h3 id="using-react-intl-with-gatsby">Using <code>react-intl</code> With Gatsby&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/gatsby-headaches-i18n-part-1/#using-react-intl-with-gatsby">#</a></h3><p>To showcase how the <code>react-intl</code> works with Gatsby, we will continue from our prior example using <code>gatsby-theme-i18n</code>.</p><p>We first will need to install the <code>react-intl</code> package:</p><div class="code-toolbar"><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> i react-intl
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Secondly, we have to write our translations, and in this case, we just have to translate the title and subtitle on the <code>index.js</code> page. To do so, we will create a file called <code>messajes.js</code> in the <code>./i18n/</code> directory:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./i18n/messages.js</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> messages <span class="token operator">=</span> <span class="token punctuation">{</span>
+  en<span class="token operator">:</span> <span class="token punctuation">{</span>
+    index_page_title<span class="token operator">:</span> <span class="token string">"Welcome to my English cooking blog!"</span><span class="token punctuation">,</span>
+    index_page_subtitle<span class="token operator">:</span> <span class="token string">"Written by Juan Diego Rodríguez"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  es<span class="token operator">:</span> <span class="token punctuation">{</span>
+    index_page_title<span class="token operator">:</span> <span class="token string">"¡Bienvenidos a mi blog de cocina en español!"</span><span class="token punctuation">,</span>
+    index_page_subtitle<span class="token operator">:</span> <span class="token string">"Escrito por Juan Diego Rodríguez"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Next, we have to set up the <code>IntlProvider</code> in the <code>gatsby-ssr.js</code> and <code>gatsby-browser.js</code> files:</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./gatsby-ssr.js &amp; ./gatsby-browser.js</span>
+
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocationProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocationContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LocaleProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/context/LocaleContext"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>IntlProvider<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-intl"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>LanguageSelector<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./src/components/LanguageSelector"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>messages<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./i18n/messages"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">wrapPageElement</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>element<span class="token punctuation">,</span> props<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>location<span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>locale<span class="token punctuation">}</span> <span class="token operator">=</span> element<span class="token punctuation">.</span>props<span class="token punctuation">.</span>pageContext<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>LocationProvider location<span class="token operator">=</span><span class="token punctuation">{</span>location<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>LocaleProvider locale<span class="token operator">=</span><span class="token punctuation">{</span>locale<span class="token punctuation">}</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>IntlProvider messages<span class="token operator">=</span><span class="token punctuation">{</span>messages<span class="token punctuation">[</span>locale<span class="token punctuation">]</span><span class="token punctuation">}</span> locale<span class="token operator">=</span><span class="token punctuation">{</span>locale<span class="token punctuation">}</span> defaultLocale<span class="token operator">=</span><span class="token string">"en"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>LanguageSelector <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token punctuation">{</span>element<span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>IntlProvider<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>LocaleProvider<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>LocationProvider<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And use the <code>FormattedMessage</code> component with an <code>id</code> attribute holding the desired translation key name.</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/pages/index.js</span>
+
+<span class="token comment">// ...</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>FormattedMessage<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-intl"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">IndexPage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> recipes <span class="token operator">=</span> data<span class="token punctuation">.</span>allMarkdownRemark<span class="token punctuation">.</span>nodes<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>FormattedMessage id<span class="token operator">=</span><span class="token string">"index_page_title"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>FormattedMessage id<span class="token operator">=</span><span class="token string">"index_page_subtitle"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>recipes<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token operator">&lt;</span>RecipePreview key<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">.</span>slug<span class="token punctuation">}</span> data<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// ...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And
+ as simple as that, our translations will be applied depending on the 
+current user’s locale. However, i18n isn’t only translating all the text
+ to other languages but also adapting to the way numbers, dates, 
+currency, and so on are formatted in the user’s regions. In our example,
+ we can format the date on each recipe page to be formatted according to
+ the current locale using the <code>FormattedDate</code> component.</p><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/pages/recipes/{markdownRemark.frontmatter__slug}.js</span>
+
+<span class="token comment">//...</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>FormattedDate<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-intl"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">RecipePage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>html<span class="token punctuation">,</span> frontmatter<span class="token punctuation">}</span> <span class="token operator">=</span> data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>title<span class="token punctuation">,</span> cover_image<span class="token punctuation">,</span> date<span class="token punctuation">}</span> <span class="token operator">=</span> frontmatter<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cover_image_data <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>cover_image<span class="token punctuation">.</span>image<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>FormattedDate value<span class="token operator">=</span><span class="token punctuation">{</span>date<span class="token punctuation">}</span> year<span class="token operator">=</span><span class="token string">"numeric"</span> month<span class="token operator">=</span><span class="token string">"long"</span> day<span class="token operator">=</span><span class="token string">"2-digit"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span>cover_image_data<span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span>cover_image<span class="token punctuation">.</span>alt<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p dangerouslySetInnerHTML<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>__html<span class="token operator">:</span> html<span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">//...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>As
+ you can see, we feed the component the raw date and specify how we want
+ to display it. Then the component will automatically format it to the 
+correct locale. And with the <code>year</code>, <code>month</code>, and <code>day</code> attributes, we can further customize how to display our date. In our example, the date <code>19-01-2023</code> will be formatted the following way:</p><div class="code-toolbar"><pre class="language-html"><code class="language-html">English: January 19, 2023
+
+Spanish: 19 de enero de 2023
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If we want to add a localized string around the date, we can use <a href="https://formatjs.io/docs/getting-started/message-declaration#using-react-api-formattedmessage"><code>react-intl</code> arguments</a>. Arguments are a way to add dynamic data inside our <code>react-intl</code> messages. It works by adding curly braces <code>{}</code> inside a message.</p><p>The arguments follow this pattern <code>{ key, type, format }</code>, in which</p><ul><li><code>key</code> is the data to be formatted;</li><li><code>type</code> specifies if the <code>key</code> is going to be a number, date, time, and so on;</li><li><code>format</code> further specifies the format, e.g., if a date is going to be written like <code>10/05/2023</code> or <code>October 5, 2023</code>.</li></ul><p>In our case, we will name our key <code>postedOn</code>, and it will be a <code>date</code> type in a <code>long</code> format:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./i18n/messages.js</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> messages <span class="token operator">=</span> <span class="token punctuation">{</span>
+  en<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...</span>
+    recipe_post_date<span class="token operator">:</span> <span class="token string">"Written on {postedOn, date, long}"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  es<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...</span>
+    recipe_post_date<span class="token operator">:</span> <span class="token string">"Escrito el {postedOn, date, long}"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div class="break-out"><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/pages/recipes/{markdownRemark.frontmatter__slug}.js</span>
+
+<span class="token comment">//...</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>FormattedMessage<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-intl"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">RecipePage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>html<span class="token punctuation">,</span> frontmatter<span class="token punctuation">}</span> <span class="token operator">=</span> data<span class="token punctuation">.</span>markdownRemark<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span>title<span class="token punctuation">,</span> cover_image<span class="token punctuation">,</span> date<span class="token punctuation">}</span> <span class="token operator">=</span> frontmatter<span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cover_image_data <span class="token operator">=</span> <span class="token function">getImage</span><span class="token punctuation">(</span>cover_image<span class="token punctuation">.</span>image<span class="token punctuation">.</span>childImageSharp<span class="token punctuation">.</span>gatsbyImageData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span><span class="token punctuation">{</span>title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>FormattedMessage id<span class="token operator">=</span><span class="token string">"recipe_post_date"</span> values<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>postedOn<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span>date<span class="token punctuation">)</span><span class="token punctuation">}</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>GatsbyImage image<span class="token operator">=</span><span class="token punctuation">{</span>cover_image_data<span class="token punctuation">}</span> alt<span class="token operator">=</span><span class="token punctuation">{</span>cover_image<span class="token punctuation">.</span>alt<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p dangerouslySetInnerHTML<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>__html<span class="token operator">:</span> html<span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token comment">//...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p><b>Note</b>: <i>For the date to work, we will need to create a new <code>Date</code> object with our <code>date</code> as its only argument.</i></p><h3 id="localizing-the-page-s-title">Localizing The Page’s Title</h3><p>The
+ last thing you may have noticed is that the index page’s title isn’t 
+localized. In the recipes pages’ case, this isn’t a problem since it 
+queries the already localized title for each post, but the <code>index</code> page title doesn’t. Solving this can be tricky for two reasons:</p><ol><li>You can’t use <a href="https://www.gatsbyjs.com/docs/reference/built-in-components/gatsby-head/">Gatsby Head API</a> directly with <code>react-intl</code> since the <code>IntlProvider</code> doesn’t exist for components created inside the Head API.</li><li>You can’t use the <code>FormattedMessage</code> component inside the <code>title</code> tag since it only allows a simple string value, not a component.</li></ol><p>However, there is a workaround for both problems:</p><ol><li>We can use <code>react-helmet</code> (which we installed with <code>gatsby-theme-i18n</code>) inside the page component where the <code>IntlProvider</code> is available.</li><li>We can use <a href="https://formatjs.io/docs/react-intl/api/"><code>react-intl</code> imperative API</a> to get the messages as strings instead of the <code>FormmatedMessage</code> component. In this case, the imperative API exposes a <code>useIntl</code> hook which returns an <code>intl</code> object, and the <code>intl.messages</code> property holds all our messages too.</li></ol><p>So the <code>index</code> component would end up like this:</p><div class="code-toolbar"><pre class="language-javascript"><code class="language-javascript"><span class="token comment">// ./src/pages/index.js</span>
+
+<span class="token comment">// ...</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>FormattedMessage<span class="token punctuation">,</span> useIntl<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-intl"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>Helmet<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react-helmet"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">IndexPage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>data<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> intl <span class="token operator">=</span> <span class="token function">useIntl</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> recipes <span class="token operator">=</span> data<span class="token punctuation">.</span>allMarkdownRemark<span class="token punctuation">.</span>nodes<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>Helmet<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>title<span class="token operator">&gt;</span><span class="token punctuation">{</span>intl<span class="token punctuation">.</span>messages<span class="token punctuation">.</span>index_page_title<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>title<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>Helmet<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>FormattedMessage id<span class="token operator">=</span><span class="token string">"index_page_title"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>FormattedMessage id<span class="token operator">=</span><span class="token string">"index_page_subtitle"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>recipes<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token operator">&lt;</span>RecipePreview key<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">.</span>slug<span class="token punctuation">}</span> data<span class="token operator">=</span><span class="token punctuation">{</span>frontmatter<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// ...</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="react-i18next"><code>react-i18next</code></h2><p><code>react-i18next</code>
+ is a well-established library for adding i18n to our react sites, and 
+it brings the same and more features, hooks, and utils of <code>react-intl</code>. However, a crucial difference is that to set up <code>react-i18next</code>, we will need to create a wrapper plugin in <code>gatsby-node.js</code> while you can use <code>react-intl</code>
+ as soon as you install it, so I believe it’s a better option to use 
+with Gatsby. However, there already are plugins to set up faster the <code>react-i18next</code> library like <a href="https://www.npmjs.com/package/gatsby-plugin-react-i18next"><code>gatsby-plugin-react-i18next</code></a> and <a href="https://www.npmjs.com/package/gatsby-theme-i18n-react-i18next"><code>gatsby-theme-i18n-react-i18next</code></a>.</p><h2 id="conclusion">Conclusion</h2><p>The current state of Gatsby and especially its plugin is precarious, and each year its <a href="https://2022.stateofjs.com/en-US/libraries/#tier_list">popularity goes lower</a>,
+ so it’s important to know how to handle it and which plugins to use if 
+you want to work with Gatsby. Despite all, I still believe Gatsby is a 
+powerful tool and is still worth starting a new project with <code>npm init gatsby</code>.</p><p>I
+ hope you found this guide useful and leave with a better grasp of i18n 
+in Gatsby and with less of a headache. In the next article, we will 
+explore an in-depth solution to i18n by creating your own i18n plugin!</p>

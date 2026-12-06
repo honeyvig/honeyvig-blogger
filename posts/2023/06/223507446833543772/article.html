@@ -1,0 +1,361 @@
+<p>&nbsp;Thanks to the Open UI working community group, there’s a new element on the horizon, <code>&lt;selectmenu&gt;</code>,
+ that will make styling this type of form control a whole lot better. 
+You’re going to walk through an early implementation of this new 
+experimental element by creating a pattern that you would never have 
+thought possible with CSS alone — a radial selection menu.</p><p>No doubt you’ve had to style a <code>&lt;select&gt;</code>
+ menu before. And when you do, you often have had to reach far down in 
+your CSS arsenal of tricks or rely on JavaScript to get anything near 
+the level of customization you want. It’s a long-running headache in the
+ front-end world.</p><p>Well, thanks to the efforts of the Open UI community, we have a new <code>&lt;selectmenu&gt;</code>
+ element to look forward to, and its purpose is to provide CSS styling 
+affordances to selection menus in ways we’ve never had before.</p><p>We’re going to demonstrate an initial implementation of <code>&lt;selectmenu&gt;</code>
+ in this article. But we’ll throw in a couple of twists while we’re at 
+it. What we’re making is a radial select menu, something we could never 
+have done with CSS alone. And since we’re working with experimental 
+tech, we’re going to toss in more experimental features along the way, 
+including images, the <a href="https://html.spec.whatwg.org/multipage/popover.html#dom-popover">HTML Popover API</a>, and the <a href="https://drafts.csswg.org/css-anchor-position-1/">CSS Anchor Positioning API</a>. The result is going to wind up like this:</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>We’ll
+ start with a small bit of context about the work Open UI is doing and 
+the APIs we’re putting to use. From there, we’ll cover the various parts
+ of <code>&lt;selectmenu&gt;</code> as well as a couple of approaches 
+for styling them. Finally, we’ll build our radial select menu to show 
+just how much flexibility we have to look forward to.</p><p><strong>Note</strong>: <strong><em>Chrome Canary is best for following along</em></strong>, <em>as it is the only browser that supports what we’re making. Be sure to flip on “Experimental Web Platform Features” by opening <code>chrome://flags</code> in the browser.</em></p><h2 id="about-open-ui">About Open UI</h2><p><a href="https://open-ui.org/">Open UI</a> is a <a href="https://www.w3.org/community/open-ui/">W3C community group</a>
+ that’s trying to give us more and better ways to style and extend 
+native HTML elements and form controls. One of these controls is the <code>&lt;select&gt;</code> element, and that’s exactly what this article is about.</p><p>Except that we’re not actually talking about <code>&lt;select&gt;</code>, but an offshoot of it called <code>&lt;selectmenu&gt;</code>. There’s no plan in the works to eliminate <code>&lt;select&gt;</code>, but rather this proposal is a more customizable version of it. The <code>&lt;select&gt;</code>
+ element still does its job well, but you’ve no doubt tried to style it 
+before and come to the same conclusion many of us have as well: it’s 
+darn near impossible. MDN nicely sums up the pain points:</p><blockquote>The <code>&lt;select&gt;</code>
+ element is notoriously difficult to style productively with CSS. You 
+can affect certain aspects like any element — for example, manipulating 
+the box model, the displayed font, and so on, and you can use the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/appearance"><code>appearance</code></a> property to remove the default system <code>appearance</code>.<br /><br />However,
+ these properties don’t produce a consistent result across browsers, and
+ it is hard to do things like lining different types of form elements up
+ with one another in a column. The <code>&lt;select&gt;</code> element’s
+ internal structure is complex and hard to control. If you want to get 
+full control, you should consider using a library with good facilities 
+for styling form widgets or try rolling your own dropdown menu using 
+non-semantic elements, JavaScript, and <a href="https://developer.mozilla.org/en-US/docs/Learn/Accessibility/WAI-ARIA_basics">WAI-ARIA</a> to provide semantics.</blockquote><p>So, that is where <code>&lt;selectmenu&gt;</code>
+ comes into the picture. The Open UI group is putting a lot of effort 
+into the parts, states, behaviors, and accessibility to give us more 
+flexibility to style this form of control than we’ve ever had. And 
+they’re approaching this by doing research on a large number of design 
+systems and by carefully mapping out what these systems have in common.</p><h2 id="the-experimental-features-we-re-using">The Experimental Features We’re Using</h2><p>We’re cobbling together a few experimental technologies for the radial menu we’re going to create, one of which is the <code>&lt;selectmenu&gt;</code> we’ve touted so far. In addition to that, we’re putting the HTML Popover API and the CSS Anchor Position API to use.</p><p>The Popover API comes to us courtesy of the <a href="https://html.spec.whatwg.org/multipage/popover.html">HTML Living Standard</a>. And actually, it <a href="https://open-ui.org/components/popover.research.explainer/">originates from the Open UI group</a>, too, as a way to make styling things like alerts easier. So, instead of having to resort to something like the infamous <a href="https://css-tricks.com/the-checkbox-hack/">Checkbox Hack</a> in CSS to show and hide content on top of other content, we are getting features for it that are native to the browser. I have <a href="https://utilitybend.com/blog/open-ui-and-the-popover-api">another article</a> that dives into this.</p><p>The other experimental feature we’re using is the CSS Anchor Position API, a Google-led initiative that is still in <a href="https://drafts.csswg.org/css-anchor-position-1/">Editor’s Draft status in the CSS specification</a>.
+ It essentially “tethers” one element to another in the sense that it 
+allows us to update the size and position of one element based on the 
+size and position of another element. <a href="https://developer.chrome.com/blog/tether-elements-to-each-other-with-css-anchor-positioning/">Jhey Thompkins has an excellent write-up of it</a>.</p><h2 id="the-parts-of-a-selectmenu">The Parts Of A Selectmenu</h2><p>We have some options when it comes to styling <code>&lt;selectmenu&gt;</code>. One of the options is to target the parts of it in CSS. For example, we can style the listbox part like this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">selectmenu::part(listbox)</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* add listbox styles */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>There are currently six parts that are available to target in CSS:</p><ul><li><strong><code>&lt;selectmenu&gt;</code></strong>: This is the selector itself. It holds the button and listbox of menu options.</li><li><strong><code>button</code></strong>: This part toggles the visibility of the listbox between open and close.</li><li><strong><code>selected-value</code></strong>:
+ This displays the value of the menu option that is currently selected. 
+So, if you have a listbox with three options and the second option is 
+selected, the second option is what matches the part.</li><li><strong><code>marker</code></strong>:
+ Dropdown menus usually have some sort of downward-facing arrow icon to 
+indicate that the menu can be expanded. This is that part of the menu.</li><li><strong><code>listbox</code></strong>: This is the wrapper that contains the options and any <code>&lt;optgroup&gt;</code> elements that group certain options together inside the listbox.</li><li><strong><code>&lt;optgroup&gt;</code></strong>: We already let the cat out of the bag on this one, but this part groups options together. It includes a label for the group.</li><li><strong><code>&lt;option&gt;</code></strong>: A value that the user is able to select in the menu. There can be one, but it’s much more common to see a <code>&lt;select&gt;</code> — and, by extension — a <code>&lt;selectmenu&gt;</code> with multiple options.</li></ul><p>The other way is to <strong>slot the content ourselves</strong> in HTML. This can be a nice approach since it allows us to customize the markup any way we like. In other words, <strong>we can replace any of the parts we want</strong>,
+ and the browser will use our markup instead of the implicit structure. 
+In fact, this is the approach we’ll use in the radial menu we’re making.</p><p>The way to replace parts in the HTML is to use the <strong>slots</strong>.
+ The markup we use for a slot lives in a separate tree in the Shadow 
+DOM, replacing the contents of the DOM with what we specify in the 
+Shadow DOM.</p><p>Here’s an abbreviated example in HTML. Notice how the <code>&lt;button&gt;</code> and <code>listbox</code> are both contained in slots that represent the HTML we want to use for those parts.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>selectmenu</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-custom-select<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selected-value<span class="token punctuation">"</span></span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selected-value<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>listbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>auto<span class="token punctuation">"</span></span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>listbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>one<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+       <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>two<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>two<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>selectmenu</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>By using <strong><code>slots</code></strong> and <strong><code>behavior</code></strong>
+ as attributes, we can tell the browser how it should behave and how it 
+should interact with keyboard navigation. If managed carefully, this 
+will also mean that we get good accessibility out of the box because the
+ browser will know how to behave based on what we define.</p><p>Ready? OK, let’s start by setting up our markup for our radial <code>&lt;selectmenu&gt;</code>.</p><h2 id="the-radial-selectmenu-markup">The Radial Selectmenu Markup</h2><p>We will start by creating our own markup for this basic example. We will use pretty much the same approach as used in the <a href="https://open-ui.org/components/selectmenu/#extending-the-markup">explainer of the Selectmenu element</a> because I think it demonstrates the vast flexibility we have to style this element using similar markup.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>selectmenu</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selectmenu<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selected-button<span class="token punctuation">"</span></span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>span</span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selected-value<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>selected-value<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>span</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>listbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">popover</span> <span class="token attr-name">behavior</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>listbox<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>one<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>two<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>two<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>three<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>three<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>four<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>four<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>five<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>five<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>option</span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>six<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>six<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>option</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>selectmenu</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>You might notice from the markup that we’ve added the <strong><code>selected-value</code></strong> behavior in the button. This is perfectly fine, as our button will always show the selected value by doing this.</p><p>And, just like the example in the explainer, we are using the <a href="https://open-ui.org/components/popover.research.explainer/">Popover API</a>
+ inside of our listbox slot. When we look at what we have in Chrome 
+Canary, and see that it already works fine. Take note that even keyboard
+ navigation already seems to be handled for us!</p><h2 id="styling-selectmenu-with-css">Styling Selectmenu With CSS</h2><p>Let’s
+ break this down into a few steps. The first thing we’ll need to do is 
+set up some basic styles, then create the menu’s circular shape before 
+tweaking the listbox’s “popping behavior.”</p><h3 id="basic-styles">Basic Styles</h3><p>I
+ added some basic styling to the demo to play around with colors, but 
+feel free to add your own take on it. For simplicity’s sake, I added 
+defined colors as custom properties so you can swap things out. I also 
+used a basic reset by setting <code>box-sizing: border-box</code> to all the elements. And, finally, my basic styles center the <code>&lt;selectmenu&gt;</code> inside of the <code>&lt;body&gt;</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Color variables */</span>
+<span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token property">--color-pink</span><span class="token punctuation">:</span> #FFD5FF<span class="token punctuation">;</span>
+  <span class="token property">--color-violet</span><span class="token punctuation">:</span> #B47EB3<span class="token punctuation">;</span>
+  <span class="token property">--color-tiffany</span><span class="token punctuation">:</span> #92D1C3<span class="token punctuation">;</span>
+  <span class="token property">--color-beige</span><span class="token punctuation">:</span> #EEF5DB<span class="token punctuation">;</span>
+  <span class="token property">--color-tea</span><span class="token punctuation">:</span> #C7EFCF<span class="token punctuation">;</span>
+  <span class="token property">--color-lightest</span><span class="token punctuation">:</span> #F0EFF4<span class="token punctuation">;</span>
+  <span class="token property">--color-darkest</span><span class="token punctuation">:</span> #333745<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Reset sizing */</span>
+<span class="token selector">*, *::before, *::after</span> <span class="token punctuation">{</span>
+  <span class="token property">box-sizing</span><span class="token punctuation">:</span> border-box<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Center the menu */</span>
+<span class="token selector">body</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">min-height</span><span class="token punctuation">:</span> 100vh<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 5vh 5vw<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-darkest<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next up is to define the sizes. Let’s use three more custom properties to do that:</p><ul><li><strong><code>--orb-size</code></strong>: The size of our button,</li><li><strong><code>--option-size</code></strong>: The size of our options,</li><li><strong><code>--circle-size</code></strong>: The size of our radial menu.</li></ul><p>These can go right alongside the color variables that are already defined on the <code>:root</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Color variables */</span>
+  <span class="token property">--color-pink</span><span class="token punctuation">:</span> #FFD5FF<span class="token punctuation">;</span>
+  <span class="token property">--color-violet</span><span class="token punctuation">:</span> #B47EB3<span class="token punctuation">;</span>
+  <span class="token property">--color-tiffany</span><span class="token punctuation">:</span> #92D1C3<span class="token punctuation">;</span>
+  <span class="token property">--color-beige</span><span class="token punctuation">:</span> #EEF5DB<span class="token punctuation">;</span>
+  <span class="token property">--color-tea</span><span class="token punctuation">:</span> #C7EFCF<span class="token punctuation">;</span>
+  <span class="token property">--color-lightest</span><span class="token punctuation">:</span> #F0EFF4<span class="token punctuation">;</span>
+  <span class="token property">--color-darkest</span><span class="token punctuation">:</span> #333745<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* Sizing variables */</span>
+  <span class="token property">--orb-size</span><span class="token punctuation">:</span> 110px<span class="token punctuation">;</span>
+  <span class="token property">--option-size</span><span class="token punctuation">:</span> 100px<span class="token punctuation">;</span>
+  <span class="token property">--circle-size</span><span class="token punctuation">:</span> 320px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="the-circular-shape">The Circular Shape</h3><p>I’m going to go ahead and apply the properties we have so far to the button that has the <code>.selected-button</code> class. This next snippet establishes the circular shape we want for the menu:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.selected-button</span> <span class="token punctuation">{</span>
+  <span class="token property">anchor-name</span><span class="token punctuation">:</span> --selectmenu<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-beige<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 4px dashed <span class="token function">var</span><span class="token punctuation">(</span>--color-violet<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-darkest<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--orb-size<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">aspect-ratio</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> background .2s ease-out<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.selected-button:is(:hover, :focus)</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-tea<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I know that dropping a bunch of code in your lap is useless without explaining what it does. So, we have a <code>width</code> that is set to <code>--orb-size</code>, and we apply a <code>border-radius</code> of <code>50%</code> on it to round things out. Then, we’re using the <code>aspect-ratio</code> property to maintain a perfect circle.</p><p>What’s up with that <code>anchor-name</code>?
+ We’ll get to that in a bit, but it’s part of the Anchor Position API 
+that we discussed earlier. I’m merely setting us up for that in a future
+ step.</p><p>The rest of the CSS in that snippet adds color and a basic layout. I also trigger a background color change on the <code>:hover</code> and <code>:focus</code> states for fun.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>Pretty neat so far, right? As you can see, things are still working smoothly after applying these styles.</p><h3 id="styling-the-options">Styling The Options</h3><p>Now
+ let’s get those options styled. The idea to get our options into a 
+radial setup is by using absolute positioning on the popover container (<code>&lt;div popover behavior="listbox"&gt;</code>).
+ We will be playing around a bit with custom properties to do this. 
+There are a few ways we could approach this, including the newly 
+released <a href="https://web.dev/css-trig-functions/">trigonometric functions in CSS</a>.
+ But since we’re already working with a bunch of new features in this 
+article — Selectmenu, Popover API, Anchor Position API, oh my! — I’m 
+going to avoid muddying the water.</p><p>Here’s where I landed:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">option</span> <span class="token punctuation">{</span>
+  <span class="token property">--negative-deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--deg<span class="token punctuation">)</span> / -1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">top</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">left</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--option-size<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--option-size<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--option-size<span class="token punctuation">)</span> / -2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-lightest<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-violet<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 3px dotted <span class="token function">var</span><span class="token punctuation">(</span>--color-pink<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">cursor</span><span class="token punctuation">:</span> grab<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> all .4s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:is(:hover, :focus)</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-pink<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-darkest<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-lemon<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><strong>Note</strong>: <em>I am using the <code>--option-size</code> variable again, this time to set the <code>width</code> and <code>height</code> of the options. The re-usability of variables helps keep things super consistent.</em></p><p>Also in there is a negative margin that is equal to half the width of the options (<code>calc(var(--option-size) / -2)</code>), or <code>-50px</code>.</p><p>Flexbox is used to <a href="https://css-tricks.com/centering-css-complete-guide/">place everything in the center</a>. Meanwhile, you may have noticed a new <code>--negative-deg</code>
+ variable, which we’ll use later to help us position the options around 
+the circular menu. When placing things around a circle, they tend to 
+shift angles, and this variable will help right the ship.</p><h3 id="applying-the-anchor-position-api">Applying The Anchor Position API&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/06/advanced-form-control-styling-selectmenu-anchoring-api/#applying-the-anchor-position-api">#</a></h3><p>I
+ told you we’d get to this! Just to refresh, this API “tethers” one 
+element to another such that the size and position of one element change
+ with the size and position of another element.</p><p>Here’s my implementation:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">[popover]</span> <span class="token punctuation">{</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">top</span><span class="token punctuation">:</span> <span class="token function">anchor</span><span class="token punctuation">(</span>--selectmenu center<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">left</span><span class="token punctuation">:</span> <span class="token function">anchor</span><span class="token punctuation">(</span>--selectmenu center<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">position-fallback</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> fit-content<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> fit-content<span class="token punctuation">;</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translate</span><span class="token punctuation">(</span>-50%<span class="token punctuation">,</span> -50%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> visible<span class="token punctuation">;</span>
+  <span class="token property">min-inline-size</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--circle-size<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">min-block-size</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--circle-size<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> transparent<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Because the popover is automatically added to the <a href="https://developer.chrome.com/blog/what-is-the-top-layer/">top layer</a>
+ and because the top layer sits outside of our document flow (we cannot 
+see it when it is inactive), we’re unable to use classic positioning 
+techniques.</p><p>That’s where the <code>anchor-name: --selectmenu</code> declaration I teased earlier comes into play. I had set that on the <code>.selected-button</code>, which effectively identifies it as an anchored element named <code>--selectmenu</code>. This is how we anchor the button to the popover. Notice how the <code>top</code> and <code>left</code> properties reference <code>--selectmenu</code> to position the popover.</p><p>The CSS snippet also sets <code>position-fallback</code> to <code>none</code>,
+ which allows us to take full control of the positioning. If we were to 
+look at our work so far, we would see our options stacked on top of one 
+another right in the center of our button. That might make for a poor 
+user experience, but it is a great starting point for us to position the
+ options around a circle.</p><h2 id="positioning-the-options">Positioning The Options</h2><p>For
+ this demo, I wanted to have some control over the position of the 
+options depending on the number of available options. For example, if we
+ have six options, they would lay out one way, and if we have three, 
+they lay out another, and so on.</p><p>We can add the following formula for our options when the popover is open by adding a transform to our options:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">[popover]:popover-open option</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Half the size of the circle */</span>
+  <span class="token property">--half-circle</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--circle-size<span class="token punctuation">)</span> / -2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">/* Straighten things up and space them out */</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span>
+      <span class="token function">rotate</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--deg<span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token function">translate</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--half-circle<span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token function">rotate</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--negative-deg<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, when the <code>popover-open</code>
+ state is triggered, we will rotate each option by a certain number of 
+degrees, translate them along both axes by half the circle size, and 
+rotate it once again by a negative amount of degrees. The order of the 
+transforms is important!</p><p>I said we would rotate the options “by a 
+certain number of degrees” because we have to do it for each individual 
+option. This is totally possible in vanilla CSS (and that’s how we’re 
+going to do it), but it could also be done with a Sass loop or even with
+ JavaScript if we needed it.</p><p>Let’s add this to our popover style rules:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">[popover]</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>180deg / 2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">/* etc. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This will be our default rotation, and it’s a special case for when we only have one option. We’ll use <code>360deg</code> for the rest in a moment.</p><p>For now, we can select the first option and set the <code>--rotation-divide</code> variable on it:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">option:nth-child(1)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Great! Why you would use a <code>select</code> when there is only one option, I don’t know, but nevertheless, it’s handled gracefully:</p><p>Styling the other options takes a bit of work because we have to:</p><ul><li>Divide the circle by the number of available options and</li><li>Multiply that result for each option.</li></ul><p>I’m so glad we have the <code>calc()</code> function in CSS to help us do this. Otherwise, it would be some pretty heavy lifting.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">[popover]:has(option:nth-child(2))</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>360deg / 2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">[popover]:has(option:nth-child(3))</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>360deg / 3<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">[popover]:has(option:nth-child(4))</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>360deg / 4<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">[popover]:has(option:nth-child(5))</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>360deg / 5<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">[popover]:has(option:nth-child(6))</span> <span class="token punctuation">{</span>
+  <span class="token property">--rotation-divide</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>360deg / 6<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(1)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(2)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span> * 2<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(3)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span> * 3<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(4)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span> * 4<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(5)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span> * 5<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">option:nth-child(6)</span> <span class="token punctuation">{</span>
+  <span class="token property">--deg</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--rotation-divide<span class="token punctuation">)</span> * 6<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* that’s enough options for you! */</span>
+<span class="token selector">option:nth-child(1n + 7)</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Here’s
+ a live demo of what this produces. Remember, Chrome Canary is the only 
+browser that currently supports this, as long as the experimental 
+features flag is enabled.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/MWPPqja">Radial selectmenu with Anchoring API - Open UI [forked]</a> by <a href="https://codepen.io/utilitybend">@utilitybend</a>.</figcaption></figure><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="do-we-need-all-those-has-pseudo-classes">Do We Need All Those <code>:has()</code> Pseudo-Classes?</h2><p>Yeah,
+ I think so, as long as we’re using plain CSS. And that’s been my goal 
+all along. That said, JavaScript could be useful here.</p><p>For example, we could add an ID to the element with the <code>popover</code> attribute and count the children it contains:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> optionAmount <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">'popoverlistbox'</span><span class="token punctuation">)</span><span class="token punctuation">.</span>childElementCount<span class="token punctuation">;</span>
+popoverlistbox<span class="token punctuation">.</span>style<span class="token punctuation">.</span><span class="token function">setProperty</span><span class="token punctuation">(</span><span class="token string">'--children'</span><span class="token punctuation">,</span> optionAmount<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>That way, we can replace all the <code>:has()</code> instances with more concise styles:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">option <span class="token punctuation">{</span>
+  <span class="token operator">--</span>rotation<span class="token operator">-</span>divide<span class="token operator">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token number">360</span>deg <span class="token operator">/</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>children<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token operator">--</span>negative<span class="token operator">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>deg<span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>For this demo, however, you might still want to limit the <code>--children</code> custom property to a maximum of <code>6</code>. I’ve found that’s the sweet spot before the circle gets too crowded and needs additional tweaks.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/vYVVzyj">Radial selectmenu Open UI with JS children count [forked]</a> by <a href="https://codepen.io/utilitybend">@utilitybend</a>.</figcaption></figure><h3 id="let-s-animate-this-thing">Let’s Animate This Thing</h3><p>There are a few more CSS features coming up that will make <a href="https://open-ui.org/components/popover.research.explainer/#animation-of-popovers">animating popovers</a> a lot easier. But they’re not ready for us yet, even for this example.</p><p>We can get around that with a little trick. But please keep in mind that <strong>what we’re about to do will not be the best practice</strong>
+ when we get the new animating features. I wanted to give you the 
+information anyway because I think it’s a nice enhancement for what 
+we’re making.</p><p>First, let’s add the following to our popover selector:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">[popover]</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token comment">/* etc. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This makes it so our popover will always be displayed <code>block</code> and ready to go wherever it is placed, and we have established a stacking context.</p><p>We will lose the benefit of our top layer popover and will have to play around with a <code>z-index</code> to get the effect we want. Juggling <code>z-index</code>
+ values — especially with a large number of items — is never fun. It 
+gets messy fast. That’s one of the ways popovers were designed to help 
+us.</p><p>But let’s go ahead and give our button a <code>z-index</code>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.selected-button</span> <span class="token punctuation">{</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> 2<span class="token punctuation">;</span>
+  <span class="token comment">/* etc. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now we can use animations to reveal the options by using the <code>:not()</code> pseudo-class. This is how we can reset the <code>transform</code> when the popover is in its closed state:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token punctuation">[</span>popover<span class="token punctuation">]</span><span class="token operator">:</span><span class="token function">not</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">:</span>popover<span class="token operator">-</span>open</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  z<span class="token operator">-</span>index<span class="token operator">:</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token punctuation">[</span>popover<span class="token punctuation">]</span><span class="token operator">:</span><span class="token function">not</span><span class="token punctuation">(</span><span class="token operator">:</span>popover<span class="token operator">-</span>open<span class="token punctuation">)</span> option <span class="token punctuation">{</span>
+  transform<span class="token operator">:</span> <span class="token function">rotate</span><span class="token punctuation">(</span><span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>deg<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token function">translate</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token function">rotate</span><span class="token punctuation">(</span><span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>negative<span class="token operator">-</span>deg<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>And there you have it! An animated radial <code>&lt;selectmenu&gt;</code>:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/abRRaWW">Radial selectmenu with Anchoring API and animation [forked]</a> by <a href="https://codepen.io/utilitybend">@utilitybend</a>.</figcaption></figure><h3 id="let-s-add-some-images-while-we-re-at-it">Let’s Add Some Images While We’re At It</h3><p>There was quite a bit of discussion about this in the Open UI community, but the selected value does not take <code>innerHTML</code>
+ as an option as, for one, this could result in IDs being duplicated. 
+But I sure do love a good old role-playing game, and I decided to use 
+the <code>&lt;selectmenu&gt;</code> as a potion selector.</p><p>This is completely based on everything we just covered, only adding images to demonstrate that it is possible:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/XWxxPgN">Open-UI - Select a potion (Chrome Canary) [forked]</a> by <a href="https://codepen.io/utilitybend">@utilitybend</a>.</figcaption></figure><p>With a sprinkle of JavaScript (for this totally optional enhancement), we can select the <code>innerHTML</code> of the <code>&lt;selectmenu&gt;</code> element and pass it to our <code>.selected-value</code> button:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> selectMenus <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">"selectmenu"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+selectMenus<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">menu</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> selectedvalue <span class="token operator">=</span> menu<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">".selected-value"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  selectedvalue<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> menu<span class="token punctuation">.</span>selectedOption<span class="token punctuation">.</span>innerHTML<span class="token punctuation">;</span>
+  menu<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"change"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    selectedvalue<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> menu<span class="token punctuation">.</span>selectedOption<span class="token punctuation">.</span>innerHTML<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="conclusion">Conclusion</h2><p>I
+ don’t know about you, but all of this gets me super excited for the 
+future. Everything we looked at, from the Selectmenu element to the CSS 
+Anchor Position API, is still a work in progress. Still, we can already 
+see the great number of possibilities they will open up for us as 
+designers and developers.</p><p>The fact that all of this is coming by 
+way of built-in browser features is what’s most exciting because it 
+gives us a standard way to approach things like customized <code>&lt;select&gt;</code>
+ menus, popovers, and anchoring to the extent that it could eliminate 
+the need for frameworks or libraries that we use today for the same 
+things. We win because we get more control, and users win because they 
+get lighter page loads.</p><p>If you’d like to do a bit of research on Selectmenu or even <a href="https://open-ui.org/get-involved/">get involved with the Open UI community</a>,
+ you’re more than welcome, as we need more developers to create demos 
+and share their struggles to help make these features better if — and 
+when — they ship.</p>

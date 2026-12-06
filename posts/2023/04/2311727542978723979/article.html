@@ -1,0 +1,99 @@
+<p>&nbsp;</p><p>Pagination is a user friendly feature of web applications to show 
+huge number of records into number of pages. The pagination is 
+implemented in a way to fetch only records that needs to be displayed on
+ a page to improve performance of the application.</p><p>
+If you’re looking for implementing pagination in Angular 8 then 
+you’re here at right place. In our previous tutorial you have learned 
+how to implement <a href="https://webdamn.com/how-to-use-datatables-in-angular-8/" rel="noopener noreferrer" target="_blank">datatables in Angular 8</a>. In this tutorial you will learn how to implement simple pagination in Angular 8.&nbsp;</p><p>We will cover this tutorial in easy steps to create pagination with example. </p>
+<h3>Step1: Create Simple App with Angular CLI</h3>
+<p>First we will create simple Angular 8 application <code>angular8-simple-pagination</code> using below command.</p><pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="kwd">new</span><span class="pln"> angular8</span><span class="pun">-</span><span class="pln">simple</span><span class="pun">-</span><span class="pln">pagination</span></pre>
+<p>We will move to the created project folder using below command and run the created app using <code>ng serve</code>. We can check the created app by typing <code>http://localhost:4200</code> on the browser.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">cd angular8</span><span class="pun">-</span><span class="pln">simple</span><span class="pun">-</span><span class="pln">pagination
+ng serve </span><span class="pun">--</span><span class="pln">open</span></pre>
+<h3>Step2: Install Pagination Module</h3>
+<p>We will install <code>ngx-pagination</code> Angular module for pagination. We will use following command to install <code>ngx-pagination</code> module.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm install ngx</span><span class="pun">-</span><span class="pln">pagination </span><span class="pun">--</span><span class="pln">save</span></pre>
+<h3>Step3: Get Records for Pagination</h3>
+<p>Now we will get the records to display with pagination. Here in <code>app.component.ts</code> file, we will create collection with static data to show with pagination. </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="typ">NgxPaginationModule</span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'ngx-pagination'</span><span class="pun">;</span><span class="pln">
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+   selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+   templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+   styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+   title </span><span class="pun">=</span><span class="pln"> </span><span class="str">'Simple Pagination in Angular 8'</span><span class="pun">;</span><span class="pln">
+   collection </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Smith'</span><span class="pun">,</span><span class="str">'address'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Australia'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'William'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'England'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Java'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Andy'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Africa'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Perl'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Jhon'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Africa'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'JavaScript'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Flower'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Brazil'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Angular'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Grant'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'India'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'JavaScript'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Root'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Sri Lanka'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Joy'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Canada'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'NodeJS'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Samson'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'India'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'JavaScript'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Sanju'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'India'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Rocky'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'America'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Monty'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'England'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Angular'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Peter'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'England'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'JavaScript'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Fleming'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'Newziland'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Astle'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'England'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'Angular'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Chris'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'France'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'JavaScript'</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">'name'</span><span class="pun">:</span><span class="str">'Butler'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'address'</span><span class="pun">:</span><span class="str">'England'</span><span class="pun">,</span><span class="str">'skills'</span><span class="pun">:</span><span class="pln"> </span><span class="str">'PHP'</span><span class="pun">}</span><span class="pln">
+	</span><span class="pun">];</span><span class="pln">  
+</span><span class="pun">}</span></pre>
+<h3>Step4: Import Angular Pagination Module</h3>
+<p>We will import the <code>ngx-pagination</code> module in <code>app.module.ts</code> to implement pagination. </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">BrowserModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/platform-browser'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">NgModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+ 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">NgxPaginationModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'ngx-pagination'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'./app.component'</span><span class="pun">;</span><span class="pln">
+ 
+</span><span class="lit">@NgModule</span><span class="pun">({</span><span class="pln">
+	declarations</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+		</span><span class="typ">AppComponent</span><span class="pln">
+	</span><span class="pun">],</span><span class="pln">
+	imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+		</span><span class="typ">BrowserModule</span><span class="pun">,</span><span class="pln">
+		</span><span class="typ">NgxPaginationModule</span><span class="pln">
+	</span><span class="pun">],</span><span class="pln">
+	providers</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[],</span><span class="pln">
+	bootstrap</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="typ">AppComponent</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppModule</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="pun">}</span></pre>
+<h3>Step5: Display Records with Pagination</h3>
+<p>Now we will make changes in <code>app.component.html</code> file to display records with pagination using collection data.
+</p><pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">	
+	</span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"row"</span><span class="tag">&gt;</span><span class="pln">
+		</span><span class="tag">&lt;h2&gt;</span><span class="pln">Example: {{ title }}</span><span class="tag">&lt;/h2&gt;</span><span class="pln"> 
+		</span><span class="tag">&lt;table</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"table table-hover table-bordered"</span><span class="tag">&gt;</span><span class="pln">
+			</span><span class="tag">&lt;thead&gt;</span><span class="pln">
+				</span><span class="tag">&lt;tr&gt;</span><span class="pln">					
+					</span><span class="tag">&lt;th&gt;</span><span class="pln">Name</span><span class="tag">&lt;/th&gt;</span><span class="pln">					
+					</span><span class="tag">&lt;th&gt;</span><span class="pln">Address</span><span class="tag">&lt;/th&gt;</span><span class="pln">	
+					</span><span class="tag">&lt;th&gt;</span><span class="pln">Skills</span><span class="tag">&lt;/th&gt;</span><span class="pln">	
+				</span><span class="tag">&lt;/tr&gt;</span><span class="pln">
+			</span><span class="tag">&lt;/thead&gt;</span><span class="pln">
+			</span><span class="tag">&lt;tbody&gt;</span><span class="pln">
+				</span><span class="tag">&lt;tr</span><span class="pln"> *</span><span class="atn">ngFor</span><span class="pun">=</span><span class="atv">"let item of collection | paginate:{itemsPerPage: 5, currentPage:p}"</span><span class="tag">&gt;</span><span class="pln">					
+					</span><span class="tag">&lt;td&gt;</span><span class="pln">{{item.name}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">					
+					</span><span class="tag">&lt;td&gt;</span><span class="pln">{{item.address}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">
+					</span><span class="tag">&lt;td&gt;</span><span class="pln">{{item.skills}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">					
+				</span><span class="tag">&lt;/tr&gt;</span><span class="pln">			
+			</span><span class="tag">&lt;/tbody&gt;</span><span class="pln">
+		</span><span class="tag">&lt;/table&gt;</span><span class="pln">   
+		</span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">id</span><span class="pun">=</span><span class="atv">"pagination"</span><span class="tag">&gt;</span><span class="pln">
+			</span><span class="tag">&lt;pagination-controls</span><span class="pln"> (</span><span class="atn">pageChange</span><span class="pln">)</span><span class="pun">=</span><span class="atv">"p=$event"</span><span class="tag">&gt;&lt;/pagination-controls&gt;</span><span class="pln">
+		</span><span class="tag">&lt;/div&gt;</span><span class="pln">    		
+	</span><span class="tag">&lt;/div&gt;</span><span class="pln">    
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<h3>Step6: Run the Application</h3>
+<p>Finally run the application by typing <code>http://localhost:4200</code> on the browser to load records with pagination.</p>
+<p><br /></p>
+<p>This is a short tutorial to create client side pagination in Angular 8
+ with static data. You can use it in your project to load data from 
+server side to implement pagination. If you have any query or 
+suggestion, feel free to give your precious comments.</p><p>&nbsp;</p><p>&nbsp;</p>

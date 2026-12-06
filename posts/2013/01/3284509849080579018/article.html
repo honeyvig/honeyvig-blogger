@@ -1,0 +1,73 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">We’ve been using css as the presentation layer of web pages for quite  some time. I’ve personally been using it for about 10 years and like  many, much of my css practices were developed nearly as long ago. Is it  time to change those practices?<br />
+<span id="more-3865"></span><br />
+Nicole Sullivan thinks so and I have to agree. <a href="http://www.stubbornella.org/content/2011/04/28/our-best-practices-are-killing-us/">She’s been giving presentations  about our flawed css practices</a> for at least the last year, and I think longer than that. <br />
+Last week I talked about how I’d like to organize css files around different aspects of design and mentioned a few css related topics I wanted to cover in the coming weeks. This is the first of those posts.<br />
+<h2>Our Flawed CSS Practices</h2>Above are the slides for Nicole’s presentation on css flawed practices.  I couldn’t get the video to embed here, but the previous link will take  you to it. The video is 35 minutes long and worth a watch if you want  the complete picture. <br />
+Though some of the specifics have <a href="http://www.lukew.com//ff/entry.asp?1496">varied from presentation to presentation</a>,  Nicole’s thoughts come down to a handful of different concepts. Below  are practices the industry has held for years that perhaps need to  change.<br />
+<ul><li>Sites need to look the same in all browsers</li>
+<li>Pixel based sites are bad</li>
+<li>You should never add non-semantic markup</li>
+<li>You should use descendent selectors exclusively</li>
+<li>Classitis is bad and to be avoided at all costs</li>
+</ul>I hope we all agree that as an industry we’ve accepted that sites are  never going to look the same in all browsers no matter how hard we may  try and we should take a more progressive enhancement approach to  development.<br />
+I disagree with Nicole’s idea about using pixels, though. She’s  seeing this entirely in terms of page zoom and considers the move to  ‘em’s and other relative measurements as no longer necessary.<br />
+The ideas behind responsive design and designing from the content out are right to call for more relative based measurements for most things.<br />
+Let’s look at the last 3 items on the list in a little more detail.<br />
+<a href="http://www.flickr.com/photos/adactio/1350143631/"><img alt="Various css selectors" height="349" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/09/css-selectors.jpg" width="465" /></a><br />
+<h3>Descendent Selectors</h3>We’ve been taught for years that best practice is to use descendent  selectors to style our html. However this approach can become difficult  to maintain and even lead to <a href="http://www.vanseodesign.com/css/css-selector-performance/">possible performance issues</a>.<br />
+For example you might set styles on your generic h2. You then want  the h2s in your sidebar to look a little different and further  complicating matters you want a specific h2 in the sidebar to look  different still<br />
+<div class="fvch-codeblock" id="fvch-codeblock-0"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-0"><span class="css">h2 {<span class="css-property">font-family<span class="css-selector">:</span><span class="css-value"> <span class="css-string">"Helvetica"</span></span></span>; <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 1.2em</span></span>; <span class="css-property">color<span class="css-selector">:</span><span class="css-value"> red</span></span>; <span class="css-property">margin<span class="css-selector">:</span><span class="css-value"> 0</span></span>}
+#sidebar h2 {<span class="css-property">font-family<span class="css-selector">:</span><span class="css-value"> <span class="css-string">"Georgia"</span></span></span>; <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 1em</span></span>; <span class="css-property">color<span class="css-selector">:</span><span class="css-value"> #000</span></span>; <span class="css-property">margin<span class="css-selector">:</span><span class="css-value"> 1em 0</span></span>;}
+#sidebar .related h2 {<span class="css-property">font-family<span class="css-selector">:</span><span class="css-value"> <span class="css-string">"Helvetica"</span></span></span>; <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 0.9em</span></span>; <span class="css-property">color<span class="css-selector">:</span><span class="css-value"> red</span></span>; <span class="css-property">margin<span class="css-selector">:</span><span class="css-value"> 0</span></span>}</span></pre></td> </tr>
+</tbody></table></div>The above isn’t overly complicated, but it’s not too hard to imagine  it becoming more and more complicated as you create ever more specific  selectors that need to be overwritten. Later a change needs to be made  and you have to write even more specific selectors or worse add an  !important declaration, because you can’t figure out how to make  something specific enough to take hold.<br />
+I’m sure you’re written the occasional<br />
+<div class="fvch-codeblock" id="fvch-codeblock-1"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-1"><span class="css">#sidebar .related h2.boxed ul ul a {styles here;}</span></pre></td> </tr>
+</tbody></table></div>or something like it before. I know I have. I try my best to start with the least amount of selector specificity  as possible when writing general styles, but that only postpones the  problem. Our way of doing things sometimes leads us into specificity  conflicts.<br />
+<a href="http://imjustquirky.deviantart.com/art/Semantics-31025653"><img alt="Person at the beach thinking the about word semantics" height="368" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/05/semantics.jpg" width="465" /></a><br />
+<h3>Semantic Markup</h3>The basic idea behind semantic markup  is to reinforce the meaning of the content being marked up. For example  if you want to include a quote, you’d use blockquote tags. You could  use an ordinary paragraph and style the paragraph to look like a  blockquote, but that carries less meaning. Similarly you wouldn’t wrap  an ordinary paragraph in blockquote tags and then style the blockquote  to look like a paragraph.<br />
+Semantic markup and classes are generally a good thing because:<br />
+<ul><li>They’re cleaner and clearer to read</li>
+<li>They’re easier to maintain</li>
+<li>They’re more accessible to devices</li>
+<li>They’re more search engine friendly</li>
+<li> They communicate more information</li>
+</ul>Does this mean we can never stray from semantic code?<br />
+Consider grid frameworks with classes like grid_7 and container_12.  They aren’t semantic because they don’t describe the content. Instead  they describe the presentation of the content. Still they can be a great  benefit to designers in developing, reading and maintaining the code.<br />
+While I do think semantics are good and important I also think it’s  ok to add some non-semantic code We don’t need to be 100% semantic at  all times. Better is to understand how and where semantic elements can  help in order to decide when and where to use them. We should strive  toward semantic use of html without being a slave to it.<br />
+<a href="http://www.flickr.com/photos/neoliminal/2487507985/"><img alt="Rusty picture frame around a demolished building" height="450" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/10/picture-frame-2.jpg" width="465" /></a><br />
+<h3>Classitis</h3>One way to avoid the specificity problem that comes with using descendent selectors is to <a href="http://www.vcarrer.com/2011/05/write-modern-css-use-class.html">use more classes</a>, especially if you’re not against using markup that describes presentation.<br />
+For example you might create a generic frame class to serve as a  frame around some images on your site. Those images get class=”frame”  added and those meant to be seen sans frame won’t have the class. Right  away this reduces specificity issues as we don’t have to write and  overwrite css styles on different parts of the page.<br />
+Later you may decide that some frames will be more sleek and modern  and others will be more decorative. The styes common to both can remain  in the basic frame class while the styles differentiating each get their  own modern and decorative classes.<br />
+<div class="fvch-codeblock" id="fvch-codeblock-2"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-2"><span class="html"><span class="html-other-element">&lt; img src=<span class="html-attribute">""</span> alt=<span class="html-attribute">""</span> class=<span class="html-attribute">"frame modern"</span> /&gt;</span>
+<span class="html-other-element">&lt; img src=<span class="html-attribute">""</span> alt=<span class="html-attribute">""</span> class=<span class="html-attribute">"frame decorative"</span> /&gt;</span></span></pre></td> </tr>
+</tbody></table></div><div class="fvch-codeblock" id="fvch-codeblock-3"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-3"><span class="css">.frame {styles common to both;}
+.modern {styles for modern only;}
+.decorative {styles for decorative only;}</span></pre></td> </tr>
+</tbody></table></div>In Nicole’s experience using classes in this fashion greatly reduces  the amount of css we end up writing. This naturally plays out more the  larger your site and css. On Facebook they were able to realize a 19%  reduction in css (after gzip) and a 44% reduction in html (before gzip).  You and I might not see the same results, but we’d likely see results.<br />
+There’s something very logical to using classes like this. We can  create presentational objects that can easily be reused across a design.  Again think of the grid systems or my frame example. At the same time  there might be a downside in that we’re now coupling our html and css  more.<br />
+Part of the idealized <a href="http://www.csszengarden.com/">beauty of using css for presentation</a>  is the thought that with a few changes to a css file we can completely  redesign everything on a site. If we’re adding all these extra classes  does that cause problems? It would be hard to change a 12 column grid  into a 16 column grid without changing the classes that were added  through the html for example.<br />
+In practice though this idealized version of css doesn’t hold up.  Some things we can easily change site wide by making a few css tweaks,  including some layout changes. More often a complete redesign calls for  structural changes to the html. Your 12 column grid doesn’t become a 16  column grid through css changes alone. It’s going to require html  changes.<br />
+This doesn’t mean we should all go class crazy and use them for  everything, but it does mean we don’t need to run away from using  classes entirely. Somewhere in between there’s a good balance of using  classes as presentational objects.<br />
+<a href="http://www.flickr.com/photos/geirarne/110995239/"><img alt="CSS written in blue on a black background" height="349" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/09/css.png" width="465" /></a><br />
+<h2>Summary</h2>You may or may not agree with all or any of the above as flawed  practices. Overall I tend to agree with what Nicole is suggesting and  where her ideas lead, which is essentially to build sites with a  reusable set of classes instead of sticking with descendent selectors.<br />
+I do have my reservations here and there. I don’t want to overdo the  classes, but I do think a class-centric approach to html and css is  generally a good one that allows for more design flexibility along with  easier maintenance and a reduction in code.<br />
+I can see where it could lead to some difficulty if you’re looking to  make wholesale changes as in a redesign, but more and more I think  you’d encounter the same difficulty whether you’re using classes or  descendent selectors and this probably isn’t a significant issue.<br />
+Mostly I think these ideas and questioning our practices makes a lot  of sense, particularly now. The last year or two has seen so much new thinking in how we design and develop sites that now is the time to question much of what we hold as true and see if it still applies.<br />
+This rethinking leads us to some new concepts. As a reminder here are some topics I want to look at in the coming weeks.<br />
+<ul><li>abstracting css</li>
+<li>oocss and smacss</li>
+<li>css preprocessors</li>
+</ul>What do you think? Is Nicole right? Is it time to change some of our long held practices? Is there a danger in doing so?</div>

@@ -1,0 +1,160 @@
+<p>&nbsp;Here we are going to pass the sobject from the java script to apex using
+ javascript remoting to insert the record in the database.<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Here we are going to use our custom object to pass parameter to apex and insert the record.<br />
+<br />
+I am using the custom object name as <i>CustomObj__c . </i>Then the controller name is <i>MyCustomController. </i><br />
+The code is given below<br />
+<br />
+Step 1:<br />
+&nbsp; &nbsp; &nbsp; &nbsp; Need to write javascript code to create the customobject mannually.<br />
+&nbsp;the customobject in javascript is given below<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<br />
+&nbsp;<i>function CustomObj__c(){</i><br />
+<i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.Id= null;</i><br />
+<i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.name__c = null;</i><br />
+<i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.address__c = null; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</i><br />
+<i>}</i><br />
+</p><div>
+<br /></div>
+<div>
+<br /></div>
+<div>
+Then create the instance for the function. ie object</div>
+<div>
+<i>var custObj = new CustomObj__c();</i></div>
+<div>
+<br /></div>
+<div>
+step 2:</div>
+<div>
+<br /></div>
+<div>
+&nbsp; &nbsp; Then assign the calue what you want to store.</div>
+<div>
+<br /></div>
+<div>
+<div>
+<i>custObj.name__c = 'RamaKavanan';</i></div>
+<div>
+<i>custObj.address__c = '3/14, North street, India';</i></div>
+</div>
+<div>
+<i><br /></i></div>
+<div>
+Step 3: Then invoke the controller method&nbsp;</div>
+<div>
+<br /></div>
+<div>
+<div>
+<i>Visualforce.remoting.Manager.invokeAction(</i></div>
+<div>
+<i>&nbsp; &nbsp; &nbsp; &nbsp; '{!$RemoteAction.MyCustomController.AddCustObj}',</i></div>
+<div>
+<i>&nbsp; &nbsp; &nbsp; &nbsp; custObj,</i></div>
+<div>
+<i>&nbsp; &nbsp; &nbsp; &nbsp; function(result, event) {</i></div>
+<div>
+<i>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span class="Apple-tab-span" style="white-space: pre;"> </span>if(event.type === 'exception') {</i></div>
+<div>
+<i><span class="Apple-tab-span" style="white-space: pre;">   </span>console.log("Exception occured");<span class="Apple-tab-span" style="white-space: pre;">  </span></i></div>
+<div>
+<i><span class="Apple-tab-span" style="white-space: pre;">  </span>} else if(event.status) {<span class="Apple-tab-span" style="white-space: pre;"> </span></i></div>
+<div>
+<i><span class="Apple-tab-span" style="white-space: pre;">   </span>console.log(result);<span class="Apple-tab-span" style="white-space: pre;">  </span></i></div>
+<div>
+<i><span class="Apple-tab-span" style="white-space: pre;">  </span>}</i></div>
+<div>
+<i>});</i></div>
+</div>
+<div>
+<i><br /></i></div>
+<div>
+Step 4: The controller access the method parameter and process it.</div>
+<div>
+<br /></div>
+<div>
+<div>
+<i>public with sharing class MyCustomController {</i></div>
+<div>
+<i>&nbsp;</i></div>
+<div>
+<i>&nbsp; &nbsp; @RemoteAction</i></div>
+<div>
+<i>&nbsp; &nbsp; public static void AddCustObj(CustomObj__c obj){</i></div>
+<div>
+<i>&nbsp; &nbsp; &nbsp; &nbsp; insert obj;</i></div>
+<div>
+<i>&nbsp; &nbsp; }</i></div>
+<div>
+<i>&nbsp;</i></div>
+<div>
+<i>}</i></div>
+</div>
+<div>
+<i><br /></i></div>
+<div>
+<i><br /></i></div>
+<div>
+Thats it. it will send the data and store the database. same way we can do CRUD opration in javascript remoting.</div>
+<div>
+<br /></div>
+<div>
+<br /></div>
+<div>
+The full code of the visualforce page is</div>
+<div>
+<br /></div>
+<div>
+<div>
+<b><i>&lt;apex:page controller="MyCustomController"&gt;</i></b></div>
+<div>
+<b><i>&lt;script&gt;</i></b></div>
+<div>
+<b><i>function CustomObj__c(){</i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.Id= null;</i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.name__c = null;</i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;"> </span>this.address__c = null; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</i></b></div>
+<div>
+<b><i>}</i></b></div>
+<div>
+<b><i>var custObj = new CustomObj__c();</i></b></div>
+<div>
+<b><i>custObj.name__c = 'RamaKavanan';</i></b></div>
+<div>
+<b><i>custObj.address__c = '3/14, North street, India';</i></b></div>
+<div>
+<b><i>console.log(custObj);</i></b></div>
+<div>
+<b><i>Visualforce.remoting.Manager.invokeAction(</i></b></div>
+<div>
+<b><i>&nbsp; &nbsp; &nbsp; &nbsp; '{!$RemoteAction.MyCustomController.AddCustObj}',</i></b></div>
+<div>
+<b><i>&nbsp; &nbsp; &nbsp; &nbsp; custObj,</i></b></div>
+<div>
+<b><i>&nbsp; &nbsp; &nbsp; &nbsp; function(result, event) {</i></b></div>
+<div>
+<b><i>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span class="Apple-tab-span" style="white-space: pre;"> </span>if(event.type === 'exception') {</i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;">   </span>console.log("Exception occured");<span class="Apple-tab-span" style="white-space: pre;">  </span></i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;">  </span>} else if(event.status) {<span class="Apple-tab-span" style="white-space: pre;"> </span></i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;">   </span>console.log(result);<span class="Apple-tab-span" style="white-space: pre;">  </span></i></b></div>
+<div>
+<b><i><span class="Apple-tab-span" style="white-space: pre;">  </span>}</i></b></div>
+<div>
+<b><i>&nbsp; &nbsp; &nbsp; &nbsp; });</i></b></div>
+<div>
+<b><i>&lt;/script&gt;</i></b></div>
+<div>
+<b><i>&lt;body&gt;&lt;/body&gt;</i></b></div>
+<div>
+<b><i>&lt;/apex:page&gt;</i></b></div>
+</div>
+<div>
+<b><i><br /></i></b></div>
+<div>
+The controller full code is given the above.. <br /></div>

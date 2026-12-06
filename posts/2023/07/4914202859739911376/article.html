@@ -1,0 +1,69 @@
+<p>&nbsp;Accessing salesforce static resource depends on the whether you want 
+access standalone single file or you can access file with in archive 
+such as .zip</p><div>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 1. You want access stand alone single file means use <b>$Resource</b>.<i>filename. </i>here filename indicate which file you want to import in visualforce page. We want to use &nbsp;<b>$Resource.filename </b>with this <b>{!}. </b>other wise it throw the error</div>
+<div>
+the example is given below,</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;apex:image url="{!$Resource.CoffeeImage}" /&gt;</h3>
+<div>
+or</div>
+<div>
+we can access using URLFOR to access the static resource</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;script type="text/javascript" src="{!URLFOR($Resource.Mainjs)}"/&gt;</h3>
+<div>
+<br /></div>
+<div>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;2. Access static resource from the archive means use URLFOR 
+function. this first parameter used to point out the archive name and 
+second parameter used to indicate the file name which are available 
+inside the archive.</div>
+<div>
+&nbsp;the example is given below</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;img src="{!URLFOR($Resource.images,'images/icons/minus.png')}" alt="pathnotFound" width="50" height="50"/&gt;</h3>
+<div>
+<br /></div>
+<div>
+<br /></div>
+<div>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;3. We can use relative path to access the archive file to show 
+in page. In CSS we can access the archive file using the relative path 
+concept. The <i>style.css </i>&nbsp;to have one line code for set background image it need to refer the archive file called minus.png. the code is given below.</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; background-image: url(../images/images/icons/minus.png);</h3>
+<div>
+<br /></div>
+<div>
+the minus.png file available in images.zip static resource archive. the 
+above code to get the image from that archive and set the background for
+ where we set.</div>
+<div>
+<br /></div>
+<div>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 4. We can access static resource dynamically through a custom controller, the example is given below</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; global class MyController {<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;public String getName() {<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;return "sample.png";<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</h3>
+<div>
+<br /></div>
+<div>
+Then referer the getName() function in visualforce page using &lt;apex:variable&gt; tag</div>
+<div>
+<br /></div>
+<h3 style="text-align: left;">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;apex:variable var="imageName" value={!name}/&gt;<br />&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;apex:image url="{!URLFOR($Resource.zipfile, imageName)}"/&gt;</h3>
+<div>
+<br /></div>
+<div>
+you want to change the file name means to change getName() function return value</div>

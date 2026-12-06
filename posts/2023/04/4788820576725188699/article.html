@@ -1,0 +1,117 @@
+<p>&nbsp;</p><h3>Step1: Create JSON Data File</h3>
+<p>First we will create a simple JSON file <code>employee.json</code> using below JSON data to read the file and then parse it. </p><pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="pln">
+  </span><span class="str">"employee"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="pun">{</span><span class="pln">
+      </span><span class="str">"name"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln">
+      </span><span class="str">"gender"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Male"</span><span class="pun">,</span><span class="pln">
+      </span><span class="str">"age"</span><span class="pun">:</span><span class="pln"> </span><span class="lit">40</span><span class="pln">      
+    </span><span class="pun">},</span><span class="pln">
+    </span><span class="pun">{</span><span class="pln">
+      </span><span class="str">"name"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Rosy"</span><span class="pun">,</span><span class="pln">
+      </span><span class="str">"gender"</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Female"</span><span class="pun">,</span><span class="pln">
+      </span><span class="str">"age"</span><span class="pun">:</span><span class="pln"> </span><span class="lit">30</span><span class="pln">      
+    </span><span class="pun">}</span><span class="pln">
+  </span><span class="pun">]</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h3>Step2: Read JSON Data File</h3>
+<p>To open JSON file, we will use <code>os</code> package. After opening the file, we handle JSON data parsing and close the file at the end of function.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">jsonFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="str">"employee.json"</span><span class="pun">)</span><span class="pln">
+</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Successfully Opened json file"</span><span class="pun">)</span><span class="pln">
+defer jsonFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span></pre>
+<h3>Step3: Parse JSON Data with Structs</h3>
+<p>Now we will parse the employee JSON data with by defining structs. 
+Then we will unmarshal the JSON data using a set of predefined structs.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+   </span><span class="str">"encoding/json"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+type </span><span class="typ">Employees</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">[]</span><span class="typ">Employee</span><span class="pln"> </span><span class="str">`json:"employee"`</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Name</span><span class="pln">   </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"name"`</span><span class="pln">
+    </span><span class="typ">Gender</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"gender"`</span><span class="pln">
+    </span><span class="typ">Age</span><span class="pln">    </span><span class="kwd">int</span><span class="pln">    </span><span class="str">`json:"Age"`</span><span class="pln">
+
+</span><span class="pun">}</span></pre>
+<h3>Step4: Unmarshalling JSON Data</h3>
+<p>After opening and reading the <code>employee.json</code> file, we will convert file to byte array using <code>ioutil.ReadAll()</code> method. Then we will pass byte array to <code>json.Unmarshal()</code> method to unmarshall json data. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+    jsonFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="str">"employee.json"</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+	
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Successfully Opened json file"</span><span class="pun">)</span><span class="pln">
+    defer jsonFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span><span class="pln">
+
+    byteEmpValue</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> ioutil</span><span class="pun">.</span><span class="typ">ReadAll</span><span class="pun">(</span><span class="pln">jsonFile</span><span class="pun">)</span><span class="pln">
+
+    </span><span class="kwd">var</span><span class="pln"> employees </span><span class="typ">Employees</span><span class="pln">
+    
+    json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">byteEmpValue</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">employees</span><span class="pun">)</span><span class="pln">
+
+    
+    </span><span class="kwd">for</span><span class="pln"> i </span><span class="pun">:=</span><span class="pln"> </span><span class="lit">0</span><span class="pun">;</span><span class="pln"> i </span><span class="pun">&lt;</span><span class="pln"> len</span><span class="pun">(</span><span class="pln">employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">);</span><span class="pln"> i</span><span class="pun">++</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Name: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Name</span><span class="pun">)</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Gender: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Gender</span><span class="pun">)</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Age: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> strconv</span><span class="pun">.</span><span class="typ">Itoa</span><span class="pun">(</span><span class="pln">employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Age</span><span class="pun">))</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+
+</span><span class="pun">}</span></pre>
+<h3>Step5: Complete Code to Parse JSON Data with Go</h3>
+<p>Here is the complete code <code>main.go</code> file to parse JSON data using Golang.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"encoding/json"</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"io/ioutil"</span><span class="pln">
+    </span><span class="str">"os"</span><span class="pln">
+    </span><span class="str">"strconv"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+type </span><span class="typ">Employees</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Employees</span><span class="pln"> </span><span class="pun">[]</span><span class="typ">Employee</span><span class="pln"> </span><span class="str">`json:"employee"`</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Name</span><span class="pln">   </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"name"`</span><span class="pln">
+    </span><span class="typ">Gender</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"gender"`</span><span class="pln">
+    </span><span class="typ">Age</span><span class="pln">    </span><span class="kwd">int</span><span class="pln">    </span><span class="str">`json:"Age"`</span><span class="pln">
+
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+    jsonFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="str">"employee.json"</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+	
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Successfully Opened json file"</span><span class="pun">)</span><span class="pln">
+    defer jsonFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span><span class="pln">
+
+    byteEmpValue</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> ioutil</span><span class="pun">.</span><span class="typ">ReadAll</span><span class="pun">(</span><span class="pln">jsonFile</span><span class="pun">)</span><span class="pln">
+
+    </span><span class="kwd">var</span><span class="pln"> employees </span><span class="typ">Employees</span><span class="pln">
+    
+    json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">byteEmpValue</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">employees</span><span class="pun">)</span><span class="pln">
+
+    
+    </span><span class="kwd">for</span><span class="pln"> i </span><span class="pun">:=</span><span class="pln"> </span><span class="lit">0</span><span class="pun">;</span><span class="pln"> i </span><span class="pun">&lt;</span><span class="pln"> len</span><span class="pun">(</span><span class="pln">employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">);</span><span class="pln"> i</span><span class="pun">++</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Name: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Name</span><span class="pun">)</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Gender: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Gender</span><span class="pun">)</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Employee Age: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> strconv</span><span class="pun">.</span><span class="typ">Itoa</span><span class="pun">(</span><span class="pln">employees</span><span class="pun">.</span><span class="typ">Employees</span><span class="pun">[</span><span class="pln">i</span><span class="pun">].</span><span class="typ">Age</span><span class="pun">))</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+
+</span><span class="pun">}</span></pre>
+<h3>Conclusion</h3>
+<p>Hopefully this tutorial helped you to handle JSON data file parsing 
+in Golang. If you find this tutorial helpful then please let us know in 
+the comments section below.</p>

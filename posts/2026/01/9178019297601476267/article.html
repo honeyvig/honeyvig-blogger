@@ -1,0 +1,145 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">We’re
+ entering a world where CSS can increasingly handle logic, state, and 
+complex interactions once reserved for JavaScript. It’s no longer just 
+about styling documents, but about crafting dynamic, ergonomic, and 
+robust applications with a native toolkit more powerful than ever. 
+Here’s an unpacking of the highlights and how they connect to the 
+broader evolution of modern CSS.</section></div><p>If I were to divide CSS evolutions into categories, we have moved far beyond the days when we simply asked for <code>border-radius</code>
+ to feel like we were living in the future. We are currently living in a
+ moment where the platform is handing us tools that don’t just tweak the
+ visual layer, but fundamentally redefine how we architect interfaces. I
+ thought the number of features announced in 2024 couldn’t be topped. 
+I’ve never been so happily wrong.</p><p>The Chrome team’s “<a href="https://chrome.dev/css-wrapped-2025/"><b>CSS Wrapped 2025</b></a>”
+ is not just a list of features; it is a manifesto for a dynamic, native
+ web. As someone who has spent a couple of years documenting these 
+evolutions — from <a href="https://www.smashingmagazine.com/2024/08/css5-era-evolution/">defining “CSS5” eras</a> to the intricacies of <a href="https://www.smashingmagazine.com/2024/05/modern-css-layouts-no-framework/">modern layout utilities</a>
+ — I find myself looking at this year’s wrap-up with a huge sense of 
+excitement. We are seeing a shift towards “<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Optimized+Ergonomics+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">Optimized Ergonomics</a>” and 
+“<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Next-gen+interactions+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">Next-gen interactions</a>” that allow us to stop fighting the code and 
+start sculpting interfaces in their natural state.</p><p>In this article, you can find <b>a comprehensive look at the standout features from Chrome’s report</b>, viewed through the lens of my recent experiments and hopes for the future of the platform.</p><h2 id="the-component-revolution-finally-a-native-customizable-select">The Component Revolution: Finally, A Native Customizable Select&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#the-component-revolution-finally-a-native-customizable-select">#</a></h2><p>For
+ years, we have relied on heavy JavaScript libraries to style dropdowns,
+ a “decades-old problem” that the platform has finally solved. As I 
+detailed in <a href="https://utilitybend.com/blog/the-customizable-select-part-one-history-trickery-and-styling-the-select-with-css">my deep dive into the history of the customizable select</a> (and related articles), this has been a long road involving <a href="https://open-ui.org/">Open UI</a>, <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+bikeshedding&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">bikeshedding</a> names like <code>&lt;<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+selectmenu&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">selectmenu</a>&gt;</code> and <code>&lt;<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+selectlist&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">selectlist</a>&gt;</code>, and finally landing on a solution that re-uses the existing <code>&lt;select&gt;</code> element.</p><p>The introduction of <code><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=appearance+base-select+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">appearance: base-select</a></code> is a strong foundation. It allows us to fully customize the <code>&lt;select&gt;</code> element — including the button and the dropdown list (via <code>::picker(select)</code>)
+ — using standard CSS. Crucially, this is built with progressive 
+enhancement in mind. By wrapping our styles in a feature query, we 
+ensure a seamless experience across all browsers.</p><p>We can opt in to this new behavior without breaking older browsers:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">select</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Opt-in for the new customizable select */</span>
+  <span class="token atrule"><span class="token rule">@supports</span> <span class="token punctuation">(</span><span class="token property">appearance</span><span class="token punctuation">:</span> base-select<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">&amp;, &amp;::picker(select)</span> <span class="token punctuation">{</span>
+      <span class="token property">appearance</span><span class="token punctuation">:</span> base-select<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ fantastic addition to allow rich content inside options, such as images
+ or flags, is a lot of fun. We can create all sorts of selects nowadays:</p><ul><li><b>Demo:</b> I created a <a href="https://codepen.io/utilitybend/pen/ByawgNN">Poké-adventure demo</a> showing how the new <code>&lt;selectedcontent&gt;</code> element can clone rich content (like a Pokéball icon) from an option directly into the button.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/JoXwwoZ">A customizable select with images inside of the options and the selectedcontent [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><ul><li><b>Demo:</b> A comprehensive look at <a href="https://codepen.io/utilitybend/pen/GgRrLWb">styling the select with only pseudo-elements</a>.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/pvyqqJR">A customizable select with only pseudo-elements [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><ul><li><b>Demo:</b> Or you can kick it up a notch with this <a href="https://codepen.io/utilitybend/pen/ByoBMBm">Menu selection demo using optgroups</a>.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/myPaaJZ">An actual Select Menu with optgroups [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><p>This feature alone signals a massive shift in how we will build forms, reducing dependencies and technical debt.</p><h2 id="scroll-markers-and-the-death-of-the-javascript-carousel">Scroll Markers And The Death Of The JavaScript Carousel&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#scroll-markers-and-the-death-of-the-javascript-carousel">#</a></h2><p>Creating
+ carousels has historically been a friction point between developers and
+ clients. Clients love them, developers dread the JavaScript required to
+ make them accessible and performant. The arrival of <code>::<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=scroll-marker+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">scroll-marker</a></code> and <code>::scroll-button()</code> pseudo-elements changes this dynamic entirely.</p><p>These
+ features allow us to create navigation dots and scroll buttons purely 
+with CSS, linked natively to the scroll container. As I wrote on my 
+blog, this was <a href="https://utilitybend.com/blog/love-at-first-slide-creating-a-carousel-purely-out-of-css">Love at first slide</a>.
+ The ability to create a fully functional, accessible slider without a 
+single line of JavaScript is not just convenient; it is a triumph for 
+performance. There are some accessibility concerns around this feature, 
+and even though these are valid, there might be a way for us developers 
+to make it work. The good thing is, all these UI changes are making it a
+ lot easier than custom DOM manipulation and dragging around aria tags, 
+but I digress…</p><p>We can now group markers automatically using <code>scroll-marker-group</code> and style the buttons using anchor positioning to place them exactly where we want.</p><div class="break-out"><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">.carousel</span> <span class="token punctuation">{</span>
+  <span class="token property">overflow-x</span><span class="token punctuation">:</span> auto<span class="token punctuation">;</span>
+  <span class="token property">scroll-marker-group</span><span class="token punctuation">:</span> after<span class="token punctuation">;</span> <span class="token comment">/* Creates the container for dots */</span>
+
+  <span class="token comment">/* Create the buttons */</span>
+  <span class="token selector">&amp;::scroll-button(inline-end),
+  &amp;::scroll-button(inline-start)</span> <span class="token punctuation">{</span>
+    <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">" "</span><span class="token punctuation">;</span>
+    <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+    <span class="token comment">/* Use anchor positioning to center them */</span>
+    <span class="token property">position-anchor</span><span class="token punctuation">:</span> --carousel<span class="token punctuation">;</span>
+    <span class="token property">top</span><span class="token punctuation">:</span> <span class="token function">anchor</span><span class="token punctuation">(</span>center<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">/* Create the markers on the children */</span>
+  <span class="token selector">div</span> <span class="token punctuation">{</span>
+    <span class="token selector">&amp;::scroll-marker</span> <span class="token punctuation">{</span>
+      <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">" "</span><span class="token punctuation">;</span>
+      <span class="token property">width</span><span class="token punctuation">:</span> 24px<span class="token punctuation">;</span>
+      <span class="token property">border-radius</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+      <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token comment">/* Highlight the active marker */</span>
+    <span class="token selector">&amp;::scroll-marker:target-current</span> <span class="token punctuation">{</span>
+      <span class="token property">background</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><ul><li><b>Demo:</b> My experiment creating a <a href="https://codepen.io/utilitybend/pen/vEBQxNb">carousel purely out of HTML and CSS</a>, using anchor positioning to place the buttons.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ogxJJjQ">Carousel Pure HTML and CSS [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><ul><li><b>Demo:</b> A <a href="https://codepen.io/utilitybend/pen/bNbXZWb">Webshop slick slider remake</a> using <code>attr()</code> to pull background images dynamically into the markers.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/gbrZZPY">Webshop slick slider remake in CSS [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><h2 id="state-queries-sticky-thing-stuck-snappy-thing-snapped">State Queries: Sticky Thing Stuck? Snappy Thing Snapped?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#state-queries-sticky-thing-stuck-snappy-thing-snapped">#</a></h2><p>For a long time, we have lacked the ability to know if a <a href="https://utilitybend.com/blog/is-the-sticky-thing-stuck-is-the-snappy-item-snapped-a-look-at-state-queries-in-css">“sticky thing is stuck” or if a “snappy item is snapped”</a>
+ without relying on <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=IntersectionObserver+hacks+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">IntersectionObserver hacks</a>. Chrome 133 introduced 
+<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=scroll-state+queries+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">scroll-state queries</a>, allowing us to query these states declaratively.</p><p>By setting <code>container-type: scroll-state</code>,
+ we can now style children based on whether they are stuck, snapped, or 
+overflowing. This is a massive “quality of life” improvement that I have
+ been eagerly waiting for since <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=CSS+Day+2023&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">CSS Day 2023</a>. It has even evolved a lot 
+since we can also see the direction of the scroll, lovely!</p><p>For a simple example: we can finally apply a shadow to a header <i>only</i> when it is actually sticking to the top of the viewport:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">.header-container</span> <span class="token punctuation">{</span>
+  <span class="token property">container-type</span><span class="token punctuation">:</span> scroll-state<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> sticky<span class="token punctuation">;</span>
+  <span class="token property">top</span><span class="token punctuation">:</span> 0<span class="token selector">;
+
+  header</span> <span class="token punctuation">{</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> box-shadow 0.5s ease-out<span class="token punctuation">;</span>
+    <span class="token comment">/* The query checks the state of the container */</span>
+    <span class="token atrule"><span class="token rule">@container</span> <span class="token function">scroll-state</span><span class="token punctuation">(</span><span class="token property">stuck</span><span class="token punctuation">:</span> top<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+      <span class="token property">box-shadow</span><span class="token punctuation">:</span> <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.6<span class="token punctuation">)</span> 0px 12px 28px 0px<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><ul><li><b>Demo:</b> A <a href="https://codepen.io/utilitybend/pen/XWLQPOe">sticky header</a> that only applies a shadow when it is actually stuck.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/raeooxY">Sticky headers with scroll-state query, checking if the sticky element is stuck [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><ul><li><b>Demo:</b> A <a href="https://codepen.io/utilitybend/pen/MWMZoqp">Pokémon-themed list</a> that uses scroll-state queries combined with anchor positioning to move a frame over the currently snapped character.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/vEGvvLM">Scroll-state query to check which item is snapped with CSS, Pokemon version [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><h2 id="optimized-ergonomics-logic-in-css">Optimized Ergonomics: Logic In CSS&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#optimized-ergonomics-logic-in-css">#</a></h2><p>The
+ “Optimized Ergonomics” section of CSS Wrapped highlights features that 
+make our workflows more intuitive. Three features stand out as 
+transformative for how we write logic:</p><ol><li><b><code>if()</code> Statements</b><br />We are finally getting conditionals in CSS. The <code>if()</code>
+ function acts like a ternary operator for stylesheets, allowing us to 
+apply values based on media, support, or style queries inline. This 
+reduces the need for verbose <code>@media</code> blocks for single property changes.</li><li><b><code>@function</code> functions</b><br />We can finally move some logic to a different place, resulting in some cleaner files, a real quality of life feature.</li><li><b><code>sibling-index()</code> and <code>sibling-count()</code></b><br />These tree-counting functions solve the issue of staggering animations or styling items based on list size. As I explored in <a href="https://utilitybend.com/blog/styling-siblings-with-css-has-never-been-easier-experimenting-with-sibling-count-and-sibling-index">Styling siblings with CSS has never been easier</a>, this eliminates the need to hard-code custom properties (like <code>--index: 1</code>) in our HTML.</li></ol><h3 id="example-calculating-layouts">Example: Calculating Layouts&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#example-calculating-layouts">#</a></h3><p>We
+ can now write concise mathematical formulas. For example, staggering an
+ animation for cards entering the screen becomes trivial:</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">.card-container &gt; *</span> <span class="token punctuation">{</span>
+  <span class="token property">animation</span><span class="token punctuation">:</span> reveal 0.6s ease-out forwards<span class="token punctuation">;</span>
+  <span class="token comment">/* No more manual --index variables! */</span>
+  <span class="token property">animation-delay</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">sibling-index</span><span class="token punctuation">(</span><span class="token punctuation">)</span> * 0.1s<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I
+ even experimented with using these functions along with trigonometry to
+ place items in a perfect circle without any JavaScript.</p><ul><li><b>Demo:</b> <a href="https://codepen.io/utilitybend/pen/wBKQPLr">Staggering card animations dynamically</a>.</li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/RNaEERz">Stagger cards using sibling-index() [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><ul><li><b>Demo:</b> Placing items in a <a href="https://codepen.io/utilitybend/pen/VYvVXLN">perfect circle</a> using <code>sibling-index</code>, <code>sibling-count</code>, and the new CSS <code>@function</code> feature.<br /></li></ul><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/XJdoojZ">The circle using sibling-index, sibling-count and functions [forked]</a> by <a href="https://codepen.io/utilitybend">utilitybend</a>.</figcaption></figure><h2 id="my-css-to-do-list-features-i-can-t-wait-to-try">My CSS To-Do List: Features I Can’t Wait To Try&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#my-css-to-do-list-features-i-can-t-wait-to-try">#</a></h2><p>While
+ I have been busy sculpting selects and transitions, the “CSS Wrapped 
+2025” report is packed with other goodies that I haven’t had the chance 
+to fire up in CodePen yet. These are high on my list for my next 
+experiments:</p><h3 id="anchored-container-queries">Anchored Container Queries&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#anchored-container-queries">#</a></h3><p>I used <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=CSS+Anchor+Positioning&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">CSS Anchor Positioning</a> for the buttons in my carousel demo, but “CSS Wrapped” highlights an evolution of this: <b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Anchored+Container+Queries&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">Anchored Container Queries</a></b>.
+ This solves a problem we’ve all had with tooltips: if the browser flips
+ the tooltip from top to bottom because of space constraints, the 
+“arrow” often stays pointing the wrong way. With anchored container 
+queries (<code>@container anchored(fallback: flip-block)</code>), we can style the element based on which fallback position the browser actually chose.</p><h3 id="nested-view-transition-groups">Nested View Transition Groups&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#nested-view-transition-groups">#</a></h3><p>View
+ Transitions have been a revolution, but they came with a specific 
+trade-off: they flattened the element tree, which often broke 3D 
+transforms or overflow: clip. I always had a feeling that it was missing
+ something, and this might just be the answer. By using <code><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=view-transition-group:+nearest+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">view-transition-group: nearest</a></code>, we can finally nest transition groups within each other.</p><p>This
+ allows us to maintain clipping effects or 3D rotations during a 
+transition — something that was previously impossible because the 
+elements were hoisted up to the top level.</p><div class="code-toolbar"><pre class="language-css"><code class="language-css"><span class="token selector">.card img</span> <span class="token punctuation">{</span>
+  <span class="token property">view-transition-name</span><span class="token punctuation">:</span> photo<span class="token punctuation">;</span>
+  <span class="token property">view-transition-group</span><span class="token punctuation">:</span> nearest<span class="token punctuation">;</span> <span class="token comment">/* Keep it nested! */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h3 id="typography-and-shapes">Typography and Shapes&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#typography-and-shapes">#</a></h3><p>Finally, the ergonomist in me is itching to try <b><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Text+Box+Trim+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">Text Box Trim</a></b>,
+ which promises to remove that annoying extra whitespace above and below
+ text content (the leading) to finally achieve perfect vertical 
+alignment. And for the creative side, <code><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=corner-shape+CSS&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">corner-shape</a></code> and the <code>shape()</code>
+ function are opening up non-rectangular layouts, allowing for 
+“squaricles” and complex paths that respond to CSS variables. That being
+ said, I can’t wait to have a design full of <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=squircles&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">squircles</a>!</p><h2 id="a-hopeful-future">A Hopeful Future&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/12/state-logic-native-power-css-wrapped-2025/#a-hopeful-future">#</a></h2><p>We are witnessing a world where <b>CSS is becoming capable of handling logic, state, and complex interactions that previously belonged to JavaScript</b>. Features like <code><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=moveBefore&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">moveBefore</a></code> (preserving DOM state for iframes/videos) and <code>attr()</code> (using types beyond strings for colors and grids) further cement this reality.</p><p>While
+ some of these features are currently experimental or specific to 
+Chrome, the momentum is undeniable. We must hope for continued support 
+across all browsers through initiatives like <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Interop+browser&amp;bbid=9165069509664255576&amp;bpid=9178019297601476267" target="_blank">Interop</a> to ensure these 
+capabilities become the baseline. That being said, having browser 
+engines is just as important as having all these awesome features in 
+“Chrome first”. These new features need to be discussed, tinkered with, 
+and tested before ever landing in browsers.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aIt%20is%20a%20fantastic%20moment%20to%20get%20into%20CSS.%20We%20are%20no%20longer%20just%20styling%20documents;%20we%20are%20crafting%20dynamic,%20ergonomic,%20and%20robust%20applications%20with%20a%20native%20toolkit%20that%20is%20more%20powerful%20than%20ever.%0a&amp;url=https://smashingmagazine.com%2f2025%2f12%2fstate-logic-native-power-css-wrapped-2025%2f">It
+ is a fantastic moment to get into CSS. We are no longer just styling 
+documents; we are crafting dynamic, ergonomic, and robust applications 
+with a native toolkit that is more powerful than ever.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Let’s get going with this new era and spread the word.</p><p>This is <a href="https://chrome.dev/css-wrapped-2025/">CSS Wrapped</a>!</p>

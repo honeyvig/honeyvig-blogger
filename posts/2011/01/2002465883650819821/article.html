@@ -1,0 +1,66 @@
+<span class="tdvamseel">Give an algorithm that calculates the distance  between two text strings (only operations you can have are: delete, add,  and change, one by one).</span><br />
+<br />
+<br />
+<br />
+<span class="tdvamseel">1)</span><br />
+<span class="tdvamseel">The distance of two strings, like "car" and  "cat", is 1. So all we need to do is, compare two strings one character  by one character and get the distance value. The complexity is  O(max(m,n)), m, n are the length of each string.</span><br />
+<br />
+<span class="tdvamseel">2)</span><br />
+<span id="sort1"><span class="tdvamseel">Let's think about the string as a vector with coordinates represented by each character ASCII value i.e.<br />
+1st string (str1): (x1 x2 ... xm)<br />
+where <br />
+x1 = str1[0] x2 = str1[1] ... xm = str1[m-1]<br />
+2nd string (str2): (y1 y2 ... yn)<br />
+y1 == str2[0] y2 == str2[1] ... yn=str2[n-1]<br />
+Assume that m&lt;n.<br />
+In this case the distance beween str1 and str2:<br />
+D(str1 str2) = [(x1-y1)^2 + (x2-y2)^2 + ... + (xm-ym)^2 + y(m+1)^2 + .... <br />
++ y(n-1)^2 + yn^2]^(1/2)</span></span><br />
+<br />
+<br />
+<br />
+<span id="sort1"><span class="tdvamseel">3)</span></span><br />
+<span id="sort1"><span class="tdvamseel">Stanard approach is dynamic programming with complexity O(N*M).<br />
+Let  strings are A[1..N] and B[1..M]. We use array DP[0..N][0..M]. DP[i][j]  stores the answer for prefixes of length i and j. DP[N][M] is the  answer.<br />
+<br />
+DP[i][j] = i+j (if i = 0 or j = 0)<br />
+DP[i][j] = (S1[i]==S2[j]) ? 1+DP[i-1][j-1] : 1+min(DP[i-1][j] DP[i][j-1]) (otherwise)</span><br />
+&nbsp;</span><br />
+<br />
+<br />
+<br />
+<span id="sort1">4)</span><br />
+<span id="sort1"><span class="tdvamseel">The distance of two strings  like "car" and "cat" is 1. So all we need to do is compare two strings  one character by one character and get the distance value. The  complexity is O(max(m n)) m n are the length of each string.</span></span><br />
+<br />
+<br />
+<span id="sort1"><span class="tdvamseel">5)</span></span><br />
+<span id="sort1"><span class="tdvamseel">In python - <br />
+<br />
+# Input is string s1 and string s2<br />
+<br />
+# Check which string is bigger (compares ascii value)<br />
+if s1 &gt; s2:<br />
+b s = s1 s2<br />
+else :<br />
+b s = s2 s1<br />
+<br />
+# Covert string to list<br />
+l1 l2 = list(b) list(s)<br />
+<br />
+# Check lenght of string<br />
+if len(l1) &lt; len(l2):<br />
+looplength = len(l1)<br />
+else:<br />
+looplength = len(l2)<br />
+<br />
+# Run loop to min lenght - O(n)<br />
+for i in range(looplenght):<br />
+distance = ord(l1[i]) - ord(l2[i]) # ord() converts char to Ascii value<br />
+if distance != 0:<br />
+# We have our distance from the first non-matching characters<br />
+print " s is the disatance" distance<br />
+break</span></span><br />
+<br />
+<br />
+<br />
+<span id="sort1"><span class="tdvamseel">6) </span></span><span class="tdvamseel">&nbsp;</span><span class="tdvamseel"> </span>

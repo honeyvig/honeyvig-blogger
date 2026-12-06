@@ -1,0 +1,175 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><br />
+<div class="post-image"><img alt="Graceful Degradation With CSS3" height="197" src="http://jonraasch.com/blog/wp-content/uploads/yapb_cache/css31.6p40xppkzrocg8okwo4w8kooo.cich9lkbt0oo8kkcw8040c0ck.th.jpeg" width="300" /></div>With IE9 in development and Opera 10.5 released, CSS3 is a few  steps away from being supported by all modern browsers. But users may  take a while to upgrade, and responsible developers will support legacy  browsers for years to come.<br />
+For some, <b>cross-browser development</b> means making  websites that look exactly the same in all browsers. But if developers  continue to cater websites to inadequate browsers such as IE6, then  they’re just holding back modern browsers from performing to their  potential.<br />
+<b>Graceful degradation</b> is not about allowing websites  to look bad in older browsers, but about making them look great in  modern ones.  It means taking advantage of CSS3′s useful features to  progressively enhance web pages for the vast majority of users.<br />
+<br />
+<h2>Deciding What’s Disposable</h2>Fortunately, most CSS3 properties degrade fairly nicely on their own.   Rounded corners become square, gradients become flat colors, and  transitions become hard changes.<br />
+Peripheral elements in a web design can generally afford to degrade  naturally, while core elements cannot. Deciding which CSS3 features are  expendable is a three-step process:<br />
+<ol><li>Determine which elements are <b>visually essential</b>. Could text-shadows drop off or rounded corners be made square?</li>
+<li>If styling is going to drop off, determine in <b>which browsers</b>  degradation is acceptable. Make this decision based on the website’s  usage across different browsers and versions. This is one of those  instances when analytics (or <a href="http://www.w3schools.com/browsers/browsers_stats.asp">historical data</a> in the absence of analytics) should inform website design.</li>
+<li>Finally, pay particular attention to <b>UI elements</b>. Are CSS3 properties being used to convey crucial interface elements, such as clickable buttons and active states?</li>
+</ol><h2>Supporting What’s More Important</h2>Websites usually have at least a few visual elements that are  essential to their design. Fortunately, most CSS3 features are easily  supported across all major browsers. While image support is always an  option, CSS3 styles can usually be supported without relying on images.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="background-gradients"></a><br />
+<h3>Background Gradients</h3><img alt="CSS3 Gradients in Webkit" class="alignleft size-full wp-image-1195" height="156" src="http://jonraasch.com/blog/wp-content/uploads/2010/08/gradients-in-webkit.jpg" title="Gradients in Webkit" width="500" /><br />
+<i><a href="http://www.webdesignerwall.com/tutorials/cross-browser-css-gradient/">Background gradients</a> can be rendered in IE using the IE gradient filter.</i><br />
+First, let’s build a button with a CSS background gradient that works in Firefox, Chrome and Safari:<br />
+<pre><code>.button {
+    background-color: #ED9C47; /* fallback flat color */
+    background-image: -webkit-gradient(linear, left top, left bottom,
+    from(#EFB67B), to(#DB7306) ); /* for Chrome + Safari */
+    background-image: -moz-linear-gradient(  top,
+    #EFB67B, #DB7306 ); /* for Firefox */
+}
+</code></pre>Next, let’s extend this example to IE. We’ll want to call this next bit of CSS for IE only; by using a <a href="http://www.quirksmode.org/css/condcom.html">browser conditional</a>, for instance.<br />
+<pre><code>/* call this in IE only */
+.button {
+    filter: progid:DXImageTransform.Microsoft.gradient(
+        startColorstr='#EFB67B', endColorstr='#DB7306');
+}
+</code></pre>Although useful, IE’s gradient filter has a couple of drawbacks: it doesn’t support <a href="https://developer.mozilla.org/en/CSS/-moz-linear-gradient#Example.3a.c2.a0Multiple_color_stops">color stop</a>,  and it doesn’t support angled or radial gradients. For these, you’ll  have to stick to image support. Additionally, this method works only for  backgrounds, not borders, text, etc.<br />
+Beyond IE, background gradients can be supported in <a href="http://weston.ruter.net/projects/css-gradients-via-canvas/">Opera via canvas</a>.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="rgba-transparency"></a><br />
+<h3>RGBa Transparency</h3><img alt="RGBa transparency vs. opacity" class="align size-full wp-image-1196" height="171" src="http://jonraasch.com/blog/wp-content/uploads/2010/08/rgba-vs-opacity.jpg" title="RGBa transparency vs. opacity" width="500" /><br />
+In most cases, gracefully degrading <a href="http://24ways.org/2009/working-with-rgba-colour">RGBa colors</a> simply means including fallback RGB or Hex colors:<br />
+<pre><code>.button {
+    background-color: rgb( 50, 200, 150 ); /* fallback color */
+    background-color: rgba( 50, 200, 150, .8); /* RGBa color */
+}
+</code></pre>But a number of tricks are available for supporting alpha transparency as well. First and probably most obvious is <b>CSS opacity</b>. But opacity has a number of <b>drawbacks</b>, namely that it is inherited by child elements.<br />
+For example, let’s support RGBa using opacity in IE:<br />
+<pre><code>.button {
+    background-color: rgb( 50, 200, 150);
+    filter: alpha(opacity = 80);
+}
+</code></pre>This gives our button’s background color the correct opacity of 80%,  but this opacity is in turn inherited by all of its descendants, such as  the button’s text.<br />
+Fortunately, we can get alpha transparency <a href="http://css-tricks.com/rgba-browser-support/">working properly in IE</a> using the same IE filter that we applied to background gradients:<br />
+<pre><code>/* call this in IE only */
+.button {
+       background: transparent;
+       filter: progid:DXImageTransform.Microsoft.gradient(
+           startColorstr='#8032c896', endColorstr='#8032c896');
+       zoom: 1;
+}
+</code></pre>The trick here is that IE’s gradient filter accepts color inputs with <b>alpha values</b>,  so we simply set both the start and end colors to our desired RGBa  color. But the color format is a bit strange: it starts with <code>80</code> for 80% transparency, followed by the Hex value <code>32c896</code> for <code>rgb( 50, 200, 150)</code>.<br />
+Finally, make sure to set the background to <code>transparent</code>, otherwise the background color will show beneath the alpha transparency.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="rounded-corners"></a><br />
+<h3>Rounded Corners</h3><img alt="CSS rounded corners will soon be available in all modern browsers" class="size-full wp-image-1197" height="90" src="http://jonraasch.com/blog/wp-content/uploads/2010/08/css-rounded-corners.jpg" title="CSS rounded corners will soon be available in all modern browsers" width="500" /><br />
+<i><a href="http://jonraasch.com/blog/css-rounded-corners-in-all-browsers#IE-border-radius">Rounded corners</a> can be achieved in IE using a simple <b>.htc hack</b>.</i><br />
+Let’s start by rounding corners in Firefox, Chrome, Safari and Opera:<br />
+<pre><code>.button {
+    -webkit-border-radius: 10px; /* for Chrome + Safari */
+    -moz-border-radius: 10px; /* for Firefox */
+    -khtml-border-radius: 10px; /* for Konqueror */
+    border-radius: 10px; /* for Opera 10.5, IE9 and future-proofing */
+}
+</code></pre>Next, let’s incorporate the .htc hack for IE.<br />
+First, upload <a href="http://code.google.com/p/curved-corner/">Curved Corner</a> to your website, and include this extra bit of CSS for IE only:<br />
+<pre><code>/* call this in IE only */
+.button {
+    behavior: url(/your-path-to/border-radius.htc);
+}
+</code></pre>This hack is handy but comes with a <b>major caveat</b>: it  can only round all four corners equally. To round each corner  differently, sticking to image support is best. Image support is also  best for elements whose dimensions change dynamically.<br />
+Finally, be warned that this .htc hack runs in JavaScript and has <b>performance disadvantages</b> compared to CSS support.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="shadows"></a><br />
+<h3>Box Shadows and Text Shadows</h3><img alt="Firefox vs. IE shadow implementations" class="size-full wp-image-1198" height="57" src="http://jonraasch.com/blog/wp-content/uploads/2010/08/box-shadow-text-shadow-ie-vs-firefox.png" title="Firefox vs. IE shadow implementations" width="500" /><br />
+<i><a href="http://ole-laursen.blogspot.com/2009/08/using-css3-box-shadow-with-ie.html">Box shadows</a> can be supported in IE using the shadow filter.</i><br />
+Let’s start with a box-shadow for Firefox, Chrome, Safari and Opera:<br />
+<pre><code>.button {
+    -webkit-box-shadow: 5px 5px 5px #777; /* for Chrome + Safari */
+    -moz-box-shadow: 5px 5px 5px #777; /* for Firefox */
+    box-shadow: 5px 5px 5px #777; /* for Opera 10.5, IE9
+        and future-proofing */
+}
+</code></pre>Now, let’s extend this with some CSS for IE specifically:<br />
+<pre><code>/* call this in IE only */
+.button {
+    zoom: 1;
+    filter: progid:DXImageTransform.Microsoft.Shadow(
+        color='#777777', Direction=135, Strength=5);
+}
+</code></pre>In this filter, <code>color</code> lines up with box-shadow’s color setting, but <code>Direction</code> and <code>Strength</code> are a bit different.<br />
+<code>Direction</code> needs to be calculated in degrees from the two offsets. In this example, we used <code>135</code>  for 135° from the twelve o’clock position, which falls off to the  bottom right. Unfortunately, the angle isn’t very precise and rounds to  the 45° mark. So, <code>150</code> becomes 135°, and <code>170</code> becomes 180°.<br />
+<code>Strength</code> is the shadow offset distance in pixels, with  an equal blur value. In our example, the shadow falls off 5 pixels to  the bottom-right, with a blur of 5 pixels.<br />
+The differences in the <code>Direction</code> and <code>Strength</code> settings present a <b>major drawback</b> for IE’s shadow filter: the settings remain attached to the element and can’t be used with more advanced offset or blur values.<br />
+The same shadow filter can also be used to apply <b>text shadows</b> by simply setting the element’s background to <code>transparent</code>. But the lack of proper offset values tends to make these look harsh.<br />
+A more subtle technique for text shadows relies on IE’s <a href="http://kilianvalkhof.com/2008/design/almost-cross-browser-text-shadow/">glow and blur filters</a>, but unfortunately they still fall short visually.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="transitions"></a><br />
+<h3>Transitions</h3><a href="http://trentwalton.com/2010/03/22/css3-in-transition/">Transitions</a>  are one of the most useful features available in CSS3, and luckily they  degrade pretty nicely on their own. Let’s use transitions to build a  hover animation for our button:<br />
+<pre><code>.button {
+    width: 200px;
+    height: 50px;
+    -webkit-transition-property: width, height; /* Chrome + Safari */
+    -webkit-transition-duration: .5s;
+    -webkit-transition-timing-function: linear;
+    -moz-transition-property: width, height; /* FF4 future-proofing */
+    -moz-transition-duration: .5s;
+    -moz-transition-timing-function: linear;
+    -o-transition-property: width, height; /* Opera 10.5+ */
+    -o-transition-duration: .5s;
+    -o-transition-timing-function: linear;
+}
+
+.button:hover {
+    width: 300px;
+    height: 75px;
+}
+</code></pre>This animation works in Chrome, Safari and Opera, but not in current  versions of IE or Firefox. But even in the unsupported browsers, the  transition degrades automatically to the basic hover states.<br />
+<a href="http://www.blogger.com/post-edit.g?blogID=9165069509664255576&amp;postID=5981998676556803241" name="transition-backup"></a><br />
+We’ll have to use more than simple CSS if we want to extend the  animation to IE and Firefox. Let’s use jQuery to build the animation,  and let’s start by determining whether the current browser supports  transition:<br />
+<pre><code><script src="http://code.jquery.com/jquery.js" type="text/javascript">
+</script>
+<script type="text/javascript">
+// make sure to execute this on page load
+$(function() {
+    // determine if the browser supports transition
+    var thisStyle = document.body.style,
+    supportsTransition = thisStyle.WebkitTransition !== undefined ||
+        thisStyle.MozTransition !== undefined ||
+        thisStyle.OTransition !== undefined ||
+        thisStyle.transition !== undefined;
+}
+</script>
+</code></pre>Here, we’re checking the document style object to see whether  transition is supported (in any of its various browser prefixes). We  could have used the <a href="http://api.jquery.com/jQuery.browser/">jQuery browser object</a>, but <a href="http://www.jibbering.com/faq/faq_notes/not_browser_detect.html">feature detection</a> is a much better approach than browser sniffing.<br />
+Next, let’s attach a <b>hover event</b> to our button that triggers the transition animation:<br />
+<pre><code>// make sure to execute this on page load
+$(function() {
+    // determine if the browser supports transition
+    var thisStyle = document.body.style,
+    supportsTransition = thisStyle.WebkitTransition !== undefined ||
+        thisStyle.MozTransition !== undefined ||
+        thisStyle.OTransition !== undefined ||
+        thisStyle.transition !== undefined;
+
+    // assign jQuery transition if the browser doesn't support
+    if ( ! supportsTransition ) {
+        var defaultCSS = {
+            width: 200,
+            height: 50
+        },
+        hoverCSS = {
+            width: 300,
+            height: 75
+        };
+
+        // loop through each button
+        $('.button').each(function() {
+            var $thisButton = $(this);
+
+            $thisButton.hover(function() {
+                // execute this on mouseover
+                $thisButton.css(defaultCSS)
+                    .animate(hoverCSS, 500, 'linear' );
+            }, function() {
+                // execute this on mouseout
+                $thisButton.animate(defaultCSS, 500, 'linear' );
+            });
+        });
+    }
+});
+</code></pre>Here, we’re applying our hover and default CSS using jQuery’s <code>animate()</code> API. To match our CSS3 transition, we’ve set the animation duration to 500 milliseconds (or <code>.5s</code>) and assigned the “linear” easing method.<br />
+One thing to notice is that on mouse-over, we apply the default CSS first using jQuery’s <code>css()</code> API, and then we call <code>animate()</code> with the hover CSS. We do this to override the <code>:hover</code> pseudo-class that we applied in our CSS.<br />
+Now, our CSS transition works across <b>all major browsers</b>. This script can be modified to build transitions for any CSS property that is supported by <a href="http://api.jquery.com/animate/"><code>jQuery.animate()</code></a>.<br />
+This technique works with any numeric CSS attribute. Additionally, <a href="http://jqueryui.com/">jQuery UI</a> extends the <code>animate()</code> function to support non-numeric attributes, such as color.<br />
+<h2>Final Thoughts</h2>Although still imperfect, CSS3 support is now available in all modern browsers except IE.<br />
+IE’s filters and .htc hacks fill in most of the gaps but come with  their own set of drawbacks. They are generally pretty quirky, and  problems arise when trying to combine multiple filters.  Additionally,  these browser hacks are much slower than pure CSS alternatives.<br />
+Ultimately, hacks for supporting CSS3 in unsupported browsers will  always fall a bit short. But this shouldn’t hold back websites from  performing as well as they should in more modern browsers.</div>

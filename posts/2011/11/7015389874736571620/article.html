@@ -1,0 +1,629 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">In this article, the focus is on what’s coming: styling techniques  you’ll use in the immediate and near-term future. From styling HTML 5  elements to rearranging layout based on display parameters to crazy  selection patterns to transforming element layout, these are all  techniques that you may use tomorrow, next month, or next year. With  partial browser support, they’re all on the cutting edge of Web design.<br />
+Accordingly, be careful not to get cut! A <a href="http://css3please.com/">number</a> <a href="http://css3generator.com/">of</a> <a href="http://www.westciv.com/tools/gradients/">useful</a> <a href="http://gradients.glrzad.com/">sites</a> can help you figure out the exact syntaxes and patterns you need to use these techniques.<br />
+Furthermore, a number of JavaScript libraries can extend support for  advanced CSS back into older browsers, in some cases as far back as  IE/Win 5.5. Some are very narrowly focused on certain browser families,  whereas others are more broadly meant to allow support in all known  browsers. These can be useful in cases where your visitors haven’t quite  caught up with the times but you don’t want them to miss out on all the  fun. (Some of these libraries are <a href="http://css3pie.com/">CSS3 PIE</a>, <a href="http://www.useragentman.com/blog/csssandpaper-a-css3-javascript-library/">cssSandpaper</a>, <a href="http://selectivizr.com/">:select[ivizr]</a>, <a href="http://code.google.com/p/ie7-js/">ie7-js</a>, eCSStender).<br />
+There are also a good many CSS enhancements available as plug-ins for  popular JavaScript libraries such as jQuery. If you’re a user of such a  library, definitely do some digging to see what’s been created. Again:  Be careful! While these techniques are powerful and can deliver a lot of  power to your pages, you need to test them thoroughly in the browsers  of the day to make sure you didn’t just accidentally make the page  completely unreadable in older browsers.<br />
+<h4>Styling HTML 5</h4>Styling HTML 5 is really no different than styling HTML 4. There are a  bunch of new elements, but styling them is basically the same as  styling any other element. They generate the same boxes as any other <code>div</code>, <code>span</code>, <code>h2</code>, <code>a</code>, or what have you.<br />
+The HTML 5 specification is still being worked on as of this writing,  so this may change a bit over time, but the following declarations may  be of use to older browsers that don’t know quite what to do with the  new elements.<br />
+<pre class="brush: css">article, aside, canvas, details, embed, figcaption, figure, footer, header, hgroup, menu, nav, section, summary {
+ display: block;
+}
+command, datalist, keygen, mark, meter, progress, rp, rt, ruby, time, wbr {
+ display: inline;
+}
+</pre>You may have noticed that I left out two fairly important new elements: <code>audio</code> and <code>video</code>.  That’s because it’s hard to know exactly how to treat them. Block?  Inline? All depends on how you plan to use them. Anyway, you can place  them in the declaration that makes the most sense to you.<br />
+But what about really old browsers, like IE6? (Note I said “old,” not  “unused.” In an interesting subversion of popular culture, browser  popularity has very little to do with age.) For those, you need to use a  bit of JavaScript in order to get the browser to recognize them and  therefore be able to style them. There’s a <a href="http://remysharp.com/downloads/html5.js">nice little script</a>  that auto-forces old versions of IE to play nicely with HTML 5  elements. If you’re going to use and style them, you should definitely  grab that script and put it to use.<br />
+Once you’ve gotten your browser ducks in a row and quacking “The  Threepenny Opera,” you can get down to styling. Remember: There’s really  nothing new about styling with these new elements. For example:<br />
+<pre class="brush: css">figure {
+ float: left;
+ border: 1px solid gray;
+ padding: 0.25em;
+ margin: 0 0 1.5em 1em;
+}
+figcaption {
+ text-align: center;
+ font: italic 0.9em Georgia, "Times New Roman", Times, serif;
+}
+</pre><pre class="brush: xml"><figure>
+    <img alt="A toddler’s face is obscured by a rippled and dimpled wall of water thrown up by her hands slapping into the surface of the swimming pool in whose waters she sits." src="splash.jpg" />
+<figcaption>SPLASH SPLASH SPLASH!!!</figcaption>
+</figure>
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0701-large.jpg"><img alt="" class="alignnone size-full wp-image-86476" height="438" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0701.jpg" title="Figure 7-1" width="500" /></a><br />
+<em>Figure 7-1: A styled HTML 5 figure and figure caption.</em><br />
+<h4>Classing like HTML 5</h4>Perhaps you like the new semantics of HTML 5, but you’re just not  ready to take your sites to full-on HTML 5. Maybe your site’s user base  is mostly older browsers and you’d rather stick to known quantities like  HTML 4 or XHTML. Not to worry: You can have the best of both worlds  with the venerable <code>class</code> attribute.<br />
+This approach was documented by Jon Tan in his <a href="http://jontangerine.com/log/2008/03/preparing-for-html5-with-semantic-class-names">article</a>. The basic idea is to use old-school elements like <code>div</code> and <code>span</code>, and add to them classes that exactly mirror the element names in HTML 5. Here’s a code example.<br />
+<pre class="brush: css">.figure {
+ float: left;
+ border: 1px solid gray;
+ padding: 0.25em;
+ margin: 0 0 1.5em 1em;
+}
+.figcaption {
+ text-align: center;
+ font: italic 0.9em Georgia, "Times New Roman", Times, serif;
+}
+</pre><pre class="brush: xml"><div class="figure">    <img alt="A small child with twin pigtail braids, her back to the camera, swings away from the camera on a playground swingset while the late afternoon sun peeks over the crossbar of the swingset." src="spring.jpg" />
+    <div class="figcaption">Swinging into spring.</div></div></pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0702-large.jpg"><img alt="" class="alignnone size-full wp-image-86533" height="442" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0702.jpg" title="fig0702" width="500" /></a><br />
+<em>Figure 7-2: A styled HTML 4-classed figure and figure caption.</em><br />
+If you compare the styles there to those found in the preceding section, you’ll see that the only difference is that the names <code>figure</code> and <code>figcaption</code>  are preceded by periods — thus marking them as class names. The markup  is a little different, of course, though it’s the same basic structure.<br />
+The advantage of this approach is that if you have these styles in  place at the point when you decide you can convert to HTML 5, then all  you need to do is change your markup to use HTML 5 elements instead of  classed <code>div</code>s and then strip off the periods to turn the class selectors into element selectors. That’s it. Easy as cake!<br />
+<h4>Media Queries</h4>This could honestly be its own article, or possibly even its own  book. Thus, what follows will necessarily be just a brief taste of the  possibilities. You should definitely follow up with more research,  because in a lot of ways this is the future of Web styling.<br />
+The point of media queries is to set up conditional blocks of styles  that will apply in different media environments. For example, you could  write one set of styles for portrait displays and another for landscape  displays. You might change the colors based on the bit depth of the  display. You could change the font based on the pixel density of  display. You might even rearrange the page’s layout depending on the  width or number of pixels available in the display.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0703-large.jpg"><img alt="Figure 7-3: A basic three-column layout." class="alignnone size-full wp-image-86535" height="374" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0703.jpg" title="fig0703" width="500" /></a><br />
+<em>Figure 7-3: A basic three-column layout.</em><br />
+How? Consider some basic layout styles for a three-column layout:<br />
+<pre class="brush: css">body {
+ background: #FFF;
+ color: #000;
+    font: small Arial, sans-serif;
+}
+.col {
+ position: relative;
+    margin: 3em 1%;
+    padding: 0.5em 1.5%;
+    border: 1px solid #aaa;
+    border-width: 1px 1px 0 1px;
+ float: right;
+ width: 20%;
+}
+#two {
+ width: 40%;
+}
+#footer {
+ clear: both;
+}
+</pre>As nice as this might be (in a minimalist sort of way), it is likely  to run into trouble on smaller—which is to say, narrower—displays. What  if you could magically change to a two-column layout on such displays?<br />
+Well, you can. First, restrict the three-column layout to  environments that are more than 800 pixels across. This is done by  splitting the layout bits into their own declarations:<br />
+<pre class="brush: css">body {
+ background: #fff;
+ color: #000;
+    font: small Arial, sans-serif;
+}
+.col {
+ position: relative;
+    margin: 3em 1%;
+    padding: 0.5em 1.5%;
+    border: 1px solid #aaa;
+    border-width: 1px 1px 0 1px;
+}
+#footer {
+ clear: both;
+}
+.col {
+ float: right;
+ width: 20%;
+}
+#two {
+ width: 40%;
+}
+</pre>Then wrap those last two declarations in a media query:<br />
+<pre class="brush: css">@media all and (min-width: 800px) {
+    .col {
+     float: right;
+     width: 20%;
+    }
+    #two {
+     width: 40%;
+     }
+}
+</pre>What that says is “the rules inside this curly-brace block apply in  all media that have a minimum display width of 800 pixels.” Anything  below that, no matter the medium, and the rules inside the block will be  ignored. Note the parentheses around the <code>min-width</code> term and its value. These are necessary any time you have a term and value (which are referred to as an expression).<br />
+At this point, nothing will really change unless you shrink the  browser window until it offers fewer than 800 pixels across to the  document. At that point, the columns stop floating altogether.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0704-large.jpg"><img alt="Figure 7-4: What happens below 800 pixels." class="alignnone size-full wp-image-86536" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0704.jpg" title="fig0704" width="500" /></a><br />
+<em>Figure 7-4: What happens below 800 pixels.</em><br />
+What you can do at this point is write another media-query block of  layout rules that apply in narrower conditions. Say you want a  two-column layout between 500 and 800 pixels):<br />
+<pre class="brush: css">@media all and (min-width: 500px) and (max-width: 799px) {
+    .col {
+     float: left;
+     width: 20%;
+    }
+    #two {
+     float: right;
+     width: 69%;
+    }
+    #three {
+     clear: left;
+     margin-top: 0;
+    }
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0705-large.jpg"><img alt="Figure 7-5: The reworked layout, which shows between 500 and 800 pixels." class="alignnone size-full wp-image-86537" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0705.jpg" title="fig0705" width="500" /></a><br />
+<em>Figure 7-5: The reworked layout, which shows between 500 and 800 pixels.</em><br />
+And finally, you can apply some single-column styles for any medium with fewer than 500 pixels of display width:<br />
+<pre class="brush: css">@media all and (max-width: 499px) {
+    #one {
+     text-align: center;
+    }
+    #one li {
+     display: inline;
+     list-style: none;
+  padding: 0 0.5em;
+  border-right: 1px solid gray;
+  line-height: 1.66;
+ }
+    #one li:last-child {
+     border-right: 0;
+    }
+    #three {
+     display: none;
+    }
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0706-large.jpg"><img alt="" class="alignnone size-full wp-image-86538" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0706.jpg" title="fig0706" width="500" /></a><br />
+<em>Figure 7-6: Single-column layout, which shows below 500 pixels.</em><br />
+Note that in all these queries, layout styles are defined in relation  to the display area of the browser window. More generically, they are  defined in relation to the display area available to the document in any  medium in which it is rendered. That means that if a printer, for  example, is used to print the document and it has an available display  area 784 pixels wide, then the two-column layout will be for printing.<br />
+To restrict the column shifting to screen media only, alter the queries, like so:<br />
+<pre class="brush: css">@media screen and (min-width: 800px) {...}
+@media screen and (min-width: 500px) and (max-width: 799px) {...}
+@media screen and (max-width: 499px) {...}
+</pre>But what if you want the three-column layout used in some non-screen  media, like print and TV displays? Then add in those media using commas,  like so:<br />
+<pre class="brush: css">@media print, tv, screen and (min-width: 800px) {...}
+@media screen and (min-width: 500px) and (max-width: 799px) {...}
+@media screen and (max-width: 499px) {...}
+</pre>The commas here act as logical ORs, so the first query reads “use  these styles on print media OR TV media OR a display area on a screen  medium where the display area is 800 pixels or more.”<br />
+And if you want the three-column layout used in all non-screen media?  Add a statement to the first query using the not modifier saying  “anything that isn’t screen.”<br />
+<pre class="brush: css">@media not screen, screen and (min-width: 800px) {...}
+@media screen and (min-width: 500px) and (max-width: 799px) {...}
+@media screen and (max-width: 499px) {...}
+</pre>As before, the comma joins the two in an <code>OR</code> statement,  so it reads as “anything not on a screen medium OR a display area on a  screen medium where the display area is 800 pixels or more.”<br />
+There is also an <code>only</code> modifier, so that a query can say something like <code>only print</code> or <code>only screen and (color)</code>. As of this writing, <code>not</code> and <code>only</code> are the only modifiers in media queries.<br />
+You aren’t restricted to pixels for the previous queries, by the way.  You can use ems, centimeters, or any other valid length unit.<br />
+<em>Table 7-1: The base media query terms</em><br />
+<table class="terms" style="border-collapse: collapse; border: 1px solid #ccc;"><thead>
+<tr> <td style="width: 100px;">Term</td> <td>Description</td> </tr>
+</thead> <tbody>
+<tr> <td><strong>width</strong></td> <td>The width of the display area (e.g., a browser window).</td> </tr>
+<tr> <td><strong>height</strong></td> <td>The height of the display area (e.g., a browser window).</td> </tr>
+<tr> <td><strong>device-width</strong></td> <td>The width of the device’s display area (e.g., a desktop monitor or mobile device display).</td> </tr>
+<tr> <td><strong>device-height</strong></td> <td>The height of the device’s display area.</td> </tr>
+<tr> <td><strong>orientation</strong></td> <td>The way the display is oriented; the two values are portrait and landscape.</td> </tr>
+<tr> <td><strong>aspect-ratio</strong></td> <td>The ratio of the display area’s width to its height. Values are two integers separated by a forward slash.</td> </tr>
+<tr> <td><strong>device-aspect-ratio</strong></td> <td>The ratio of the device display’s width to its height. Values are two integers separated by a forward slash.</td> </tr>
+<tr> <td><strong>color</strong></td> <td>The color bit-depth of the display device. Values are unitless  integers which refer to the bit depth. If no value is given, then any  color display will match.</td> </tr>
+<tr> <td><strong>color-index</strong></td> <td>The number of colors maintained in the device’s “color lookup table.” Values are unitless integers.</td> </tr>
+<tr> <td><strong>monochrome</strong></td> <td>Applies to monochrome (or grayscale) devices.</td> </tr>
+<tr> <td><strong>resolution</strong></td> <td>The resolution of the device display. Values are expressed using units dpi or dpcm.</td> </tr>
+<tr> <td><strong>scan</strong></td> <td>The scanning type of a “TV” media device; the two values are progressive and interlace.</td> </tr>
+<tr> <td><strong>grid</strong></td> <td>Whether the device uses a grid display (e.g., a TTY device). Values are 0 and 1.</td> </tr>
+</tbody></table>Table 7-1 shows all the query terms that can be used in constructing  media queries. Note that almost all of these terms accept min- and max-  prefixes (for example, <code>device-height</code> also has <code>min-device-height</code> and <code>max-device-height</code> cousins). The exceptions are <code>orientation</code>, <code>scan</code>, and <code>grid</code>.<br />
+<h4>Styling Occasional Children</h4>There are times when you may want to select every second, third,  fifth, eighth, or thirteenth element in a series. The most obvious cases  are list items in a long list or rows (or columns) in a table, but  there are as many cases as there are combinations of elements.<br />
+Consider one of the less obvious cases. Suppose you have a lot of  quotes that you want to float in a sort of grid. The usual problem in  these cases is that quotes of varying length can really break up the  grid.<br />
+A classic solution here is to add a class to every fourth <code>div</code> (because that is what encloses each quote) and then <code>clear</code> it. Rather than clutter up the markup with classes, though, why not select every fourth <code>div</code>?<br />
+<pre class="brush: css">.quotebox:nth-child(4n+1) {
+ clear: left;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0707-large.jpg"><img alt="" class="alignnone size-full wp-image-86539" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0707.jpg" title="fig0707" width="500" /></a><br />
+<em>Figure 7-7: The problem with floating variable-height elements.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0708-large.jpg"><img alt="" class="alignnone size-full wp-image-86540" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0708.jpg" title="fig0708" width="500" /></a><br />
+<em>Figure 7-8: Clearing every fourth child.</em><br />
+A quick explanation of the <code>4n+1</code> part:<br />
+<ul><li><code>4n</code> means every element that can be described by the formula <code>4</code> times <code>n</code>, where n describes the series 0, 1, 2, 3, 4… .That yields elements number 0, 4, 8, 12, 16, and so on. (Similarly, <code>3n</code> would yield the series 0, 3, 6, 9, 12… .)</li>
+<li>But there is no zeroth element; elements start with the first (that  is, element number 1). So you have to add + 1 in order to select the  first, fifth, ninth, and so forth elements.</li>
+</ul>Yes, you read that right: the <code>:nth-child()</code> pattern starts counting from 0, but the elements start counting from 1. That’s why <code>+ 1</code> will be a feature of most <code>:nth-child()</code> selectors.<br />
+The great thing with this kind of selector is that if you want to  change from selecting every fourth element to every third element, you  need only change a single number.<br />
+<pre class="brush: css">.quotebox:nth-child(3n+1) {
+ clear: left;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0709-large.jpg"><img alt="" class="alignnone size-full wp-image-86541" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0709.jpg" title="fig0709" width="500" /></a><br />
+<em>Figure 7-9: Clearing every third child.</em><br />
+That might seem pretty nifty on its own, but it gets better. If you  combine this approach with media queries, you get an adaptable grid-like  layout.<br />
+<pre class="brush: css">@media all and (min-width: 75.51em) {
+    .quotebox:nth-child(5n+1) {
+     clear: left;
+    }
+}
+@media all and (min-width: 60.01em) and (max-width: 75em) {
+    .quotebox:nth-child(4n+1) {
+     clear: left;
+    }
+}
+@media all and (min-width: 45.51em) and (max-width: 60em) {
+    .quotebox:nth-child(3n+1) {
+     clear: left;
+    }
+}
+@media all and (min-width: 30.01em) and (max-width: 45.5em) {
+    .quotebox:nth-child(2n+1) {
+     clear: left;
+    }
+}
+@media all and (max-width: 30em) {
+    .quotebox {
+     float: none;
+    }
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0710-large.jpg"><img alt="" class="alignnone size-full wp-image-86542" height="690" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0710.jpg" title="fig0710" width="500" /></a><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0710b-large.jpg"><img alt="" class="alignnone size-full wp-image-86543" height="290" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0710b.jpg" title="fig0710b" width="500" /></a><br />
+<em>Figure 7-10: Two views of an adaptable floated grid.</em><br />
+Note that this particular set of queries is based on the width of the  display area of the browser as measured in ems. That helps make the  layout much more adaptable to changes of text size and browser window.<br />
+If you’re interested in selecting every other element — let’s say,  every other table row — there are some more human alternatives to <code>2n+1</code>. You can select even-numbered or odd-numbered children using <code>:nth-child(even)</code> and <code>:nth-child(odd)</code>, as in this example.<br />
+<pre class="brush: css">tr:nth-child(odd) {
+ background: #eef;
+}
+</pre><h4>Styling Occasional Columns</h4>It’s easy enough to select alternate table rows for styling, but how  about table columns? Actually, that’s just as easy, thanks to the <code>:nth-child</code> and <code>:nth-of-type</code> selectors.<br />
+In a simple table with rows consisting of nothing but data cells (those are <code>td</code> elements), you can select every other column like so:<br />
+<pre class="brush: css">td:nth-child(odd) {
+ background: #fed;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0711-large.jpg"><img alt="" class="alignnone size-full wp-image-86544" height="315" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0711.jpg" title="fig0711" width="500" /></a><br />
+<em>Figure 7-11: Styling the odd-numbered columns.</em><br />
+Want to fill in the alternate ones!<br />
+<pre class="brush: css">td:nth-child(odd) {
+ background: #fed;
+}
+td:nth-child(even) {
+ background: #def;
+}
+</pre>If you’re after every third, fourth, fifth, or similarly spaced-out interval, then you need the <code>n+1</code> pattern.<br />
+<pre class="brush: css">td:nth-child(3n+1) {
+ background: #edf;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0712-large.jpg"><img alt="" class="alignnone size-full wp-image-86545" height="311" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0712.jpg" title="fig0712" width="500" /></a><br />
+<em>Figure 7-12: Styling both odd- and even-numbered columns.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0713-large.jpg"><img alt="" class="alignnone size-full wp-image-86546" height="310" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0713.jpg" title="fig0713" width="500" /></a><br />
+<em>Figure 7-13: Styling every third data column.</em><br />
+That’s all relatively straightforward. Now, what happens when you put a <code>th</code>  at the beginning of each row? In one sense, nothing. The columns that  are selected don’t change; you’re still selecting the first, fourth,  seventh, and so on children of the <code>tr</code> elements. In another  sense, the selected columns are shifted, because you’re no longer  selecting the first, fourth, seventh, and so on data columns. You’re  selecting the third, sixth, and so on data columns. The first column,  which is composed of <code>th</code> element, doesn’t get selected at all because the selector only refers to <code>td</code> elements.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0714-large.jpg"><img alt="" class="alignnone size-full wp-image-86547" height="274" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0714.jpg" title="fig0714" width="500" /></a><br />
+<em>Figure 7-14: Disrupting the pattern with row headers.</em><br />
+To adjust, you could change the terms of the <code>:nth-child</code> selector:<br />
+<pre class="brush: css">td:nth-child(3n+2) {
+ background: #edf;
+}
+</pre>Alternatively, you could keep the original pattern and switch from using <code>:nth-child</code> to <code>:nth-of-type</code>:<br />
+<pre class="brush: css">td:nth-of-type(3n+1) {
+ background: #fde;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0715-large.jpg"><img alt="" class="alignnone size-full wp-image-86548" height="274" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0715.jpg" title="fig0715" width="500" /></a><br />
+<em>Figure 7-15: Restoring the pattern by adjusting the selection formula.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0716-large.jpg"><img alt="" class="alignnone size-full wp-image-86549" height="271" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0716.jpg" title="fig0716" width="500" /></a><br />
+<em>Figure 7-16: Restoring the pattern with <code>:nth-of-type</code>.</em><br />
+This works because it selects every <code>nth</code> element of a given type (in this case, <code>td</code> elements) that shares a parent element with the others. Think of it as <code>:nth-child</code> that also skips any elements that aren’t named in the <code>:nth-child</code> selector.<br />
+<h4>RGB Alpha Color</h4>Color values are probably one of the most familiar things in all of  CSS; some people are to the point of being able to estimate a color’s  appearance based on its hexadecimal representation. (Go on, try it: <code>#e07713</code>.) It’s not quite as common to use the <code>rgb()</code> notation for colors, but they’re still pretty popular.<br />
+In CSS 3, the <code>rgb()</code> notation is joined by <code>rgba()</code> notation. The <code>a</code>  part of the value is the alpha, as in alpha channel, as in  transparency. Thus you can supply a color that is partly see-through:<br />
+<pre class="brush: xml">.box1 {
+ background: rgb(255,255,255);
+}
+.box2 {
+ background: rgba(255,255,255,0.5);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0717-large.jpg"><img alt="" class="alignnone size-full wp-image-86550" height="344" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0717.jpg" title="fig0717" width="500" /></a><br />
+<em>Figure 7-17: Boxes with opaque and translucent RGB backgrounds.</em><br />
+You can also use the percentage form of RGB color values in RGBA:<br />
+<pre class="brush: css">.box1 {
+ background: rgb(100%,100%,100%);
+}
+.box2 {
+ background: rgba(100%,100%,100%,0.5);
+}
+</pre>The alpha value is always represented as a number between 0 and 1 inclusive, with <code>0</code> meaning “no opacity at all” and 1 meaning “fully opaque.” So half-opaque (and thus half-transparent) is <code>0.5</code>. You can’t put a percentage in there for historical reasons that are too messy to get into here.<br />
+If you supply a number outside the 0 to 1 range, it will (in the  words of the specification) be “clamped” to the allowed range. So if you  give an alpha value of <code>4.2</code>, the browser will treat it as if you’d written <code>1</code>. Also, it isn’t clear what should happen when an alpha of <code>0</code>  is used. Since the color is fully transparent, what will happen to,  say, invisible text? Can you select it? If it’s used on a link, is the  link clickable? Both are interesting questions with no definitive  answers. So be careful.<br />
+RGBA colors can be used with any property that accepts a color value, such as <code>color</code> and <code>background-color</code>.  To keep older browsers from puking on themselves, it’s advisable to  supply a non-alpha color before the alpha color. That would take a form  like so:<br />
+<pre class="brush: css">{
+ color: #000;
+ color: rgba(0,0,0,0.75);
+}
+</pre>The older browsers see the first value and know what to do with it.  Then they see the second value and don’t know what to do with it, so  they ignore it. That way, at least older browsers get black text. Modern  browsers, on the other hand, understand both values and thanks to the  cascade, override the first with the second.<br />
+Note that <strong>there is no hexadecimal form of RGBA colors</strong>. Thus, you cannot write <code>#00000080</code> and expect half-opaque black.<br />
+<h4>HSL and HSL Alpha Color</h4>A close cousin to RGBA values are the HSLA values, and an even closer  cousin to them are HSL colors. These are new to CSS 3, and will be a  delightful addition to many designers.<br />
+For those not familiar with HSL, the letters stand for  Hue-Saturation-Lightness. Even if you didn’t know the name, you’ve  probably worked with HSL colors in a color picker.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0718-large.jpg"><img alt="" class="alignnone size-full wp-image-86551" height="459" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0718.jpg" title="fig0718" width="500" /></a><br />
+<em>Figure 7-18: An HSL color picker.</em><br />
+The hue is represented as a unitless number corresponding to the hue  angle on a color wheel. Saturation and lightness are both percentages,  and alpha is (as with RGBA) a number between 0 and 1 inclusive. In  practice, you can use HSL colors anywhere a color value is accepted.  Consider the following rules, which create the equivalent effect.<br />
+<pre class="brush: css">.box1 {
+ background: hsl(0,0%,100%);
+}
+.box2 {
+ background: hsla(0,0%,100%,0.5);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0719-large.jpg"><img alt="" class="alignnone size-full wp-image-86552" height="428" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0719.jpg" title="fig0719" width="500" /></a><br />
+<em>Figure 7-19: Various HSL color tables.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0720-large.jpg"><img alt="" class="alignnone size-full wp-image-86553" height="330" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0720.jpg" title="fig0720" width="500" /></a><br />
+<em>Figure 7-20: Boxes with opaque and translucent HSL backgrounds.</em><br />
+You can do old-browser fallbacks with regular RGB values, though  having to specify an RGB color and then HSL color does sort of detract  from the point of using HSL in the first place. HSL allows you to get  away from RGB altogether.<br />
+<h4>Shadowy Styles</h4>Ah, drop shadows. Remember drop shadows? In the mid-90’s, everything  had a drop shadow. Of course, back then the shadows were baked into  images and constructed with tables even more tortuously convoluted than  usual. Now you can relive the glory days with some fairly simple CSS.  There are actually two properties available: <code>text-shadow</code> and <code>box-shadow</code>.<br />
+Take the former first. The following CSS will result:<br />
+<pre class="brush: css">h1 {
+ text-shadow: gray 0.33em 0.25em 0.1em;
+}
+</pre>The first length (<code>0.33em</code>) indicates a horizontal offset; the second (<code>0.25em</code>),  a vertical offset. The third is a blur radius, which is the degree by  which the shadow is blurred. These values can use any length unit, so if  you want to do all your shadow offsets and blurs in pixels, go to town.  Blurs can’t be negative, but offsets can: A negative horizontal offset  will push the shadow to the left, and a negative vertical offset will go  upward.<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0721-large.jpg"><img alt="" class="alignnone size-full wp-image-86554" height="100" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0721.jpg" title="fig0721" width="500" /></a><br />
+<em>Figure 7-21: Dropping shadows from a heading.</em><br />
+You can even have multiple shadows! Of course, whether you should, is a matter of opinion.<br />
+<pre class="brush: css">h1 {
+ text-shadow: gray 0.33em 0.25em 0.1em, -10px 4px 7px blue;
+}
+</pre>Note that the color of a shadow can come before all the lengths or  after them, whichever you prefer. Note also that the CSS 3 specification  says that the first shadow is “on top,” which is closest to you.  Shadows after that are placed successively further away from you as you  look at the page. Thus, the gray shadow is placed over the top of the  blue shadow. Now to shadow boxes. It’s pretty much the same drill, only  with a different property name.<br />
+<pre class="brush: css">h1 {
+ box-shadow: gray 0.33em 0.25em 0.25em;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0722-large.jpg"><img alt="" class="alignnone size-full wp-image-86555" height="100" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0722.jpg" title="fig0722" width="500" /></a><br />
+<em>Figure 7-22: A heading with multiple shadows.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0723-large.jpg"><img alt="" class="alignnone size-full wp-image-86556" height="100" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0723.jpg" title="fig0723" width="500" /></a><br />
+<em>Figure 7-23: Shadowing the element box of a heading.</em><br />
+Even though there’s no obvious element box for the <code>h1</code>, a  shadow is generated anyway. It’s also drawn only outside the element,  which means that you can’t see it behind/beneath the element, even when  the element has a transparent (or, with RGBA colors, semi-transparent)  background. The shadows are drawn just beyond the border edge, so you’re  probably better off putting a border or a visible background (or both)  on any shadowed box.<br />
+You can have more than one box shadow, just like you can with text shadows:<br />
+<pre class="brush: css">h1 {
+ box-shadow: gray 0.33em 0.25em 0.25em, -10px 2px 6px blue;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0724-large.jpg"><img alt="" class="alignnone size-full wp-image-86557" height="100" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0724.jpg" title="fig0724" width="500" /></a><br />
+<em>Figure 7-24: Multiple shadows on the element box of a heading.</em><br />
+Here’s where I have to admit a small fib: The previous examples are  the ideal cases. As of this writing, they wouldn’t actually work in  browsers. As of mid-2010, to make the single-shadow example work, you’d  actually need to say:<br />
+<pre class="brush: css">h1 {
+ -moz-box-shadow: gray 0.33em 0.25em 0.25em;
+ -webkit-box-shadow: gray 0.33em 0.25em 0.25em;
+ box-shadow: gray 0.33em 0.25em 0.25em;}
+</pre>That will cover all modern browsers as of mid-2010. Over time, the need for the prefixed properties (<code>-moz-</code> and <code>–webkit-</code>) will fade and you’ll be able to just write the single <code>box-shadow</code> declaration. When exactly will that happen? It all depends on your design, your site’s visitors, and your own sense of comfort.<br />
+If you also want to get drop shadows on boxes in older versions of  Internet Explorer, then you’ll need to add in the IE-only Shadow filter.  Read <a href="http://robertnyman.com/2010/03/16/drop-shadow-with-css-for-all-web-browsers/">here</a> to find out more.<br />
+<h4>Multiple Backgrounds</h4>One of the really nifty things in CSS 3 is its support for multiple  background images on a given element. If you’ve ever nested multiple <code>div</code> elements just to get a bunch of background decorations to show up, this section is for you.<br />
+Take, for example, this simple set of styles and markup to present a quotation:<br />
+<pre class="brush: css">body {
+ background: #c0ffee;
+ font: 1em Georgia, serif;
+ padding: 1em 5%;
+}
+.quotebox {
+ font-size: 195%;
+ padding: 80px 80px 40px;
+ width: 16em;
+ margin: 2em auto;
+ border: 2px solid #8d7961;
+ background: #fff;
+}
+.quotebox span {
+ font-style: italic;
+ font-size: smaller;
+ display: block;
+ margin-top: 0.5em;
+ text-align: right;
+}
+<div class="quotebox">One’s mind has a way of making itself up in the background, and it suddenly becomes clear what one means to do.
+<span>—Arthur Christopher Benson</span>
+</div></pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0725-large.jpg"><img alt="" class="alignnone size-full wp-image-86558" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0725.jpg" title="fig0725" width="500" /></a><br />
+<em>Figure 7-25: Setting up the quotation’s box.</em><br />
+Now, adding a single background image is no big deal. Everyone has done it about a zillion times.<br />
+<pre class="brush: css">.quotebox {
+ background: url(bg01.png) top left no-repeat;
+ background-color: #fff;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0726-large.jpg"><img alt="" class="alignnone size-full wp-image-86559" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0726.jpg" title="fig0726" width="500" /></a><br />
+<em>Figure 7-26: Adding a single background.</em><br />
+But what if you want a little quarter-wheel in every corner? Previously, you would have nested a bunch of <code>div</code>s just inside the <code>quotebox div</code>. With CSS 3, just keep adding them to the <code>background</code> declaration:<br />
+<pre class="brush: css">.quotebox {
+      background:
+             url(bg01.png) top left no-repeat,
+             url(bg02.png) top right no-repeat;
+      background-color: #fff;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0727-large.jpg"><img alt="" class="alignnone size-full wp-image-86560" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0727.jpg" title="fig0727" width="500" /></a><br />
+<em>Figure 7-27: Applying two backgrounds to the same element.</em><br />
+Commas separate each <code>background</code> value to get multiple backgrounds:<br />
+<pre class="brush: css">.quotebox {
+background:
+             url(bg01.png) top left no-repeat,
+             url(bg02.png) top right no-repeat,
+             url(bg03.png) bottom right no-repeat,
+             url(bg04.png) bottom left no-repeat;
+      background-color: #fff;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0728-large.jpg"><img alt="" class="alignnone size-full wp-image-86561" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0728.jpg" title="fig0728" width="500" /></a><br />
+<em>Figure 7-28: Applying four backgrounds to a single element.</em><br />
+The effect here is extremely similar to nesting a bunch of <code>div</code>s. It’s just that with CSS 3, you don’t have to bother any more.<br />
+That similarity extends into the way background are composited together. You may have noticed that I split out the <code>background-color</code> declaration in order to have a nice flat white behind all the images. But what if you wanted to fold it into the <code>background</code>  declaration? Where would you put it? After all, each of these  comma-separated values sets up its own background. Put the color in the  wrong place, and one or more images will be overwritten by the color.<br />
+As it turns out, the answer is the last of the values:<br />
+<pre class="brush: css">.quotebox {
+background:
+             url(bg01.png) top left no-repeat,
+             url(bg02.png) top right no-repeat,
+             url(bg03.png) bottom right no-repeat,
+             #fff url(bg04.png) bottom left no-repeat;
+}
+</pre>That’s because the multiple background go from “highest”—that is,  closest to you as you look at the page—to “lowest”—furthest away from  you. If you put the color on the first background, it would sit “above”  all the others.<br />
+This also means that if you want some kind of patterned background  behind all the others, it needs to come last and you need to make sure  to shift any background color to it.<br />
+<pre class="brush: css">.quotebox {
+background:
+             url(bg01.png) top left no-repeat,
+             url(bg02.png) top right no-repeat,
+             url(bg03.png) bottom right no-repeat,
+             url(bg04.png) bottom left no-repeat,
+             #fff url(bgparch.png) center repeat;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0729-large.jpg"><img alt="" class="alignnone size-full wp-image-86562" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0729.jpg" title="fig0729" width="500" /></a><br />
+<em>Figure 7-29: One element, five backgrounds.</em><br />
+Because of the possible complexities involved, I prefer to split any  default background color into its own declaration, as shown earlier.  Thus I’d write the preceding as:<br />
+<pre class="brush: css">.quotebox {
+ background:
+             url(bg01.png) top left no-repeat,
+             url(bg02.png) top right no-repeat,
+             url(bg03.png) bottom right no-repeat,
+             url(bg04.png) bottom left no-repeat,
+             url(bgparch.png) center repeat;
+      background-color: #fff;
+}
+</pre>When you use the separate property, the color is placed behind all  the images and you don’t have to worry about shifting it around if you  reorder the images or add new images to the pile.<br />
+You can comma-separate the other background properties such as <code>background-image</code>. In fact, an alternate way of writing the preceding styles would be:<br />
+<pre class="brush: css">.quotebox {
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    background-image: url(bg01.png), url(bg02.png), url(bg03.png), url(bg04.png), url(bgparch.png);
+    background-position: top left, top right, bottom right, bottom left, center;
+    background-color: #fff;
+}
+</pre>Different format, same result. This probably looks more verbose, and  in this case it really is, but not always. If you drop the parchment  background, then you could simplify the first declaration quite a bit:<br />
+<pre class="brush: css">.quotebox {
+    background-repeat: no-repeat;
+    background-image: url(bg01.png), url(bg02.png), url(bg03.png), url(bg04.png);
+    background-position: top left, top right, bottom right, bottom left;
+    background-color: #fff;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0730-large.jpg"><img alt="" class="alignnone size-full wp-image-86563" height="232" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0730.jpg" title="fig0730" width="500" /></a><br />
+<em>Figure 7-30: Similar background, alternate syntax.</em><br />
+Given those styles, none of the background images would be repeated, because the single <code>no-repeat</code>  is applied to all the backgrounds that are assigned to the element. The  only reason you had to write out all the repeat values before was that  the first four have one value and the fifth had another.<br />
+And if you were to write two values for background-repeat?<br />
+<pre class="brush: css">.quotebox {
+    background-repeat: no-repeat, repeat-y;
+    background-image: url(bg01.png), url(bg02.png), url(bg03.png), url(bg04.png);
+    background-position: top left, top right, bottom right, bottom left;
+    background-color: #fff;
+}
+</pre>In that case, the first and third images would not be repeated,  whereas the second and fourth images would be repeated along the <code>y</code>  axis. With three repeat values, they would be applied to the first,  second, and third images, respectively, whereas the fourth image would  take the first repeat value.<br />
+<h4>2D Transforms</h4>If you’ve ever wanted to rotate or skew an element, border, and text  and all, then this section is definitely for you. First, though, a word  of warning: In order to keep things legible, this section uses the  unprefixed version of the <code>transform</code> property. As of this writing, doing transforms in a browser actually would require multiple prefixed declarations, like so:<br />
+<pre class="brush: css">-webkit-transform: …;
+-moz-transform: …;
+-o-transform: …;
+-ms-transform: …;
+transform: …;
+</pre>That should cease to be necessary in a year or two (I hope!) but in  the meantime, keep in mind as you read through this section that it’s  been boiled down to the unprefixed version for clarity.<br />
+Time to get transforming! Possibly the simplest transform to understand is rotation:<br />
+<pre class="brush: css">.box1 {
+ -moz-transform: rotate(33.3deg);
+}
+.box2 {
+ -moz-transform: rotate(-90deg);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0731-large.jpg"><img alt="" class="alignnone size-full wp-image-86564" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0731.jpg" title="fig0731" width="500" /></a><br />
+<em>Figure 7-31: Rotated element boxes. The red dashes show the original placement of the elements before their rotation.</em><br />
+In a sense, transforming is a lot like relative positioning: The  element is placed normally and then transformed. You can transform any  element at all, and in the case of rotation can use any real-number  amount of degrees, radians, or grads to specify the angle of rotation.  If you’ve ever wanted to rotate your blog by e radians or 225 grads,  well, now’s your chance.<br />
+As you no doubt noticed, the boxes in the preceding example were  rotated around their centers. That’s because the default transformation  origin is <code>50% 50%</code>, or the center of the element. You can change the origin point using <code>transform-origin</code>:<br />
+<pre class="brush: css">.box1 {
+ transform: rotate(33.3deg);
+ transform-origin: bottom left;
+}
+.box2 {
+ transform: rotate(-90deg);
+ transform-origin: 75% 0;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0732-large.jpg"><img alt="" class="alignnone size-full wp-image-86565" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0732.jpg" title="fig0732" width="500" /></a><br />
+<em>Figure 7-32: Elements rotated around points other than their centers.</em><br />
+Two notes: First, negative angles can be equivalent to positive angles. Thus, <code>270deg</code> is equivalent to <code>–90deg</code> in the final positioning of the element, just as <code>0deg</code> and <code>360deg</code> are the same. Second, you can specify angles greater than the apparent maximum value. If you declare <code>540deg</code>, the element’s final rotation will look exactly the same as if you’d declared <code>180deg</code> (as well as <code>–180deg</code>, <code>900deg</code>,  and so on). The interim result may be different if you also apply  transitions (see next section), but the final “resting” state will be  equivalent.<br />
+Almost as simple as rotation is scaling. As you no doubt expect, this  scales an element up or down in size, making it larger or smaller. You  can do this consistently along both axes, or to a different degree along  each axis:<br />
+<pre class="brush: css">.box1 {
+ transform: scale(0.5);
+}
+.box2 {
+ transform: scale(0.75, 1.5);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0733-large.jpg"><img alt="" class="alignnone size-full wp-image-86566" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0733.jpg" title="fig0733" width="500" /></a><br />
+<em>Figure 7-33: Scaled elements.</em><br />
+One <code>scale()</code> value means the element will be scaled by that amount along both the <code>x</code> and <code>y</code>  axes. If there are two values, the first specifies the horizontal (X)  scaling, and the second, the vertical (Y) scaling. Thus, if you want to  leave the horizontal axis the same and only scale on the y axis, do  this:<br />
+<pre class="brush: css">.box1 {
+ transform: scale(0.5);
+}
+.box2 {
+ transform: scale(1, 1.5);
+}
+</pre>Alternatively, you can use the scaleY() value:<br />
+<pre class="brush: css">.box1 {
+ transform: scale(0.5);
+}
+.box2 {
+ transform: scaleY(1.5);
+}
+</pre>Along the same lines is the scaleX() value, which causes horizontal scaling without changing the vertical scaling.<br />
+<pre class="brush: css">.box1 {
+ transform: scaleX(0.5);
+}
+.box2 {
+ transform: scaleX(1.5);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0734-large.jpg"><img alt="" class="alignnone size-full wp-image-86567" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0734.jpg" title="fig0734" width="500" /></a><br />
+<em>Figure 7-34: Two scaled elements, one scaled only on the Y axis.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0735-large.jpg"><img alt="" class="alignnone size-full wp-image-86568" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0735.jpg" title="fig0735" width="500" /></a><br />
+<em>Figure 7-35: Two scaled elements, one scaled only on the X axis.</em><br />
+When writing CSS yourself, it seems most convenient to just stick with <code>scale()</code> and fill in a <code>0</code>  for the horizontal any time you want a purely vertical scaling. If  you’re programmatically changing the scaling via DOM scripting, it might  be easier to manipulate <code>scaleX()</code> and <code>scaleY()</code> directly.<br />
+As with rotation, you can affect the origin point for scaling. This  allows you, for example, to cause an element to scale toward its  top-left corners instead of shrink down toward its center:<br />
+<pre class="brush: css">.box1 {
+ transform: scale(0.5);
+ transform-origin: top left;
+}
+.box2 {
+ transform: scale(1.5);
+ transform-origin: 100% 100%;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0736-large.jpg"><img alt="" class="alignnone size-full wp-image-86569" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0736.jpg" title="fig0736" width="500" /></a><br />
+<em>Figure 7-36: Two scaled elements, each with a different scaling origin.</em><br />
+Similarly simple is translation. In this case, it isn’t changing the  language from one to another, but “translating” a shape from one point  to another. It’s an offset by either one or two length values.<br />
+<pre class="brush: css">.box1 {
+ transform: translate(50px);
+}
+.box2 {
+ transform: translate(5em,10em);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0737-large.jpg"><img alt="" class="alignnone size-full wp-image-86570" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0737.jpg" title="fig0737" width="500" /></a><br />
+<em>Figure 7-37: Translated elements.</em><br />
+Again, this is very much like relative positioning. The elements are  placed normally and then transformed as directed. When there’s only one  length value in a <code>translate()</code> value, it specifies a  horizontal movement and the vertical movement is assumed to be zero. If  you just want to translate an element up or down, you have two choices.  First is to simply give a length of <code>0</code> for the horizontal value.<br />
+<pre class="brush: css">.box1 {
+ transform: translate(0,50px);
+}
+.box2 {
+ transform: translate(5em,10em);
+}
+</pre>The other is to use the value pattern <code>translateY()</code>:<br />
+<pre class="brush: css">.box1 {
+ transform: translateY(50px);
+}
+.box2 {
+ transform: translate(5em,10em);
+}
+</pre>There is also a <code>translateX()</code>, which does about what you’d expect: moves the element horizontally!<br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0738-large.jpg"><img alt="" class="alignnone size-full wp-image-86571" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0738.jpg" title="fig0738" width="500" /></a><br />
+<em>Figure 7-38: Two differently translated elements.</em><br />
+While you can declare a transform-origin in cases where you’re just  translating, it doesn’t matter all that much whether you do so. After  all, whether an element’s center or top-left corner is pushed 50 pixels  to the right doesn’t really matter. The element will end up in the same  place either way. But that’s only true if all you’re doing is  translating. If you do anything else at the same time, like rotate or  scale, then the origin will matter. (More on combining transforms in a  bit.)<br />
+The last type of transformation, skewing, is slightly more complex,  although the method of declaring it is no more difficult than you’ve  seen so far.<br />
+Skewing an element distorts its shape along one or both axes:<br />
+<pre class="brush: css">.box1 {
+ transform: skew(23deg);
+}
+.box2 {
+ transform: skew(13deg,-45deg);
+}
+</pre>If you provide only a single value for <code>skew()</code>, then there is only horizontal <code>(X) skew</code>, and no vertical <code>(Y) skew</code>. As with translations and scaling, there are <code>skewX()</code> and <code>skewY()</code> values for those times you want to explicitly skew along only one axis:<br />
+<pre class="brush: css">.box1 {
+ transform: skewX(-23deg);
+}
+.box2 {
+ transform: skewY(45deg);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0739-large.jpg"><img alt="" class="alignnone size-full wp-image-86572" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0739.jpg" title="fig0739" width="500" /></a><br />
+<em>Figure 7-39: Two skewed elements.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0740-large.jpg"><img alt="" class="alignnone size-full wp-image-86573" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0740.jpg" title="fig0740" width="500" /></a><br />
+<em>Figure 7-40: Two elements, each one skewed along a different axis.</em><br />
+Here’s how skewing works: Imagine there are two bars running through  the element, one along each of the X and Y axes. When you skew in the X  direction, the Y axis is rotated by the skew angle. Yes, the Y  (vertical) axis is the one that rotates in a <code>skewX()</code>  operation. Positive angles are counterclockwise, and negative angles are  clockwise. That’s why the first box in the preceding example appears to  tilt rightward: The Y axis was tilted 33.3 degrees clockwise.<br />
+The same basic thing happens with <code>skewY()</code>: The X axis is  tilted by the specified number of degrees, with positive angles tilting  it counterclockwise and negative angles tilting clockwise.<br />
+The interesting part here is how the origin plays into it. If the origin is in the center and you provide a negative <code>skewX()</code>,  then the top of the element will slide to the right of the origin point  while the bottom will slide to the left. Change the origin to the  bottom of the element, though, and the whole thing will tilt right from  the bottom of the element.<br />
+<pre class="brush: css">.box1 {
+ transform: skewX(-23deg);
+}
+.box2 {
+ transform: skewY(-23deg);
+ transform-origin: bottom center;
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0741-large.jpg"><img alt="" class="alignnone size-full wp-image-86574" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0741.jpg" title="fig0741" width="500" /></a><br />
+<em>Figure 7-41: Two skewed elements, each with a different skewing origin.</em><br />
+Similar effects happen with vertical skews.<br />
+So those are the types of transforms you can carry out. But what if  you want to do more than one at a time? No problem! Just list them in  the order you want them to happen.<br />
+<pre class="brush: css">.box1 {
+ transform: translateX(50px) rotate(23deg);
+}
+.box2 {
+ transform: scale(0.75) translate(25px,-2em);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0742-large.jpg"><img alt="" class="alignnone size-full wp-image-86575" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0742.jpg" title="fig0742" width="500" /></a><br />
+<em>Figure 7-42: Multiple transforms in action.</em><br />
+In every case, the transforms are executed one at a time, starting  with the first. This can make a significant difference. Consider the  differing outcomes of the same transforms in different orders.<br />
+<pre class="brush: css">.box1 {
+ transform: rotate(45deg) skew(-45deg);
+}
+.box2 {
+ transform: skew(-45deg) rotate(45deg);
+}
+</pre>There is one more transformation value type to cover: <code>matrix()</code>.  This value type allows you to specify a transformation matrix in six  parts, the last two of which define the translation. Here’s a code  example:<br />
+<pre class="brush: css">.box1 {
+ transform: matrix(0.67,0.23,0,1,25px,10px);
+}
+.box2 {
+ transform: matrix(1,0.13,0.42,1,0,-25px);
+}
+</pre><a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0743-large.jpg"><img alt="" class="alignnone size-full wp-image-86576" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0743.jpg" title="fig0743" width="500" /></a><br />
+<em>Figure 7-43: The differences caused by transform value ordering.</em><br />
+<a href="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0744-large.jpg"><img alt="" class="alignnone size-full wp-image-86577" height="369" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/01/fig0744.jpg" title="fig0744" width="500" /></a><br />
+<em>Figure 7-44: Matrix transforms.</em><br />
+Basically, the first four numbers are a compact form of expressing  the end result of rotating, skewing, and scaling an element, and the  last two translate that end result. If you understand  matrix-transformation math, then you’ll love this. If you don’t, don’t  worry about it overmuch. You can get to the same place with the other  transform values reviewed in this chapter.<br />
+If you’d like to learn about matrix transforms, here are two useful resources:<br />
+<ul><li><a href="http://en.wikipedia.org/wiki/Linear_transformation#Examples_of_linear_transformation_matrices">Examples of Linear Transformation Matrices</a></li>
+<li><a href="http://www.mathamazement.com/Lessons/Pre-Calculus/08_Matrices-and-Determinants/coordinate-transformation-matrices.html">Coordinate Transformation Matrices</a></li>
+</ul></div>

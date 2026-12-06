@@ -1,0 +1,176 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">As a Web designer you’re undoubtedly familiar with CSS, the style  sheet language used to format markup on Web pages. CSS itself is  extremely simple, consisting of rule sets and declaration blocks—what to  style, how to style it—and it does pretty much everything you want,  right? Well, not quite.<br />
+You see, while the simple design of CSS makes it very accessible to  beginners, it also poses limitations on what you can do with it. These  limitations, like the inability to set variables or to perform  operations, mean that we inevitably end up repeating the same pieces of  styling in different places. Not good for following best practices—in  this case, sticking to DRY (don’t repeat yourself) for less code and  easier maintenance.<br />
+Enter the CSS preprocessor. In simple terms, CSS preprocessing is a  method of extending the feature set of CSS by first writing the style  sheets in a new extended language, then compiling the code to vanilla  CSS so that it can be read by Web browsers. Several CSS preprocessors  are available today, most notably <a href="http://sass-lang.com/">Sass</a> and <a href="http://lesscss.org/">LESS</a>.<br />
+<a href="http://lesscss.org/index.html"><img height="415" src="http://coding.smashingmagazine.com/wp-content/uploads/2010/12/less-css.jpg" width="550" /></a><br />
+What’s the difference? Sass was designed to both simplify and extend  CSS, so things like curly braces were removed from the syntax. LESS was  designed to be as close to CSS as possible, so the syntax is identical  to your current CSS code. This means you can use it right away with your  existing code. Recently, Sass also introduced a CSS-like syntax called  SCSS (Sassy CSS) to make migrating easier.<br />
+<h4>If It Ain’t Broke…?</h4>By now you might be thinking, “So what? Why should I care about these  things, and how exactly will they make my life as a Web designer  easier?” I’ll get to that in a moment, and I promise it will be worth  your time. First, let me clarify the focus of this article.<br />
+In this tutorial, I’ll be using LESS to demonstrate how CSS  preprocessing can help you code CSS faster. But that doesn’t mean you <em>must</em>  use LESS. It’s my tool of choice, but you may find that Sass fits your  workflow better, so I suggest giving them both a shot. I’ll talk a bit  more about their differences at the end of the article.<br />
+I’ll start off by explaining how LESS works and how to install it.  After, I’ll list a set of problems that large CSS files pose, one by  one, and exactly how you can use LESS to solve them.<br />
+Let’s go!<br />
+<br />
+<br />
+<h3>Installing It</h3>There are two parts to any CSS preprocessor: the language and the  compiler. The language itself is what you’ll be writing. LESS looks just  like CSS, except for a bunch of extra features. The compiler is what  turns that LESS code into standard CSS that a Web browser can read and  process.<br />
+Many different compilers are actually available for LESS, each programmed in a different language. There’s a <a href="http://lesscss.org/">Ruby Gem</a>, a <a href="http://leafo.net/lessphp/">PHP version</a>, a <a href="http://www.dotlesscss.org/">.NET version</a>, an <a href="http://incident57.com/less/">OS X app</a> and one written in <a href="http://github.com/cloudhead/less.js">JavaScript</a>.  Some of these are platform-specific, like the OS X app. For this  tutorial, I recommend the JavaScript version (less.js) because it’s the  easiest to get started with.<br />
+Using the JavaScript compiler is extremely easy. Simply include the  script in your HTML code, and then it will process LESS live as the page  loads. We can then include our LESS file just as we would a standard  style sheet. Here’s the code to put between the <code></code> tags of your mark-up:<br />
+<div class="syntaxhighlighter  " id="highlighter_414881"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet/less"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/stylesheets/main.less"</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/css"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"<a href="http://lesscss.googlecode.com/files/less-1.0.30.min.js">http://lesscss.googlecode.com/files/less-1.0.30.min.js</a>"</code><code class="plain">&gt;<!--</code--><code class="keyword">script</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div>Note that I’m referencing the less.js script directly from the Google  Code server. With this method, you don’t even have to download the  script to use it. The style sheet link goes above the script to ensure  it gets loaded and is ready for the preprocessor. Also, make sure that  the <code>href</code> value points to the location of your <code>.less</code> file.<br />
+That’s it. We can now begin writing LESS code in our <code>.less</code> file. Let’s go ahead and see how LESS makes working with CSS easier.<br />
+<h3>1. Cleaner Structure With Nesting</h3>In CSS, we write out every rule set separately, which often leads to  long selectors that repeat the same stuff over and over. Here’s a  typical example:<br />
+<div class="syntaxhighlighter  " id="highlighter_879085"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#header {}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">#header #nav {}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#header #nav ul {}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">#header #nav ul li {}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">#header #nav ul li a {}</code></td></tr>
+</tbody></table></div></div></div>LESS allows us to nest rule sets inside other rule sets, as a way to  show hierarchy. Let’s rewrite the above example with nesting:<br />
+<div class="syntaxhighlighter  " id="highlighter_171774"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain"># header {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">#nav {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">ul {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">li {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">a {}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>9</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>I’ve omitted the content from the selectors for simplicity, but you  can see how the structure of the code quickly changes. Now you don’t  have to repeat selectors over and over again; simply nest the relevant  rule set inside another to indicate the hierarchy. It’s also a great way  to keep code organized because it groups related items together  visually.<br />
+Also, if you want to give pseudo-classes this nesting structure, you can do so with the <code>&amp;</code> symbol. Pseudo-classes are things such as <code>:hover</code>, <code>:active</code> and <code>:visited</code>. Your code would look as follows:<br />
+<div class="syntaxhighlighter  " id="highlighter_288475"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">a {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&amp;:hover {}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&amp;:active {}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">&amp;:visited {}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><h3>2. Variables For Faster Maintenance</h3>We usually apply a palette of colors across an entire website. Any  given color could be used for multiple items and so would be repeated  throughout the CSS code. To change the color, you’d have to do a “Find  and replace.”<br />
+But that’s not quite it. You could also isolate those values into  separate rule sets; but with this method, the rule sets would keep  growing as you add more colors across the website, leading to bloated  selectors. Here’s what I’m talking about:<br />
+<div class="syntaxhighlighter  " id="highlighter_848960"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#header, #sidebar .heading, #sidebar h</code><code class="value">2</code><code class="plain">, #footer h</code><code class="value">3</code><code class="plain">, .aside h</code><code class="value">3</code> <code class="plain">{ </code><code class="keyword">color</code><code class="plain">: </code><code class="value">red</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>To make a simple color change, we’re faced with long selectors, all  dedicated to that one color. It’s not pretty. LESS allows us to specify  variables in one place—such as for brand colors, border lengths, side  margins and so on—and then reuse the variables elsewhere in the style  sheet. The value of the variable remains stored in one place, though, so  making a change is as simple as changing that one line. Variables start  with an <code>@</code> and are written like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_907696"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">@brand-</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#4455EE</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#header { </code><code class="keyword">background-color</code><code class="plain">: @brand-color; }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">#footer { </code><code class="keyword">color</code><code class="plain">: @brand-color; }</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">h</code><code class="value">3</code> <code class="plain">{ </code><code class="keyword">color</code><code class="plain">: @brand-color; }</code></td></tr>
+</tbody></table></div></div></div>In LESS, variables also have scope, so you could use variables with  the same name in various places; when they’re called, the compiler would  check for the variable locally first (i.e. is there anything with that  name where the declaration is currently nested?), and then move up the  hierarchy until it finds it. For example, the following code:<br />
+<div class="syntaxhighlighter  " id="highlighter_40813"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">@great-</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#4455EE</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#header {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">@great-</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#EE3322</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: @great-color;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>…compiles to:<br />
+<div class="syntaxhighlighter  " id="highlighter_150881"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#header { </code><code class="keyword">color</code><code class="plain">: </code><code class="value">#EE3322</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div><h3>3. Reusing Whole Classes</h3>Variables are great, but we often reuse more than single values. A  good example is code that’s different for every browser, like the CSS3  property <code>border-radius</code>. We have to write at least three declarations just to specify it:<br />
+<div class="syntaxhighlighter  " id="highlighter_483368"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">-webkit-border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">-moz-border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div></div></div>If you use a lot of CSS3, then this sort of repeating code adds up  quickly. LESS solves this by allowing us to reuse whole classes simply  by referencing them in our rule sets. For example, let’s create a new  class for the above <code>border-radius</code> and reuse it in another rule set:<br />
+<div class="syntaxhighlighter  " id="highlighter_198636"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.rounded-corners {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">-webkit-border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">-moz-border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">border-radius: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">#login-box {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">.rounded-corners;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Now <code>#login-box</code> will inherit the properties of the <code>rounded-corners</code>  class. But what if we want more control over the size of the corners?  No problem. We can pass along variables to the “mixin” (these reusable  classes are called mixins) to get a more specific outcome. First, we  rewrite the original mixin to add the variable we want to manipulate:<br />
+<div class="syntaxhighlighter  " id="highlighter_779033"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.rounded-corners(@radius: </code><code class="value">5px</code><code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">-webkit-border-radius: @radius;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">-moz-border-radius: @radius;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">border-radius: @radius;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Now we’ve replaced the values for a variable, and we’ve specified the  default value inside the parentheses. To give mixins multiple values,  you’ll just need to separate them with a comma. Now, if we want our <code>#login-box</code> to have a border radius of three pixels instead of five, we do this:<br />
+<div class="syntaxhighlighter  " id="highlighter_445484"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#login-box {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">.rounded-corners(</code><code class="value">3px</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><h3>4. Operations</h3>Variables let us specify things such as common palettes of colors,  but what about relative design elements, like text that’s just a bit  lighter than the background, or an inner border that’s one pixel thicker  than the outer border?<br />
+Rather than add more variables, we can perform operations on existing  values with LESS. For example, we can make colors lighter or darker or  add values to borders and margins. And when we change the value that  these operations depend on, they update accordingly. Take the following:<br />
+<div class="syntaxhighlighter  " id="highlighter_646756"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">@base-</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">25px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">#header { </code><code class="keyword">margin-top</code><code class="plain">: @base-margin + </code><code class="value">10px</code><code class="plain">; }</code></td></tr>
+</tbody></table></div></div></div>This gives the <code>#header</code> element a top margin of 35  pixels. You can, of course, also multiply, divide and subtract, and  perform operations on colors like <code>#888 / 4</code> and <code>#EEE + #111</code>.<br />
+<h3>5. Namespaces and Accessors</h3>What if you want to group variables or mixins into separate bundles? You can do this by nesting them inside a rule set with an <code>id</code>, like <code>#defaults</code>. Mixins can also be grouped in this way:<br />
+<div class="syntaxhighlighter  " id="highlighter_122627"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="value">#defa</code><code class="plain">ults {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">@heading-</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#EE3322</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">.bordered { </code><code class="keyword">border</code><code class="plain">: </code><code class="value">solid</code> <code class="value">1px</code> <code class="value">#EEE</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Then, to call a variable and a mixin from that particular group, we do this:<br />
+<div class="syntaxhighlighter  " id="highlighter_2436"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">h</code><code class="value">1</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#defa</code><code class="plain">ults[@heading-color];</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="value">#defa</code><code class="plain">ults &gt; .bordered;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>We can even access values of other properties in a given rule set  directly, even if they’re not variables. So, to give the sidebar heading  the same color as your main <code>h1</code> heading, you’d write:<br />
+<div class="syntaxhighlighter  " id="highlighter_868428"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">h</code><code class="value">1</code> <code class="plain">{ </code><code class="keyword">color</code><code class="plain">: </code><code class="value">red</code><code class="plain">; }</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">.sidebar_heading { </code><code class="keyword">color</code><code class="plain">: h</code><code class="value">1</code><code class="plain">[</code><code class="string">'color'</code><code class="plain">]; }</code></td></tr>
+</tbody></table></div></div></div>There’s not much difference between variables and accessors, so use  whichever you prefer. Accessors probably make more sense if you will be  using the value only once. Variable names can add semantic meaning to  the style sheet, so they make more sense when you look at them at a  later date.<br />
+A couple more things to mention: You can use two slashes, <code>//</code>, for single-line comments. And you can import other LESS files, just as in CSS, with <code>@import</code>:<br />
+<div class="syntaxhighlighter  " id="highlighter_795627"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">@import </code><code class="string">'typography'</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">@import </code><code class="string">'layout'</code><code class="plain">;</code></td></tr>
+</tbody></table></div></div></div><h3>To Conclude</h3>I hope by now you’ve got a pretty good idea why CSS preprocessors  exist, and how they can make your work easier. The JavaScript version of  the LESS compiler, less.js, is of course just one way to use LESS. It’s  probably the easiest to get started with, but it also has some  downsides, the biggest one being that the compiling takes place live.  This isn’t a problem on modern browsers with fast JavaScript engines,  but it might work slower on older browsers. Note that less.js actually  caches the CSS once it’s processed, so the CSS isn’t regenerated for  each user.<br />
+To use the generated CSS instead of LESS in your markup, you can  compile your files using the various other compilers. If you’re on OS X,  I suggest trying out the <a href="http://incident57.com/less/">LESS App</a>,  a desktop app that watches your LESS files for changes as you work and  automatically compiles them into CSS files when you update them. The  Ruby Gem has the same watcher functionality but is trickier to install  if you’re not familiar with Ruby (see the <a href="http://lesscss.org/">official website</a> for details on that). There are also <a href="http://leafo.net/lessphp/">PHP</a> and <a href="http://www.dotlesscss.org/">.NET</a> versions.<br />
+Finally, LESS isn’t your only option for a CSS preprocessor. The other popular choice is <a href="http://sass-lang.com/">Sass</a>, but there are still more options to check out, such as <a href="http://xcss.antpaw.org/">xCSS</a>. The advantage of LESS is that it uses existing CSS syntax, so getting started is just a matter of renaming your <em>.css</em> file to <em>.less</em>.  This might be a disadvantage if you dislike the CSS syntax and curly  braces, in which case Sass would probably be a better choice. There is  also the <a href="http://compass-style.org/">Compass</a> framework available for Sass, which is worth checking out if you go with Sass.</div>

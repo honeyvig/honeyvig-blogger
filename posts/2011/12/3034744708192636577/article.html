@@ -1,0 +1,156 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Microsoft is ramping up the release cycles of some of its products, 
+and the phenomenal rate at which the ASP.NET MVC framework is being 
+updated is testament to that.<br />
+The latest version, MVC 4 Developer 
+Preview, has some cool new additions to its armory.  Over the next few 
+weeks, I’ll be taking a look at some of the features new to the 
+framework, and how you might use these in your website.<br />
+The more noticeable features added to the framework include:<br />
+<ul>
+<li>Mobile project templates</li>
+<li>Display modes</li>
+<li>Recipes</li>
+<li>Task support for Asynchronous controllers</li>
+<li>Azure SDK</li>
+<li>Bug fixes</li>
+</ul>
+<h3>
+Installation</h3>
+Before
+ undertaking any development, you’ll need to install the MVC 4 builds.  
+The simplest way to do this is via the Web Platform Installer.  MVC 4 is
+ available for Visual Studio 2010 or Visual Studio 2011 Developer 
+Preview.  All of the MVC articles I’m authoring are developed in Visual 
+Studio 2011 Developer Preview. Below are the links to get started.<br />
+<ul>
+<li><a href="http://www.microsoft.com/web/gallery/install.aspx?appid=MVC4VS2010&amp;prerelease=true">ASP.NET MVC 4 for Visual Studio 2010</a></li>
+<li><a href="http://www.microsoft.com/web/gallery/install.aspx?appid=MVC4VS11&amp;prerelease=true">ASP.NET MVC 4 for Visual Studio 2011 Developer Preview</a></li>
+</ul>
+Once you’ve installed everything, the fun really begins!<br />
+<div>
+   </div>
+<h3>
+Task Support for Asynchronous Controllers</h3>
+The feature I’m going to be focusing on today is task support for asynchronous controllers.<br />
+Nobody likes to wait, so why should your users wait for a long-running asynchronous task?  It doesn’t make sense!<br />
+Developing
+ asynchronous controllers has been available since MVC 3, but for this 
+to work you had to write a bunch of extra code – what I like to refer to
+ as <em>code noise – </em>to get it to work.<br />
+Take the example of 
+integrating Twitter into a webpage.  In MVC 3, the code needed to follow
+ specific rules.  Instead of there being one action method, there had to
+ be two action methods.  Both were named the same, but for the method 
+beginning the asynchronous request, you needed to append <em>Async</em> to the action name.  For the method handling the ending of the asynchronous request, you needed to append <em>Completed</em> to the action name.<br />
+It’s much easier to follow if you see some code.  The sample code below requests data from Twitter asynchronously.<br />
+<pre>public void SearchTwitterAsync()
+{
+        const string url = "http://search.twitter.com/search.atom?q=guycode&amp;rpp=100&amp;result_type=mixed";
+&nbsp;
+        // the asynchronous operation is declared
+        AsyncManager.OutstandingOperations.Increment();
+&nbsp;
+        var webClient = new WebClient();
+        webClient.DownloadStringCompleted += (sender, e) =&gt;
+        {
+              AsyncManager.Parameters["results"] = e.Result;
+              AsyncManager.OutstandingOperations.Decrement();
+        };
+        webClient.DownloadStringAsync(new Uri(url)); //the asynchronous process is launched
+}
+&nbsp;
+public ActionResult SearchTwitterCompleted(string results)
+{
+        // Now return the twitter results to the client
+        return Json(ReadTwitterResults(results), JsonRequestBehavior.AllowGet);
+}</pre>
+The code above is going off to Twitter, searching for data and
+ returning the results asynchronously.  There’s a lot of code noise in 
+there and to me, it’s violating – for want of a better word – the <a href="http://bit.ly/vVNKXJ">Don’t Repeat Yourself (DRY) principle</a>.<br />
+Well,
+ in MVC 4, these tasks have been rolled into one.  You can now write 
+asynchronous action methods as single methods that return an object of 
+type <a href="http://msdn.microsoft.com/en-us/library/system.threading.tasks.task.aspx">Task</a> or <a href="http://msdn.microsoft.com/en-us/library/system.threading.tasks.task.aspx">Task<actionresult></actionresult></a>.<br />
+These features are only available in MVC 4 or C# 5.  Here’s the simplified code below.<br />
+<pre>public async Task<actionresult> Search()
+{
+        string url = "http://search.twitter.com/search.atom?q=guycode&amp;rpp=100&amp;result_type=mixed";
+        var webClient = new WebClient();
+        string xmlResult = await webClient.DownloadStringTaskAsync(url);
+        return Json(ReadTwitterResults(xmlResult), JsonRequestBehavior.AllowGet);
+}</actionresult></pre>
+The results are the same, but now you can reduce the amount of code you need to accomplish the same outcome.<br />
+Asynchronous action methods that return <a href="http://msdn.microsoft.com/en-us/library/system.threading.tasks.task.aspx">Task</a> instances can also support timeouts. To set a time limit for your action method, you can use the <a href="http://msdn.microsoft.com/en-us/library/system.web.mvc.asynctimeoutattribute.aspx">AsyncTimeout</a>
+ attribute.  The following example shows an asynchronous action method 
+that has a timeout of 2500 milliseconds.  Once it has timed out, the 
+view “TimedOut” will be displayed to the user.<br />
+<pre>[AsyncTimeout(2500)]
+[HandleError(ExceptionType = typeof(TaskCanceledException), View = "TimedOut")]
+public async Task<actionresult> Search()
+{
+        string url = "http://search.twitter.com/search.atom?q=guycode&amp;rpp=100&amp;result_type=mixed";
+        var webClient = new WebClient();
+        string xmlResult = await webClient.DownloadStringTaskAsync(url);
+        return Json(ReadTwitterResults(xmlResult), JsonRequestBehavior.AllowGet);
+}</actionresult></pre>
+Nothing else has changed with asynchronous actions.<br />
+The controller still needs to derive from <a href="http://msdn.microsoft.com/en-us/library/system.web.mvc.asynccontroller.aspx">AsyncController</a>, and you still access the action in the same way but you have to write less code.<br />
+Asynchronous
+ controllers are perfect for pieces of code that run to great length.  
+Most of the time you’ll be working with a database, so being able to 
+make calls to the database asynchronously is a big plus for the end 
+user.<br />
+Why should they wait?<br />
+All of the code samples can be downloaded <a href="https://skydrive.live.com/?cid=0afb15b469aaebe8&amp;sc=photos&amp;uc=1&amp;id=AFB15B469AAEBE8%21343">here</a>.<br />
+<br />
+&nbsp;Now article will focus on using <em>Display Modes</em>.&nbsp; This 
+selects a view depending on the browser making the request, which means 
+you can target specific devices and give the user a truly rich 
+experience.<br />
+<br />
+<strong>Default Mobile Views in MVC 4</strong><br />
+<div>
+   </div>
+It’s important to understand a new feature in MVC 4.&nbsp; By default, if you add a <em>.mobile.cshtml </em>view to a folder, that view will be rendered by mobile and tablet devices.<br />
+<img alt="fig1" class="alignnone size-full wp-image-48773" height="83" src="http://cdn.sitepoint.com/wp-content/uploads/2011/12/Sheridan_001.png" title="fig1" width="199" /><br />
+This is a nice feature, but if you want to target specific devices, such as the iPhone, iPad or Windows Phone, you can use <em>Display Modes</em>.<br />
+To do this, you need to register a new <em>DefaultDisplayMode</em> instance to specify which name to search for when a request meets the condition.&nbsp; You set this in the <code>global.asax</code> file in the <code>Application_Start</code> event.&nbsp; Here’s how to specify a display mode for an iPhone.<br />
+<pre>protected void Application_Start()
+{
+DisplayModes.Modes.Insert(0, new DefaultDisplayMode("iPhone")
+{
+ContextCondition = (context =&gt;context.Request.UserAgent.IndexOf
+("iPhone", StringComparison.OrdinalIgnoreCase) &gt;= 0)
+});
+}</pre>
+To consume views that meet this condition, you create a view but change the extension to <code>.iPhone.cshtml</code>.&nbsp; Likewise if you want to target an iPad, create an iPad instance.<br />
+<pre>DisplayModes.Modes.Insert(0, new DefaultDisplayMode("iPad")
+{
+ContextCondition = (context =&gt;context.Request.UserAgent.IndexOf
+("iPad", StringComparison.OrdinalIgnoreCase) &gt;= 0)
+});</pre>
+Basically, <em>Display Modes</em> checks the <em><a href="http://bit.ly/tXrR1W">User Agent</a></em>.&nbsp;
+ If it finds a matching suffix, it will display any view it finds that 
+matches the suffix.&nbsp; The suffix is the parameter that’s passed to the&nbsp;<em>DefaultDisplayMode</em> method. &nbsp;To see this in action, I’ve created a <em>Home</em> controller and added three views to the <em>Home</em> folder.<br />
+<img alt="fig2" class="alignnone size-full wp-image-48779" height="77" src="http://cdn.sitepoint.com/wp-content/uploads/2011/12/Sheridan_0051.png" title="fig2" width="192" /><br />
+The differences between the views is the H1 heading.&nbsp; They’ll display <em>iPhone</em>, <em>iPad</em> or <em>Desktop</em> depending on the device.&nbsp; I’m also displaying the <em>User Agent</em>
+ so you can see it changing.&nbsp; First I’ll debug the website through my 
+desktop browser.&nbsp; You can &nbsp;see the desktop specific page being served.<br />
+<img alt="fig3" class="alignnone size-full wp-image-48780" height="326" src="http://cdn.sitepoint.com/wp-content/uploads/2011/12/Sheridan_002.png" title="fig3" width="324" /><br />
+Now navigate to the website using an iPhone.&nbsp; You’ll see the iPhone specific page being served.<br />
+<img alt="fig4" class="alignnone size-full wp-image-48781" height="740" src="http://cdn.sitepoint.com/wp-content/uploads/2011/12/Sheridan_003.png" title="fig4" width="390" /><br />
+Switching over to an iPad, you’ll see the iPad specific page being served.<br />
+<img alt="fig5" class="alignnone size-full wp-image-48782" height="634" src="http://cdn.sitepoint.com/wp-content/uploads/2011/12/Sheridan_004.png" title="fig5" width="476" /><br />
+This is a simple way to target specific devices, producing a view that suits the device – and thus the user.<br />
+<strong>Testing with Emulators</strong><br />
+To
+ test these new features, you can either use a physical iPhone or iPad, 
+or you can use an emulator.&nbsp; The emulator I was using is from MobiOne.&nbsp; 
+You can download a 15 day free trial <a href="http://www.genuitec.com/mobile/">here</a>.<br />
+The Windows Phone RC emulator is free and can be downloaded <a href="http://www.microsoft.com/download/en/details.aspx?displaylang=en&amp;id=27570">here</a>.<br />
+Likewise
+ another good option is the User Agent Switcher add-on for Firefox, 
+which changes the user agent that’s sent to the browser.&nbsp; That can be 
+downloaded <a href="https://addons.mozilla.org/en-US/firefox/addon/user-agent-switcher/">here</a>.<br />
+</div>

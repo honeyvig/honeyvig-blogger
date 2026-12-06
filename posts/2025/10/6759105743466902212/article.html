@@ -1,0 +1,75 @@
+<h2>How to Build Motion Controls in the Browser Using JavaScript and MediaPipe</h2>
+
+<p>Have you ever wanted to control a web app with your hands — like a wizard waving commands into reality? With modern web APIs and machine learning, you can! In this tutorial, you’ll learn how to use <strong>JavaScript, HTML5, and MediaPipe</strong> to detect hand gestures in real time and interact with the browser using motion controls.</p>
+
+<h3>Step 1: Get the Video Data</h3>
+
+<p>To start, you’ll need access to the user’s webcam. You can do this with the <code>navigator.mediaDevices.getUserMedia()</code> API, which captures a live video stream.</p>
+
+<pre><code>const constraints = { audio: false, video: { width, height } };
+
+navigator.mediaDevices.getUserMedia(constraints)
+  .then(function(mediaStream) {
+    video.srcObject = mediaStream;
+    video.onloadedmetadata = function() {
+      video.play();
+      setInterval(drawVideoFrame, 100);
+    };
+  })
+  .catch(function(err) { console.log(err); });
+
+function drawVideoFrame() {
+  context.drawImage(video, 0, 0, width, height);
+}
+</code></pre>
+
+<p>This simple snippet captures video and draws each frame onto a <code>&lt;canvas&gt;</code> every 100 milliseconds.</p>
+
+<h3>Step 2: Track Hand Motions with MediaPipe</h3>
+
+<p>Next, import Google’s <strong>MediaPipe Hands</strong> library to detect and visualize hand landmarks in the video feed.</p>
+
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"&gt;&lt;/script&gt;
+&lt;video class="input_video"&gt;&lt;/video&gt;
+&lt;canvas class="output_canvas" width="1280" height="720"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+const hands = new Hands({locateFile: (file) =&gt; {
+  return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+}});
+hands.setOptions({
+  maxNumHands: 1,
+  modelComplexity: 1,
+  minDetectionConfidence: 0.5,
+  minTrackingConfidence: 0.5
+});
+&lt;/script&gt;
+</code></pre>
+
+<p>The library provides a <code>multiHandLandmarks</code> array of coordinates for each hand. You can then map these points to a custom cursor that follows your hand in real time.</p>
+
+<h3>Step 3: Detect Gestures (Pinch Detection)</h3>
+
+<p>To add interactions, let’s detect when the user performs a “pinch” gesture — when the thumb and index finger come close together. By comparing their coordinates, we can determine whether a pinch has occurred.</p>
+
+<pre><code>function isPinched(handData) {
+  const fingerTip = handData.multiHandLandmarks[0][8];
+  const thumbTip = handData.multiHandLandmarks[0][4];
+  const dx = Math.abs(fingerTip.x - thumbTip.x);
+  const dy = Math.abs(fingerTip.y - thumbTip.y);
+  const dz = Math.abs(fingerTip.z - thumbTip.z);
+  return (dx &lt; 0.08 &amp;&amp; dy &lt; 0.08 &amp;&amp; dz &lt; 0.11);
+}
+</code></pre>
+
+<p>With debounce logic and custom events (<code>pinch_start</code>, <code>pinch_move</code>, <code>pinch_stop</code>), you can make your web elements respond naturally to real-world hand movements.</p>
+
+<h3>Interactive Demos</h3>
+<ul>
+  <li><a href="https://codepen.io/smashingmag/pen/WNybveM" target="_blank">Beam Sword — Fun with Motion Controls</a></li>
+  <li><a href="https://codepen.io/smashingmag/pen/OJEPVJj" target="_blank">Magic Quill — Air Writing</a></li>
+</ul>
+
+<h3>Conclusion</h3>
+<p>And that’s it! You’ve just built a basic framework for <strong>gesture-controlled web applications</strong>. With webcam data, MediaPipe tracking, and JavaScript gesture logic, you can create immersive, touchless experiences. From interactive art to AR-style interfaces, the possibilities are endless.</p>
+<p>What kind of motion-controlled apps will you create? Share your experiments in the comments!</p>

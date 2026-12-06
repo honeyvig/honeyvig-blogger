@@ -1,0 +1,414 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Multisite is a powerful new feature that arrived with the release of  WordPress 3.0. It allows website managers to host multiple independent  websites with a single installation of WordPress. Although each  “website” in a network is independent, there are many ways to share  settings, code and content throughout the entire network.<br />
+<img alt="WordPress Multisite" height="333" src="http://media.smashingmagazine.com/wp-content/uploads/2011/11/wordpress-multisite-graphic-500px.jpg" title="WordPress Multisite" width="500" /><br />
+Since the beginning of the year, I’ve been developing themes and  plugins for a WordPress Multisite-powered content network. During that  time I’ve learned many powerful tips and tricks unique to Multisite.  This guide will introduce you to a few Multisite-specific functions,  along with real-world programming examples that you can begin using  today. Hopefully, it will open your eyes to a few of the new  possibilities available in Multisite.<br />
+<br />
+<h3>Why Use Multisite?</h3>Multisite is a great option for freelancers, businesses and  organizations that manage multiple WordPress websites. Whether you’re a  freelancer who wants to provide hosting and maintenance to clients, a  college organization looking to centralize the management of your  websites, or a large news publisher trying to isolate silos for  different departments, Multisite is the answer.<br />
+Managing multiple websites with a single installation of WordPress  enables you to easily upgrade the core, plugins and themes for every  website in a network. You can share functionality across multiple  websites with network plugins, as well as standardize design elements  across multiple websites using a parent theme.<br />
+<h4>Overview of Benefits</h4><ul><li>Users are able to easily access and manage multiple websites with a single user account and profile.</li>
+<li>Users can access a particular website or every website using the same account.</li>
+<li>Information from one website can be completely isolated from others.</li>
+<li>Information from one website can be easily shared with others.</li>
+<li>Updates and upgrades can be rolled out across multiple websites in less time, reducing overhead and maintenance costs.</li>
+<li>Customizations to WordPress can be efficiently distributed in a centralized, cascading method using network-wide plugins.</li>
+</ul>I won’t explain how to <a href="http://codex.wordpress.org/Create_A_Network">install and configure Multisite</a>. If you need help, plenty of great articles are available in the <a href="http://codex.wordpress.org/">WordPress Codex</a>.<br />
+<h3>Working With Multisite Functions</h3>Multisite-enabled WordPress installations contain additional  functions and features that theme developers can use to improve the  experience of a website. If you find yourself developing themes and  plugins for WordPress Multisite, consider the following tips to  customize and improve the connectivity of the network.<br />
+<h4>Displaying Information About a Network</h4>You might find yourself in a situation where you would like to  display the number of websites or users in your network. Providing a  link to the network’s primary website would also be nice, so that  visitors can learn more about your organization.<br />
+Multisite stores global options in the <code>wp_sitemeta</code> database table, such as the <b>network’s name</b> (<code>site_name</code>), the <b>administrator’s email address</b> (<code>admin_email</code>) and the <b>primary website’s URL</b> (<code>siteurl</code>). To access these options, you can use the <code>get_site_option()</code> function.<br />
+In this example, I’ve used the <code>get_site_option()</code> function along with <code>get_blog_count()</code> and <code>get_user_count()</code> to display a sentence with details about a network.<br />
+<div class="syntaxhighlighter  " id="highlighter_420539"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain"><code class="keyword">if</code><code class="plain">( is_multisite() ): ?&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">The <code class="string">"%3C?php%20echo%20esc_url%28%20get_site_option%28%20%27siteurl%27%20%29%20%29;%20?%3E"</code><code class="plain">&gt;<code class="functions">echo</code> <code class="plain">esc_html( get_site_option( </code><code class="string">'site_name'</code> <code class="plain">) ); ?&gt; network</code></code><code class="plain"><code class="plain"> currently powers <b><code class="functions">echo</code> <code class="plain">get_blog_count(); ?&gt;</code></b><code class="plain"> websites </code><code class="keyword">and</code> <code class="plain"><b><code class="functions">echo</code> <code class="plain">get_user_count(); ?&gt;</code></b><code class="plain"> users.</code></code></code></code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain"><code class="keyword">endif</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div></div></div>This small snippet of code will display the following HTML:<br />
+<div class="syntaxhighlighter  " id="highlighter_476045"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">The &lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://www.smashingmagazine.com/">http://www.smashingmagazine.com</a>"</code><code class="plain">&gt;Smashing Magazine network<code class="keyword">a</code><code class="plain">&gt; currently powers &lt;</code><code class="keyword">strong</code><code class="plain">&gt;52<code class="keyword">strong</code><code class="plain">&gt; websites and &lt;</code><code class="keyword">strong</code><code class="plain">&gt;262<code class="keyword">strong</code><code class="plain">&gt; users.</code></code></code></code></td></tr>
+</tbody></table></div></div></div>Many useful Multisite functions can be found in the <a href="http://core.trac.wordpress.org/browser/tags/3.2.1/wp-includes/ms-functions.php"><code>/wp-includes/ms-functions.php</code></a> file. I highly suggest browsing the <a href="http://core.trac.wordpress.org/browser/tags/3.2.1/">Trac project</a> yourself. It’s a great way to find new functions and to become familiar with <a href="http://codex.wordpress.org/WordPress_Coding_Standards">WordPress coding standards</a>.<br />
+<h4>Build a Network Navigation Menu</h4>Many networks have consistent dynamic navigation that appears on all  websites, making it easy for visitors to browse the network. Using the <a href="http://codex.wordpress.org/Class_Reference/wpdb"><code>$wpdb</code> database class</a>, along with the <code>get_site_url()</code>, <code>home_url()</code>, <code>get_current_blog_id()</code>, <code>switch_to_blog()</code> and <code>restore_current_blog()</code> functions, we can create a fully dynamic network menu, including a class (<code>.current-site-item</code>) to highlight the current website.<br />
+The SQL query we’ve created in this example has the potential to  become very large, possibly causing performance issues. For this reason,  we’ll use the <a href="http://codex.wordpress.org/Transients_API">Transients API</a>, which enables us to temporarily store a cached version of the results as network website “transients” in the <code>sitemeta</code> table using the <code>set_site_transient()</code> and <code>get_site_transient()</code> functions.<br />
+Transients provide a simple and standardized way to store cached data  in the database for a set period of time, after which the data expires  and is deleted. It’s very similar to storing information with the <a href="http://codex.wordpress.org/Options_API">Options API</a>,  except that it has the added value of an expiration time. Transients  are also sped up by caching plugins, whereas normal options aren’t. Due  to the nature of the expiration process, never assume that a transient  is in the database when writing code.<br />
+The SQL query will run every two hours, and the actual data will be  returned from the transient, making things much more efficient. I’ve  included two parameters, <code>$size</code> and <code>$expires</code>, allowing you to control the number of posts returned and the expiration time for the transient.<br />
+One of the most powerful elements of this example is the use of <code>switch_to_blog()</code> and <code>restore_current_blog()</code>.  These two Multisite functions enable us to temporarily switch to  another website (by ID), gather information or content, and then switch  back to the original website.<br />
+Add the following to your theme’s <i>functions.php</i> file:<br />
+<div class="syntaxhighlighter  " id="highlighter_363316"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/**</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* Build a list of all websites in a network</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">function</code> <code class="plain">wp_list_sites( </code><code class="variable">$expires</code> <code class="plain">= 7200 ) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">( !is_multisite() ) </code><code class="keyword">return</code> <code class="plain">false;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// Because the get_blog_list() function is currently flagged as deprecated</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// due to the potential for high consumption of resources, we'll use</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// $wpdb to roll out our own SQL query instead. Because the query can be</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// memory-intensive, we'll store the results using the Transients API</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">( false === ( </code><code class="variable">$site_list</code> <code class="plain">= get_transient( </code><code class="string">'multisite_site_list'</code> <code class="plain">) ) ) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$wpdb</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$site_list</code> <code class="plain">= </code><code class="variable">$wpdb</code><code class="plain">-&gt;get_results( </code><code class="variable">$wpdb</code><code class="plain">-&gt;prepare(</code><code class="string">'SELECT * FROM wp_blogs ORDER BY blog_id'</code><code class="plain">) );</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Set the Transient cache to expire every two hours</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">set_site_transient( </code><code class="string">'multisite_site_list'</code><code class="plain">, </code><code class="variable">$site_list</code><code class="plain">, </code><code class="variable">$expires</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$current_site_url</code> <code class="plain">= get_site_url( get_current_blog_id() );</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">= '</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain"></code><br />
+<ul id="&lt;/code"><code class="plain"><code class="string">"network-menu"</code><code class="plain">&gt;' . </code><code class="string">"\n"</code><code class="plain">;</code></code></ul></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">foreach</code> <code class="plain">( </code><code class="variable">$site_list</code> <code class="keyword">as</code> <code class="variable">$site</code> <code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">switch_to_blog( </code><code class="variable">$site</code><code class="plain">-&gt;blog_id );</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$class</code> <code class="plain">= ( home_url() == </code><code class="variable">$current_site_url</code> <code class="plain">) ? </code><code class="string">' class="current-site-item"'</code> <code class="plain">: </code><code class="string">''</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">.= </code><code class="string">"\t"</code> <code class="plain">. '</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="plain"><br />
+</code><br />
+<li id="&lt;/code"><code class="plain"><code class="string">"site-' . $site-&gt;blog_id . '"</code> <code class="string">'="" .="" $class=""&gt;'</code> <code class="plain">. get_bloginfo(</code><code class="string">'name'</code><code class="plain">) . '</code></code></li><br />
+<br />
+<br />
+<code class="plain"><br />
+</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="plain">' . </code><code class="string">"\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">restore_current_blog();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">.= '</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="plain">' . "\n\n";</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">return</code> <code class="variable">$html</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>(<b>Please note:</b> The <code>get_blog_list()</code> function is currently <b>deprecated</b>  due to the potential for a high consumption of resources if a network  contains more than 1000 websites. Currently, there is no replacement  function, which is why I have used a custom <code>$wpdb</code> query in its place. In future, WordPress developers will probably release a better alternative. I suggest <a href="http://codex.wordpress.org/WPMU_Functions/get_blog_list">checking for a replacement</a> before implementing this example on an actual network.)<br />
+This function first verifies that Multisite is enabled and, if it’s not, returns <code>false</code>. First, we gather a list of IDs of all websites in the network, sorting them in ascending order using our custom <code>$wpdb</code> query. Next, we iterate through each website in the list, using <code>switch_to_blog()</code> to check whether it is the current website, and adding the <code>.current-site-item</code>  class if it is. Then, we use the name and link for that website to  create a list item for our menu, returning to the original website using  <code>restore_current_blog()</code>. When the loop is complete, we return the complete unordered list to be outputted in our theme. It’s that simple.<br />
+To use this in your theme, call the <code>wp_list_sites()</code>  function where you want the network menu to be displayed. Because the  function first checks for a Multisite-enabled installation, you should  verify that the returned value is not <code>false</code> before displaying the corresponding HTML.<br />
+<div class="syntaxhighlighter  " id="highlighter_174344"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="comments">// Multisite Network Menu</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="variable">$network_menu</code> <code class="plain">= wp_list_sites();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">if</code><code class="plain">( </code><code class="variable">$network_menu</code> <code class="plain">):</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain"></code><br />
+<div id="&lt;/code"><code class="plain"><code class="string">"network-menu"</code><code class="plain">&gt;</code></code></div></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain"><code class="functions">echo</code> <code class="variable">$network_menu</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain"><code class="keyword">endif</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div></div></div><h4>List Recent Posts Across an Entire Network</h4>If the websites in your network share similar topics, you may want to  create a list of the most recent posts across all websites.  Unfortunately, WordPress does not have a built-in function to do this,  but with a little help from the <a href="http://codex.wordpress.org/Class_Reference/wpdb"><code>$wpdb</code> database class</a>, you can create a custom database query of the latest posts across your network.<br />
+This SQL query also has the potential to become very large. For this reason, we’ll use the <a href="http://codex.wordpress.org/Transients_API">Transients API</a> again in a method very similar to what is used in the <code>wp_list_sites()</code> function.<br />
+Start by adding the <code>wp_recent_across_network()</code> function to your theme’s <i>functions.php</i> file.<br />
+<div class="syntaxhighlighter  " id="highlighter_335909"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/**</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* List recent posts across a Multisite network</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* @uses get_blog_list(), get_blog_permalink()</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* @param int $size The number of results to retrieve</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* @param int $expires Seconds until the transient cache expires</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* @return object Contains the blog_id, post_id, post_date and post_title</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="keyword">function</code> <code class="plain">wp_recent_across_network( </code><code class="variable">$size</code> <code class="plain">= 10, </code><code class="variable">$expires</code> <code class="plain">= 7200 ) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">( !is_multisite() ) </code><code class="keyword">return</code> <code class="plain">false;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// Cache the results with the WordPress Transients API</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// Get any existing copy of our transient data</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">( ( </code><code class="variable">$recent_across_network</code> <code class="plain">= get_site_transient( </code><code class="string">'recent_across_network'</code> <code class="plain">) ) === false ) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// No transient found, regenerate the data and save a new transient</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Prepare the SQL query with $wpdb</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$wpdb</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$base_prefix</code> <code class="plain">= </code><code class="variable">$wpdb</code><code class="plain">-&gt;get_blog_prefix(0);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$base_prefix</code> <code class="plain">= </code><code class="functions">str_replace</code><code class="plain">( </code><code class="string">'1_'</code><code class="plain">, </code><code class="string">''</code> <code class="plain">, </code><code class="variable">$base_prefix</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Because the get_blog_list() function is currently flagged as deprecated</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// due to the potential for high consumption of resources, we'll use</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// $wpdb to roll out our own SQL query instead. Because the query can be</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// memory-intensive, we'll store the results using the Transients API</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">( false === ( </code><code class="variable">$site_list</code> <code class="plain">= get_site_transient( </code><code class="string">'multisite_site_list'</code> <code class="plain">) ) ) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$wpdb</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$site_list</code> <code class="plain">= </code><code class="variable">$wpdb</code><code class="plain">-&gt;get_results( </code><code class="variable">$wpdb</code><code class="plain">-&gt;prepare(</code><code class="string">'SELECT * FROM wp_blogs ORDER BY blog_id'</code><code class="plain">) );</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">set_site_transient( </code><code class="string">'multisite_site_list'</code><code class="plain">, </code><code class="variable">$site_list</code><code class="plain">, </code><code class="variable">$expires</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$limit</code> <code class="plain">= absint(</code><code class="variable">$size</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Merge the wp_posts results from all Multisite websites into a single result with MySQL "UNION"</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">foreach</code> <code class="plain">( </code><code class="variable">$site_list</code> <code class="keyword">as</code> <code class="variable">$site</code> <code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">( </code><code class="variable">$site</code> <code class="plain">== </code><code class="variable">$site_list</code><code class="plain">[0] ) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$posts_table</code> <code class="plain">= </code><code class="variable">$base_prefix</code> <code class="plain">. </code><code class="string">"posts"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$posts_table</code> <code class="plain">= </code><code class="variable">$base_prefix</code> <code class="plain">. </code><code class="variable">$site</code><code class="plain">-&gt;blog_id . </code><code class="string">"_posts"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$posts_table</code> <code class="plain">= esc_sql( </code><code class="variable">$posts_table</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$blogs_table</code> <code class="plain">= esc_sql( </code><code class="variable">$base_prefix</code> <code class="plain">. </code><code class="string">'blogs'</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"(SELECT  $posts_table.ID, $posts_table.post_title, $posts_table.post_date,  $blogs_table.blog_id FROM $posts_table, $blogs_table\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>48</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"\tWHERE $posts_table.post_type = 'post'\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>49</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"\tAND $posts_table.post_status = 'publish'\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>50</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"\tAND $blogs_table.blog_id = {$site-&gt;blog_id})\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>51</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>52</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">( </code><code class="variable">$site</code> <code class="plain">!== </code><code class="functions">end</code><code class="plain">(</code><code class="variable">$site_list</code><code class="plain">) )</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>53</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"UNION\n"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>54</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">else</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>55</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">.= </code><code class="string">"ORDER BY post_date DESC LIMIT 0, $limit"</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>56</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>57</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>58</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Sanitize and run the query</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>59</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$query</code> <code class="plain">= </code><code class="variable">$wpdb</code><code class="plain">-&gt;prepare(</code><code class="variable">$query</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>60</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$recent_across_network</code> <code class="plain">= </code><code class="variable">$wpdb</code><code class="plain">-&gt;get_results( </code><code class="variable">$query</code> <code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>61</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>62</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Set the Transients cache to expire every two hours</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>63</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">set_site_transient( </code><code class="string">'recent_across_network'</code><code class="plain">, </code><code class="variable">$recent_across_network</code><code class="plain">, 60*60*2 );</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>64</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>65</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>66</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">// Format the HTML output</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>67</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">= '</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>68</code></td><td class="content"><code class="plain"></code><br />
+<ul><code class="plain">';</code></ul></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>69</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">foreach</code> <code class="plain">( </code><code class="variable">$recent_across_network</code> <code class="keyword">as</code> <code class="variable">$post</code> <code class="plain">) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>70</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">.= '</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>71</code></td><td class="content"><code class="plain"><br />
+</code><br />
+<li><code class="plain"><code class="string">"%27%20.%20get_blog_permalink%28%20$post-%3Eblog_id,%20$post-%3EID%20%29%20.%20%27"</code><code class="plain">&gt;</code><code class="string">' . $post-&gt;post_title . '</code><code class="plain"></code></code></li><br />
+<br />
+<br />
+<code class="plain"><br />
+</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>72</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>73</code></td><td class="content"><code class="plain">';</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>74</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>75</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$html</code> <code class="plain">.= '</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>76</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>77</code></td><td class="content"><code class="plain">';</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>78</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>79</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">return</code> <code class="variable">$html</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>80</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Using this function in your theme is simple. Be certain to check the <code>return</code> value before outputting HTML to avoid conflicts with non-Multisite installations.<br />
+<div class="syntaxhighlighter  " id="highlighter_176840"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="comments">// Display recent posts across the entire network</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="variable">$recent_network_posts</code> <code class="plain">= wp_recent_across_network();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">if</code><code class="plain">( </code><code class="variable">$recent_network_posts</code> <code class="plain">):</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain"></code><br />
+<div <="" code=""><code class="plain"><code class="keyword">class</code><code class="plain">=</code><code class="string">"recent-accross-network"</code><code class="plain">&gt;</code></code></div></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain"><code class="functions">echo</code> <code class="variable">$recent_network_posts</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain"><code class="keyword">endif</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div></div></div><h4>Retrieve a Single Post from Another Website in the Network</h4>In certain situations, you may find it useful to refer to a single  page, post or post type from another website in your network. The <code>get_blog_post()</code> function makes this process simple.<br />
+For example, you may want to display <code>the_content()</code> from an “About” page on the primary website in your network.<br />
+<div class="syntaxhighlighter  " id="highlighter_707691"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="comments">// Display "About" page content from the network's primary website</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="variable">$about_page</code> <code class="plain">= get_blog_post( 1, 317 );</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">if</code><code class="plain">( </code><code class="variable">$about_page</code> <code class="plain">):</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain"></code><br />
+<div <="" code=""><code class="plain"><code class="keyword">class</code><code class="plain">=</code><code class="string">"network-about entry"</code><code class="plain">&gt;</code></code></div></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain"><code class="functions">echo</code> <code class="variable">$about_page</code><code class="plain">-&gt;post_content; ?&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain"></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain"><code class="keyword">endif</code><code class="plain">; ?&gt;</code></code></td></tr>
+</tbody></table></div></div></div>Did you notice that the entire <code>$post</code> object is returned? In this example, we’ve used only <code>the_content()</code>, but far more information is available for other circumstances.<br />
+<h4>Set Up Global Variables Across a Network</h4>Starting any WordPress project in a <a href="http://wp.smashingmagazine.com/2011/09/28/developing-wordpress-locally-with-mamp/">solid local development environment</a>  is always important. You might find it handy to have a global variable  that determines whether a website is “live” or “staging.” In Multisite,  you can achieve this using a network-activated plugin that contains the  following handy function, assuming that your local host contains <code>localhost</code> in the URL:<br />
+<div class="syntaxhighlighter  " id="highlighter_55773"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/**</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* Define network globals</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="keyword">function</code> <code class="plain">ms_define_globals() {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$blog_id</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="variable">$GLOBALS</code><code class="plain">[</code><code class="string">'staging'</code><code class="plain">] = ( </code><code class="functions">strstr</code><code class="plain">( </code><code class="variable">$_SERVER</code><code class="plain">[</code><code class="string">'SERVER_NAME'</code><code class="plain">], </code><code class="string">'localhost'</code> <code class="plain">) ) ? true : false;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">add_action( </code><code class="string">'init'</code><code class="plain">, </code><code class="string">'ms_define_globals'</code><code class="plain">, 1 );</code></td></tr>
+</tbody></table></div></div></div>When would you use this <code>$staging</code> variable? I use it to display development-related messages, notifications and information to improve my workflow.<br />
+<h4>Display the Page Request Information in a Local Environment</h4>I use the <code>$staging</code> global variable to display the number  of queries and page-request speed for every page across a network in my  local environment.<br />
+<div class="syntaxhighlighter  " id="highlighter_621045"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/**</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* Display page request info</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">* @requires $staging</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;</code><code class="comments">*/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="keyword">function</code> <code class="plain">wp_page_request_info() {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$staging</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">( </code><code class="variable">$staging</code> <code class="plain">): ?&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain"><code class="functions">echo</code> <code class="plain">get_num_queries(); ?&gt; queries in  seconds.</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain"><code class="keyword">endif</code><code class="plain">;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">add_action( </code><code class="string">'wp_footer'</code><code class="plain">, </code><code class="string">'wp_page_request_info'</code><code class="plain">, 1000 );</code></td></tr>
+</tbody></table></div></div></div>This is only one of many ways you can use the <code>ms_define_globals()</code>  function. I’ve used it to define, find and replace URLs in the content  delivery network, to detect mobile devices and user agents, and to  filter local attachment URLs.<br />
+<h3>Conclusion</h3>There is tremendous value in the simplicity of managing multiple  websites in a single installation of WordPress. Leveraging WordPress  Multisite is quickly becoming a requisite skill among WordPress  developers. These techniques should provide a solid foundation for you  to build on, so that you can be the next WordPress Multisite theme rock  star!<br />
+<h4>Other Resources</h4><ul><li>Mastering WordPress Multisite series, WPCandy</li>
+<li>“<a href="http://codex.wordpress.org/Create_A_Network">Create a [Multisite] Network</a>,” WordPress Codex</li>
+<li>“<a href="http://perishablepress.com/wordpress-multisite-subdomains-mamp/">WordPress MultiSite Subdomains on MAMP</a>,” Perishable Press</li>
+<li>“<a href="http://codex.wordpress.org/Migrating_Multiple_Blogs_into_WordPress_3.0_Multisite">Migrating Multiple Blogs Into WordPress 3.0 Multisite</a>,” WordPress Codex</li>
+<li><a href="http://openviewpartners.com/">OpenView Venture Partners</a>, a live example of a WordPress Multisite network</li>
+<li>“<a href="http://www.slideshare.net/andrewnacin/wordpress-transients-caching-and-the-complexities-of-multisite">Transients, Caching and the Complexities of Multisite</a>,” The Otto and Nacin Show, WordCamp San Francisco 2011</li>
+</ul></div>

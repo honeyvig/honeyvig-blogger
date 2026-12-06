@@ -1,0 +1,149 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In today's blog post, I will be discussing how to set up SMS authentication in ASP.NET5 web application.<br />
+<br />
+<h2 style="text-align: left;">
+SMS Authentication in Web Application</h2>
+To begin with, I first created a web application in Visual Studio 2015RC named "SmsAuth".<br />
+Then I navigated to www.twilio.com and created an account. <br />
+In my application, I added the Twilio Nuget package.<br />
+<br />
+Then I navigated to SendSmsAsync method in MessageServices.cs and added the following lines of code:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public static Task SendSmsAsync(string number, string message)
+
+{
+var client = new TwilioRestClient
+
+&nbsp;&nbsp;("TwilioAccountSid", "TwilioAuthToken");
+
+var result = client.SendMessage
+
+&nbsp;&nbsp;("FromTwilioPhoneNumber", number, message);
+
+return Task.FromResult(0);
+
+}</pre>
+</div>
+<br />
+The TwilioAccountSid, TwilioAuthToken and FromTwilioPhoneNumber are all 
+available from the twilio account I created above. For simplicity, I 
+have added all this information here only. For secret information, I 
+would rather use SecretManager as I discussed in a previous blog post.<br />
+<br />
+Next, I went to Index.cshtml in Manage folder and uncommented the following code:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@(Model.PhoneNumber ?? "None") [
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @if (Model.PhoneNumber != null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &lt;a asp-controller="Manage" 
+&nbsp;&nbsp;&nbsp;&nbsp;asp-action="AddPhoneNumber"&gt;Change&lt;/a&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @: &amp;nbsp;|&amp;nbsp;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;a asp-controller="Manage" 
+&nbsp;&nbsp;&nbsp;&nbsp;asp-action="RemovePhoneNumber"&gt;Remove&lt;/a&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; else
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp; &lt;a asp-controller="Manage" 
+&nbsp;&nbsp;&nbsp;&nbsp;asp-action="AddPhoneNumber"&gt;Add&lt;/a&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp; ]</pre>
+</div>
+This allows the user to add a phone number to user account.
+
+
+
+Next in the same file I also uncommented the following code:
+
+
+<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@if (Model.TwoFactor)
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;form asp-controller="Manage" 
+&nbsp;&nbsp;&nbsp;&nbsp;asp-action="DisableTwoFactorAuthentication"
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; method="post" class="form-horizontal" role="form"&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;text&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; Enabled
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;input type="submit" value="Disable" 
+&nbsp;&nbsp;&nbsp;&nbsp;class="btn btn-link" /&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;/text&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;/form&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;else
+
+&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;form asp-controller="Manage" asp-action=
+
+&nbsp;&nbsp;&nbsp;&nbsp;"EnableTwoFactorAuthentication" method="post"
+ 
+&nbsp;&nbsp;&nbsp;&nbsp;class="form-horizontal" role="form"&gt;
+
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;text&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; Disabled
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;input type="submit" value="Enable" 
+&nbsp;&nbsp;&nbsp;&nbsp;class="btn btn-link" /&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;/text&gt;
+
+&nbsp;&nbsp;&nbsp;&nbsp; &lt;/form&gt;
+
+}</pre>
+</div>
+<br />
+This allows user to enable/ disable two factor authentication in the user account.<br />
+<br />
+Next, I removed "dnxcore50" from frameworks in projects.json because twilio cannot target dnxcore50.<br />
+<br />
+Now I ran the application and registered as a regular user with my email and password. <br />
+Then I clicked on my username and it navigated me to Manage Index page: http://localhost:31469/Manage<br />Next, I added my phone number to my account.
+<br />
+Then I received a verification code on my cell phone.<br />
+I entered that on the screen and it verified my phone number.<br />
+<br />Then I enabled the two factor authentication.
+<br />
+Then I logged off and logged in again. I entered my username and 
+password. Next, it asked me my method of second authentication and since
+ Phone was the only option, I selected that.<br />
+Then I received an SMS with security code.<br />
+<br />I entered that code in my application
+And was able to login.<br />
+So now everytime user tries to login, he has to put in his password as 
+well as the security code. This makes the application more secure as 
+it's two factor authentication.<br />
+<br />
+<br />
+<h3>
+Conclusion</h3>
+So we saw it's easy to set up SMS authentication on our web 
+application. This is useful if we want to make our application more 
+secure or if for some reason we want to use only SMS authentication, we 
+can set up like this.<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe By Email" feature at the right.</div>

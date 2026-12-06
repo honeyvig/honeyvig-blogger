@@ -1,0 +1,73 @@
+<p>&nbsp;<strong>CSV (Comma Separated Value)</strong> is the most used file 
+format to store and share the data. It is widely used in web 
+applications to export and import dynamic data.</p><h3>Step1: Create Golang File To Write Data to CSV File</h3>
+<p>We will create <code>main.go</code> file and import necessary packages. We will import <code>encoding/csv</code> package to write data to CSV file.</p><pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"encoding/csv"</span><span class="pln">
+	</span><span class="str">"log"</span><span class="pln">
+	</span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span></pre>
+<h3>Step2: Create Data Array to Write to CSV File </h3>
+<p>We will create a multi dimensional array with employee data to write to CSV file . We will iterate this array and save it to a <code>employee.csv</code> file.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">empData </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">[][]</span><span class="kwd">string</span><span class="pun">{</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">"Name"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"City"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Skills"</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Newyork"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Java"</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">"William"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Paris"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Golang"</span><span class="pun">},</span><span class="pln">
+		</span><span class="pun">{</span><span class="str">"Rose"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"London"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"PHP"</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">}</span></pre>
+<h3>Step3: Create CSV File</h3>
+<p>We will create the CSV file using <code>os</code> package from <code>Go</code>.  After opening the CSV file, we will handle functionality to write to CSV file and close the file.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">csvFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Create</span><span class="pun">(</span><span class="str">"employee.csv"</span><span class="pun">)</span><span class="pln">
+
+</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	log</span><span class="pun">.</span><span class="typ">Fatalf</span><span class="pun">(</span><span class="str">"failed creating file: %s"</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+csvFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span></pre>
+<h3>Step4: Write Data to CSV File</h3>
+<p>We will use <code>csv.NewWriter()</code> method to write to CSV file. We will loop through employee data array and write rows to CSV file.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">csvwriter </span><span class="pun">:=</span><span class="pln"> csv</span><span class="pun">.</span><span class="typ">NewWriter</span><span class="pun">(</span><span class="pln">csvFile</span><span class="pun">)</span><span class="pln">
+ 
+</span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> empRow </span><span class="pun">:=</span><span class="pln"> range empData </span><span class="pun">{</span><span class="pln">
+	_ </span><span class="pun">=</span><span class="pln"> csvwriter</span><span class="pun">.</span><span class="typ">Write</span><span class="pun">(</span><span class="pln">empRow</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+csvwriter</span><span class="pun">.</span><span class="typ">Flush</span><span class="pun">()</span></pre>
+<h3>Step4: Complete Code to write data to the CSV File in Golang</h3>
+<p>Here is the complete code to write data to the CSV file using Golang.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"encoding/csv"</span><span class="pln">
+	</span><span class="str">"log"</span><span class="pln">
+	</span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+empData </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">[][]</span><span class="kwd">string</span><span class="pun">{</span><span class="pln">
+	</span><span class="pun">{</span><span class="str">"Name"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"City"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Skills"</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">{</span><span class="str">"Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Newyork"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Java"</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">{</span><span class="str">"William"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Paris"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Golang"</span><span class="pun">},</span><span class="pln">
+	</span><span class="pun">{</span><span class="str">"Rose"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"London"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"PHP"</span><span class="pun">},</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+csvFile</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Create</span><span class="pun">(</span><span class="str">"employee.csv"</span><span class="pun">)</span><span class="pln">
+
+</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	log</span><span class="pun">.</span><span class="typ">Fatalf</span><span class="pun">(</span><span class="str">"failed creating file: %s"</span><span class="pun">,</span><span class="pln"> err</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+csvwriter </span><span class="pun">:=</span><span class="pln"> csv</span><span class="pun">.</span><span class="typ">NewWriter</span><span class="pun">(</span><span class="pln">csvFile</span><span class="pun">)</span><span class="pln">
+ 
+</span><span class="kwd">for</span><span class="pln"> _</span><span class="pun">,</span><span class="pln"> empRow </span><span class="pun">:=</span><span class="pln"> range empData </span><span class="pun">{</span><span class="pln">
+	_ </span><span class="pun">=</span><span class="pln"> csvwriter</span><span class="pun">.</span><span class="typ">Write</span><span class="pun">(</span><span class="pln">empRow</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+csvwriter</span><span class="pun">.</span><span class="typ">Flush</span><span class="pun">()</span><span class="pln">
+csvFile</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span></pre>
+<p><strong>The result will be:</strong></p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="typ">Name</span><span class="pun">,</span><span class="pln"> </span><span class="typ">City</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Skills</span><span class="pln">
+</span><span class="typ">Smith</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Newyork</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Java</span><span class="pln">
+</span><span class="typ">William</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Paris</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Golang</span><span class="pln">
+</span><span class="typ">Rose</span><span class="pun">,</span><span class="pln"> </span><span class="typ">London</span><span class="pun">,</span><span class="pln"> PHP</span></pre>
+<h3>Conclusion</h3>
+<p>Hopefully this tutorial helped you to write data to the CSV file in 
+Golang. If you find this tutorial helpful then please let us know in the
+ comments section below.</p><p>&nbsp;</p>

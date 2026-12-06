@@ -1,0 +1,62 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In this article we will see how to check the existence of the URL 
+using PHP. Here existence means we are checking content which we are  
+requesting is available on server or not.<span id="more-2770"></span><br />
+
+We can check the existence of URL in two ways using PHP. First one is the <span class="code">get_header</span> function and second one is <span class="code">CURL</span>.<br />
+Basically we are checking HTTP header of the URL and based on that we can determine existence of the url. <strong>200 Code stands for OK</strong> header and <strong>404 stands for Not Found</strong>.<br />
+Let’s get into both of the methods.<br />
+
+<h2>
+get_headers Function</h2>
+Using this get_headers function we can get the HTTP header information of the given URL.<br />
+
+<div class="codecolorer-container php railscasts" id="code_colorer_1" style="overflow: auto; position: relative; white-space: nowrap; width: 600px;">
+<div class="copy_code">
+<br /></div>
+<div class="php codecolorer">
+<span class="re0">$url</span> <span class="sy0">=</span> <span class="st0">"http://www.domain.com/demo.jpg"</span><span class="sy0">;</span><br />
+<span class="re0">$headers</span> <span class="sy0">=</span> <span class="sy0">@</span><span class="kw3">get_headers</span><span class="br0">(</span><span class="re0">$url</span><span class="br0">)</span><span class="sy0">;</span><br />
+<span class="kw1">if</span><span class="br0">(</span><span class="kw3">strpos</span><span class="br0">(</span><span class="re0">$headers</span><span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="sy0">,</span><span class="st_h">'404'</span><span class="br0">)</span> <span class="sy0">===</span> <span class="kw4">false</span><span class="br0">)</span><br />
+<span class="br0">{</span><br />
+&nbsp; <span class="kw1">echo</span> <span class="st0">"URL Exists"</span><span class="sy0">;</span><br />
+<span class="br0">}</span><br />
+<span class="kw1">else</span><br />
+<span class="br0">{</span><br />
+&nbsp; <span class="kw1">echo</span> <span class="st0">"URL Not Exists"</span><span class="sy0">;</span><br />
+<span class="br0">}</span></div>
+</div>
+<blockquote>
+ <strong>Note:</strong> If you set second parameter of the <strong>get_headers()</strong> to true then you will get result in associative array. Just try for it.
+</blockquote>
+<h2>
+cURL </h2>
+<div class="codecolorer-container php railscasts" id="code_colorer_2" style="overflow: auto; position: relative; white-space: nowrap; width: 600px;">
+<div class="copy_code">
+<br /></div>
+<div class="php codecolorer">
+<span class="re0">$url</span> <span class="sy0">=</span> <span class="st0">"http://www.domain.com/demo.jpg"</span><span class="sy0">;</span><br />
+<span class="re0">$curl</span> <span class="sy0">=</span> <span class="kw3">curl_init</span><span class="br0">(</span><span class="re0">$url</span><span class="br0">)</span><span class="sy0">;</span><br />
+<span class="kw3">curl_setopt</span><span class="br0">(</span><span class="re0">$curl</span><span class="sy0">,</span> CURLOPT_NOBODY<span class="sy0">,</span> <span class="kw4">true</span><span class="br0">)</span><span class="sy0">;</span><br />
+<span class="re0">$result</span> <span class="sy0">=</span> <span class="kw3">curl_exec</span><span class="br0">(</span><span class="re0">$curl</span><span class="br0">)</span><span class="sy0">;</span><br />
+<span class="kw1">if</span> <span class="br0">(</span><span class="re0">$result</span> <span class="sy0">!==</span> <span class="kw4">false</span><span class="br0">)</span> <br />
+<span class="br0">{</span><br />
+&nbsp; <span class="re0">$statusCode</span> <span class="sy0">=</span> <span class="kw3">curl_getinfo</span><span class="br0">(</span><span class="re0">$curl</span><span class="sy0">,</span> CURLINFO_HTTP_CODE<span class="br0">)</span><span class="sy0">;</span> <br />
+&nbsp; <span class="kw1">if</span> <span class="br0">(</span><span class="re0">$statusCode</span> <span class="sy0">==</span> <span class="nu0">404</span><span class="br0">)</span> <br />
+&nbsp; <span class="br0">{</span><br />
+&nbsp; &nbsp; <span class="kw1">echo</span> <span class="st0">"URL Not Exists"</span><br />
+&nbsp; <span class="br0">}</span><br />
+&nbsp; <span class="kw1">else</span><br />
+&nbsp; <span class="br0">{</span><br />
+&nbsp; &nbsp; &nbsp;<span class="kw1">echo</span> <span class="st0">"URL Exists"</span><span class="sy0">;</span><br />
+&nbsp; <span class="br0">}</span> <br />
+<span class="br0">}</span><br />
+<span class="kw1">else</span><br />
+<span class="br0">{</span><br />
+&nbsp; <span class="kw1">echo</span> <span class="st0">"URL not Exists"</span><span class="sy0">;</span><br />
+<span class="br0">}</span></div>
+</div>
+<blockquote>
+<strong>Note:</strong> We have used <strong>CURLOPT_NOBODY</strong> to just check for the connection and not to fetch whole body.</blockquote>
+So we are done with the checking the existence of the URL with PHP, share your views/comments/suggestions.<br />
+</div>

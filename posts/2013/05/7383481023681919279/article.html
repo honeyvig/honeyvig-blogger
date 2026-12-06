@@ -1,0 +1,53 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+There are occasions where you might not have access to downloading 
+the images from your current setup into the Magento or it is simply 
+easier to reference the current file path on an external URL. The 
+following snipet will add the ability for you to grab images from an 
+external URL when importing products through a data feed. Rather then 
+setting up the image column within the data feed with /image-name.jpg 
+you can now use the full URL path http://www.domain.com/image-name.jpg 
+as an example.<br />
+
+Download the following file – /app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php and and code for it is instead of this one:<br />
+foreach ($product-&gt;getMediaAttributes() as $mediaAttributeCode =&gt; $mediaAttribute) {<br />
+if (isset($importData[$mediaAttributeCode])) {<br />
+$file = trim($importData[$mediaAttributeCode]);<br />
+if (!empty($file) &amp;&amp; !$mediaGalleryBackendModel-&gt;getImage($product, $file)) {<br />
+$arrayToMassAdd[] = array(‘file’ =&gt; trim($file), ‘mediaAttribute’ =&gt; $mediaAttributeCode);<br />
+}<br />
+}<br />
+}
+<br />
+put this one:<br />
+foreach ($product-&gt;getMediaAttributes() as $mediaAttributeCode =&gt; $mediaAttribute) {<br />
+if (isset($importData[$mediaAttributeCode])) {<br />
+$file = trim($importData[$mediaAttributeCode]);<br />
+if (!empty($file) &amp;&amp; !$mediaGalleryBackendModel-&gt;getImage($product, $file)) {<br />
+// Start Of Code To Import Images From Urls<br />
+if (preg_match(‘%https?://[a-z0-9\-./]+\.(?:jpe?g|png|gif)%i’, $file)) {<br />
+$path_parts = pathinfo($file);<br />
+$html_filename = DS . $path_parts['basename'];<br />
+$fullpath = Mage::getBaseDir(‘media’) . DS . ‘import’ . $html_filename;<br />
+if(!file_exists($fullpath)) {<br />
+$ch = curl_init ($file);<br />
+curl_setopt($ch, CURLOPT_HEADER, 0);<br />
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);<br />
+curl_setopt($ch, CURLOPT_BINARYTRANSFER,1);<br />
+$rawdata=curl_exec($ch);<br />
+curl_close ($ch);<br />
+if(file_exists($fullpath)) {<br />
+unlink($fullpath);<br />
+}<br />
+$fp = fopen($fullpath,’x’);<br />
+fwrite($fp, $rawdata);<br />
+fclose($fp);<br />
+}<br />
+$arrayToMassAdd[] = array(‘file’ =&gt; trim($html_filename), ‘mediaAttribute’ =&gt; $mediaAttributeCode);<br />
+}<br />
+else<br />
+{<br />
+$arrayToMassAdd[] = array(‘file’ =&gt; trim($file), ‘mediaAttribute’ =&gt; $mediaAttributeCode);<br />
+}<br />
+}<br />
+}<br />
+}</div>

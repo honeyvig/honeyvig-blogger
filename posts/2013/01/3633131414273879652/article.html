@@ -1,0 +1,261 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+I wanted to discuss each a little and more importantly point you to 
+both in case you haven’t seen them. Some of you have also provided even 
+more for me to take in on the subject and I promise I’ll get to those 
+links as soon as I can.
+<br />
+Andy’s presentation, <a href="http://schedule.sxsw.com/2012/events/event_IAP9410">CSS For Grownups: Maturing Best Practices</a>, (<a href="http://adactio.com/journal/5334/">found via Jeremy Keith</a>) builds on the work of Nicole Sullivan with OOCSS and Jonathan Snook with SMACSS.<br />
+
+His talk mainly looks at moving from current descendent selector 
+practice toward a more modular class based approach. <br />
+
+Nicolas’ article, <a href="http://nicolasgallagher.com/about-html-semantics-front-end-architecture/">About HTML semantics and front-end architecture</a>,
+  is more focused on html semantics and dispels the notion that all 
+these class names are unsemantic. If you’re struggling a little to move 
+toward classes due to worries about making your html less semantic I 
+think his post will convince you that you don’t need to be worried.<br />
+
+<a href="http://www.flickr.com/photos/jon_skilling/4617735218/"><img alt="The word Think spelled out in boards attached to a gate, with the K about to fall down" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/think.jpg" /></a><br />
+
+<h2>
+Why Rethink CSS Best Practices?</h2>
+It’s relatively simple to learn the syntax and basic use of css. 
+What’s not so simple is to create scalable and maintainable css systems.
+ Many of the best practices we’ve developed over the years aren’t 
+helping. If anything they’re leading us to develop less scalable and 
+maintainable stylesheets.<br />
+
+This gets masked at times if you only work on smaller sites. With 
+fewer instances of difficult to maintain code, you can usually overcome 
+the maintenance problems with a little extra effort, but the issues are 
+still there.<br />
+
+Even if you don’t currently work on large sites or plan to, you 
+should still rethink best practices and improve your systems. Small 
+sites grow larger. Personal goals change. New technologies and 
+techniques spring up all the time and we should be prepared.<br />
+
+The main ideas behind all this rethinking of best practices is<br />
+
+<ul>
+<li>To create us more maintainable css</li>
+<li>To help our css coding practices scale</li>
+</ul>
+Let’s consider a couple of ways toward these goals, decoupling our html and css, and better choice of class names.<br />
+
+<a href="http://speakerdeck.com/u/andyhume/p/css-for-grown-ups-maturing-best-practises"><img alt="Slide showing selector as .social li:nth-child(1)" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/social-nth.png" /></a><br />
+
+<h2>
+Decoupling HTML and CSS</h2>
+Andy’s talk was in part about how we can uncouple css from html so 
+our styles are less dependent on our structure. Less coupling leads to a
+ more maintainable site.<br />
+
+At first glance it seems like adding classes to html increases 
+coupling due to the added markup, but the opposite is actually true. 
+Coupling is increased the more dependent we are on a specific html 
+structure. Jonathan Snook referred to this as the <a href="http://smacss.com/book/applicability">depth of applicability</a>. The greater this depth, the greater our html and css are coupled.<br />
+
+Unfortunately our best practices the last few years have been increasing coupling even as we thought we were decreasing it.<br />
+
+Compare the images from Andy’s slides above this section and just 
+below. In both the css is simple. It’s adding a background image to each
+ of three different social buttons. In the slide above the selectors 
+take the form .social li:nth-child(x).<br />
+
+When this nth-child selector
+ is used, structure and style are highly coupled. Changing the order of 
+the html so the Facebook button comes before the Twitter button requires
+ a similar change in the css.<br />
+
+On the other hand the slide below shows similar css, except the 
+nth-child selector has been replaced by a class in the form .social 
+.twitter. This requires that extra code (the new class) be added to the 
+html, but now you can rearrange the order of the buttons in the html 
+without having to make any changes to the css. There’s less dependence 
+on the specific html structure.<br />
+
+<a href="http://speakerdeck.com/u/andyhume/p/css-for-grown-ups-maturing-best-practises"><img alt="Slide showing selector as .social .twitter" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/social-modules.png" /></a><br />
+
+Later in the presentation Andy talks about different layers of css. 
+He offers 4 in his example without suggesting these are the only 4.<br />
+
+<ul>
+<li>Document</li>
+<li>Base</li>
+<li>Module</li>
+<li>Layout</li>
+</ul>
+The concept should be familiar if you’ve looked through the <a href="http://smacss.com/">SMACSS documentation</a>.
+ Andy’s idea is that a block of css should only affect one of these 
+layers. He shows a variety of css styles and which layers they affect. 
+For example:<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-0">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-0"><span class="css">.promo-box {
+  <span class="css-property">color<span class="css-selector">:</span><span class="css-value">red</span></span>;
+  <span class="css-property">background<span class="css-selector">:</span><span class="css-value"> black</span></span>;
+} <span class="css-comment">/*  module only */</span>
+
+.promo-box h3 {
+  <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value">1.2em</span></span>;
+  <span class="css-property">text-transform<span class="css-selector">:</span><span class="css-value"> uppercase
+</span></span>} <span class="css-comment">/* module and document collide */</span>
+
+.promo-box h3,
+.promo-box h4 {
+  <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value">1.2em</span></span>;
+  <span class="css-property">text-transform<span class="css-selector">:</span><span class="css-value"> uppercase
+</span></span>} <span class="css-comment">/* continuing to add more document collisions */</span>
+
+.promo-box .promo-box-h {
+  <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value">1.2em</span></span>;
+  <span class="css-property">text-transform<span class="css-selector">:</span><span class="css-value"> uppercase
+</span></span>} <span class="css-comment">/* module only with the second class expanding on the first */</span></span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+The two blocks in the middle tie things to the html structure by 
+including the hx tags. You can imagine how this can quickly get out of 
+hand as you add more headings or other elements. The combination of the 
+first and last blocks of css above are best. Each affects only one layer of the css, in this case the module layer, and it makes the resulting css much more manageable.<br />
+
+Andy continues with an example of headings alone. I’ll let you check 
+the presentation and slides for the details, but the gist is he 
+transforms the typical hx styling we do to a class based approach.<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-1">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+3
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-1"><span class="css">h1 { <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 3.0em</span></span>; } <span class="css-comment">/* initial hx selector */</span>
+.h1 { <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 3.0em</span></span>; } <span class="css-comment">/* changed to a class named after the hx tag */</span>
+.h-headline { <span class="css-property">font-size<span class="css-selector">:</span><span class="css-value"> 3.0em</span></span>; } <span class="css-comment">/* changed to a class name that better describes it's purpose in the design */</span></span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+He walks through lists in a similar fashion moving the css from ul.product-list li to  .product-list li to .product-item.<br />
+
+<a href="http://www.flickr.com/photos/adactio/2335947429/"><img alt="Imaginary board game Semantopoly: The semantic and open web themed game that will get you sued by Hasbro" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semantopoly.jpg" /></a><br />
+
+<h2>
+Semantics and Class Names</h2>
+One of the best practices the industry is trying to change is to 
+avoid classitis at all costs. We’ve been taught that classes are 
+unsemantic and we should add as few as we have to. This isn’t true.<br />
+
+<a href="http://nicolasgallagher.com/about-html-semantics-front-end-architecture/">Nicolas’ article</a>
+ focuses on class semantics. He says there are different types of 
+semantics. We tend to think content driven semantics when talk about the
+ subject, but there are also agreed upon global semantics such as microdata.<br />
+
+He makes 4 points about semantics.<br />
+
+<ul>
+<li>Content-layer semantics are served by html elements and attributes</li>
+<li>Class names impart little semantic information outside of agreed upon standards</li>
+<li>The primary purpose of a class name is a hook for css or javascript</li>
+<li>Class names should communicate useful information to developers</li>
+</ul>
+He tells us that class names (other than the agreed upon) offer no 
+semantic information to machines by default, however when chosen well 
+they do communicate useful information to developers and so have 
+semantic value. Because of this class names are always semantic since 
+they always carry some meaning with them.<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-2">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+3
+4
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-2"><span class="html"><span class="html-other-element">&lt;div class=<span class="html-attribute">"news"</span>&gt;</span>
+  <span class="html-other-element">&lt;h2&gt;</span>News<span class="html-other-element">&lt;/h2&gt;</span>
+  news content
+<span class="html-other-element">&lt;/div&gt;</span></span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+The above class name is a bad choice because it adds no additional 
+meaning we couldn’t get from the content itself. It also ties the class 
+name to the content and so can’t change easily. For example it wouldn’t 
+make sense to present recent comments inside of a div with a class name 
+of news.<br />
+
+Once again coupling has been increased, reducing scale and maintainability.<br />
+
+Our goal should be to develop <a href="http://bem.github.com/bem-method/pages/beginning/beginning.en.html">reusable components</a>
+ that can contain a range of content types. The most reusable components
+ are those with class names independent of the content they hold. 
+Nicolas talks further about how we can make css components more reusable
+ and combinable.<br />
+
+<ul>
+<li><strong>Javascript specific class names</strong> — (js- prefix) can help reduce the risk that changes break Javascript</li>
+<li><strong>Single-class css pattern</strong> — styles get defined on multiple classes so only one class is needs to be added to the html</li>
+<li><strong>Multi-class css pattern</strong> — styles kept more modular and multiple classes are applied to the html (preferred approach)</li>
+<li><strong>Structured class names</strong> — naming patterns to make presentational relationships more understandable</li>
+</ul>
+I’m only pointing out a few highlights here and skipping much of the 
+detail. If you’ve been hesitant to use more classes thinking they’ll 
+make your html less semantic, I think the article will convince you 
+otherwise as well as offering some good advice for how to go about 
+naming your classes.<br />
+
+It’s definitely worth a read.<br />
+
+<a href="http://www.flickr.com/photos/husky/22167426/"><img alt="A rusty lock securing a rusty green gate" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/locked-gate.jpg" /></a><br />
+
+<h2>
+Summary</h2>
+Most of us have been following the same set of best practices for 
+years. I certainly have. Unfortunately many of those practices were 
+based on incorrect assumptions about coupling and semantics.<br />
+
+We’ve been making our html, css, and even javascript less 
+maintainable for years. We’re used to it and have found ways to work 
+around the problem or we work mainly on sites small enough to hide some 
+of the issues, but those issues are there nonetheless.</div>

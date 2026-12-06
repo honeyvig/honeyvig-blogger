@@ -1,0 +1,245 @@
+<p>&nbsp;Building a well-functioning application requires good testing; 
+otherwise, knowing whether your application works as expected would be a
+ matter of guesswork and luck. Jest is one of the best tools available 
+for testing React applications. In this article, you will learn 
+everything you need to create a solid test for your React components and
+ application.</p><p>&nbsp;</p><p>In this article, I’m going to introduce you to a React testing tool named <a href="https://jestjs.io/en/">Jest</a>, along with the popular library <a href="https://enzymejs.github.io/enzyme/">Enzyme</a>,
+ which is designed to test React components. I’ll introduce you to Jest 
+testing techniques, including: running tests, testing React components, 
+snapshot testing, and mocking.
+If you are new to testing and wondering how to get started, you will 
+find this tutorial helpful because we will start with an introduction to
+ testing. By the end, you’ll be up and running, testing React 
+applications using Jest and Enzyme. You should be familiar with <a href="https://reactjs.org/">React</a> in order to follow this tutorial.</p><h3 id="a-brief-introduction-to-testing">A Brief Introduction To Testing</h3><p>Testing
+ is a line-by-line review of how your code will execute. A suite of 
+tests for an application comprises various bit of code to verify whether
+ an application is executing successfully and without error. Testing 
+also comes in handy when updates are made to code. After updating a 
+piece of code, you can run a test to ensure that the update does not 
+break functionality already in the application.</p><h3 id="why-test">Why Test?</h3><p>It’s good to understand why we doing something before doing it. So, why test, and what is its purpose?</p><ol><li>The first purpose of testing is to prevent regression. <a href="https://en.wikipedia.org/wiki/Regression_testing">Regression</a>
+ is the reappearance of a bug that had previously been fixed. It makes a
+ feature stop functioning as intended after a certain event occurs.</li><li>Testing ensures the functionality of complex components and modular applications.</li><li>Testing is required for the effective performance of a software application or product.</li></ol><p>Testing
+ makes an app more robust and less prone to error. It’s a way to verify 
+that your code does what you want it to do and that your app works as 
+intended for your users.</p><p>&nbsp;</p><p>Let’s go over the types of testing and what they do.</p><h4 id="unit-test">Unit Test</h4><p>In
+ this type of test, individual units or components of the software are 
+tested. A unit might be an individual function, method, procedure, 
+module, or object. A unit test isolates a section of code and verifies 
+its correctness, in order to validate that each unit of the software’s 
+code performs as expected.</p><p>In unit testing, individual procedures 
+or functions are tested to guarantee that they are operating properly, 
+and all components are tested individually. For instance, testing a 
+function or whether a statement or loop in a program is functioning 
+properly would fall under the scope of unit testing.</p><h4 id="component-test">Component Test</h4><p>Component
+ testing verifies the functionality of an individual part of an 
+application. Tests are performed on each component in isolation from 
+other components. Generally, React applications are made up of several 
+components, so component testing deals with testing these components 
+individually.</p><p>For example, consider a website that has different 
+web pages with many components. Every component will have its own 
+subcomponents. Testing each module without considering integration with 
+other components is referred to as component testing.</p><p>Testing like
+ this in React requires more sophisticated tools. So, we would need Jest
+ and sometimes more sophisticated tools, like Enzyme, which we will 
+discuss briefly later.</p><h4 id="snapshot-test">Snapshot Test</h4><p>A 
+snapshot test makes sure that the user interface (UI) of a web 
+application does not change unexpectedly. It captures the code of a 
+component at a moment in time, so that we can compare the component in 
+one state with any other possible state it might take.</p><p>We will learn about snapshot testing in a later section.</p><h3 id="advantages-and-disadvantages-of-testing">Advantages and Disadvantages of Testing</h3><p>Testing is great and should be done, but it has advantages and disadvantages.</p><h4 id="advantages">Advantages</h4><ol><li>It prevents unexpected regression.</li><li>It allows the developer to focus on the current task, rather than worrying about the past.</li><li>It allows modular construction of an application that would otherwise be too complex to build.</li><li>It reduces the need for manual verification.<br /></li></ol><h4 id="disadvantages">Disadvantages</h4><ol><li>You need to write more code, as well as debug and maintain.</li><li>Non-critical test failures might cause the app to be rejected in terms of continuous integration.</li></ol><h3 id="introduction-to-jest">Introduction to Jest</h3><p><a href="https://jestjs.io/en/">Jest</a>
+ is a delightful JavaScript testing framework with a focus on 
+simplicity. It can be installed with npm or Yarn. Jest fits into a 
+broader category of utilities known as <a href="https://www.quora.com/What-is-a-test-runner">test runners</a>. It works great for React applications, but it also works great outside of React applications.</p><p><a href="https://enzymejs.github.io/enzyme/">Enzyme</a>
+ is a library that is used to test React applications. It’s designed to 
+test components, and it makes it possible to write assertions that 
+simulate actions that confirm whether the UI is working correctly.</p><p>Jest and Enzyme complement each other so well, so in this article we will be using both.</p><h3 id="process-of-running-a-test-with-jest">Process Of Running A Test With Jest</h3><p>In this section, we will be installing Jest and writing tests. If you are new to React, then I recommend using <a href="https://create-react-app.dev/">Create React App</a>, because it is ready for use and ships with Jest.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> init react-app my-app
+</code></pre></div><p>We need to install Enzyme ****and <code>enzyme-adapter-react-16</code> with <code>react-test-renderer</code> (the number should be based on the version of React you’re using).</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> --save-dev enzyme enzyme-adapter-react-16 react-test-renderer
+</code></pre></div><p>Now that we have created our project with both Jest and Enzyme, we need to create a <code>setupTest.js</code> file in the <code>src</code> folder of the project. The file should look like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> configure <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"enzyme"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Adapter <span class="token keyword">from</span> <span class="token string">"enzyme-adapter-react-16"</span><span class="token punctuation">;</span>
+<span class="token function">configure</span><span class="token punctuation">(</span><span class="token punctuation">{</span> adapter<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Adapter</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>This imports Enzyme and sets up the adapter to run our tests.</p><p>Before continuing, let’s learn some basics. Some key things are used a lot in this article, and you’ll need to understand them.</p><ul><li><code>it</code> or <code>test</code>
+You would pass a function to this method, and the test runner would execute that function as a block of tests.</li><li><code>describe</code>
+This optional method is for grouping any number of <code>it</code> or <code>test</code> statements.</li><li><code>expect</code>
+This is the condition that the test needs to pass. It compares the 
+received parameter to the matcher. It also gives you access to a number 
+of matchers that let you validate different things. You can read more 
+about it <a href="https://jestjs.io/docs/en/expect">in the documentation</a>.</li><li><code>mount</code>
+This method renders the full DOM, including the child components of the parent component, in which we are running the tests.</li><li><code>shallow</code>
+This renders only the individual components that we are testing. It does
+ not render child components. This enables us to test components in 
+isolation.</li></ul><h3 id="creating-a-test-file">Creating A Test File</h3><p>How does Jest know what’s a test file and what isn’t? The first rule is that any files found in any directory with the name <code>__test__</code>
+ are considered a test. If you put a JavaScript file in one of these 
+folders, Jest will try to run it when you call Jest, for better or for 
+worse. The second rule is that Jest will recognize any file with the 
+suffix <code>.spec.js</code> or <code>.test.js</code>. It will search the names of all folders and all files in your entire repository.</p><p>Let’s create our first test, for a React mini-application created for this tutorial. You can clone it <a href="https://github.com/daacode/react-jest">on Git</a><a href="https://github.com/daacode/react-jest">H</a><a href="https://github.com/daacode/react-jest">ub</a>. Run <code>npm install</code> to install all of the packages, and then <code>npm start</code> to launch the app. Check the <code>README.md</code> file for more information.</p><p>Let’s open <code>App.test.js</code> to write our first test. First, check whether our app component renders correctly and whether we have specified an output:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"renders without crashing"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token function">shallow</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"renders Account header"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> wrapper <span class="token operator">=</span> <span class="token function">shallow</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> welcome <span class="token operator">=</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Display Active Users Account Details<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>wrapper<span class="token punctuation">.</span><span class="token function">contains</span><span class="token punctuation">(</span>welcome<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toEqual</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>In the test above, the first test, with <code>shallow</code>, checks to see whether our app component renders correctly without crashing. Remember that the <code>shallow</code> method renders only a single component, without child components.</p><p>The second test checks whether we have specified an <code>h1</code> tag output of “Display Active User Account” in our app component, with a <a href="https://jestjs.io/docs/en/expect.html">Jest matcher</a> of <code>toEqual</code>.</p><p>Now, run the test:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> run <span class="token builtin class-name">test</span> 
+/* OR */
+<span class="token function">npm</span> <span class="token builtin class-name">test</span>
+</code></pre></div><p>The output in your terminal should like this:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">  PASS  src/App.test.js
+  √ renders without crashing <span class="token punctuation">(</span>34ms<span class="token punctuation">)</span>
+  √ renders Account header <span class="token punctuation">(</span>13ms<span class="token punctuation">)</span>
+
+Test Suites: <span class="token number">1</span> passed, <span class="token number">1</span> total
+Tests:       <span class="token number">2</span> passed, <span class="token number">2</span> total
+Snapshots:   <span class="token number">0</span> total
+Time:        <span class="token number">11</span>.239s, estimated 16s
+Ran all <span class="token builtin class-name">test</span> suites related to changed files.
+
+Watch Usage: Press w to show more.
+</code></pre></div><p>As you can see, our test passed. It shows we have one test suite named <code>App.test.js</code>,
+ with two successful tests when Jest ran. We’ll talk about snapshot 
+testing later, and you will also get to see an example of a failed test.</p><h3 id="skipping-or-isolating-a-test">Skipping Or Isolating A Test</h3><p>Skipping or isolating a test means that when Jest runs, a specific marked test is not run.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">it<span class="token punctuation">.</span><span class="token function">skip</span><span class="token punctuation">(</span><span class="token string">"renders without crashing"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token function">shallow</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"renders Account header"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> wrapper <span class="token operator">=</span> <span class="token function">shallow</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> header <span class="token operator">=</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Display Active Users Account Details<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>wrapper<span class="token punctuation">.</span><span class="token function">contains</span><span class="token punctuation">(</span>header<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toEqual</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>Our first test will be skipped because we’ve used the <code>skip</code>
+ method to isolate the test. So, it will not run or make any changes to 
+our test when Jest runs. Only the second one will run. You can also use <code>it.only()</code>.</p><p>It’s a bit frustrating to make changes to a test file and then have to manually run <code>npm test</code>
+ again. Jest has a nice feature called watch mode, which watches for 
+file changes and runs tests accordingly. To run Jest in watch mode, you 
+can run <code>npm test -- --watch</code> or <code>jest --watch</code>. I would also recommend leaving Jest running in the terminal window for the rest of this tutorial.</p><h3 id="mocking-function">Mocking Function</h3><p>A
+ mock is a convincing duplicate of an object or module without any real 
+inner workings. It might have a tiny bit of functionality, but compared 
+to the real thing, it’s a mock. It can be created automatically by Jest 
+or manually.</p><p>Why should we mock? Mocking reduces the number of 
+dependencies — that is, the number of related files that have to be 
+loaded and parsed when a test is run. So, using a lot of mocks makes 
+tests execute more quickly.</p><p>Mock functions are also known as 
+“spies”, because they let you spy on the behavior of a function that is 
+called directly by some other code, rather than only testing the output.</p><p>There
+ are two ways to mock a function: either by creating a mock function to 
+use it in test code, or by writing a manual mock to override a module 
+dependency.</p><p>Manual mocks ****are used to stub out functionality 
+with mock data. For example, instead of accessing a remote resource, 
+like a website or a database, you might want to create a manual mock 
+that allows you to use fake data.</p><p>We will use a mock function in the next section.</p><p>&nbsp;</p><h3 id="testing-react-components">Testing React Components</h3><p>The 
+section will combine all of the knowledge we have gained so far in 
+understanding how to test React components. Testing involves making sure
+ the output of a component hasn’t unexpectedly changed to something 
+else. Constructing components in the right way is by far the most 
+effective way to ensure successful testing.</p><p>One thing we can do is
+ to test components props — specifically, testing whether props from one
+ component are being passed to another. Jest and the Enzyme API allow us
+ to create a mock function to simulate whether props are being passed 
+between components.</p><p>We have to pass the user-account props from the main <code>App</code> component to the <code>Account</code> component. We need to give user-account details to <code>Account</code>
+ in order to render the active account of users. This is where mocking 
+comes in handy, enabling us to test our components with fake data.</p><p>Let’s create a mock for the <code>user</code> props:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> user <span class="token operator">=</span> <span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">"Adeneye David"</span><span class="token punctuation">,</span>
+  email<span class="token operator">:</span> <span class="token string">"david@gmail.com"</span><span class="token punctuation">,</span>
+  username<span class="token operator">:</span> <span class="token string">"Dave"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre></div><p>We
+ have created a manual mock function in our test file and wrapped it 
+around the components. Let’s say we are testing a large database of 
+users. Accessing the database directly from our test file is not 
+advisable. Instead, we create a mock function, which enables us to use 
+fake data to test our component.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">describe</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"accepts user account props"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> wrapper <span class="token operator">=</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>Account user<span class="token operator">=</span><span class="token punctuation">{</span>user<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">expect</span><span class="token punctuation">(</span>wrapper<span class="token punctuation">.</span><span class="token function">props</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>user<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toEqual</span><span class="token punctuation">(</span>user<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"contains users account email"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> wrapper <span class="token operator">=</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>Account user<span class="token operator">=</span><span class="token punctuation">{</span>user<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> value <span class="token operator">=</span> wrapper<span class="token punctuation">.</span><span class="token function">find</span><span class="token punctuation">(</span><span class="token string">"p"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">text</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">expect</span><span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toEqual</span><span class="token punctuation">(</span><span class="token string">"david@gmail.com"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>We have two tests above, and we use a <code>describe</code>
+ layer, which takes the component being tested. By specifying the props 
+and values that we expect to be passed by the test, we are able to 
+proceed.</p><p>In the first test, we check whether the props that we 
+passed to the mounted component equal the mock props that we created 
+above.</p><p>For the second test, we pass the user props to the mounted <code>Account</code> component. Then, we check whether we can find the <code>&lt;p&gt;</code> element that corresponds to what we have in the <code>Account</code> component. When we run the test suite, you’ll see that the test runs successfully.</p><p>We can also test the state of our component. Let’s check whether the state of the error message is equal to null:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"renders correctly with no error message"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> wrapper <span class="token operator">=</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>wrapper<span class="token punctuation">.</span><span class="token function">state</span><span class="token punctuation">(</span><span class="token string">"error"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toEqual</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>In this test, we check whether the state of our component error is equal to null, using a <code>toEqual()</code> matcher. If there is an error message in our app, the test will fail when run.</p><p>In the next section, we will go through how to test React components with snapshot testing, another amazing technique.</p><h3 id="snapshot-testing">Snapshot Testing</h3><p>Snapshot
+ testing captures the code of a component at a moment in time, in order 
+to compare it to a reference snapshot file stored alongside the test. It
+ is used to keep track of changes in an app’s UI.</p><p>The actual code 
+representation of a snapshot is a JSON file, and this JSON contains a 
+record of what the component looked like when the snapshot was made. 
+During a test, Jest compares the contents of this JSON file to the 
+output of the component during the test. If they match, the test passes;
+ if they don’t, the test fails.</p><p>To convert an Enzyme wrapper to a format that is compatible with Jest snapshot testing, we have to install <code>enzyme-to-json</code>:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> --save-dev enzyme-to-json
+</code></pre></div><p>Let’s
+ create our snapshot test. When we run it the first time, the snapshot 
+of that component’s code will be composed and saved in a new <code>__snapshots__</code> folder in the <code>src</code> directory.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"renders correctly"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> tree <span class="token operator">=</span> <span class="token function">shallow</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">toJson</span><span class="token punctuation">(</span>tree<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toMatchSnapshot</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre></div><p>When the test above runs successfully, the current UI component will be compared to the existing one.</p><p>Now, let’s run the test:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> run <span class="token builtin class-name">test</span>
+</code></pre></div><p>When the test suite runs, a new snapshot will be generated and saved to the <code>__snapshots__</code> folder. When we run a test subsequently, Jest will check whether the components match the snapshot.</p><p>As explained in the previous section, that <code>shallow</code>
+ method from the Enzyme package is used to render a single component and
+ nothing else. It doesn’t render child components. Rather, it gives us a
+ nice way to isolate code and get better information when debugging. 
+Another method, named <code>mount</code>, is used to render the full DOM, including the child components of the parent component, in which we are running the tests.</p><p>We
+ can also update our snapshot, Let’s make some changes to our component 
+in order to make our test fail, which will happen because the component 
+no longer corresponds to what we have in the snapshot file. To do this, 
+let’s change the <code>&lt;h3&gt;</code> tag in our component from <code>&lt;h3&gt; Loading...&lt;/h3&gt;</code> to <code>&lt;h3&gt;Fetching Users...&lt;/h3&gt;</code>. When the test runs, this what we will get in the terminal:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"> <span class="token constant">FAIL</span>  src<span class="token operator">/</span>App<span class="token punctuation">.</span>test<span class="token punctuation">.</span><span class="token function">js</span> <span class="token punctuation">(</span><span class="token number">30.696</span>s<span class="token punctuation">)</span>
+  × renders <span class="token function">correctly</span> <span class="token punctuation">(</span><span class="token number">44</span>ms<span class="token punctuation">)</span>
+
+  ● renders correctly
+
+    <span class="token function">expect</span><span class="token punctuation">(</span>received<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toMatchSnapshot</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    Snapshot name<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">renders correctly
+1
+
+    - Snapshot
+    + Received
+
+      
+        
+          Display Active Users Account Details
+        
+        
+    -     Loading...
+    +     Fetching Users...
+        
+      
+
+       7 | it("renders correctly", ()
+=&gt; {
+       8 |   const wrapper = shallow();
+    &gt;  9 |   expect(toJson(wrapper)).toMatchSnapshot();
+         |                           ^      10 | });
+      11 |
+      12 | /* it("renders without crashing", () =&gt; {
+
+      at Object. (src/App.test.js:9:27)
+
+ › 1 snapshot failed.
+Snapshot Summary
+ › 1 snapshot failed from 1 test suite. Inspect your code changes or press </span><span class="token template-punctuation string">`</span></span>u` to update them<span class="token punctuation">.</span>
+
+Test Suites<span class="token operator">:</span> <span class="token number">1</span> failed<span class="token punctuation">,</span> <span class="token number">1</span> total
+Tests<span class="token operator">:</span>       <span class="token number">1</span> failed<span class="token punctuation">,</span> <span class="token number">1</span> total
+Snapshots<span class="token operator">:</span>   <span class="token number">1</span> failed<span class="token punctuation">,</span> <span class="token number">1</span> total
+Time<span class="token operator">:</span>        <span class="token number">92.274</span>s
+Ran all test suites related to changed files<span class="token punctuation">.</span>
+
+Watch Usage<span class="token operator">:</span> Press w to show more<span class="token punctuation">.</span>
+</code></pre></div></div><p>If
+ we want our test to pass, we would either change the test to its 
+previous state or update the snapshot file. In the command line, Jest 
+provides instruction on how to update the snapshot. First, press <code>w</code> in the command line to show more, and then press <code>u</code> to update the snapshot.</p><pre><code>› Press u to update failing snapshots.
+</code></pre><p>When we press <code>u</code> to update the snapshot, the test will pass.</p><h3 id="conclusion">Conclusion</h3><p>I
+ hope you’ve enjoyed working through this tutorial. We’ve learned some 
+Jest testing techniques using the Enzyme testing library. I’ve also 
+introduced you to the process of running a test, testing React 
+components, mocking, and snapshot testing. If you have any questions, 
+you can leave them in the comments section below, and I’ll be happy to 
+answer every one and work through any issues with you.</p><h4 id="resources-and-further-reading">Resources And Further Reading</h4><ul><li><a href="https://jestjs.io/docs/en/getting-started">Jest documentation</a></li><li><a href="https://enzymejs.github.io/enzyme/docs/api/">Enzyme documentation</a></li><li>“<a href="https://www.freecodecamp.org/news/testing-react-hooks/">How to Test React Components: The Complete Guide</a>”, Mohammad Iqbal, freeCodeCamp</li><li>“<a href="https://medium.com/codeclan/testing-react-with-jest-and-enzyme-20505fec4675">Testing React With Jest and Enzyme</a>”, Dominic Fraser, CodeClan</li></ul><p>&nbsp;</p><p>&nbsp;</p>

@@ -1,0 +1,488 @@
+<p>&nbsp;Gatsby recently announced the launch of “functions”. In this article, 
+Paul Scanlon explains how to get the current location of the 
+International Space Station (ISS) as it orbits the Earth in realtime 
+using <a href="https://www.gatsbyjs.com/docs/reference/functions/">Gatsby Functions</a> and then display it&nbsp;</p><p>a 3D interactive globe using <a href="https://github.com/pmndrs/react-three-fiber">React Three Fibre</a>.&nbsp;</p><p><a href="https://www.gatsbyjs.com/">Gatsby</a> recently announced the 
+launch of Functions which opens up a new dimension of possibilities — 
+and I for one couldn’t be more excited! With Gatsby now providing 
+Serverless Functions on <a href="https://www.gatsbyjs.com/products/cloud/">Gatsby Cloud</a> (and Netlify also providing support via <a href="https://www.npmjs.com/package/@netlify/plugin-gatsby">@netlify/plugin-gatsby</a>),
+ the framework that was once misunderstood to be “just for blogs” is now
+ more than ever, (in my opinion) the most exciting technology provider 
+in the <a href="https://jamstack.org/">Jamstack</a> space.</p><h2 id="getting-started">Getting Started&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#getting-started">#</a></h2>
+
+<p>With Gatsby Functions, you can create more dynamic applications using
+ techniques typically associated with client-side applications by adding
+ an <code>api</code> directory to your project and exporting a function, e.g.</p>
+
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token operator">|</span>-- src
+  <span class="token operator">|</span>-- api
+     -- some-function.js
+  <span class="token operator">|</span>-- pages
+</code></pre></div><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/api/some-function.js</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">handler</span><span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  res<span class="token punctuation">.</span><span class="token function">status</span><span class="token punctuation">(</span><span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">{</span> hello<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">world</span><span class="token template-punctuation string">`</span></span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>If you already have a Gatsby project setup, great! but do make sure you’ve upgraded Gatsby to at least version <code>v3.7</code></p>
+
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> gatsby@latest --save
+</code></pre></div><p>If not, then feel free to clone my absolute bare-bones Gatsby starter repo: <a href="https://github.com/PaulieScanlon/mr-minimum">mr-minimum</a>.</p>
+
+<p>Before I can start using Gatsby Functions to track the International 
+Space Station, I first need to create a globe for it to orbit.</p><h3 id="step-1-building-the-3d-interactive-globe">Step 1: Building The 3D Interactive Globe&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#step-1-building-the-3d-interactive-globe">#</a></h3>
+
+<p>I start by setting up a 3D interactive globe which can be used later to plot the current ISS location.</p>
+
+<h4 id="install-dependencies">Install Dependencies&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#install-dependencies">#</a></h4>
+
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> @react-three/fiber @react-three/drei three three-geojson-geometry axios --save
+</code></pre></div><h4 id="create-the-scene">Create The Scene&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#create-the-scene">#</a></h4>
+
+<p>Create a new file in <code>src/components</code> called <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/components/three-scene.js">three-scene.js</a></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/components/three-scene.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Canvas <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@react-three/fiber'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> OrbitControls <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@react-three/drei'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ThreeScene</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Canvas
+      gl<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> antialias<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> alpha<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">}</span>
+      camera<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        fov<span class="token operator">:</span> <span class="token number">45</span><span class="token punctuation">,</span>
+        position<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">300</span><span class="token punctuation">]</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+      onCreated<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> gl <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        gl<span class="token punctuation">.</span><span class="token function">setClearColor</span><span class="token punctuation">(</span><span class="token string">'#ffffff'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+      style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+        width<span class="token operator">:</span> <span class="token string">'100vw'</span><span class="token punctuation">,</span>
+        height<span class="token operator">:</span> <span class="token string">'100vh'</span><span class="token punctuation">,</span>
+        cursor<span class="token operator">:</span> <span class="token string">'move'</span>
+      <span class="token punctuation">}</span><span class="token punctuation">}</span>
+    <span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>OrbitControls enableRotate<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">true</span><span class="token punctuation">}</span> enableZoom<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">false</span><span class="token punctuation">}</span> enablePan<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">false</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Canvas<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> ThreeScene<span class="token punctuation">;</span>
+</code></pre></div><p>The above sets up a new <code>&lt;Canvas /&gt;</code> element and can be configured using props exposed by React Three Fibre.</p>
+
+<p>Elements that are returned as children of the canvas component will 
+be displayed as part of the 3D scene. You’ll see above that I’ve 
+included <code>&lt;OrbitControls /&gt;</code> which adds touch/mouse interactivity allowing users to rotate the scene in 3D space</p>
+
+<p>Ensure <code>ThreeScene</code> is imported and rendered on a page somewhere in your site. In my example repo I’ve added <code>ThreeScene</code> to <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/pages/index.js">index.js</a>:</p>
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/pages/index.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> ThreeScene <span class="token keyword">from</span> <span class="token string">'../components/three-scene'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">IndexPage</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>ThreeScene <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> IndexPage<span class="token punctuation">;</span>&nbsp;</code></pre><p>This won’t do much at the moment because there’s nothing to display in the scene. Let’s correct that!</p>
+
+<h4 id="create-the-sphere">Create The Sphere&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#create-the-sphere">#</a></h4>
+
+<p>Create a file in <code>src/components</code> called <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/components/three-sphere.js">three-sphere.js</a>:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/components/three-sphere.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ThreeSphere</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>mesh<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>sphereGeometry args<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">]</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>meshBasicMaterial color<span class="token operator">=</span><span class="token string">"#f7f7f7"</span> transparent<span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">true</span><span class="token punctuation">}</span> opacity<span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0.6</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>mesh<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> ThreeSphere<span class="token punctuation">;</span>
+</code></pre></div><p>If the syntax above looks a little different to that of the <a href="https://threejs.org/docs/index.html#manual/en/introduction/Creating-a-scene">Three.js docs</a> it’s because React Three Fibre uses a declarative approach to using Three.js in React.</p>
+
+<p>A good explanation of how constructor arguments work in React Three Fibre can be seen in the docs here: <a href="https://docs.pmnd.rs/react-three-fiber/getting-started/your-first-scene#constructor-arguments">Constructor arguments</a></p>
+
+<p>Now add <code>ThreeSphere</code> to <code>ThreeScene</code>:</p><p>
+
+<code class=" language-diff">// src/components/three-scene.js
+import React from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span> import ThreeSphere from './three-sphere';
+</span>
+const ThreeScene = () =&gt; {
+<span class="token unchanged"><span class="token prefix unchanged"> </span> return (
+<span class="token prefix unchanged"> </span>   &lt;Canvas
+<span class="token prefix unchanged"> </span>     gl={{ antialias: false, alpha: false }}
+<span class="token prefix unchanged"> </span>     camera={{
+<span class="token prefix unchanged"> </span>       fov: 45,
+<span class="token prefix unchanged"> </span>       position: [0, 0, 300]
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     onCreated={({ gl }) =&gt; {
+<span class="token prefix unchanged"> </span>       gl.setClearColor('#ffffff');
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     style={{
+<span class="token prefix unchanged"> </span>       width: '100vw',
+<span class="token prefix unchanged"> </span>       height: '100vh',
+<span class="token prefix unchanged"> </span>       cursor: 'move'
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>   &gt;
+<span class="token prefix unchanged"> </span>     &lt;OrbitControls enableRotate={true} enableZoom={false} enablePan={false} /&gt;
+</span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span>      &lt;ThreeSphere /&gt;
+</span><span class="token unchanged"><span class="token prefix unchanged"> </span>   &lt;/Canvas&gt;
+<span class="token prefix unchanged"> </span> );
+</span>};
+
+export default ThreeScene;&nbsp;</code></p><p>Not very exciting, ay? Let’s do something about that!</p>
+
+<h4 id="create-the-geometry-to-visualize-the-countries-of-planet-earth">Create The Geometry (To Visualize The Countries Of Planet Earth)&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#create-the-geometry-to-visualize-the-countries-of-planet-earth">#</a></h4>
+
+<p>This next step requires the use of <a href="https://github.com/vasturiano/three-geojson-geometry">three-geojson-geometry</a> and a CDN resource that contains Natural Earth Data. You can take your pick from <a href="http://geojson.xyz">a full list of suitable geometries here</a>.</p>
+
+<p>I’ll be using <a href="http://geojson.io/#map=1/-7/0">admin 0 countries</a>.
+ I chose this option because it provides enough geometry detail to see 
+each country, but not so much that it will add unnecessary strain on 
+your computer’s GPU.</p>
+
+<p>Now, create a file in <code>src/components</code> called <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/components/three-geo.js">three-geo.js</a>:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/components/three-geo.js</span>
+<span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Fragment<span class="token punctuation">,</span> useState<span class="token punctuation">,</span> useEffect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> GeoJsonGeometry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'three-geojson-geometry'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> axios <span class="token keyword">from</span> <span class="token string">'axios'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ThreeGeo</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+<span class="token keyword">const</span> <span class="token punctuation">[</span>isLoading<span class="token punctuation">,</span> setIsLoading<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>geoJson<span class="token punctuation">,</span> setGeoJson<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+  <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    axios
+      <span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>
+   <span class="token string">'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_110m_admin_0_countries.geojson'</span>
+      <span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token function">setIsLoading</span><span class="token punctuation">(</span><span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">setGeoJson</span><span class="token punctuation">(</span>response<span class="token punctuation">.</span>data<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Fragment<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span><span class="token operator">!</span>isLoading <span class="token operator">?</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>Fragment<span class="token operator">&gt;</span>
+          <span class="token punctuation">{</span>geoJson<span class="token punctuation">.</span>features<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> geometry <span class="token punctuation">}</span><span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token punctuation">(</span>
+              <span class="token operator">&lt;</span>lineSegments
+                key<span class="token operator">=</span><span class="token punctuation">{</span>index<span class="token punctuation">}</span>
+                geometry<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">new</span> <span class="token class-name">GeoJsonGeometry</span><span class="token punctuation">(</span>geometry<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+              <span class="token operator">&gt;</span>
+                <span class="token operator">&lt;</span>lineBasicMaterial color<span class="token operator">=</span><span class="token string">"#e753e7"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+              <span class="token operator">&lt;</span><span class="token operator">/</span>lineSegments<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">;</span>
+          <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>Fragment<span class="token operator">&gt;</span>
+      <span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Fragment<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> ThreeGeo<span class="token punctuation">;</span>
+</code></pre></div><p>There’s quite a lot going on in this file so I’ll walk you through it.</p>
+
+<ol><li>Create an <code>isLoading</code> state instance using React hooks and set it to <code>true</code>. This prevents React from attempting to return data I don’t yet have.</li><li>Using a <code>useEffect</code> I request the geojson from the CloudFront CDN.</li><li>Upon successful retrieval I set the response in React state using <code>setGeoJson(...)</code> and set <code>isLoading</code> to <code>false</code></li><li>Using an <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map">Array.prototype.map</a> I iterate over the “features” contained within the geojson response and return <code>lineSegments</code> with <code>lineBasicMaterial</code> for each <code>geometry</code></li><li>I set the <code>lineSegments</code> <code>geometry</code> to the return value provided by <code>GeoJsonGeomtry</code> which is passed the “features” <code>geometry</code> along with a radius of <code>100</code>.</li></ol>
+
+<p>(You may have noticed I’ve used the same radius of <code>100</code> here as I’ve used in the <code>sphereGeometry</code> <code>args</code> in <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/components/three-sphere.js">three-sphere.js</a>. You don’t have to set the radius to the same value but it makes sense to use the same radii for <code>ThreeSphere</code> and <code>ThreeGeo</code>.</p>
+
+<p>If you’re interested to know more about how GeoJsonGeometry works, here’s the open-source repository for reference: <a href="https://github.com/vasturiano/three-geojson-geometry">https://github.com/vasturiano/three-geojson-geometry</a>. The repository has an <a href="https://github.com/vasturiano/three-geojson-geometry/tree/master/example">example</a>
+ directory however, the syntax is slightly different from what you see 
+here because the examples are written in vanilla JavaScript not React.</p>
+
+<h4 id="combine-the-sphere-and-geometry">Combine The Sphere And Geometry&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#combine-the-sphere-and-geometry">#</a></h4>
+
+<p>Now it’s time to overlay the geometry on top of the blank sphere: Add <code>ThreeGeo</code> to <code>ThreeScene</code></p>
+
+<div class="code-toolbar"><pre class=" language-diff"><code class=" language-diff">// src/components/three-scene.js
+import React from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+
+import ThreeSphere from './three-sphere';
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span> import ThreeGeo from './three-geo';
+</span>
+
+const ThreeScene = () =&gt; {
+<span class="token unchanged"><span class="token prefix unchanged"> </span> return (
+<span class="token prefix unchanged"> </span>   &lt;Canvas
+<span class="token prefix unchanged"> </span>     gl={{ antialias: false, alpha: false }}
+<span class="token prefix unchanged"> </span>     camera={{
+<span class="token prefix unchanged"> </span>       fov: 45,
+<span class="token prefix unchanged"> </span>       position: [0, 0, 300]
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     onCreated={({ gl }) =&gt; {
+<span class="token prefix unchanged"> </span>       gl.setClearColor('#ffffff');
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     style={{
+<span class="token prefix unchanged"> </span>       width: '100vw',
+<span class="token prefix unchanged"> </span>       height: '100vh',
+<span class="token prefix unchanged"> </span>       cursor: 'move'
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>   &gt;
+<span class="token prefix unchanged"> </span>     &lt;OrbitControls enableRotate={true} enableZoom={false} enablePan={false} /&gt;
+<span class="token prefix unchanged"> </span>     &lt;ThreeSphere /&gt;
+</span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span>      &lt;ThreeGeo /&gt;
+</span><span class="token unchanged"><span class="token prefix unchanged"> </span>   &lt;/Canvas&gt;
+<span class="token prefix unchanged"> </span> );
+</span>};
+</code></pre></div><p>You should now be looking at something similar to the image below.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<figure class="
+  
+  
+  ">
+  
+    <a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/a47128cb-92f7-4563-bfe8-0a73d06f4d43/three-geo.jpg">
+    
+    <img alt="image of ThreeGeo rendered in ThreeScene" height="500" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/a47128cb-92f7-4563-bfe8-0a73d06f4d43/three-geo.jpg" width="800" />
+    
+    </a>
+  
+
+  
+    <figcaption class="op-vertical-bottom">
+      Exciting Three.js sphere displaying the countries of the world (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/a47128cb-92f7-4563-bfe8-0a73d06f4d43/three-geo.jpg">Large preview</a>)
+    </figcaption>
+  
+</figure>
+
+<p>Now that’s slightly more exciting!</p>
+
+
+
+<h3 id="step-2-building-a-serverless-function">Step 2: Building A Serverless Function&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#step-2-building-a-serverless-function">#</a></h3>
+
+<h4 id="create-a-function">Create A Function&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#create-a-function">#</a></h4>
+
+<p>This next step is where I use a Gatsby Function to request data from <a href="https://wheretheiss.at/">Where is ISS at</a>, which returns the current location of the International Space Station.</p>
+
+<p>Create a file in <code>src/api</code> called <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/api/get-iss-location.js">get-iss-location.js</a>:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/api/get-iss-location.js</span>
+<span class="token keyword">const</span> axios <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">'axios'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">handler</span><span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">try</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>
+      <span class="token string">'https://api.wheretheiss.at/v1/satellites/25544'</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    res<span class="token punctuation">.</span><span class="token function">status</span><span class="token punctuation">(</span><span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">{</span> iss_now<span class="token operator">:</span> data <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    res<span class="token punctuation">.</span><span class="token function">status</span><span class="token punctuation">(</span><span class="token number">500</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">{</span> error <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>This function is responsible for fetching data from <code>api.whereistheiss.at</code> and upon success will return the <code>data</code> and a <code>200</code> status code back to the browser.</p>
+
+<p>The Gatsby engineers have done <strong>such</strong> an amazing job 
+at simplifying serverless functions that the above is all you really 
+need to get going, but here’s a little more detail about what’s going 
+on.</p>
+
+<ul><li>The function is a <strong>default</strong> export from a file named <code>get-iss-location.js</code>;</li><li>With Gatsby Functions the filename becomes the file path used in a client-side <code>get</code> request prefixed with <em>api</em>, e.g. <code>/api/get-iss-location</code>;</li><li>If the request to “Where is ISS at” is successful I return an <code>iss_now</code> object containing <code>data</code> from the Where is ISS at API and a status code of <code>200</code> back to the client;</li><li>If the request errors I send the <code>error</code> back to the client.</li></ul>
+
+<h3 id="step-3-build-the-international-space-station">Step 3: Build The International Space Station&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#step-3-build-the-international-space-station">#</a></h3>
+
+<h4 id="creating-the-iss-sphere">Creating The ISS Sphere&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#creating-the-iss-sphere">#</a></h4>
+
+<p>In this next step, I use Gatsby Functions to position a sphere that 
+represents the International Space Station as it orbits the globe. I do 
+this by repeatedly calling an <code>axios.get</code> request from a <code>poll</code> function and setting the response in React state.</p>
+
+<p>Create a file in <code>src/components</code> called <a href="https://github.com/PaulieScanlon/smashing-magazine-where-is-iss/blob/main/src/components/three-iss.js">three-iss.js</a></p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// src/components/three-iss.js</span>
+<span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Fragment<span class="token punctuation">,</span> useEffect<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> <span class="token constant">THREE</span> <span class="token keyword">from</span> <span class="token string">'three'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> axios <span class="token keyword">from</span> <span class="token string">'axios'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">getVertex</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">latitude<span class="token punctuation">,</span> longitude<span class="token punctuation">,</span> radius</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> vector <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">THREE<span class="token punctuation">.</span>Vector3</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">setFromSpherical</span><span class="token punctuation">(</span>
+    <span class="token keyword">new</span> <span class="token class-name">THREE<span class="token punctuation">.</span>Spherical</span><span class="token punctuation">(</span>
+      radius<span class="token punctuation">,</span>
+      <span class="token constant">THREE</span><span class="token punctuation">.</span>MathUtils<span class="token punctuation">.</span><span class="token function">degToRad</span><span class="token punctuation">(</span><span class="token number">90</span> <span class="token operator">-</span> latitude<span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token constant">THREE</span><span class="token punctuation">.</span>MathUtils<span class="token punctuation">.</span><span class="token function">degToRad</span><span class="token punctuation">(</span>longitude<span class="token punctuation">)</span>
+    <span class="token punctuation">)</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> vector<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ThreeIss</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>issNow<span class="token punctuation">,</span> setIssNow<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token function-variable function">poll</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    axios
+      <span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'/api/get-iss-location'</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token function">setIssNow</span><span class="token punctuation">(</span>response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>iss_now<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> pollInterval <span class="token operator">=</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token function">poll</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">5000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token function">poll</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">clearInterval</span><span class="token punctuation">(</span>pollInterval<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>Fragment<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>issNow <span class="token operator">?</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>mesh
+          position<span class="token operator">=</span><span class="token punctuation">{</span><span class="token function">getVertex</span><span class="token punctuation">(</span>
+            issNow<span class="token punctuation">.</span>latitude<span class="token punctuation">,</span>
+            issNow<span class="token punctuation">.</span>longitude<span class="token punctuation">,</span>
+            <span class="token number">120</span>
+          <span class="token punctuation">)</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>sphereGeometry args<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>meshBasicMaterial color<span class="token operator">=</span><span class="token string">"#000000"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>mesh<span class="token operator">&gt;</span>
+      <span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>Fragment<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> ThreeIss<span class="token punctuation">;</span>
+</code></pre></div><p>There’s quite a lot going on in this file so I’ll walk you through it.</p>
+
+<ol><li>Create an <code>issNow</code> state instance using React hooks and set it to null. This prevents React from attempting to return data I don’t yet have;</li><li>Using a <code>useEffect</code> I create a JavaScript interval that calls the <code>poll</code> function every 5 seconds;</li><li>The <code>poll</code> function is where I request the ISS location from the Gatsby Function endpoint (<code>/api/get-iss-location</code>);</li><li>Upon successful retrieval, I set the response in React state using <code>setIssNow(...)</code>;</li><li>I pass the <code>latitude</code> and <code>longitude</code> onto a custom function called <code>getVertex</code>, along with a <code>radius</code>.</li></ol>
+
+<p>You may have noticed that here I’m using a radius of <code>120</code>. This does differ from the <code>100</code> radius value used in <code>ThreeSphere</code> and <code>ThreeGeo</code>.
+ The effect of the larger radius is to position the ISS higher up in the
+ 3D scene, rather than at ground level — because that’s logically where 
+the ISS would be, right?<br />
+<code>100</code> has the effect of the sphere and geometry overlapping to represent Earth, and <code>120</code> for the ISS has the effect of the space station “orbiting” the globe I’ve created.</p>
+
+<p>One thing that took a bit of figuring out, at least for me, was how 
+to use spherical two dimensional coordinates (latitude and longitude) in
+ three dimensions, e.g. x,y,z. The concept has been explained rather 
+well in <a href="https://observablehq.com/@mbostock/geojson-in-three-js">this post by Mike Bostock</a>.</p>
+
+<p>The key to plotting lat / lng in 3D space lies within this formula… which makes absolutely no sense to me!</p>
+
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token assign-left variable">x</span><span class="token operator">=</span>rcos<span class="token punctuation">(</span>ϕ<span class="token punctuation">)</span>cos<span class="token punctuation">(</span>λ<span class="token punctuation">)</span>
+<span class="token assign-left variable">y</span><span class="token operator">=</span>rsin<span class="token punctuation">(</span>ϕ<span class="token punctuation">)</span>
+<span class="token assign-left variable">z</span><span class="token operator">=</span>−rcos<span class="token punctuation">(</span>ϕ<span class="token punctuation">)</span>sin<span class="token punctuation">(</span>λ<span class="token punctuation">)</span>
+</code></pre></div><p>Luckily, <a href="https://threejs.org/">Three.js</a> has a set of <a href="https://threejs.org/docs/?q=Math#api/en/math/MathUtils">MathUtils</a> which I’ve used like this:</p>
+
+<ul><li>Pass the <code>latitude</code>, <code>longitude</code> and <code>radius</code> into the <code>getVertex(...)</code> function</li><li>Create a new <code>THREE.Spherical</code> object from the above named parameters</li><li>Set the <code>THREE.Vector3</code> object using the Spherical values returned by the <code>setFromSpherical</code> helper function.</li></ul>
+
+<p>These numbers can now be used to position elements in 3D space on their respective x, y, z axis — phew! Thanks, Three.js!</p>
+
+<p>Now add <code>ThreeIss</code> to <code>ThreeScene</code>:</p>
+
+<pre class=" language-diff"><code class=" language-diff">import React from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+
+import ThreeSphere from './three-sphere';
+import ThreeGeo from './three-geo';
+<span class="token inserted-sign inserted"><span class="token prefix inserted">+</span> import ThreeIss from './three-iss';
+</span>
+const ThreeScene = () =&gt; {
+<span class="token unchanged"><span class="token prefix unchanged"> </span> return (
+<span class="token prefix unchanged"> </span>   &lt;Canvas
+<span class="token prefix unchanged"> </span>     gl={{ antialias: false, alpha: false }}
+<span class="token prefix unchanged"> </span>     camera={{
+<span class="token prefix unchanged"> </span>       fov: 45,
+<span class="token prefix unchanged"> </span>       position: [0, 0, 300]
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     onCreated={({ gl }) =&gt; {
+<span class="token prefix unchanged"> </span>       gl.setClearColor('#ffffff');
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>     style={{
+<span class="token prefix unchanged"> </span>       width: '100vw',
+<span class="token prefix unchanged"> </span>       height: '100vh',
+<span class="token prefix unchanged"> </span>       cursor: 'move'
+<span class="token prefix unchanged"> </span>     }}
+<span class="token prefix unchanged"> </span>   &gt;
+<span class="token prefix unchanged"> </span>     &lt;OrbitControls enableRotate={true} enableZoom={false} enablePan={false} /&gt;
+<span class="token prefix unchanged"> </span>     &lt;ThreeSphere /&gt;
+<span class="token prefix unchanged"> </span>     &lt;ThreeGeo /&gt;
+</span><span class="token inserted-sign inserted"><span class="token prefix inserted">+</span>     &lt;ThreeIss /&gt;
+</span><span class="token unchanged"><span class="token prefix unchanged"> </span>   &lt;/Canvas&gt;
+<span class="token prefix unchanged"> </span> );
+</span>};
+
+export default ThreeScene;&nbsp;</code></pre><p>The <code>poll</code> function will repeatedly call the Gatsby 
+Function, which in turn requests the current location of the ISS and 
+re-renders the React component each time a response is successful. 
+You’ll have to watch carefully but the ISS will change position ever so 
+slightly every 5 seconds.</p>
+
+<p>The ISS is traveling at roughly 28,000 km/h and polling the Gatsby 
+Function less often would reveal larger jumps in position. I’ve used 5 
+seconds here because that’s the most frequent request time as allowed by
+ the Where is ISS at API</p>
+
+<p>You might have also noticed that there’s no authentication required 
+to request data from the Where is ISS at API. Meaning that yes, 
+technically, I could have called the API straight from the browser, 
+however, I’ve decided to make this API call server side using Gatsby 
+Functions for two reasons:</p>
+
+<ol><li>It wouldn’t have made a very good blog post about Gatsby Functions if i didn’t use them.</li><li>Who knows what the future holds for Where is ISS at, it might at 
+some point require authentication and adding API keys to server side API
+ requests is pretty straightforward, moreover this change wouldn’t 
+require any updates to the client side code.</li></ol>
+
+
+
+<h3 id="step-4-make-it-fancier-optional">Step 4: Make It Fancier! (Optional)&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#step-4-make-it-fancier-optional">#</a></h3>
+
+<p>I’ve used the above approach to create this slightly more snazzy implementation: <a href="https://whereisiss.gatsbyjs.io">https://whereisiss.gatsbyjs.io</a>,</p>
+
+<p>In this site I’ve visualized the time delay from the <code>poll</code> function by implementing an Svg <code>&lt;circle /&gt;</code> countdown animation and added an extra <code>&lt;circle /&gt;</code> with a <code>stroke-dashoffset</code> to create the dashed lines surrounding it.</p><h3 id="step-5-apply-your-new-geo-rendering-skills-in-other-fun-ways">Step 5: Apply Your New Geo Rendering Skills In Other Fun Ways!&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#step-5-apply-your-new-geo-rendering-skills-in-other-fun-ways">#</a></h3>
+
+<p>I recently used this approach for plotting geographical locations for the competition winners of 500 Bottles: <a href="https://500bottles.gatsbyjs.io">https://500bottles.gatsbyjs.io</a>.  A limited edition <strong>FREE</strong> swag giveaway I worked on with Gatsby’s marketing team.</p><p>You can read all about how this site was made on the Gatsby blog: <a href="https://www.gatsbyjs.com/blog/how-we-made-the-gatsby-500-bottles-giveaway/?utm_campaign=500-bottles">How We Made the Gatsby 500 Bottles Giveaway</a></p>
+
+<p>In the 500 Bottles site I plot the geographical locations of each of 
+the competition winners using the same method as described in <code>ThreeIss,</code> which allows anyone visiting the site to see where in the world the winners are.</p><h2 id="closing-thoughts">Closing Thoughts</h2>
+
+<p>Gatsby Functions really open up a lot of possibilities for <a href="https://jamstack.org/">Jamstack</a>
+ developers and never having to worry about spinning up or scaling a 
+server removes so many problems leaving us free to think about new ways 
+they can be used.</p><p>&nbsp;</p><p>&nbsp;</p><h3 id="further-reading">Further Reading&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/gatsby-serverless-functions-international-space-station/#further-reading">#</a></h3>
+
+<ul><li>If you’re interested in learning more about Gatsby Functions, I highly recommend <a href="https://queen.raae.codes/">Summer Functions</a>, a five week course run by my good chum <a href="https://twitter.com/raae">Benedicte Raae</a>.</li><li>In a recent <strong>FREE</strong> Friday night Summer Functions webinar we created an emoji slot machine which was super fun:</li><li><a href="https://youtu.be/Md07LbVlxGI">Build an emoji slot machine with a #GatsbyJS Serverless Function · #GatsbySummerFunctions</a></li><li>You might also be interested in the following episode from our pokey internet show <a href="https://www.youtube.com/playlist?list=PL9W-8hhRoLoN7axEFJQ17rJvk2KTiM2GP">Gatsby Deep Dives</a> where <a href="https://twitter.com/kylemathews">Kyle Mathews</a> (creator of Gatsby) talks us through how Gatsby Functions work:<br /></li><li><a href="https://youtu.be/gG9E7ZYbhGo">Gatsby Serverless Functions 💝 — Are we live? with Kyle Mathews</a></li></ul>

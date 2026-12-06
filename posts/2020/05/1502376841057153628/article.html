@@ -1,0 +1,652 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Consuming REST APIs in a React Application can be done in various 
+ways, but in this tutorial, we will be discussing how we can consume 
+REST APIs using two of the most popular methods known as <strong>Axios</strong> (a promise-based HTTP client) and <strong>Fetch API</strong>
+ (a browser in-built web API). I will discuss and implement each of 
+these methods in detail and shed light on some of the cool features each
+ of them have to offer.<br />
+APIs are what we can use to supercharge 
+our React applications with data. There are certain operations that 
+can’t be done on the client-side, so these operations are implemented on
+ the server-side. We can then use the APIs to consume the data on the 
+client-side.<br />
+APIs consist of a set of data, that is often in JSON 
+format with specified endpoints. When we access data from an API, we 
+want to access specific endpoints within that API framework. We can also
+ say that an API is a contractual agreement between two services over 
+the shape of request and response. The code is just a byproduct. It also
+ contains the terms of this data exchange.<br />
+In React, there are various ways we can consume REST APIs in our applications, these ways include using the JavaScript inbuilt <code>fetch()</code> method and Axios which is a promise-based HTTP client for the browser and Node.js.<br />
+<strong>Note:</strong> <em>A good knowledge of ReactJS, React Hooks, JavaScript and CSS will come in handy as you work your way throughout this tutorial.</em><br />
+Let’s get started with learning more about the REST API.<br />
+<br />
+<h3 id="what-is-a-rest-api">
+What Is A REST API</h3>
+A REST API is an API that follows what is structured in accordance with the <a href="http://gtjourney.gatech.edu/gt-devhub/documentation/restful-api-structure">REST Structure</a>
+ for APIs. REST stands for “Representational State Transfer”. It 
+consists of various rules that developers follow when creating APIs.<br />
+<h4 id="the-benefits-of-rest-apis">
+The Benefits Of REST APIs</h4>
+<ol>
+<li>Very easy to learn and understand;</li>
+<li>It provides developers with the ability to organize complicated applications into simple resources;</li>
+<li>It easy for external clients to build on your REST API without any complications;</li>
+<li>It is very easy to scale;</li>
+<li>A REST API is not language or platform-specific, but can be consumed with any language or run on any platform.</li>
+</ol>
+<h4 id="an-example-of-a-rest-api-response">
+An Example Of A REST API Response</h4>
+The way a REST API is structured depends on the product it’s been made for — but the rules of REST must be followed.<br />
+The sample response below is from the <a href="https://developer.github.com/v3">Github Open API</a>. We’ll be using this API to build a React app later on in this tutorial.<br />
+<br />
+<br />
+{<br />"login": "bktivist123",<br />"id": 26572907,<br />"node_id": "MDQ6VXNlcjI2NTcyOTA3",<br />"avatar_url": "https://avatars3.githubusercontent.com/u/26572907?v=4",<br />"gravatar_id": "",<br />"url": "https://api.github.com/users/hacktivist123",<br />"html_url": "https://github.com/hacktivist123",<br />"followers_url": "https://api.github.com/users/bktivist123/followers",<br />"following_url": "https://api.github.com/users/bktivist123/following{/other_user}",<br />"gists_url": "https://api.github.com/users/bktivist123/gists{/gist_id}",<br />"starred_url": "https://api.github.com/users/bktivist123/starred{/owner}{/repo}",<br />"subscriptions_url": "https://api.github.com/users/bktivist123/subscriptions",<br />"organizations_url": "https://api.github.com/users/bktivist123/orgs",<br />"repos_url": "https://api.github.com/users/bktivist123/repos",<br />"events_url": "https://api.github.com/users/bktivist123/events{/privacy}",<br />"received_events_url": "https://api.github.com/users/bktivist123/received_events",<br />"type": "User",<br />"site_admin": false,<br />"name": "Shesh",<br />"company": null,<br />"blog": "https://shessh.xyz",<br />"location": "Lagos, NN",<br />"email": null,<br />"hireable": true,<br />"bio": "☕ Software Engineer | | Developer Advocate🥑|| ❤ Everything JavaScript",<br />"public_repos": 68,<br />"public_gists": 1,<br />"followers": 130,<br />"following": 246,<br />"created_at": "2017-03-21T12:55:48Z",<br />"updated_at": "2020-05-11T13:02:57Z"<br />} <br /><br />
+<br />
+The response above is from the Github REST API when I make a <code>GET</code> request to the following endpoint <code>https://api.github.com/users/</code>bktivist123. It returns all the stored data about a user called <strong>hacktivist123</strong>. With this response, we can decide to render it whichever way we like in our React app.<br />
+<h3 id="consuming-apis-using-the-fetch-api">
+Consuming APIs Using The Fetch API</h3>
+The <code>fetch()</code> API is an inbuilt JavaScript method for getting resources from a server or an API endpoint. It’s similar to <a href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest"><code>XMLHttpRequest</code></a>, but the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">fetch API</a> provides a more powerful and flexible feature set.<br />
+It defines concepts such as <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">CORS</a> and the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers">HTTP Origin header</a> semantics, supplanting their separate definitions elsewhere.<br />
+The <code>fetch()</code>
+ API method always takes in a compulsory argument, which is the path or 
+URL to the resource you want to fetch. It returns a promise that points 
+to the response from the request, whether the request is successful or 
+not. You can also optionally pass in an init options object as the 
+second argument.<br />
+Once a response has been fetched, there are 
+several inbuilt methods available to define what the body content is and
+ how it should be handled.<br />
+<h4 id="the-difference-between-the-fetch-api-and-jquery-ajax">
+The Difference Between The Fetch API And jQuery Ajax</h4>
+The Fetch API is different from <a href="https://api.jquery.com/jquery.ajax/">jQuery Ajax</a> in three main ways, which are:<br />
+<ol>
+<li>The promise returned from a <code>fetch()</code>
+ request will not reject when there’s an HTTP error, no matter the 
+nature of the response status. Instead, it will resolve the request 
+normally, if the response status code is a 400 or 500 type code, it’ll 
+set the ok status. A request will only be rejected either because of 
+network failure or if something is preventing the request from 
+completing</li>
+<li><code>fetch()</code> will not allow the use of cross-site cookies i.e you cannot carry out a cross-site session using <code>fetch()</code></li>
+<li><code>fetch()</code> will also not send cookies by default unless you set the <code>credentials</code> in the init option.</li>
+</ol>
+<h4 id="parameters-for-the-fetch-api">
+Parameters For The Fetch API</h4>
+<ul>
+<li><code>resource</code><br />This is the path to the resource you want to fetch, this can either be a direct link to the resource path or a request object</li>
+<li><code>init</code><br />This is an object containing any custom setting or credentials you’ll like to provide for your <code>fetch()</code> request. The following are a few of the possible options that can be contained in the <code>init</code> object:<ul>
+<li><code>method</code><br />This is for specifying the HTTP request method e.g GET, POST, etc.</li>
+<li><code>headers</code><br />This is for specifying any headers you would like to add to your request, usually contained in an object or an object literal.</li>
+<li><code>body</code><br />This is for specifying a body that you want to add to your request: this can be a <code>Blob</code>, <code>BufferSource</code>, <code>FormData</code>, <code>URLSearchParams</code>, <code>USVString</code>, or <code>ReadableStream</code> object</li>
+<li><code>mode</code><br />This is for specifying the mode you want to use for the request, e.g., <code>cors</code>, <code>no-cors</code>, or <code>same-origin</code>.</li>
+<li><code>credentials</code><br />This
+ for specifying the request credentials you want to use for the request,
+ this option must be provided if you consider sending cookies 
+automatically for the current domain.</li>
+</ul>
+</li>
+</ul>
+<h4 id="basic-syntax-for-using-the-fetch-api">
+Basic Syntax for Using the Fetch() API</h4>
+A basic fetch request is really simple to write, take a look at the following code:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123/repos'</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token parameter">response</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token parameter">data</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+In
+ the code above, we are fetching data from a URL that returns data as 
+JSON and then printing it to the console. The simplest form of using 
+fetch() often takes just one argument which is the path to the resource 
+you want to fetch and then return a promise containing the response from
+ the fetch request. This response is an object.<br />
+The response is 
+just a regular HTTP response and not the actual JSON. In other to get 
+the JSON body content from the response, we’d have to change the 
+response to actual JSON using the json() method on the response.<br />
+<h4 id="using-fetch-api-in-react-apps">
+Using Fetch API In React Apps</h4>
+Using
+ the Fetch API in React Apps is the normal way we’d use the Fetch API in
+ javascript, there is no change in syntax, the only issue is deciding 
+where to make the fetch request in our React app. Most fetch requests or
+ any HTTP request of any sort is usually done in a React Component.<br />
+This request can either be made inside a <a href="https://reactjs.org/docs/react-component.html#the-component-lifecycle">Lifecycle Method</a> if your component is a Class Component or inside a <code>useEffect()</code> React Hook if your component is a Functional Component.<br />
+For
+ example, In the code below, we will make a fetch request inside a class
+ component, which means we’ll have to do it inside a lifecycle method. 
+In this particular case, our fetch request will be made inside a <code>componentDidMount</code> lifecycle method because we want to make the request just after our React Component has mounted.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">class</span> <span class="token class-name">myComponent</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+  <span class="token function">componentDidMount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> apiUrl <span class="token operator">=</span> <span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123/repos'</span><span class="token punctuation">;</span>
+    <span class="token function">fetch</span><span class="token punctuation">(</span>apiUrl<span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">data</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'This is your data'</span><span class="token punctuation">,</span> data<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>my Component has Mounted<span class="token punctuation">,</span> Check the browser <span class="token string">'console'</span> <span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> myComponent<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+In
+ the code above, we are creating a very simple class component that 
+makes a fetch request that logs the final data from the fetch request we
+ have made to the API URL into the browser console after the React 
+component has finished mounting.<br />
+The <code>fetch()</code> method takes in the path to the resource we want to fetch, which is assigned to a variable called <code>apiUrl</code>.
+ After the fetch request has been completed it returns a promise that 
+contains a response object. Then, we are extracting the JSON body 
+content from the response using the <code>json()</code> method, finally we log the final data from the promise into the console.<br />
+<br />
+<br />
+<h3 id="let-s-consume-a-rest-api-with-fetch-method">
+Let’s Consume A REST API With Fetch Method</h3>
+In
+ this section, we will be building a simple react application that 
+consumes an external API, we will be using the Fetch method to consume 
+the API.<br />
+The simple application will display all the repositories 
+and their description that belongs to a particular user. For this 
+tutorial, I’ll be using my GitHub username, you can also use yours if 
+you wish.<br />
+The first thing we need to do is to generate our React app by using <code>create-react-app</code>:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">npx create-react-app myRepos
+</code></pre>
+</div>
+The
+ command above will bootstrap a new React app for us. As soon as our new
+ app has been created, all that’s left to do is to run the following 
+command and begin coding:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> start
+</code></pre>
+</div>
+If our React is created properly we should see this in our browser window when we navigate to <code>localhost:3000</code> after running the above command.<br />
+In your <code>src</code> folder, create a new folder called <code>component</code>. This folder will hold all of our React components. In the new folder, create two files titled <em>List.js</em> and <em>withListLoading.js</em>. These two files will hold the components that will be needed in our app.<br />
+The <em>List.js</em> file will handle the display of our Repositories in the form of a list, and the <em>withListLoading.js</em> file will hold a higher-order component that will be displayed when the Fetch request we will be making is still ongoing.<br />
+In the <em>List.js</em> file we created inside the <code>components</code> folder, let’s paste in the following code:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">List</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> repos <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>repos <span class="token operator">||</span> repos<span class="token punctuation">.</span>length <span class="token operator">===</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>No repos<span class="token punctuation">,</span> sorry<span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2 className<span class="token operator">=</span><span class="token string">'list-head'</span><span class="token operator">&gt;</span>Available Public Repositories<span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>repos<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repo</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+          <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>id<span class="token punctuation">}</span> className<span class="token operator">=</span><span class="token string">'list'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'repo-text'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>name<span class="token punctuation">}</span> <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'repo-description'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>description<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> List<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+The
+ code above is a basic React list component that would display the data,
+ in this case, the repositories name and their descriptions in a list.<br />
+Now, Let me explain the code bit by bit.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token punctuation">{</span> repos <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+</code></pre>
+</div>
+We are initializing a prop for the component called repos.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">if</span> <span class="token punctuation">(</span>repos<span class="token punctuation">.</span>length <span class="token operator">===</span> <span class="token number">0</span> <span class="token operator">||</span> <span class="token operator">!</span>repos<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>No repos<span class="token punctuation">,</span> sorry<span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here,
+ all we are doing is making a conditional statement that will render a 
+message when the length of the repos we get from the request we make is 
+equal to zero.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>h2 className<span class="token operator">=</span><span class="token string">'list-head'</span><span class="token operator">&gt;</span>Available Public Repositories<span class="token operator">&lt;</span><span class="token operator">/</span>h2<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>repos<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repo</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+          <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>id<span class="token punctuation">}</span> className<span class="token operator">=</span><span class="token string">'list'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'repo-text'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>name<span class="token punctuation">}</span> <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'repo-description'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>description<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+Here,
+ we are mapping through each of the repositories that will be provided 
+by the API request we make and extracting each of the repositories names
+ and their descriptions then we are displaying each of them in a list.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> List<span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here we are exporting our <code>List</code> component so that we can use it somewhere else.<br />
+In the <em>withListLoading.js</em> file we created inside the components folder, let’s paste in the following code:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">WithListLoading</span><span class="token punctuation">(</span><span class="token parameter">Component</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token keyword">function</span> <span class="token function">WihLoadingComponent</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> isLoading<span class="token punctuation">,</span> <span class="token operator">...</span>props <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>isLoading<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>Component <span class="token punctuation">{</span><span class="token operator">...</span>props<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>p style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> textAlign<span class="token operator">:</span> <span class="token string">'center'</span><span class="token punctuation">,</span> fontSize<span class="token operator">:</span> <span class="token string">'30px'</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+        Hold on<span class="token punctuation">,</span> fetching data may take some time <span class="token operator">:</span><span class="token punctuation">)</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> WithListLoading<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+The
+ code above is a higher-order React component that takes in another 
+component and then returns some logic. In our case, our higher component
+ will wait to check if the current <code>isLoading</code> state of the component it takes is <code>true</code> or <code>false</code>. If the current <code>isLoading</code> state is true, it will display a message <em>Hold on, fetching data may take some time :)</em>. Immediately the <code>isLoading</code> state changes to <code>false</code> it’ll render the component it took in. In our case, it’ll render the <strong>List</strong> component.<br />
+In your *<em>App.js</em> file inside the <strong>src</strong> folder, let’s paste in the following code:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">'./App.css'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> List <span class="token keyword">from</span> <span class="token string">'./components/List'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> withListLoading <span class="token keyword">from</span> <span class="token string">'./components/withListLoading'</span><span class="token punctuation">;</span>
+<span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> ListLoading <span class="token operator">=</span> <span class="token function">withListLoading</span><span class="token punctuation">(</span>List<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>appState<span class="token punctuation">,</span> setAppState<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+    repos<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> apiUrl <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://api.github.com/users/</span></span></code><code class=" language-javascript"><span class="token template-string"><span class="token string">bktivist123/repos</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+    <span class="token function">fetch</span><span class="token punctuation">(</span>apiUrl<span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">res</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> repos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>setAppState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'container'</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>My Repositories<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'repo-container'</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>ListLoading isLoading<span class="token operator">=</span><span class="token punctuation">{</span>appState<span class="token punctuation">.</span>loading<span class="token punctuation">}</span> repos<span class="token operator">=</span><span class="token punctuation">{</span>appState<span class="token punctuation">.</span>repos<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>footer<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'footer'</span><span class="token operator">&gt;</span>
+          Built<span class="token punctuation">{</span><span class="token string">' '</span><span class="token punctuation">}</span>
+          <span class="token operator">&lt;</span>span role<span class="token operator">=</span><span class="token string">'img'</span> aria<span class="token operator">-</span>label<span class="token operator">=</span><span class="token string">'love'</span><span class="token operator">&gt;</span>
+            💚
+          <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token string">' '</span><span class="token punctuation">}</span>
+          <span class="token keyword">with</span> by Shedrack Akintayo
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>footer<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+Our
+ App.js is a functional component that makes use of React Hooks for 
+handling state and also side effects. If you’re not familiar with React 
+Hooks, read my Getting Started with React Hooks Guide.<br />
+Let me explain the code above bit by bit.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useEffect<span class="token punctuation">,</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">'./App.css'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> List <span class="token keyword">from</span> <span class="token string">'./components/List'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> withListLoading <span class="token keyword">from</span> <span class="token string">'./components/withListLoading'</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here,
+ we are importing all the external files we need and also the components
+ we created in our components folder. We are also importing the React 
+Hooks we need from React.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> ListLoading <span class="token operator">=</span> <span class="token function">withListLoading</span><span class="token punctuation">(</span>List<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span>appState<span class="token punctuation">,</span> setAppState<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+    repos<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we are creating a new component called <code>ListLoading</code> and assigning our <code>withListLoading</code> higher-order component wrapped around our list component. We are then creating our state values <code>loading</code> and <code>repos</code> using the <code>useState()</code> React Hook.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> user <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://api.github.com/users/</span></span></code><code class=" language-javascript"><span class="token template-string"><span class="token string">bktivist123/repos</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+    <span class="token function">fetch</span><span class="token punctuation">(</span>user<span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">res</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> repos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>setAppState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+Here, we are initializing a <code>useEffect()</code> React Hook. In the <code>useEffect()</code> hook, we are setting our initial loading state to true, while this is true, our higher-order component will display a message.
+We are then creating a constant variable called <code>user</code> and assigning the API URL we’ll be getting the repositories data from.<br />
+We are then making a basic <code>fetch()</code>
+ request like we discussed above and then after the request is done we 
+are setting the app loading state to false and populating the repos 
+state with the data we got from the request.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'container'</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>My Repositories<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'repo-container'</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>ListLoading isLoading<span class="token operator">=</span><span class="token punctuation">{</span>AppState<span class="token punctuation">.</span>loading<span class="token punctuation">}</span> repos<span class="token operator">=</span><span class="token punctuation">{</span>AppState<span class="token punctuation">.</span>repos<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+Here we are basically just rendering the Component we assigned our higher-order component to and also filling the <code>isLoading</code> prop and <code>repos</code> prop with their state value.<br />
+Now, we should see this in our browser, when the fetch request is still being made, courtesy of our <code>withListLoading</code> higher-order component:<br />
+<br />
+Now, let’s style our project a little bit, in your <em>App.css</em> file, copy and paste this code.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@import</span> <span class="token url"><span class="token function">url</span><span class="token punctuation">(</span>'https://fonts.googleapis.com/css2?family=Amiri&amp;display=swap'<span class="token punctuation">)</span></span><span class="token punctuation">;</span></span>
+<span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token property">--basic-color</span><span class="token punctuation">:</span> #23cc71<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.App</span> <span class="token punctuation">{</span>
+  <span class="token property">box-sizing</span><span class="token punctuation">:</span> border-box<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">flex-direction</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token string">'Amiri'</span><span class="token punctuation">,</span> serif<span class="token punctuation">;</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> hidden<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">flex-direction</span><span class="token punctuation">:</span> row<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.container h1</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 60px<span class="token punctuation">;</span>
+  <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--basic-color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.repo-container</span> <span class="token punctuation">{</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 50%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 700px<span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 50px<span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 2px 10px <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.3<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> scroll<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token atrule"><span class="token rule">@media</span> screen and <span class="token punctuation">(</span><span class="token property">max-width</span><span class="token punctuation">:</span> 600px<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.repo-container</span> <span class="token punctuation">{</span>
+    <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+    <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+    <span class="token property">box-shadow</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.repo-text</span> <span class="token punctuation">{</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> 600<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.repo-description</span> <span class="token punctuation">{</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> 600<span class="token punctuation">;</span>
+  <span class="token property">font-style</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--basic-color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.list-head</span> <span class="token punctuation">{</span>
+  <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> 800<span class="token punctuation">;</span>
+  <span class="token property">text-transform</span><span class="token punctuation">:</span> uppercase<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.footer</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 15px<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> 600<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.list</span> <span class="token punctuation">{</span>
+  <span class="token property">list-style</span><span class="token punctuation">:</span> circle<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+</div>
+So
+ in the code above, we are styling our app to look more pleasing to the 
+eyes, we have assigned various class names to each element in our <em>App.js</em> file and thus we are using these class names to style our app.<br />
+<br />
+Now our app looks much better. 😊<br />
+So that’s how we can use the 
+Fetch API to consume a REST API. In the next section, we’ll be 
+discussing Axios and how we can use it to consume the same API in the 
+same App.<br />
+<br />
+<h3 id="consuming-apis-with-axios">
+Consuming APIs With Axios</h3>
+Axios
+ is an easy to use promise-based HTTP client for the browser and 
+node.js. Since Axios is promise-based, we can take advantage of async 
+and await for more readable and asynchronous code. With Axios, we get 
+the ability to intercept and cancel request, it also has a built-in 
+feature that provides client-side protection against cross-site request 
+forgery.<br />
+<h4 id="features-of-axios">
+Features Of Axios</h4>
+<ul>
+<li>Request and response interception</li>
+<li>Streamlined error handling</li>
+<li>Protection against <strong>XSRF</strong></li>
+<li>Support for upload progress</li>
+<li>Response timeout</li>
+<li>The ability to cancel requests</li>
+<li>Support for older browsers</li>
+<li>Automatic JSON data transformation</li>
+</ul>
+<h4 id="making-requests-with-axios">
+Making Requests With Axios</h4>
+Making HTTP Requests with Axios is quite easy. The code below is basically how to make an HTTP request.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// Make a GET request</span>
+<span class="token function">axios</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'get'</span><span class="token punctuation">,</span>
+  url<span class="token operator">:</span> <span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123'</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Make a Post Request</span>
+<span class="token function">axios</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  method<span class="token operator">:</span> <span class="token string">'post'</span><span class="token punctuation">,</span>
+  url<span class="token operator">:</span> <span class="token string">'/login'</span><span class="token punctuation">,</span>
+  data<span class="token operator">:</span> <span class="token punctuation">{</span>
+    firstName<span class="token operator">:</span> <span class="token string">'ssss'</span><span class="token punctuation">,</span>
+    lastName<span class="token operator">:</span> <span class="token string">'aaaaa'</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+The code above shows the basic ways we can make a GET and POST HTTP request with Axios.<br />
+Axios also provides a set of shorthand method for performing different HTTP requests. The Methods are as follows:<br />
+<ul>
+<li><code>axios.request(config)</code></li>
+<li><code>axios.get(url[, config])</code></li>
+<li><code>axios.delete(url[, config])</code></li>
+<li><code>axios.head(url[, config])</code></li>
+<li><code>axios.options(url[, config])</code></li>
+<li><code>axios.post(url[, data[, config]])</code></li>
+<li><code>axios.put(url[, data[, config]])</code></li>
+<li><code>axios.patch(url[, data[, config]])</code></li>
+</ul>
+For
+ example, if we want to make a similar request like the example code 
+above but with the shorthand methods we can do it like so:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// Make a GET request with a shorthand method</span>
+axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Make a Post Request with a shorthand method</span>
+axios<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">'/signup'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    firstName<span class="token operator">:</span> <span class="token string">'ssssss'</span><span class="token punctuation">,</span>
+    lastName<span class="token operator">:</span> <span class="token string">'aaaaaa'</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+In
+ the code above, we are making the same request as what we did above but
+ this time with the shorthand method. Axios provides flexibility and 
+makes your HTTP requests even more readable.<br />
+<h4 id="making-multiple-requests-with-axios">
+Making Multiple Requests With Axios</h4>
+Axios provides developers the ability to make and handle simultaneous HTTP requests using the <code>axios.all()</code>
+ method. This method takes in an array of arguments and it returns a 
+single promise object that resolves only when all arguments passed in 
+the array have resolved.<br />
+For example, we can make multiple requests to the GitHub api using the <code>axios.all()</code> method like so:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">axios<span class="token punctuation">.</span><span class="token function">all</span><span class="token punctuation">(</span><span class="token punctuation">[</span>
+  axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'https://api.github.com/users/aaaaaa'</span><span class="token punctuation">)</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
+<span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token parameter">response</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'Date created: '</span><span class="token punctuation">,</span> response<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>data<span class="token punctuation">.</span>created_at<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">'Date created: '</span><span class="token punctuation">,</span> response<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>data<span class="token punctuation">.</span>created_at<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+The
+ code above makes simultaneous requests to an array of arguments in 
+parallel and returns the response data, in our case, it will log to the 
+console the <code>created_at</code> object from each of the API responses.<br />
+<h3 id="let-s-consume-a-rest-api-with-axios-client">
+Let’s Consume A REST API With Axios Client</h3>
+In this section, all we’ll be doing is replacing <code>fetch()</code>
+ method with Axios in our existing React Application. All we need to do 
+is to install Axios and then use it in our App.js file for making the 
+HTTP request to the GitHub API.<br />
+Now let’s install Axios in our React app by running either of the following:<br />
+With NPM:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> axios
+</code></pre>
+</div>
+With Yarn:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> <span class="token function">add</span> axios
+</code></pre>
+</div>
+After
+ installation is complete, we have to import axios into our App.js. In 
+our App.js we’ll add the following line to the top of our App.js file:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> axios <span class="token keyword">from</span> <span class="token string">'axios'</span>
+</code></pre>
+</div>
+After adding the line of code our <em>App.js</em> all we have to do inside our <code>useEffect()</code> is to write the following code:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">useEffect</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> apiUrl <span class="token operator">=</span> <span class="token string">'https://api.github.com/users/</span></code><code class=" language-javascript"><span class="token string">bktivist123/repos'</span><span class="token punctuation">;</span>
+    axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>apiUrl<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> allRepos <span class="token operator">=</span> repos<span class="token punctuation">.</span>data<span class="token punctuation">;</span>
+      <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> allRepos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">[</span>setAppState<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+You may have noticed that we have now replaced the fetch API with the Axios shorthand method <code>axios.get</code> to make a <code>get</code> request to the API.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>apiUrl<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> allRepos <span class="token operator">=</span> repos<span class="token punctuation">.</span>data<span class="token punctuation">;</span>
+      <span class="token function">setAppState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> allRepos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+In
+ this block of code, we are making a GET request then we are returning a
+ promise that contains the repos data and assigning the data to a 
+constant variable called <code>allRepos</code>. We are then setting the current loading state to false and also passing the data from the request to the repos state variable.<br />
+If we did everything correctly, we should see our app still render the same way without any change.<br />
+<br />
+So this is how we can use Axios client to consume a REST API.<br />
+<h3 id="fetch-vs-axios">
+Fetch vs Axios</h3>
+In
+ this section, I will be listing our certain features and then I’ll talk
+ about how well Fetch and Axios support these features.<br />
+<ol>
+<li><strong>Basic Syntax</strong><br />Both
+ Fetch and Axios have very simple syntaxes for making requests. But 
+Axios has an upper hand because Axios automatically converts a response 
+to JSON, so when using Axios we skip the step of converting the response
+ to JSON, unlike Fetch() where we’d still have to convert the response 
+to JSON. Lastly, Axios shorthand methods allow us to make specific HTTP 
+Requests easier.</li>
+<li><strong>Browser Compatibility</strong><br />One
+ of the many reasons why developers would prefer Axios over Fetch is 
+because Axios is supported across major browsers and versions unlike 
+Fetch that is only supported in Chrome 42+, Firefox 39+, Edge 14+, and 
+Safari 10.1+.</li>
+<li><strong>Handling Response Timeout</strong><br />Setting a timeout for responses is very easy to do in Axios by making use of the <code>timeout</code> option inside the request object. But in Fetch, it is not that easy to do this. Fetch provides a similar feature by using the <code>AbortController()</code> interface but it takes more time to implement and can get confusing.</li>
+<li><strong>Intercepting HTTP Requests</strong><br />Axios
+ allows developers to intercept HTTP requests. HTTP interceptors are 
+needed when we need to change HTTP requests from our application to the 
+server. Interceptors give us the ability to do that without having to 
+write extra code.</li>
+<li><strong>Making Multiple Requests Simultaneously</strong><br />Axios allows us to make multiple HTTP requests with the use of the <code>axios.all()</code> method ( I talked about this above). <code>fetch()</code> provides the same feature with the use of the <code>promise.all()</code> method, we can make multiple <code>fetch()</code> requests inside it.</li>
+</ol>
+<h3 id="conclusion">
+Conclusion</h3>
+Axios and <code>fetch()</code> are all great ways of consuming APIs but I advise you to use <code>fetch()</code>
+ when building relatively small applications and make use of Axios when 
+building large applications for scalability reasons.
+I hope you enjoyed working through this tutorial, you could always read 
+more on Consuming REST APIs with either Fetch or Axios from the 
+references below. If you have any questions, you can leave it in the 
+comments section below and I’ll be happy to answer every single one.<br />
+<br />
+<h4 id="related-resources">
+Related Resources</h4>
+<ul>
+<li>“<a href="http://gtjourney.gatech.edu/gt-devhub/documentation/restful-api-structure">REST API Structure</a>,”</li>
+<li>“<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">CORS</a>,”</li>
+<li>“<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers">HTTP Headers</a>,”</li>
+<li>“<a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">Fetch API</a>,” Mozilla Developer Network</li>
+<li>“<a href="https://alligator.io/react/axios-react/">Using Axios And React</a>,” Paul Halliday</li>
+<li>“<a href="https://blog.logrocket.com/how-to-make-http-requests-like-a-pro-with-axios/">How To Make HTTP Requests Like A Pro With Axios</a>,” Faraz Kelhini</li>
+</ul>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+</div>

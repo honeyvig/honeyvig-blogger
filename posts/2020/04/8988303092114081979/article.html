@@ -1,0 +1,81 @@
+<p>&nbsp;</p><div style="text-align: justify;">
+Now a days most of them using selenium as one of the scraping tool due 
+to its build in library and community support. Even though many of us 
+feel its hard to implement in selenium.&nbsp; In my <a href="http://ramakavanan.blogspot.com/2017/09/website-crawl-or-scraping-with-selenium.html" target="_blank">previous post&nbsp;</a>
+ explained how&nbsp; effectively we can use the selenium in different use 
+cases. Most of us known selenium is a automation testing tool. Currently
+ people using this as most successful scraping methodology.&nbsp; The most 
+scraping tools are developed with the help of selenium only.&nbsp; For 
+example <a href="https://scrapy.org/" target="_blank">Scrapy</a> .</div><br /><div style="text-align: justify;">
+</div>
+<h4 style="text-align: justify;">
+Issue:</h4>
+<div style="text-align: justify;">
+</div>
+<div style="text-align: justify;">
+One day I started to crawl&nbsp; <a href="https://www.cricbuzz.com/" target="_blank">Cricbuzz</a> website. In the middle of crawling, The crawler should move to the next page. So I want not click the <i>"<b>next</b></i>"&nbsp; button in the pagination list.&nbsp; But the crawler throws the issue like</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: rgb(255, 255, 255) none repeat scroll 0% 0%; border: medium solid gray; overflow: auto; padding: 0.2em 0.6em; text-align: justify; width: auto;">
+<pre style="line-height: 125%; margin: 0;"><span style="color: #996633;">WebDriverException</span><span style="color: #333333;">:</span> <span style="color: #996633;">Message</span><span style="color: #333333;">:</span> <span style="color: #996633;">Element</span> <span style="color: #008800; font-weight: bold;">is</span> not clickable at point (<span style="color: #6600ee; font-weight: bold;">918</span>, <span style="color: #6600ee; font-weight: bold;">13</span>). <span style="color: #996633;">Other</span> element would receive the click<span style="color: #333333;">:</span>
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+to resolve this, I tried to solve in using the below code ,</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: rgb(255, 255, 255) none repeat scroll 0% 0%; border: medium solid gray; overflow: auto; padding: 0.2em 0.6em; text-align: justify; width: auto;">
+<pre style="line-height: 125%; margin: 0;"> driver<span style="color: #333333;">.</span>find_element_by_class_name(<span style="background-color: #fff0f0;">'pagination-next'</span>)<span style="color: #333333;">.</span>click()
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+It does not solved fully. It works partially . So I tried another way to solve and code is</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: rgb(255, 255, 255) none repeat scroll 0% 0%; border: medium solid gray; overflow: auto; padding: 0.2em 0.6em; text-align: justify; width: auto;">
+<pre style="line-height: 125%; margin: 0;">driver<span style="color: #333333;">.</span>implicitly_wait(<span style="color: #0000dd; font-weight: bold;">10</span>)
+el <span style="color: #333333;">=</span> driver<span style="color: #333333;">.</span>find_element_by_class_name(<span style="background-color: #fff0f0;">'pagination-next'</span>)
+action <span style="color: #333333;">=</span> webdriver<span style="color: #333333;">.</span>common<span style="color: #333333;">.</span>action_chains<span style="color: #333333;">.</span>ActionChains(driver)
+action<span style="color: #333333;">.</span>move_to_element_with_offset(el, <span style="color: #0000dd; font-weight: bold;">918</span>, <span style="color: #0000dd; font-weight: bold;">13</span>)
+action<span style="color: #333333;">.</span>click()
+action<span style="color: #333333;">.</span>perform()
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+Even the action chains not performed well and kept throw the same issue.</div>
+<div style="text-align: justify;">
+After the long dig into the problem and found the stable solution.</div>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: justify;">
+Solution</h4>
+<div style="text-align: justify;">
+The error says that , Another element is covering the element you are trying to click. So we could use <b>execute_script() </b>function to execute the click event.</div>
+<div style="text-align: justify;">
+The solution is</div>
+<div style="background: rgb(255, 255, 255) none repeat scroll 0% 0%; border: medium solid gray; overflow: auto; padding: 0.2em 0.6em; text-align: justify; width: auto;">
+<table style="margin-left: 0px; margin-right: 0px; text-align: left;"><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1
+2</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">element <span style="color: #333333;">=</span> driver<span style="color: #333333;">.</span>find_element_by_class_name(<span style="background-color: #fff0f0;">'pagination-next'</span>)
+driver<span style="color: #333333;">.</span>execute_script(<span style="background-color: #fff0f0;">"arguments[0].click();"</span>, element)
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+The execute_script() method has 2 parameters. The first is the script, the second is a <b>vararg</b> in which you can place any parameters used in the script.</div>
+<div style="text-align: justify;">
+In this case we only need the element as parameter, but since it is a <b>vararg</b> our element is the first in the collection. For example you could also do <i><b>driver.execute_script("arguments[0].click(); arguments[1].click();" element1, element2)</b></i> This would click both elements passed</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+I hope this will help many of us.</div>

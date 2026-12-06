@@ -1,0 +1,37 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When you’re planning to migrate your existing application to <a href="http://www.microsoft.com/windowsazure/" target="_blank">Windows Azure</a>,
+ one of the first things in your compatibility checklist is the 
+compatibility of your app with Windows Azure. Classic ASP web 
+application is always the concern when planning to host on a server. 
+This is because by default, the current/new web servers does not support
+ classic ASP codes. The administrators have to enable it manually.<br />
+
+If you’re familiar with Microsoft Internet Information Service (IIS) 
+server, you know that you will have to manually enable the classic ASP 
+support in IIS. It’s the same in Windows Azure. You will have to specify
+ or ask Windows Azure to enable classic ASP support in your web role.<br />
+
+The easiest way to do this is to do it in the start up task. You will need to add some codes in the .csdef file.<br />
+
+<ol>
+<li><span style="color: #666666;"><strong>Load Visual Studio</strong> and <strong>open your Solution</strong>.</span> </li>
+<li><span style="color: #666666;"><strong>Double-click</strong> on the <strong>.csdef</strong> file from the Windows Azure project.</span>
+<a href="http://khailiangtech.files.wordpress.com/2011/06/azure_solutionproject.png"><img alt="azure_solutionProject" border="0" height="137" src="http://khailiangtech.files.wordpress.com/2011/06/azure_solutionproject_thumb.png?w=244&amp;h=137" style="background-image: none; border-width: 0; display: inline; margin: 0 0 10px; padding-left: 0; padding-right: 0; padding-top: 0;" title="azure_solutionProject" width="244" /></a>       </li>
+<li><span style="color: #666666;">In the WebRole tag, add a Startup tag. Then add a Task tag within the Startup tag.        </span><span style="color: #666666;">
+</span><span style="color: #666666;"><a href="http://khailiangtech.files.wordpress.com/2011/06/azure_startuptask_classicasp.png"><img alt="azure_startupTask_classicAsp" border="0" height="143" src="http://khailiangtech.files.wordpress.com/2011/06/azure_startuptask_classicasp_thumb.png?w=552&amp;h=143" style="background-image: none; border-width: 0; display: inline; margin: 0 0 10px; padding-left: 0; padding-right: 0; padding-top: 0;" title="azure_startupTask_classicAsp" width="552" /></a></span> </li>
+</ol>
+<ol>Description of the Task tag:</ol>
+<span style="color: #666666;"><strong>CommandLine</strong> : This is the command line including the parameter to execute.</span><br />
+
+<span style="color: #666666;"><strong>ExecutionContext</strong> : You can 
+specify an executionContext that allows it to run in the same security 
+context as the role or with administrative privileges.</span><br />
+
+<span style="color: #666666;"><strong>TaskType</strong> : Here you can specify how this task is scheduled.</span><br />
+
+<ul>
+<li><span style="color: #666666;"><strong>Simple</strong> – the startup process launches the task and does not proceed until the task completes.</span> </li>
+<li><span style="color: #666666;"><strong>Background</strong> – the startup process launches the task in the background and then continues</span> </li>
+<li><span style="color: #666666;"><strong>Foreground</strong> – similiar to a background task, but the role cannot shut down until all the foreground task have ended.</span> </li>
+</ul>
+</div>

@@ -1,0 +1,372 @@
+<p>&nbsp; I have shown how to create Create Read Update Delete (CRUD) in Java Server Pages(JSP).
+</p><ol><li>Project Structure in Eclipse
+
+</li><li>DB_Connection.java
+<pre><code class="java">package common;
+import java.sql.Connection;
+import java.sql.DriverManager;
+public class DB_Connection {
+public static void main(String[] args) {
+	DB_Connection obj_DB_Connection=new DB_Connection();
+	System.out.println(obj_DB_Connection.get_connection());
+}
+public Connection get_connection(){
+	Connection connection=null;
+	try {
+	Class.forName("com.mysql.jdbc.Driver");
+connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/jsp_crud","root", "root");
+	} catch (Exception e) {
+		System.out.println(e);
+	}
+		return connection;
+	}
+}
+</code></pre>
+</li><li>User_Bean.java
+<pre>package common;
+public class User_Bean {
+	private String sl_no;
+	private String user_name;
+	private String email;
+	private String mobile;
+	public String getSl_no() {
+		return sl_no;
+	}
+	public void setSl_no(String sl_no) {
+		this.sl_no = sl_no;
+	}
+	public String getUser_name() {
+		return user_name;
+	}
+	public void setUser_name(String user_name) {
+		this.user_name = user_name;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public String getMobile() {
+		return mobile;
+	}
+	public void setMobile(String mobile) {
+		this.mobile = mobile;
+	}
+}
+</pre>
+</li><li>Insert_Values.java
+<pre>package CRUD;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import common.DB_Connection;
+public class Insert_Values {
+public void insert_values(String sl_no,String user_name,String email,String mobile)
+{
+	 DB_Connection obj_DB_Connection=new DB_Connection();
+	 Connection connection=obj_DB_Connection.get_connection();
+	 PreparedStatement ps=null;
+	try {
+String query="insert into user(sl_no,user_name,email,mobile) values(?,?,?,?)";
+	 ps=connection.prepareStatement(query);
+	 ps.setString(1, sl_no);
+	 ps.setString(2, user_name);
+	 ps.setString(3, email);
+	 ps.setString(4, mobile);
+	 ps.executeUpdate();
+	} catch (Exception e) {
+	 System.err.println(e);
+	}
+}
+}
+</pre>
+</li><li>Read_Values.java
+<pre>package CRUD;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import common.DB_Connection;
+import common.User_Bean;
+public class Read_Values {
+public static void main(String[] args) {
+	Read_Values obj_Read_Values=new Read_Values();
+	obj_Read_Values.get_values();
+}
+public List get_values(){
+	DB_Connection obj_DB_Connection=new DB_Connection();
+	Connection connection=obj_DB_Connection.get_connection();
+	PreparedStatement ps=null;
+	ResultSet rs=null;
+	List list=new ArrayList();
+	try {
+	String querry="select * from user";
+	ps=connection.prepareStatement(querry);		
+	rs=ps.executeQuery();
+	while(rs.next()){
+	  User_Bean obj_User_Bean=new User_Bean();
+	  System.out.println(rs.getString("sl_no"));
+	  System.out.println(rs.getString("email"));
+	  System.out.println(rs.getString("user_name"));
+	  System.out.println(rs.getString("mobile"));
+	  obj_User_Bean.setSl_no(rs.getString("sl_no"));
+          obj_User_Bean.setEmail(rs.getString("email"));
+	  obj_User_Bean.setUser_name(rs.getString("user_name"));
+	  obj_User_Bean.setMobile(rs.getString("mobile"));
+	list.add(obj_User_Bean);
+	}
+	} catch (Exception e) {
+	System.out.println(e);
+	}
+	return list;
+	}
+}
+</pre>
+</li><li>Edit_values.java
+<pre>package CRUD;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import common.DB_Connection;
+import common.User_Bean;
+public class Edit_values {
+public User_Bean get_value_of_user(String sl_no){
+	DB_Connection obj_DB_Connection=new DB_Connection();
+	Connection connection=obj_DB_Connection.get_connection();
+	PreparedStatement ps=null;
+	ResultSet rs=null;
+	User_Bean obj_User_Bean=new User_Bean();
+	try {
+	 String querry="select * from user where sl_no=?";
+	 ps=connection.prepareStatement(querry);		
+	 ps.setString(1, sl_no);;
+	 rs=ps.executeQuery();
+	 while(rs.next()){
+	  obj_User_Bean.setSl_no(rs.getString("sl_no"));
+	  obj_User_Bean.setEmail(rs.getString("email"));
+	  obj_User_Bean.setUser_name(rs.getString("user_name"));
+	  obj_User_Bean.setMobile(rs.getString("mobile"));
+         }
+	} catch (Exception e) {
+	System.out.println(e);
+	}
+	return obj_User_Bean;
+}
+public void edit_user(User_Bean obj_User_Bean){
+	DB_Connection obj_DB_Connection=new DB_Connection();
+	Connection connection=obj_DB_Connection.get_connection();
+	PreparedStatement ps=null;
+	try {
+	String querry="update user set user_name=?,email=?,mobile=? where sl_no=?";
+	 ps=connection.prepareStatement(querry);		
+	 ps.setString(1, obj_User_Bean.getUser_name());;
+	 ps.setString(2, obj_User_Bean.getEmail());;
+	 ps.setString(3, obj_User_Bean.getMobile());;
+	 ps.setString(4, obj_User_Bean.getSl_no());;
+	 ps.executeUpdate();
+	} catch (Exception e) {
+	System.out.println(e);
+	}
+}
+}
+</pre>
+</li><li>Delete_values.java
+<pre>package CRUD;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import common.DB_Connection;
+import common.User_Bean;
+public class Delete_values {
+public void delete_value(String sl_no){
+	DB_Connection obj_DB_Connection=new DB_Connection();
+	Connection connection=obj_DB_Connection.get_connection();
+	PreparedStatement ps=null;
+	try {
+	 String querry="delete from user where sl_no=?";
+	 ps=connection.prepareStatement(querry);		
+	 ps.setString(1, sl_no);;
+	 ps.executeUpdate();
+	} catch (Exception e) {
+	 System.out.println(e);
+	}
+	}
+}
+</pre>
+</li><li>insert_values.jsp
+<pre>&lt;%@page import="java.util.Iterator"%&gt;
+&lt;%@page import="common.User_Bean"%&gt;
+&lt;%@page import="java.util.List"%&gt;
+&lt;%@page import="CRUD.Read_Values"%&gt;
+&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+&lt;title&gt;Insert title here&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;center&gt;
+&lt;h1&gt;Insert Values&lt;/h1&gt;
+&lt;form action="controller/insert_controller.jsp"&gt;
+Sl No :&lt;input type="text" name="sl_no"&gt;&lt;br&gt;
+User Name :&lt;input type="text" name="user_name"&gt;&lt;br&gt;
+Mobile:&lt;input type="text" name="mobile"&gt;&lt;br&gt;
+Email:&lt;input type="text" name="email"&gt;&lt;br&gt;
+&lt;input type="submit" value="Insert"&gt;
+&lt;/form&gt;
+&lt;hr&gt;
+&lt;%
+Read_Values obj_Read_Values=new Read_Values();
+List&lt;User_Bean&gt; list=obj_Read_Values.get_values();
+Iterator&lt;User_Bean&gt; it_list=list.iterator();
+%&gt;
+&lt;table border="1"&gt;
+&lt;%
+while(it_list.hasNext()){
+User_Bean obj_User_Bean=new User_Bean();
+obj_User_Bean=it_list.next();
+%&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;%=obj_User_Bean.getSl_no() %&gt;&lt;/td&gt;
+&lt;td&gt;&lt;%=obj_User_Bean.getUser_name() %&gt;&lt;/td&gt;
+&lt;td&gt;&lt;%=obj_User_Bean.getEmail() %&gt;&lt;/td&gt;
+&lt;td&gt;&lt;%=obj_User_Bean.getMobile() %&gt;&lt;/td&gt;
+&lt;td&gt;
+&lt;a href="edit.jsp?sl_no=&lt;%=obj_User_Bean.getSl_no()%&gt;"&gt;Edit&lt;/a&gt;
+&lt;/td&gt;
+&lt;td&gt;
+&lt;a href="controller/delete_controller.jsp?sl_no=&lt;%=obj_User_Bean.getSl_no()%&gt;"&gt;Delete&lt;/a&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;%
+}
+%&gt;
+&lt;/table&gt;
+&lt;/center&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>edit.jsp
+<pre>&lt;%@page import="CRUD.Edit_values"%&gt;
+&lt;%@page import="common.User_Bean"%&gt;
+&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+&lt;title&gt;Insert title here&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;%
+String sl_no=(String)request.getParameter("sl_no");
+Edit_values obj_Edit_values=new Edit_values();
+User_Bean obj_User_Bean=obj_Edit_values.get_value_of_user(sl_no);
+%&gt;
+&lt;center&gt;
+&lt;h1&gt;Edit Values&lt;/h1&gt;
+&lt;form action="controller/edit_controller.jsp"&gt;
+Sl No :&lt;input type="text" name="sl_no" value="&lt;%=sl_no%&gt;"&gt;&lt;br&gt;
+User Name :&lt;input type="text" name="user_name" value="&lt;%=obj_User_Bean.getUser_name()%&gt;"&gt;&lt;br&gt;
+Mobile:&lt;input type="text" name="mobile" value="&lt;%=obj_User_Bean.getMobile()%&gt;"&gt;&lt;br&gt;
+Email:&lt;input type="text" name="email" value="&lt;%=obj_User_Bean.getEmail()%&gt;"&gt;&lt;br&gt;
+&lt;input type="submit" value="Edit"&gt;
+&lt;/form&gt;
+&lt;/center&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>insert_controller.jsp
+<pre>&lt;%@page import="CRUD.Insert_Values"%&gt;
+&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+&lt;title&gt;Insert title here&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;%
+String sl_no=request.getParameter("sl_no");
+String email=request.getParameter("email");
+String mobile=request.getParameter("mobile");
+String user_name=request.getParameter("user_name");
+Insert_Values obj_Insert_Values=new Insert_Values();
+obj_Insert_Values.insert_values(sl_no, user_name, email, mobile);
+%&gt;
+&lt;script type="text/javascript"&gt;
+window.location.href="http://localhost:8080/JSP_MySQL_CRUD/insert_values.jsp"
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>edit_controller.jsp
+<pre>&lt;%@page import="CRUD.Edit_values"%&gt;
+&lt;%@page import="common.User_Bean"%&gt;
+&lt;%@page import="CRUD.Insert_Values"%&gt;
+&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+&lt;title&gt;Insert title here&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;%
+String sl_no=request.getParameter("sl_no");
+String email=request.getParameter("email");
+String mobile=request.getParameter("mobile");
+String user_name=request.getParameter("user_name");
+User_Bean obj_User_Bean=new User_Bean();
+obj_User_Bean.setSl_no(sl_no);
+obj_User_Bean.setUser_name(user_name);
+obj_User_Bean.setMobile(mobile);
+obj_User_Bean.setEmail(email);
+Edit_values obj_Edit_values=new Edit_values();
+obj_Edit_values.edit_user(obj_User_Bean);
+%&gt;
+&lt;script type="text/javascript"&gt;
+window.location.href="http://localhost:8080/JSP_MySQL_CRUD/insert_values.jsp"
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>delete_controller.jsp
+<pre>&lt;%@page import="CRUD.Delete_values"%&gt;
+&lt;%@page import="CRUD.Edit_values"%&gt;
+&lt;%@page import="common.User_Bean"%&gt;
+&lt;%@page import="CRUD.Insert_Values"%&gt;
+&lt;%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+pageEncoding="ISO-8859-1"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"&gt;
+&lt;title&gt;Insert title here&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;%
+String sl_no=request.getParameter("sl_no");
+Delete_values obj_Delete_values=new Delete_values();
+obj_Delete_values.delete_value(sl_no);
+%&gt;
+&lt;script type="text/javascript"&gt;
+window.location.href="http://localhost:8080/JSP_MySQL_CRUD/insert_values.jsp"
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>1. Insert Button<br />
+2. Edit Button<br />
+3. Delete Button<br />
+http://localhost:8080/JSP_MySQL_CRUD/insert_values.jsp<p></p>
+<pre><br /></pre>
+</li><li>Edit Page<br />
+http://localhost:8080/JSP_MySQL_CRUD/insert_values.jsp</li></ol>

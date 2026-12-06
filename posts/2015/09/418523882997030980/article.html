@@ -1,0 +1,66 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In today's blog post, we will be discussing how harmful can a visible stack trace be and how we can avoid it.<br />
+<br />
+<h3 style="text-align: left;">
+Stack Trace</h3>
+When the application throws an exception, we see the stack trace in the 
+browser. This information is very valuable to someone who is trying to 
+compromise your web application. The stack trace exposes the internal 
+code structure and framework information. It also shows what caused the 
+exception and it gives insight to the outsider how he can make the 
+application fail.<br />
+<br />
+<h3 style="text-align: left;">
+Custom Error</h3>
+In order to avoid leaking such information, we must set the customError 
+mode in the config file. Inside system.web section of the web.config, we
+ can set custom errors like this:<br />
+<br />
+&nbsp;&nbsp;&nbsp; &lt;customErrors mode="On" defaultRedirect="/Error/Error"&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;error statusCode="403" redirect="/Error/UnAuthorized"/&gt;<br />
+&nbsp;&nbsp;&nbsp; &lt;/customErrors&gt;<br />
+<br />
+<br />
+The mode can be set to On, Off or RemoteOnly - depending on the 
+application needs. defaultRedirect is set to the path to which to 
+redirect once an unhandled exception occurs. We can also set specific 
+paths for different status codes. For example, for 403 Forbidden, we 
+might want to show a separate view. <br />
+<br />
+Here is how the ErrorController looks like: <br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class ErrorController : Controller
+
+&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public ActionResult Error()
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return View();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public ActionResult UnAuthorized()
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return View();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp; }
+
+</pre>
+</div>
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+Proper Configuration for custom error is important for the safety of the
+ web application. Custom Error setting in web config allows us to hide 
+the sensitive information from being misused.<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe By Email" feature at the right.</div>

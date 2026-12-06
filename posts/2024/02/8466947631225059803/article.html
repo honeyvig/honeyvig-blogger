@@ -1,0 +1,134 @@
+<p>&nbsp;Box shadows are fairly straightforward in CSS: declare the <code>box-shadow</code>
+ property, set the shadow offsets, define the spread, and give it a 
+color. It’s a great way to add depth to what might be an otherwise flat 
+design! Taking inspiration from shadows, author Yair Even Or creates the
+ same sort of thing, only with a blurring effect in place of the shadow.
+ Read along for a step-by-step explanation of how it comes together 
+using a combination of masks, gradients, and the good ol’ <code>backdrop-filter</code> property.</p><p>Imagine <code>box-shadow</code>
+ but for a blur effect, where the backdrop of an element is blurred 
+around that element, gradually decreasing the blur’s strength. I came up
+ with the idea while trying to improve the contrast of a popup over a 
+dark area where a <code>box-shadow</code> for the popup won’t make much 
+sense, design-wise. I then thought, well, what other ways might create a
+ good contrast effect? And so suddenly, the idea of a gradual blur 
+effect around the object came to me.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/QWoMvge">Faded Outer Box Backdrop Blur [forked]</a> by <a href="https://codepen.io/vsync">Yair Even Or</a>.</figcaption></figure><p>It would be awesome if we had a <code>box-blur</code> property or perhaps some sort of <code>blur</code> keyword we could set on <code>box-shadow</code> the way we do for <code>inset</code>
+ shadows. Unfortunately, CSS has no such property. But because CSS is 
+awesome and flexible, we can still get the effect by combining a few CSS
+ features and hack it through.</p><p>What I’m going to show you from 
+here on out is the thought process I took to create the effect. 
+Sometimes, I find it easier to know what’s coming up rather than 
+meandering through a narrative of twists and turns. So, for those of you
+ who are like me and want to jump straight into the process, this was my
+ approach.</p><h2 id="start-with-the-markup">Start With The Markup&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#start-with-the-markup">#</a></h2><p>The effect is approached in a way that it is applied to the <code>::before</code>
+ pseudo-element of some element, say some popup/dialog/popover/tooltip. 
+Those are the common “targets” for this sort of effect. I think using a 
+pseudo-element is a good approach here because it means we could 
+technically scope the styles to the pseudo-element and re-purpose the 
+effect on other elements without any HTML changes.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- This is literally it for this demo --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>You
+ can give the element a class, whatever dimensions you like, insert 
+content and other child elements within it, or use a completely 
+different element. The HTML isn’t the main ingredient for the secret 
+sauce we’re making.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Workshops</a></strong> on <strong>front-end, design &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. With Brad Frost, Stéph Walter and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="position-the-pseudo-element">Position The Pseudo-Element&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#position-the-pseudo-element">#</a></h2><p>We want the <code>::before</code> pseudo-element to occupy the entire area of the <code>&lt;div&gt;</code> element we’re using for this specific demo. Not only do we want it to cover the entire area, but even <em>overflow</em> it because that establishes the visible area, which holds the blur effect, so it will extend outwards.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">::before</span> <span class="token punctuation">{</span>  
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">''</span><span class="token punctuation">;</span>
+
+  <span class="token comment">/* Make sure the parent element is at least relatively positioned to contain the pseudo-element. */</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* The blur size should be anything below `0` so it will extend to the outside. */</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> -100px<span class="token punctuation">;</span>
+
+  <span class="token comment">/* This layer is positioned between the parent element and page background. */</span>
+  <span class="token comment">/* Make sure this value is one below the `z-index` of the parent element. */</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> -1<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The code comments spell out the key pieces. An empty string has to be set for the <code>content</code> property so the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::before#syntax"><code>::before</code></a> will be rendered, then we take it out of the document flow by giving it absolute positioning. This allows us to <code>inset</code> the element’s position and is ultimately setting the blur effect directions as we would on the <code>box-shadow</code> property — only we’re using <code>inset</code> to control its size. We want a <em>negative</em> <code>inset</code> value, where the effect extends further the lower the value gets.</p><p>Until now, we’ve set the foundation for the effect. There’s nothing really to see just yet. Now, the fun begins!</p><h2 id="masking-with-transparent-gradients">Masking With Transparent Gradients&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#masking-with-transparent-gradients">#</a></h2><p>Gradients are technically <em>images</em>
+ — generated by the browser — which can be used as CSS masks to hide 
+parts of an element to create various shapes. You may have seen a few 
+related Smashing Magazine articles where CSS masking has been showcased,
+ such as <a href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/">this one by Temani Afif</a>.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aTransparency%20is%20the%20key%20thing%20when%20it%20comes%20to%20masking%20with%20gradients.%20Transparency%20allows%20us%20to%20gradually%20hide%20portions%20of%20an%20element%20in%20a%20way%20that%20creates%20the%20illusion%20of%20fading%20in%20or%20out.%0a&amp;url=https://smashingmagazine.com%2f2024%2f01%2fcss-blurry-shimmer-effect%2f">Transparency
+ is the key thing when it comes to masking with gradients. Transparency 
+allows us to gradually hide portions of an element in a way that creates
+ the illusion of fading in or out.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>That’s
+ perfect in this case because we want the effect to be stronger, closer 
+to the object, and fade in intensity as it gets further away.</p><p>We’ll
+ use two gradients: one that goes horizontally and another that goes 
+vertically. I chose this route because it mimics a rough rectangle shape
+ that fades out towards the edges.</p><p>As I said, transparency is key. Both gradients start <code>transparent</code>, then transition to <code>black</code> until just before the end, where they go back to <code>transparent</code> to fade things out. Remember, these gradients are <em>masks</em> rather than background images, so they are declared on the <code>mask</code> property, which controls which pixels should be rendered and their opacity.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">mask</span><span class="token punctuation">:</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to top<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to left<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBvXmpP">Basic Gradient Mask [forked]</a> by <a href="https://codepen.io/vsync">Yair Even Or</a>.</figcaption></figure><ul><li>The vertical gradient (<strong><code>to top</code></strong>) creates a fade from transparent at the bottom to black in the middle, then back to transparent at the top.</li><li>The horizontal gradient (<strong><code>to left</code></strong>) produces a fade from transparent on the right to black in the middle, then back to transparent on the left.</li></ul><p>This
+ dual-gradient approach positions the black regions, so they merge, 
+creating the rough baseline of a rectangular shape that will be refined 
+in the next step. The <code>mask</code> property is best declared as first prefixed and then un-prefixed to cover more browsers’ support:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">-webkit-mask</span><span class="token punctuation">:</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to top<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to left<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token property">mask</span><span class="token punctuation">:</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to top<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>to left<span class="token punctuation">,</span> transparent 0%<span class="token punctuation">,</span> black 25% 75%<span class="token punctuation">,</span> transparent 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="refining-using-the-mask-composite-property">Refining Using The <code>mask-composite</code> Property&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#refining-using-the-mask-composite-property">#</a></h2><p>The <strong><code>mask-composite</code></strong>
+ property is part of the CSS Masking Module and enables pixel-wise 
+control over the blending of masked content, allowing for intricate 
+compositions.</p><p>The <strong><code>source-in</code></strong> value of
+ this property is very useful for the effect we are after because it 
+tells the browser to only retain the overlapping areas of the mask, so 
+only pixels that contain both (mentioned above) gradients will get 
+rendered. This locks in a rectangle shape, which can then be applied on 
+any DOM element that has none-to-moderately curved corners (<code>border-radius</code>).</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><h2 id="gradually-blurring-the-backdrop">Gradually Blurring The Backdrop&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#gradually-blurring-the-backdrop">#</a></h2><p>Now that we have a mask to work with, all we need to do is use it. The <code>backdrop-filter</code> CSS property can blur anything that is rendered “behind” an element using the <code>blur()</code> function:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">::before</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* etc. */</span>
+
+  <span class="token property">backdrop-filter</span><span class="token punctuation">:</span> <span class="token function">blur</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The larger the value, the more intense the blur. I’m using <code>10px</code> arbitrarily. In fact, we can variablize this stuff later to make the implementation even more flexible and easily configurable.</p><p>But wait! As it turns out, Safari requires a vendor-prefixed version of <code>backdrop-filter</code> to get it working there:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">::before</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* etc. */</span>
+
+  <span class="token property">-webkit-backdrop-filter</span><span class="token punctuation">:</span> <span class="token function">blur</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Required for Safari */</span>
+  <span class="token property">backdrop-filter</span><span class="token punctuation">:</span> <span class="token function">blur</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p><strong>Note</strong>: <em>It’s preferred to declare prefixed properties</em> <strong><em>before</em></strong> <em>the
+ unprefixed variant so they serve as a fallback for browsers that don’t 
+(yet) support them or their implementation is different.</em></p><h2 id="a-touch-of-synergistic-shadow">A Touch of Synergistic Shadow&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#a-touch-of-synergistic-shadow">#</a></h2><p>I think adding a slight semi-opaque black <code>box-shadow</code>
+ that covers the blur area gives the effect a little extra depth. The 
+only thing is that you’ll want to add it to the element itself rather 
+than it’s <code>::before</code> pseudo:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div</span> <span class="token punctuation">{</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 0 40px #00000099<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That’s totally optional, though.</p><h2 id="bringing-everything-together">Bringing Everything Together&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#bringing-everything-together">#</a></h2><p>Here’s how the CSS comes out when we combine everything together.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* This can be set on the ::before pseudo of the element it is applied to. */</span>
+<span class="token selector">::before</span> <span class="token punctuation">{</span>    
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">''</span><span class="token punctuation">;</span>
+
+  <span class="token comment">/* This layer is positioned between some element and its background. */</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* This should not affect the contents of the container. */</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> -1<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* The blur size should be anything below `0` so it will extend to the outside. */</span>
+  <span class="token property">inset</span><span class="token punctuation">:</span> -100px<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* The blur effect */</span>
+  <span class="token property">-webkit-backdrop-filter</span><span class="token punctuation">:</span> <span class="token function">blur</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Required for safari */</span>
+  <span class="token property">backdrop-filter</span><span class="token punctuation">:</span> <span class="token function">blur</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">/* A mask fades the blur effect, so it gets weaker. */</span>
+  <span class="token comment">/* towards the edges, further from the container box. */</span>
+  <span class="token comment">/* (The fill color is irrelevant, so "red" is used as it's the shortest color name.) */</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span> 
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+      to top<span class="token punctuation">,</span> 
+      transparent 0%<span class="token punctuation">,</span>
+      red 100px <span class="token function">calc</span><span class="token punctuation">(</span>100% - 100px<span class="token punctuation">)</span><span class="token punctuation">,</span>
+      transparent 100%<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+      to left<span class="token punctuation">,</span>
+      transparent 0%<span class="token punctuation">,</span>
+      red 100px <span class="token function">calc</span><span class="token punctuation">(</span>100% - 100px<span class="token punctuation">)</span><span class="token punctuation">,</span>
+      transparent 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">/* This merges the masks above so only the overlapping pixels are rendered. */</span>
+  <span class="token comment">/* This creates the illusion of a fade-out mask. */</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> intersect<span class="token punctuation">;</span>
+  <span class="token property">-webkit-mask-composite</span><span class="token punctuation">:</span> source-in<span class="token punctuation">;</span> <span class="token comment">/* Required for Safari */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="the-final-demo-one-more-time">The Final Demo, One More Time&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/css-blurry-shimmer-effect/#the-final-demo-one-more-time">#</a></h2><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZEPJKRO">Faded Outer Box Backdrop Blur [forked]</a> by <a href="https://codepen.io/vsync">Yair Even Or</a>.</figcaption></figure><p>I’ve also prepared a <a href="https://codepen.io/vsync/pen/YzgGvRN?editors=1100">simplified version</a> with minimal code and no CSS variables that’s easier to read and re-purpose.</p>

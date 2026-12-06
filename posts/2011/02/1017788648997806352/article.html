@@ -1,0 +1,246 @@
+Object Reference Type Casting<br />
+<br />
+In java object typecasting one object reference can be type cast into another object reference. The cast can be to its own class type or to one of its subclass or superclass types or interfaces. There are compile-time rules and runtime rules for casting in java.<br />
+<br />
+How to Typecast Objects with a dynamically loaded Class ? - The casting of object references depends on the relationship of the classes involved in the same hierarchy. Any object reference can be assigned to a reference variable of the type Object, because the Object class is a superclass of every Java class.<br />
+There can be 2 casting java scenarios<br />
+<br />
+· Upcasting<br />
+· Downcasting<br />
+<br />
+When we cast a reference along the class hierarchy in a direction from the root class towards the children or subclasses, it is a downcast. When we cast a reference along the class hierarchy in a direction from the sub classes towards the root, it is an upcast. We need not use a cast operator in this case.<br />
+<br />
+The compile-time rules are there to catch attempted casts in cases that are simply not possible. This happens when we try to attempt casts on objects that are totally unrelated (that is not subclass super class relationship or a class-interface relationship) At runtime a ClassCastException is thrown if the object being cast is not compatible with the new type it is being cast to.<br />
+<br />
+Below is an example showing when a ClassCastException can occur during object casting<br />
+<br />
+//X is a supper class of Y and Z which are sibblings.<br />
+public class RunTimeCastDemo {<br />
+<br />
+ public static void main(String args[]) {<br />
+  X x = new X();<br />
+  Y y = new Y();<br />
+  Z z = new Z();<br />
+  X xy = new Y(); // compiles ok (up the hierarchy)<br />
+  X xz = new Z(); // compiles ok (up the hierarchy)<br />
+  //  Y yz = new Z();   incompatible type (siblings)<br />
+  //  Y y1 = new X();   X is not a Y<br />
+  //  Z z1 = new X();   X is not a Z<br />
+  X x1 = y; // compiles ok (y is subclass of X)<br />
+  X x2 = z; // compiles ok (z is subclass of X)<br />
+  Y y1 = (Y) x; // compiles ok but produces runtime error<br />
+  Z z1 = (Z) x; // compiles ok but produces runtime error<br />
+  Y y2 = (Y) x1; // compiles and runs ok (x1 is type Y)<br />
+  Z z2 = (Z) x2; // compiles and runs ok (x2 is type Z)<br />
+  //  Y y3 = (Y) z;     inconvertible types (siblings)<br />
+  //  Z z3 = (Z) y;     inconvertible types (siblings)<br />
+  Object o = z;<br />
+  Object o1 = (Y) o; // compiles ok but produces runtime error<br />
+ }<br />
+}<br />
+<br />
+<br />
+<br />
+Casting Object References: Implicit Casting using a Compiler<br />
+<br />
+In general an implicit cast is done when an Object reference is assigned (cast) to:<br />
+<br />
+* A reference variable whose type is the same as the class from which the object was instantiated.<br />
+An Object as Object is a super class of every Class.<br />
+* A reference variable whose type is a super class of the class from which the object was instantiated.<br />
+* A reference variable whose type is an interface that is implemented by the class from which the object was instantiated.<br />
+* A reference variable whose type is an interface that is implemented by a super class of the class from which the object was instantiated.<br />
+<br />
+Consider an interface Vehicle, a super class Car and its subclass Ford. The following example shows the automatic conversion of object references handled by the compiler<br />
+interface Vehicle {<br />
+}<br />
+class Car implements Vehicle {<br />
+}<br />
+<br />
+class Ford extends Car {<br />
+}<br />
+<br />
+Let c be a variable of type Car class and f be of class Ford and v be an vehicle interface reference. We can assign the Ford reference to the Car variable:<br />
+I.e. we can do the following<br />
+<br />
+Example 1<br />
+c = f; //Ok Compiles fine<br />
+<br />
+Where c = new Car();<br />
+And, f = new Ford();<br />
+The compiler automatically handles the conversion (assignment) since the types are compatible (sub class - super class relationship), i.e., the type Car can hold the type Ford since a Ford is a Car.<br />
+<br />
+Example 2<br />
+v = c; //Ok Compiles fine<br />
+c = v; // illegal conversion from interface type to class type results in compilation error<br />
+<br />
+Where c = new Car();<br />
+And v is a Vehicle interface reference (Vehicle v)<br />
+<br />
+The compiler automatically handles the conversion (assignment) since the types are compatible (class – interface relationship), i.e., the type Car can be cast to Vehicle interface type since Car implements Vehicle Interface. (Car is a Vehicle).<br />
+<br />
+Casting Object References: Explicit Casting<br />
+<br />
+Sometimes we do an explicit cast in java when implicit casts don’t work or are not helpful for a particular scenario. The explicit cast is nothing but the name of the new “type” inside a pair of matched parentheses. As before, we consider the same Car and Ford Class<br />
+class Car {<br />
+void carMethod(){<br />
+}<br />
+}<br />
+<br />
+class Ford extends Car {<br />
+void fordMethod () {<br />
+}<br />
+}<br />
+<br />
+We also have a breakingSystem() function which takes Car reference (Superclass reference) as an input parameter.<br />
+The method will invoke carMethod() regardless of the type of object (Car or Ford Reference) and if it is a Ford object, it will also invoke fordMethod(). We use the instanceof operator to determine the type of object at run time.<br />
+public void breakingSystem (Car obj) {<br />
+obj.carMethod();<br />
+if (obj instanceof Ford)<br />
+<br />
+((Ford)obj).fordMethod ();<br />
+}<br />
+<br />
+To invoke the fordMethod(), the operation (Ford)obj tells the compiler to treat the Car object referenced by obj as if it is a Ford object. Without the cast, the compiler will give an error message indicating that fordMethod() cannot be found in the Car definition.<br />
+<br />
+<br />
+The following program shown illustrates the use of the cast operator with references.<br />
+<br />
+Note: Classes Honda and Ford are Siblings in the class Hierarchy. Both these classes are subclasses of Class Car. Both Car and HeavyVehicle Class extend Object Class. Any class that does not explicitly extend some other class will automatically extends the Object by default. This code instantiates an object of the class Ford and assigns the object’s reference to a reference variable of type Car. This assignment is allowed as Car is a superclass of Ford. In order to use a reference of a class type to invoke a method, the method must be defined at or above that class in the class hierarchy. Hence an object of Class Car cannot invoke a method present in Class Ford, since the method fordMethod is not present in Class Car or any of its superclasses. Hence this problem can be colved by a simple downcast by casting the Car object reference to the Ford Class Object reference as done in the program. Also an attempt to cast an object reference to its Sibling Object reference produces a ClassCastException at runtime, although compilation happens without any error.<br />
+<br />
+<br />
+class Car extends Object {<br />
+<br />
+ void carMethod() {<br />
+ }<br />
+}<br />
+<br />
+class HeavyVehicle extends Object {<br />
+}<br />
+<br />
+class Ford extends Car {<br />
+<br />
+ void fordMethod() {<br />
+  System.out.println("I am fordMethod defined in Class Ford");<br />
+ }<br />
+}<br />
+<br />
+class Honda extends Car {<br />
+<br />
+ void fordMethod() {<br />
+  System.out.println("I am fordMethod defined in Class Ford");<br />
+ }<br />
+}<br />
+<br />
+public class ObjectCastingEx {<br />
+<br />
+ public static void main(String[] args) {<br />
+  Car obj = new Ford();<br />
+  //    Following will result in compilation error<br />
+  //    obj.fordMethod(); //As the method fordMethod is undefined for the Car Type<br />
+  //  Following will result in compilation error<br />
+  // ((HeavyVehicle)obj).fordMethod();<br />
+     //fordMethod is undefined in the HeavyVehicle Type<br />
+  //  Following will result in compilation error<br />
+  ((Ford) obj).fordMethod();<br />
+  //Following will compile and run<br />
+  // Honda hondaObj = (Ford)obj; Cannot convert as they are sibblings<br />
+ }<br />
+}<br />
+<br />
+Download Object Reference Casting Source Code<br />
+<br />
+One common casting that is performed when dealing with collections is, you can cast an object reference into a String.<br />
+<br />
+import java.util.Vector;<br />
+<br />
+public class StringCastDemo {<br />
+<br />
+ public static void main(String args[]) {<br />
+  String username = "asdf";<br />
+  String password = "qwer";<br />
+  Vector v = new Vector();<br />
+  v.add(username);<br />
+  v.add(password);<br />
+  //               String u = v.elementAt(0); Cannot convert from object to String<br />
+  Object u = v.elementAt(0); //Cast not done<br />
+  System.out.println("Username : " + u);<br />
+  String uname = (String) v.elementAt(0); // cast allowed<br />
+  String pass = (String) v.elementAt(1); // cast allowed<br />
+  System.out.println();<br />
+  System.out.println("Username : " + uname);<br />
+  System.out.println("Password : " + pass);<br />
+ }<br />
+}<br />
+<br />
+<br />
+<br />
+Output<br />
+<br />
+Username : asdf<br />
+Username : asdf<br />
+Password : qwer<br />
+instanceof Operator<br />
+<br />
+The instanceof operator is called the type comparison operator, lets you determine if an object belongs to a specific class, or implements a specific interface. It returns true if an object is an instance of the class or if the object implements the interface, otherwise it returns false.<br />
+<br />
+Below is an example showing the use of instanceof operator<br />
+<br />
+class Vehicle {<br />
+<br />
+ String name;<br />
+ Vehicle() {<br />
+  name = "Vehicle";<br />
+ }<br />
+}<br />
+<br />
+class HeavyVehicle extends Vehicle {<br />
+<br />
+ HeavyVehicle() {<br />
+  name = "HeavyVehicle";<br />
+ }<br />
+}<br />
+<br />
+class Truck extends HeavyVehicle {<br />
+<br />
+ Truck() {<br />
+  name = "Truck";<br />
+ }<br />
+}<br />
+<br />
+class LightVehicle extends Vehicle {<br />
+<br />
+ LightVehicle() {<br />
+  name = "LightVehicle";<br />
+ }<br />
+}<br />
+<br />
+public class InstanceOfExample {<br />
+<br />
+ static boolean result;<br />
+ static HeavyVehicle hV = new HeavyVehicle();<br />
+ static Truck T = new Truck();<br />
+ static HeavyVehicle hv2 = null;<br />
+ public static void main(String[] args) {<br />
+  result = hV instanceof HeavyVehicle;<br />
+  System.out.print("hV is an HeavyVehicle: " + result + "\n");<br />
+  result = T instanceof HeavyVehicle;<br />
+  System.out.print("T is an HeavyVehicle: " + result + "\n");<br />
+  result = hV instanceof Truck;<br />
+  System.out.print("hV is a Truck: " + result + "\n");<br />
+  result = hv2 instanceof HeavyVehicle;<br />
+  System.out.print("hv2 is an HeavyVehicle: " + result + "\n");<br />
+  hV = T; //Sucessful Cast form child to parent<br />
+  T = (Truck) hV; //Sucessful Explicit Cast form parent to child<br />
+ }<br />
+}<br />
+<br />
+<br />
+Output<br />
+<br />
+hV is an HeavyVehicle: true<br />
+T is an HeavyVehicle: true<br />
+hV is a Truck: false<br />
+hv2 is an HeavyVehicle: false<br />
+<br />
+Note: hv2 does not yet reference an HeavyVehicle object, instanceof returns false. Also we can’t use instanceof operator with siblings

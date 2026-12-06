@@ -1,0 +1,360 @@
+<p>&nbsp;</p><div style="text-align: justify;">
+Hey all I will just explain what are all the techniques available for 
+doing feature engineering in machine learning. In this post only explain
+ the types of feature engineering and where it will be useful. The 
+working guidelines and more detail of the each technique will be cover 
+in next sub-sequence posts.</div>
+<h4 style="text-align: left;">
+What is meant by Feature?</h4>
+<div style="text-align: justify;">
+In a given data set, the attribute or variable is called as feature, 
+that makes more sense in the context of a problem.If a feature has no 
+impact on the problem, it is not part of the problem. <br />For example, 
+In computer vision, an image is an observation, but a feature could be a
+ line in the image. In natural language processing, a document or a 
+tweet could be an observation, and a phrase or word count could be a 
+feature. In speech recognition, an utterance could be an observation, 
+but a feature might be a single word or phoneme.</div>
+<h4 style="text-align: left;">
+What is feature Engineering ?</h4>
+<div style="text-align: justify;">
+Feature engineering is the process of transforming raw data into 
+features that better represent the underlying problem to the predictive 
+models, resulting in improved model accuracy on unseen data. It is so 
+important to how your model performs, that even a simple model with 
+great features can outperform a complicated algorithm with poor ones. In
+ fact, feature engineering has been described as easily the most 
+important factor in determining the success or failure of your 
+predictive model. Feature engineering really boils down to the human 
+element in machine learning. How much you understand the data, with your
+ human intuition and creativity, can make the difference.</div>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: left;">
+Why do we need it ?</h4>
+<div style="text-align: justify;">
+They are many reasons but i have listed the common and important things below,</div>
+<div style="text-align: justify;">
+<i>Improves Accuracy </i>: Less misleading data means modeling accuracy improves<i>&nbsp;</i></div>
+<div style="text-align: justify;">
+<i>Reduces Overfitting</i> :&nbsp; Less redundant data means less opportunity to make decisions based on noise<br /><i>Reduces Training Time</i>: fewer data points reduce algorithm complexity and algorithms train faster<br /><i>Common practice</i>:
+ coming up with as many features as possible (e.g. &gt; 100 not unusual)
+ The presence of irrelevant features hurts generalization</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+<b>Note</b> : We will use only some techniques in real time. The feature engineering fully depends on the <b>domain</b> and <b>data</b> availability. Keep this in mind forever.</div>
+<h4 style="text-align: justify;">
+The Curse of Dimensionality</h4>
+<h4 style="text-align: justify;">
+<span style="font-weight: normal;">The required number of samples (to 
+achieve the same accuracy) grows exponentially with the number of 
+variables. In practice: the number of training examples is fixed.</span></h4>
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEisM50Ycf4RunErhGp9gMdm8gZFSkfqFNHqUTcbHhI-rS97B9iu6B3r8cbN0CELMRRWVoVKca-lh6FmpT3KJpi4WOCDf8Eb_5t2DizhSKJk8lNHWuoBkQE6kMvrRO30hzvpjksUFvKPfBU/s1600/curse_dimen.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="323" data-original-width="607" height="212" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEisM50Ycf4RunErhGp9gMdm8gZFSkfqFNHqUTcbHhI-rS97B9iu6B3r8cbN0CELMRRWVoVKca-lh6FmpT3KJpi4WOCDf8Eb_5t2DizhSKJk8lNHWuoBkQE6kMvrRO30hzvpjksUFvKPfBU/s400/curse_dimen.png" width="400" /></a></div>
+<h4 style="text-align: justify;">
+<span style="font-weight: normal;">the classifier’s performance usually will degrade for a large number of features<br />In
+ many cases the information that is lost by discarding variables is made
+ up for by a more accurate mapping/sampling in the lower-dimensional 
+space.</span></h4>
+<div style="text-align: justify;">
+The feature engineering have <b>three</b> components and they are listed below,</div>
+<ol style="text-align: left;"><li>Feature Construction or Generation</li><li>Feature Extraction</li><li>Feature Selection</li></ol>
+<h4 style="text-align: left;">
+&nbsp;1. Feature Construction</h4>
+<div style="text-align: justify;">
+The manual construction of new features from raw data. You need to 
+manually create them. This requires spending a lot of time with actual 
+sample data (not aggregates) and thinking about the underlying form of 
+the problem, structures in the data and how best to expose them to 
+predictive modeling algorithms. With tabular data, it often means a 
+mixture of aggregating or combining features to create new features, and
+ decomposing or splitting features to create new features. <br />With 
+textual data, it often means devising document or context specific 
+indicators relevant to the problem. With image data, it can often mean 
+enormous amounts of time prescribing automatic filters to pick out 
+relevant structures. The below are the very common ways to create the 
+new features in machine learning.&nbsp;</div>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: left;">
+1.1 Indicator Variables:</h4>
+<div style="text-align: justify;">
+The first type of feature engineering involves using indicator variables
+ to isolate key information. Now, some of you may be wondering, 
+“shouldn’t a good algorithm learn the key information on its own?” Well,
+ not always. It depends on the amount of data you have and the strength 
+of competing signals. <br />You can help your algorithm “focus” on what’s important by highlighting it beforehand.<br /><i>Indicator variable from threshold</i>:
+ Let’s say you’re studying alcohol preferences by U.S. consumers and 
+your dataset has an age feature. You can create an indicator variable 
+for age &gt;= 21 to distinguish subjects who were over the legal 
+drinking age.<br /><i>Indicator variable from multiple features</i>: 
+You’re predicting real-estate prices and you have the features 
+n_bedrooms and n_bathrooms. If houses with 2 beds and 2 baths command a 
+premium as rental properties, you can create an indicator variable to 
+flag them.<br /><i>Indicator variable for special events</i>: You’re 
+modeling weekly sales for an e-commerce site. You can create two 
+indicator variables for the weeks of Black Friday and Christmas.<br /><i>Indicator variable for groups of classes</i>:
+ You’re analyzing website conversions and your dataset has the 
+categorical feature traffic_source. You could create an indicator 
+variable for paid_traffic by flagging observations with traffic source 
+values of&nbsp; "<i>Facebook Ads</i>" or "<i>Google Adwords</i>".</div>
+<h4 style="text-align: left;">
+1.2 Interaction Features</h4>
+<div style="text-align: justify;">
+</div>
+<div style="text-align: justify;">
+The next type of feature engineering involves highlighting interactions 
+between two or more features.Have you ever heard the phrase, “the sum is
+ greater than the parts?” Well, some features can be combined to provide
+ more information than they would as individuals.</div>
+<div style="text-align: justify;">
+Specifically, look for opportunities to take the sum, difference, product, or quotient of multiple features.</div>
+<div style="text-align: justify;">
+<i>Note</i>: We don’t recommend using an automated loop to create interactions for all your features. This leads to “feature explosion.”</div>
+<div style="text-align: justify;">
+<i>Sum of two features</i>: Let’s say you wish to predict revenue based 
+on preliminary sales data. You have the features sales_blue_pens and 
+sales_black_pens. You could sum those features if you only care about 
+overall sales_pens.</div>
+<div style="text-align: justify;">
+<i>Difference between two features:</i> You have the features 
+house_built_date and house_purchase_date. You can take their difference 
+to create the feature house_age_at_purchase.</div>
+<div style="text-align: justify;">
+<i>Product of two features:</i> You’re running a pricing test, and you 
+have the feature price and an indicator variable conversion. You can 
+take their product to create the feature earnings.</div>
+<div style="text-align: justify;">
+<i>Quotient of two features:</i> You have a dataset of marketing 
+campaigns with the features n_clicks and n_impressions. You can divide 
+clicks by impressions to create&nbsp; click_through_rate, allowing you to 
+compare across campaigns of different volume.</div>
+<h4 style="text-align: left;">
+1.3 Feature Representation</h4>
+<div style="text-align: justify;">
+This next type of feature engineering is simple yet impactful. It’s 
+called feature representation.Your data won’t always come in the ideal 
+format. You should consider if you’d gain information by representing 
+the same feature in a different way.<br /><i>Date and time features</i>: 
+Let’s say you have the feature purchase_datetime. It might be more 
+useful to extract purchase_day_of_week and purchase_hour_of_day. You can
+ also aggregate observations to create features such as 
+purchases_over_last_30_days.<br /><i>Numeric to categorical mappings</i>: 
+You have the feature years_in_school. You might create a new feature 
+grade with classes such as "Elementary School", "Middle School", and 
+"High School".<br /><i>Grouping sparse classes</i>: You have a feature 
+with many classes that have low sample counts. You can try grouping 
+similar classes and then grouping the remaining ones into a single 
+"Other" class.<br /><i>Creating dummy variables</i>: Depending on your 
+machine learning implementation, you may need to manually transform 
+categorical features into dummy variables. You should always do this 
+after grouping sparse classes.</div>
+<h4 style="text-align: left;">
+1.4 External Data</h4>
+<div style="text-align: justify;">
+An underused type of feature engineering is bringing in external data. 
+This can lead to some of the biggest breakthroughs in performance. For 
+example, one way quantitative hedge funds perform research is by 
+layering together different streams of financial data.<br />Many machine learning problems can benefit from bringing in external data. Here are some examples:<br /><i>Time series data</i>:
+ The nice thing about time series data is that you only need one 
+feature, some form of date, to layer in features from another dataset.<br /><i>External API’s</i>:
+ There are plenty of API’s that can help you create features. For 
+example, the Microsoft Computer Vision API can return the number of 
+faces from an image.<br /><i>Geocoding</i>: Let’s say have you 
+street_address, city, and state. Well, you can geocode them into 
+latitude and longitude. This will allow you to calculate features such 
+as local demographics (e.g. median_income_within_2_miles) with the help 
+of another dataset.<br /><i>Other sources of the same data</i>: How many 
+ways could you track a Facebook ad campaign? You might have Facebook’s 
+own tracking pixel, Google Analytics, and possibly another third-party 
+software. Each source can provide information that the others don’t 
+track. Plus, any differences between the datasets could be informative 
+(e.g. bot traffic that one source ignores while another source keeps).</div>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: left;">
+2. Feature Extraction or Dimensionality Reduction:</h4>
+<div style="text-align: justify;">
+&nbsp;&nbsp;&nbsp; Feature Extraction is a process to reduce the number of features in a
+ dataset by creating new features from the existing ones (and then 
+discarding the original features). These new reduced set of features 
+should then be able to summarize most of the information contained in 
+the original set of features. We have many feature extraction techniques
+ and we are going to see the most used techniques, They are,</div>
+<ol style="text-align: left;"><li>Principal Components Analysis (PCA)</li><li>Independent Component Analysis (ICA)</li><li>Linear Discriminant Analysis (LDA)</li><li>Locally Linear Embedding (LLE)</li><li>t-distributed Stochastic Neighbor Embedding (t-SNE)</li><li>Autoencoders</li></ol>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: left;">
+2.1 Principal Components Analysis (PCA):</h4>
+<div style="text-align: justify;">
+PCA is one of the most used <i>linear dimensionality reduction</i> 
+techniques. When using PCA, we take as input our original data and try 
+to find a combination of the input features which can best summarize the
+ original data distribution so that to reduce its original dimensions. 
+PCA is able to do this by maximizing variances and minimizing the 
+reconstruction error by looking at pairwise distances. In PCA, our 
+original data is projected into a set of orthogonal axes and each of the
+ axes gets ranked in order of importance.<br />PCA is an unsupervised 
+learning algorithm, therefore it doesn’t care about the data labels but 
+only about variation. This can lead in some cases to misclassification 
+of data. While using PCA, we can also explore how much of the original 
+data variance was preserved using the explained_variance_ratio_ 
+Scikit-learn function. It is important to mention that principal 
+components do not have any correlation with each other.</div>
+<h4 style="text-align: left;">
+PCA Approach Overview:</h4>
+<ul style="text-align: left;"><li>Take the whole dataset consisting of d-dimensional samples ignoring the class labels</li><li>Compute the d-dimensional mean vector (i.e., the means for every dimension of the whole dataset)</li><li>Compute the scatter matrix (alternatively, the covariance matrix) of the whole data set</li><li>Compute eigenvectors (ee1,ee2,...,eed) and corresponding eigenvalues (λλ1,λλ2,...,λλd)</li><li>Sort the eigenvectors by decreasing eigenvalues and choose k 
+eigenvectors with the largest eigenvalues to form a d×k dimensional 
+matrix WW(where every column represents an eigenvector)</li><li>Use this d×k eigenvector matrix to transform the samples onto the 
+new subspace. This can be summarized by the mathematical equation: 
+yy=WWT×xx (where xx is a d×1-dimensional vector representing one sample,
+ and yy is the transformed k×1-dimensional sample in the new subspace.)</li></ul>
+<div style="text-align: justify;">
+</div>
+<h4 style="text-align: left;">
+2.2 Independent Component Analysis (ICA):</h4>
+<div style="text-align: justify;">
+ICA is a <i>linear dimensionality</i> reduction method which takes as 
+input data a mixture of independent components and it aims to correctly 
+identify each of them (deleting all the unnecessary noise). Two input 
+features can be considered independent if both their linear and 
+non-linear dependance is equal to zero. <br />In signal processing, independent component analysis (ICA) is a computational method for separating a <i>multivariate</i>
+ signal into additive subcomponents. This is done by assuming that the 
+subcomponents are non-Gaussian signals and that they are statistically 
+independent from each other. ICA is a special case of blind source 
+separation.<br />&nbsp;A common example application is the "<i><b>cocktail party problem</b></i>"
+ of listening in on one person's speech in a noisy room. And also it is 
+used in medical applications such as EEG and fMRI analysis to separate 
+useful signals from noise signal</div>
+<h4 style="text-align: left;">
+2.3 Linear Discriminant Analysis (LDA)</h4>
+<div style="text-align: justify;">
+LDA is <i>supervised</i> learning <i><b>dimensionality reduction</b></i>
+ technique and Machine Learning classifier. LDA aims to maximize the 
+distance between the mean of each class and minimize the spreading 
+within the class itself. LDA uses therefore within classes and between 
+classes as measures. This is a good choice because maximizing the 
+distance between the means of each class when projecting the data in a 
+lower-dimensional space can lead to better classification results .When 
+using LDA, is assumed that the input data follows a Gaussian 
+Distribution (like in this case), therefore applying LDA to not Gaussian
+ data can possibly lead to poor classification results.</div>
+<h4 style="text-align: left;">
+PCA vs LDA:</h4>
+<div style="text-align: justify;">
+PCA has no concern with the class labels. In simple words, PCA 
+summarizes the feature set without relying on the output. PCA tries to 
+find the directions of the maximum variance in the dataset. In a large 
+feature set, there are many features that are merely duplicate of the 
+other features or have a high correlation with the other features. Such 
+features are basically redundant and can be ignored. The role of PCA is 
+to find such highly correlated or duplicate features and to come up with
+ a new feature set where there is minimum correlation between the 
+features or in other words feature set with maximum variance between the
+ features. Since the variance between the features doesn't depend upon 
+the output, therefore PCA doesn't take the output labels into account.<br />Unlike
+ PCA, LDA tries to reduce dimensions of the feature set while retaining 
+the information that discriminates output classes. LDA tries to find a 
+decision boundary around each cluster of a class. It then projects the 
+data points to new dimensions in a way that the clusters are as separate
+ from each other as possible and the individual elements within a 
+cluster are as close to the centroid of the cluster as possible. The new
+ dimensions are ranked on the basis of their ability to maximize the 
+distance between the clusters and minimize the distance between the data
+ points within a cluster and their centroids. These new dimensions form 
+the linear discriminants of the feature set.</div>
+<h4 style="text-align: left;">
+2.4 Locally Linear Embedding (LLE)</h4>
+<div style="text-align: justify;">
+We have considered so far methods such as PCA and LDA, which are able to
+ perform really well in case of linear relationships between the 
+different features, we will now move on considering how to deal with <i>non-linear</i>
+ cases. Locally Linear Embedding is a dimensionality reduction technique
+ based on Manifold Learning. A Manifold is an object of D dimensions 
+which is embedded in a higher-dimensional space. Manifold Learning aims 
+then to make this object representable in its original D dimensions 
+instead of being represented in an unnecessary greater space.<br />Some examples of Manifold Learning algorithms are: <b><i>Isomap</i></b>, Locally Linear Embedding, Modified Locally Linear Embedding, Hessian Eigen Mapping and so on. </div>
+<h4 style="text-align: left;">
+3. Feature Selection</h4>
+<div style="text-align: justify;">
+Feature Selection is one of the core concepts in machine learning which 
+hugely impacts the performance of your model.Feature Selection is the 
+process where you automatically or manually select those features which 
+contribute most to your prediction variable or output in which you are 
+interested in.Feature selection is the process of reducing the number of
+ input variables when developing a predictive model.&nbsp;&nbsp;&nbsp;</div>
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNm2B945thNAWK7w0m9kXmwIFWfElo-AtQ_UgghQwxHmaAyoA6MIWAqf_d5adBvqiew14FfMAim6WOEf7fZ4AudqnjueufJtFMDdaOO9zdrfud21bKPvLYKne9UQFgT0NxCX9Nj2KtM2I/s1600/1_9e54W9WbwJEfrOUXKuJ-ow.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="528" data-original-width="966" height="217" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNm2B945thNAWK7w0m9kXmwIFWfElo-AtQ_UgghQwxHmaAyoA6MIWAqf_d5adBvqiew14FfMAim6WOEf7fZ4AudqnjueufJtFMDdaOO9zdrfud21bKPvLYKne9UQFgT0NxCX9Nj2KtM2I/s400/1_9e54W9WbwJEfrOUXKuJ-ow.png" width="400" /></a></div>
+<div style="text-align: justify;">
+<br />Feature-based feature selection methods involve evaluating the 
+relationship between each input variable and the target variable using 
+statistics and selecting those input variables that have the strongest 
+relationship with the target variable. These methods can be fast and 
+effective, although the choice of statistical measures depends on the 
+data type of both the input and output variables.<br />There are a lot of 
+ways in which we can think of feature selection, but most feature 
+selection methods can be divided into three major buckets<br /><b>Filter based</b>: We specify some metric and based on that filter features. An example of such a metric could be correlation/chi-square.<br /><b>Wrapper-based</b>: Wrapper methods consider the selection of a set of features as a search problem. Example: Recursive Feature Elimination<br /><b>Embedded:</b>
+ Embedded methods use algorithms that have built-in feature selection 
+methods. For instance, Lasso and RF have their own feature selection 
+methods.<br /><br /><b>3.1 Filter Based Method</b>&nbsp;</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+Filter feature selection methods use statistical techniques to evaluate 
+the relationship between each input variable and the target variable, 
+and these scores are used as the basis to choose (filter) those input 
+variables that will be used in the mode.<br /><i>Basic idea</i>: assign heuristic score to each feature to filter out the “obviously” useless ones.</div>
+<ul style="text-align: left;"><li>Does the individual feature seems to help prediction?</li><li>Do we have enough data to use it reliably?</li><li>Many popular scores [see Yang and Pederson ’97]</li></ul>
+<div style="text-align: justify;">
+<i>Classification with categorical data</i>:&nbsp;</div>
+<ul style="text-align: left;"><li>Chi-squared</li><li>information gain</li><li>document frequency</li></ul>
+<div style="text-align: justify;">
+<i>Regression</i>:&nbsp;</div>
+<ul style="text-align: left;"><li>correlation</li><li>mutual information</li></ul>
+<div style="text-align: justify;">
+They all depend on one feature at the time (and the data), Then somehow 
+pick how many of the highest scoring features to keep Comparison of 
+filter. Some Common methods are,</div>
+<ol style="text-align: left;"><li>information gain</li><li>chi-square test</li><li>fisher score</li><li>Correlation Coefficient (Pearson Correlation)</li><li>Variance Threshold</li></ol>
+<b>3.2 Wrapper Based Method</b><br /><br />
+Wrapper methods evaluate multiple models using procedures that add 
+and/or remove predictors to find the optimal combination that maximizes 
+model performance.Sequential Forward Selection (SFS), a special case of 
+sequential feature selection, is a greedy search algorithm that attempts
+ to find the “optimal” feature subset by iteratively selecting features 
+based on the classifier performance. We start with an empty feature 
+subset and add one feature at the time in each round; this one feature 
+is selected from the pool of all features that are not in our feature 
+subset, and it is the feature that – when added – results in the best 
+classifier performance.<br />
+Some common methods in wrapper is ,<br />
+<br />
+<ol style="text-align: left;"><li>Recursive feature elimination</li><li>Sequential feature selection algorithms</li><li>Genetic algorithms </li></ol>
+<b>3.3 Embedded method:</b><br />&nbsp;&nbsp;&nbsp;<br />
+Embedded methods have been recently proposed that try to combine the 
+advantages of both previous methods. A learning algorithm takes 
+advantage of its own variable selection process and performs feature 
+selection and classification simultaneously, such as the FRMT algorithm.
+ Some common algorithms are,<br />
+<ol style="text-align: left;"><li>L1 (LASSO) regularization</li><li>Decision Tree or Random Forest&nbsp;&nbsp;</li></ol>
+<b>Iterative Process of Feature Engineering</b><br /><br />Knowing where 
+feature engineering fits into the context of the process of applied 
+machine learning highlights that it does not standalone. It is an 
+iterative process that interplays with data selection and model 
+evaluation, again and again, until we run out of time on our problem. 
+The process might look as follows:<br /><i>Brainstorm features</i>: Really get into the problem, look at a lot of data, study feature engineering on other problems and see what you can steal.<i>&nbsp;</i><br />
+<i>Devise features</i>: Depends on your problem, but you may use automatic feature extraction, manual feature construction and mixtures of the two.<br /><i>Select features:</i>
+ Use different feature importance scorings and feature selection methods
+ to prepare one or more “views” for your models to operate upon.<br /><i>Evaluate models</i>: Estimate model accuracy on unseen data using the chosen features.<br />You
+ need a well defined problem so that you know when to stop this process 
+and move on to trying other models, other model configurations, 
+ensembles of models, and so on. There are gains to be had later in the 
+pipeline once you plateau on ideas or the accuracy delta.<br />
+You need a well considered and designed test harness for objectively 
+estimating model skill on unseen data. It will be the only measure you 
+have of your feature engineering process, and you must trust it not to 
+waste your time.<br />
+I will explain the each and every methods with example in upcoming 
+posts. This post will give you the overview of those methods and its 
+usage

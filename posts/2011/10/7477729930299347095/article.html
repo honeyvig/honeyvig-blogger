@@ -1,0 +1,87 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><br />
+<br />
+<div class="entry"><img alt="HTML5 Logo" class="alignleft" height="160" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/html5-logo.jpg" width="200" />It’s   a classic case of Photoshop versus website. Existing wireframing and   prototyping tools are incapable of accurately reflecting the environment   of the web.<br />
+They produce static designs that can’t be seen  through the  variable known as the web browser. And when you build the  final website,  some elements won’t look exactly like their draft  counterparts, and the  client will notice those minor differences in  fonts, positioning, etc.<br />
+You may be more comfortable with a  graphics program, and rendering  the design iterations may seem to take  longer if you have to hand-code  the HTML.<br />
+However, the advantages  of creating a wireframe in HTML from  the start are beginning to  outweigh the alternatives: not only do we  have new layout elements in  HTML5 and more powerful selectors and  styling in CSS3, but by combining  them, we can throw together a simple  layout quickly.<br />
+We’re hearing a new company every day (<a class="external" href="http://37signals.com/" rel="nofollow">37Signals</a>, <a class="external" href="http://atomiq.org/archives/2005/09/how_do_we_do_html_wireframes.html" rel="nofollow">Atomiq</a> and others)   explain its adoption of HTML prototyping. Their main reason is that  the  process is surprisingly easy when you have the right tools in  place.  You’re about to learn how easy this process can be, and when  you’re  done, you’ll have a head start on your next build.<br />
+<div class="ads-block" id="top-ads-block"></div><span id="more-22868"></span><h2>Quick layout with HTML5</h2>HTML5  brings a set of excellent new structural elements that make it  easier  to quickly mock up a document with fewer classes and ids. Once  you  understand the purpose of these elements, you will be able to create  a  rough page layout in minutes.<br />
+If you’re unfamiliar with these new  elements, here’s a quick  introduction. The new elements provide a  cleaner document structure than  before, while freeing you to move away  from a heavy use of divs.  Lachlan Hunt describes these elements nicely  in “<a class="external" href="http://www.alistapart.com/articles/previewofhtml5" rel="nofollow">A Preview of HTML5</a>”:<br />
+<ul><li>The <code>article</code>  element represents an independent section  of a document, page or  website. It is suitable for content such as news  and blog posts, forum  posts and individual comments.</li>
+<li> The <code>section</code> element represents a generic section of a document or application, such as a chapter.</li>
+<li>The <code>header</code>  element represents the header of a section.  Headers can contain more  than just the section’s heading; for example,  it would be reasonable to  include sub-headings, version history  information and bylines.</li>
+<li>The <code>nav</code> element represents a section of navigation links. It is suitable for both website navigation and a table of contents.</li>
+<li>The <code>aside</code> element is for content that is tangentially related to the content around it, and it is useful for marking up sidebars.</li>
+<li>The <code>footer</code>  element represents the footer of a section.  It typically contains  details about that section such as the author’s  name, links to related  documents and copyright data.</li>
+</ul>In my example website, I want a  centered page, with a header, a  sidebar on the left, an area for the  main content and a footer. I’ve  used HTML5 elements to mark up the  structure, with an <code>article</code> element to contain everything.<br />
+<pre><title>Example</title>
+
+
+  <article>
+    <header></header>&gt;
+    <article>
+      <aside></aside>
+      <section></section>
+    </article>
+    <footer></footer>
+  </article>
+
+
+</pre>These elements and divs are dimensionless and invisible unless  you  set style attributes or place content in them. To make them  workable, we  need to temporarily assign heights to them. We should also  set the HTML  elements to <code>display: block;</code> so that the browser recognizes them (extra work is required for IE).<br />
+<pre>article, header, nav, aside, section, footer {
+display: block;
+min-height: 100px; }
+</pre>Before positioning the elements, we need to be able to  visualize the  layout. The ideal solution for visualizing the structure  without any  content would be easy to remove later and would not affect  the design.<br />
+<br />
+<h3>Option 1: Outlines</h3>The <a class="external" href="http://www.quirksmode.org/css/outline.html" rel="nofollow">outline</a> setting is compatible with all modern browsers and does not affect the width of elements, whereas the <code>border</code> attribute does.<br />
+<pre>article, header, nav, aside, section, footer {
+outline: 1px solid #000; }
+</pre><img alt="Wireframing HTML with CSS Outlines" height="410" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/outline1.jpg" width="615" /><br />
+<h3>Option 2: HSLa</h3>HSLa  (or even RGBa) gives you a better representation of the  hierarchy of  elements because the opacity will make overlapping elements  appear  darker. But if you plan to have basic background colors in the  mock-up,  then this method may not work well.<br />
+<pre>article, header, nav, aside, section, footer {
+background: hsla(200, 30%, 30%, .4); }
+</pre><img alt="Wireframing HTML with CSS3 HSLa" height="400" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/hsla1.jpg" width="615" /><br />
+<h3>Positioning</h3>The  method for positioning elements is a matter of personal  preference,  and you have plenty of options: measuring tools in the  browser or  operating system, background grid images (which I’ve chosen),  CSS  frameworks with grid and layout assistance, or software like   Dreamweaver. Positioning is the most important part and will need to   work properly from the beginning. The code you write here will most   likely remain in the final product.<br />
+In my example, I’ve given the  page a fixed width, with a sidebar on  the left and content on the  right, both between the header and footer.<br />
+<pre>body &gt; article {
+width: 760px;
+margin: 0 auto; }
+
+article article {
+overflow: hidden;
+width: 750px;
+margin: 20px 0;
+padding: 5px; }
+
+aside {
+width: 150px;
+float: left; }
+
+section {
+float: right;
+width: 590px; }
+</pre>Throughout the entire process, I am able to see each section and see where it will appear. Here is the result:<br />
+<img alt="Wireframing HTML with CSS Outlines" height="284" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/outline2.jpg" width="615" /> <img alt="Wireframing HTML with CSS3 HSLa" height="290" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/hsla2.jpg" width="615" /><br />
+Don’t  worry about browser compatibility until you get to the final  product. I  strongly recommend leaving notes via CSS comments, marking  which areas  you need to come back to (which will primarily be the  selectors and  attributes that require additional care for certain  browsers).<br />
+<br />
+<h2>Prototyping content</h2>When  the layout is complete, you may need to add sample content. The  most  common method today is to throw chunks of Lorem Ipsum and  watermarked  stock photography onto the page. Why reinvent the wheel?<br />
+<a class="external" href="http://www.html-ipsum.com/" rel="nofollow">HTML Ipsum</a>  is an excellent  website that wraps Lorem Ipsum text in common mark-up.  Being able to  grab everything on one page couldn’t be any easier.<br />
+<img alt="HTML-Ipsum" height="339" src="http://netdna.webdesignerdepot.com/uploads/html5-css3-wireframing/ipsum.jpg" width="600" /><br />
+<a class="external" href="http://placehold.it/" rel="nofollow">PlaceHold.it</a> offers placeholder images at any size you need by calling each image via a URL request (such as <code>http://placehold.it/350x150</code>, where the first value is the width and the second the height):<br />
+<img alt="Placehold.it Placeholder Example" height="400" src="http://placehold.it/615x400" width="615" /><br />
+<br />
+<a class="external" href="http://placekitten.com/" rel="nofollow">PlaceKitten</a> works exactly like PlaceHold.it, except with cuter images:<br />
+<img alt="Placekitten Placeholder Example" height="400" src="http://placekitten.com/615/400" width="615" /><br />
+Rather than adding advanced JavaScript for maps, you can pull in a basic map as an image via Google Static Maps. An API key or unique signature is required, but you’ll have to get that anyway if the final product will contain a map.<br />
+<br />
+<h2>Simulating behavior</h2>Modern  websites contain functionality that is difficult to  communicate  through static wireframes: expanding and collapsing  elements,  transitions, drag and drop, dynamic menus, etc. You’ll have to  use a  JavaScript library eventually anyway, so loading a library now  and  scripting in some basic functionality wouldn’t hurt.<br />
+You can avoid  a download by loading jQuery from its content network.  Mimic the  intended behavior with a few functions instead of writing the  actual  code. For example, if an element should appear when a link is  clicked  (say, a log-in window or contact form), then build a quick  wireframe of  the window, hide it by default, and then use jQuery to  reveal it on  click.<br />
+As long as you do just enough work to mimic the behavior,  the client  will be able to see the result for themselves, rather than  having to  pour over a series of flow charts or explanations.<br />
+<br />
+<h2>Simulating states</h2>If  you’re creating wireframes for a web application rather than a   website, you may want to be able to quickly show several states of a   single page. You could create different copies of the wireframe, each   altered to show a particular state, or you could use <a class="external" href="https://github.com/andykent/polypage" rel="nofollow">PolyPage</a>.<br />
+PolyPage  is a jQuery plug-in that enables you to use classes in your  mark-up to  represent elements that would be present for different states  (for  example, logged in and logged out). You can toggle each state with  a  link, thus helping you easily demo the differences to the client   without needing several pages.<br />
+<br />
+<h2>Final thoughts</h2>While  the original designs always look gorgeous on paper or in PDF,  building  the HTML pages right from the start has several advantages.<br />
+You   save the time that you would have spent recreating the design in code.   You avoid the confusion of wondering why the final product does not look   exactly like the original. And you save both you and the client time,   money and nerves.<br />
+<br />
+<em><strong>Which rapid layout and prototyping tools have I overlooked? What are the benefits of designing first and building later?</strong></em> </div></div>

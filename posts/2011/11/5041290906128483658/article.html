@@ -1,0 +1,164 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">In this article we will look at tools that can help those of you who want to <strong>develop websites on a Linux platform</strong>,  from powerful text editors to desktop and system features. How do you  edit files remotely without FTP plug-ins? What are package managers, and  why they are cool? In which Web browsers can you test your  applications?<br />
+I wish I could cover many more topics: using the command line, basics  of Vim, Nautilus features in detail, Nautilus scripting, neat command  line tools, basic server configuration and many others. But if I  addressed all of the issues that arise from time to time on the  Internet, this article would turn into a small book. This isn’t an  article on “How to do X or Y on Linux” or “How to use [insert app name  here].” And we cannot cover more comprehensive IDEs such as Eclipse and  NetBeans, each of which requires separate articles.<br />
+You probably already have some idea of how to find and install  applications for your favorite distros. However, we will point you to  the right place anyway to download, for example, scripts and plug-ins.<br />
+So, let’s begin!<br />
+<br />
+<h3>1. Our Tools</h3>Below, for your quick reference, is a list of tools that we will mention or explain in this article.<br />
+<strong>Text Editors:</strong><br />
+<ul><li>Gedit</li>
+<li>Geany</li>
+</ul><strong>Browsers:</strong><br />
+<ul><li>Opera</li>
+<li>Mozilla Firefox</li>
+<li>Epiphany (with the WebKit engine)</li>
+<li>Chromium (for some other WebKit examples)</li>
+</ul><strong>General and command line tools:</strong><br />
+<ul><li>FUSE</li>
+<li>SSHFS</li>
+<li>Vim</li>
+<li>Parcellite</li>
+</ul><h3>2. Gedit</h3>Gedit is the default and simplest text editor for the GNOME  environment. The default installation already comes with some good  resources, although not all of them are activated by default. It is  bundled with some plug-ins; however, you can add many more plug-ins to  make it a nice simple IDE. If you go to <em>Edit &gt; Preferences &gt; Plugins</em>,  you’ll see which plug-ins are installed by default. There, you can  configure and activate them. On the same screen, you can configure other  elements of the text editor, such as indentation, line numbering and  current line highlighting.<br />
+<img alt="Gedit Preferences" height="414" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/001.jpg" title="Gedit Preferences" width="390" /><br />
+Your default installation probably won’t have many plug-ins by  default other than those. Check if your distro has a package to  automatically install a set of plug-ins. The package would be named  gedit-plugins. I recommend installing it because it adds at least five  helpful plug-ins: bracket completion, color picker (quite helpful with  your CSS), session saver, smart spaces and terminal. These are all of  the plug-ins installed with the package:<br />
+<ul><li>Bracket completion</li>
+<li>Charmap select</li>
+<li>Code comment</li>
+<li>Color picker</li>
+<li>Join and split lines</li>
+<li>Session saver</li>
+<li>Smart spaces</li>
+<li>Show tabbar</li>
+<li>Terminal</li>
+</ul>See the plug-ins section for a fuller overview of them.<br />
+Let’s look at the most useful of these basic plug-ins for developers and see how we can configure them, in needed.<br />
+<h4>Snippets</h4>Snippets inserts frequently used pieces of text quickly. To configure  it, check it on the plug-in tab and hit “Configure Plugin.” You can  edit existing snippets, add new ones, import and export snippets and  create global snippets. It is also possible to add tab triggers,  shortcuts and drop targets. To activate a snippet, you must be editing a  file with a corresponding snippet (e.g. if it is a Python snippet, you  should be editing a Python file). If it is a blank pure-text file, just  change its syntax on <em>View &gt; Highlight Mode</em>. <strong>Many good snippets are on the Internet</strong>; some that I use are Django and RoR snippets.<br />
+<img alt="Snippets" height="431" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/002.jpg" title="Snippets" width="522" /><br />
+<h4>External Tools</h4>External tools executes external commands and shell scripts. As with  snippets, you can configure those that ship with the plug-in or create  your own. For more complex tasks, <strong>you will need some knowledge of shell-scripting</strong>  and how to use some of the shell tools. We won’t go into how to master  Gedit and its amazing plug-ins (we recommend reading Gedit manuals for  that), but we will give you links to some scripts that you can play  with.<br />
+<h4>Modelines</h4>If you use Vim or Emacs in your daily work, you may know what  modelines are. If you wish you could import them to other text editors,  modelines lets you do exactly that.<br />
+For those who aren’t familiar with them, modelines are “definitions” of tabbing, spacing, line ending, tabbing level and so on.<br />
+The basic and gedit-plugins packages are the ones I use most often.  Some other functionality can be added only through third-party plug-ins,  which you can find all over the Web; GNOME Live’s Gedit section is a  good start. Have a look at AutoComplete, Better Python Console (the  Python Console that ships with Gedit is only useful for developing gedit  plug-ins), ClassBrowserPlugin and Autosave editing sessions.<br />
+Finally, you can customize the look of Gedit with color themes. Gedit comes with a few, but you can find many more.<br />
+<img alt="Gedit Themed" height="343" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/003.jpg" title="Gedit Themed" width="500" /><br />
+<h4>Further Reading</h4><ul><li><a href="http://library.gnome.org/users/gedit/stable/gedit-modelines-plugin.html.en">Modelines:</a><br />
+Modelines page at GNOME library website.</li>
+<li><a href="http://live.gnome.org/Gedit/Plugins">Gedit Plug-ins</a><br />
+Gedit plug-ins repository at GNOME Live</li>
+<li><a href="http://live.gnome.org/Gedit/ToolLauncherPlugin">External Tools Plug-in</a><br />
+External Tools plug-in page at Live GNOME.</li>
+<li><a href="http://grigio.org/pimp_my_gedit_was_textmate_linux">Text-mate like Gedit in a few steps</a> A guide with resources for making Gedit look more like Text-mate.</li>
+<li><a href="http://code.djangoproject.com/wiki/gedit">Using Gedit with Django:</a><br />
+A guide to using Gedit for Django programming</li>
+<li><a href="http://www.paoloferretti.it/blog/2008/01/29/gedit-django-snippets/">Django Snippets:</a><br />
+Snippets for Django.</li>
+<li><a href="http://ca.rroll.net/2008/02/05/ruby-on-rails-development-with-gedit/">RoR Development with Gedit</a><br />
+A guide to using Gedit for Ruby On Rails programming.</li>
+<li>RoR Snippets<br />
+Snippets for Ruby On Rails. There are also <a href="http://blog.olszowka.de/2009/04/10/ruby-rails-rhtml-and-shoulda-snippets-for-gedit/">more snippets here</a>.</li>
+<li><a href="http://robzon.aenima.pl/2007/10/ubuntu-710-rails-gedit-and.html">RHTML integration:</a><br />
+A guide to integrating RHTML in Gedit.</li>
+</ul><h3>3. Geany</h3>Unlike Gedit, Geany is more of a general purpose “minimalist” IDE  than text editor. It already comes with such resources as an embed  terminal, compiler tab, messages tab and note-taking tab (Scribble). You  also have a side-pane listing of file symbols (i.e. classes and methods  in Java files, sections and sub-sections in LaTeX files) and documents  that can be extended to include a tab with file browsing. In addition,  Geany comes with a simple completion tool, color picker, finder, simple  project builder and tools for some languages. Its search tool is capable  of searching the whole session or only the current file, with or  without regex, and a “Find in files” option if the browser files plug-in  is on.<br />
+<img alt="Geany Main Screen" height="489" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/004.jpg" width="500" /><br />
+Yet one of the nicest features of Geany is its <strong>Compile and Execute buttons</strong>.  Based on the file you are editing, Geany tries to find the  corresponding compiler/interpreter. So, if you are editing a Java file,  you can compile it with javac and run it right after the compilation  ends. At the same time, you can compile a LaTeX file and preview it in a  really simple DVI viewer without having to change any configuration  parameters. For interpreted languages, you don’t even have to run the  compiler: just hit “Execute.” Of course, if your executable has a  different name (let’s say, <em>ruby1.8</em> instead of <em>ruby</em>), it will fail and report that it couldn’t find <em>ruby</em>. But you simply need to configure that to make things work wonderfully again.<br />
+<img alt="Geany Compiler output" height="189" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/005.jpg" width="500" /><br />
+Another interesting aspect of Geany is its built-in tags information. You can create <em>*.tags</em>  files for a language or framework that Geany does not support by  default, as well as add support for auto-completion and call tips.  Consult Geany’s documentation for more details<br />
+Finally, you can extend Geany with plug-ins (find the plug-ins  manager in the Tools menu) and themes. Or simply configure everything  the way you want: just go to “Preferences” and adjust things to your  taste, from the browser to your shortcuts.<br />
+<h4>Further Reading</h4><ul><li><a href="http://geany.org/manual/#user-definable-snippets">Geany snippets</a><br />
+A collection of snippets to use with Geany.</li>
+<li><a href="http://plugins.geany.org/geanyvc/">Integrating with SVN/Git:</a><br />
+How to use Geany with SVN or Git version control systems.</li>
+<li><a href="http://www.geany.org/Download/Extras">Geany extras</a><br />
+Extra goodies to extend Geany.</li>
+</ul><h3>4. What About Remote File Editing?</h3>Nowadays, things are pretty easy, and you almost don’t need to  install plug-ins to access FTP and SSH accounts or to edit files,  because most modern distros comes with FUSE. And if you have GVFS  installed, <strong>GNOME integrates it</strong> so that you can use it on Nautilus.<br />
+“But what is it?” you may be asking. In short, it allows you to mount  a virtual file system on your system and work there just as you would  in common directories.<br />
+You would just click on a file and start editing it. When you’re  finished, just save and everything is done. A big advantage of this  method over the FTP plug-in method is that you make things available to  more than one application.<br />
+<img alt="FUSE on action" height="358" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/006.jpg" width="500" /><br />
+Note: since my server has only SFTP access, I’m not sure how stable  this is with simple FTP, but it works flawlessly with SFTP.  Nevertheless, when I need to edit a remote file, I prefer to connect via  SSH using a terminal and use Vim to edit the file, only because the  method reminds me that I’m not working locally and to be careful.<br />
+<h4>Further Reading</h4><ul><li><a href="http://www.debuntu.org/2006/04/27/39-mounting-a-fuse-filesystem-form-etcfstab">Mounting FUSE file system</a><br />
+A quick guide to mounting a FUSE system and adding it to fstab.</li>
+<li><a href="http://www.debian-administration.org/article/Creating_Filesystems_with_Ruby__and_FUSE">Creating file systems with Ruby and FUSE</a><br />
+Using FUSE with Ruby</li>
+</ul><h3>5. File Browsing FTP and SSH, Natively</h3>In more recent versions of Nautilus, the GNOME file browser, you have  native access to network protocols, such as WebDAV, FTP, SSH and  Windows shares. You can add other protocols, like SVN, or extend it  through its plug-ins and scripts. (Unfortunately, I cannot cover this  topic here but only point you to an extensions and scripts website.)<br />
+You can browser different servers at the same time on different  windows, which can be really helpful for transferring files from one  server to another.<br />
+<img alt="Nautilus SSH" height="291" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/007.jpg" width="500" /><br />
+Of course, you don’t need to be stuck in the graphical portion of  Linux. You can use the command line to perform most of these tasks.<br />
+<h4>Further Reading</h4><ul><li><a href="http://code.google.com/p/nautilussvn/">SVN on Nautilus:</a><br />
+Nautilus SVN integration project page.</li>
+<li><a href="http://www.harecoded.com/nautilus-subversion-integration-tool-execute-svn-commands-with-gnome-scripts-96355">Nautilus subversion integration tool. Execute SVN commands with Gnome scripts</a><br />
+A tutorial on how to integrate and use SVN on Nautilus.</li>
+<li><a href="http://g-scripts.sourceforge.net/"> Nautilus File Manager Scripts</a><br />
+A page with a good collection of Nautilus scripts.</li>
+<li><a href="http://live.gnome.org/Nautilus">Nautilus on GNOME Live</a><br />
+Nautilus page on GNOME Live.</li>
+<li><a href="http://live.gnome.org/Nautilus/Extending">Extending Nautilus</a><br />
+A guide on how to write scripts and extensions for the Nautilus File Browser.</li>
+</ul><h3>Web Browsers</h3>Linux has a lot of Web browsers to play with, from Mozilla’s family  to console-based browsers. All of them have their pros and cons. But  most of the time, we need only a few for testing, probably Firefox,  Opera and one with the WebKit/KHTML engine.<br />
+Because I’m covering the GNOME environment, I chose Epiphany, with  the WebKit engine (Epiphany’s project developers switched from Gecko to  WebKit in the latest versions). Epiphany with WebKit is named  epiphany-webkit on Debian and probably on some other distros<br />
+<img alt="Epiphany WebKit" height="481" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/008.jpg" width="500" /><br />
+If you are on KDE, though, Chromium would probably suit you better  because it does not depend on GNOME libraries or even use Konqueror  (KHTML).<br />
+Note: I’m no specialist on rendering engines, so I can’t say for sure  whether testing on more recent versions of Konqueror (which uses KHTML)  would be sufficient for WebKit tests. I do all my testing on Epiphany.<br />
+If you really need to test your website in Internet Explorer, you can  use the Wine library with Wine Tricks. Or use VirtualBox images, which  is provided by Microsoft itself. For now, IE8 on Wine is still too  buggy. But IE7 can run on Wine: check the “Further Reading” section  below for more information. Running them on VirtualBox should work  flawlessly.<br />
+<h4>Further Reading</h4><ul><li><a href="http://code.google.com/chromium/">Chromium</a><br />
+Chromium project page.</li>
+<li><a href="http://live.gnome.org/Epiphany/WebKit">Epiphany WebKit</a><br />
+Epiphany WebKit page at GNOME Live.</li>
+<li><a href="http://www.wine-reviews.net/wine-reviews/applications/ie-7-on-linux-with-wine.html">IE 7 on Wine</a><br />
+How to run IE7 on Wine.</li>
+<li><a href="http://ubuntuforums.org/showthread.php?t=1097080">HOWTO: run IE6, IE7, IE8 on Linux in VirtualBox</a><br />
+How to use VirtualBox to run Microsoft browsers. Another guide</li>
+<li><a href="http://wiki.winehq.org/winetricks">Wine Tricks</a><br />
+Wine tricks page at Wine HQ wiki.</li>
+</ul><h3>Package Manager: Your Best Friend</h3>If there is one thing I really love on every Linux distro I have  used, it is the package management. Okay, some are better than others,  but generally speaking you need only the command line to take control of  your system applications. Package managers help you find, install and  keep track of security updates and new versions of your applications.  And you can install more than one application at a time, even if they  are not related.<br />
+<img alt="apt-get on action" height="165" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/009.jpg" width="500" /><br />
+Depending on the package manager, when you search for and install new  applications, others that might work well with the ones you have found  are suggested to you, such as GUIs for configuring and managing an FTP  server.<br />
+<img alt="apt-get suggestions" height="162" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/010.jpg" width="500" /><br />
+Some bundles for installing AMP include too many applications (even  on Linux) or are strict in what they have packed. But when using a  package manager on Linux, installing a server environment can be easier  and flexible: you can tailor your installation more efficiently,  choosing only what you need. Why would you install PHP if you are not a  PHP developer? Why install MySQL if SQLite serves your needs? You  probably don’t need an FTP server or an email service either.  Nevertheless, you can install any of them easily if you need to in  future. Also, you needn’t be restricted to Apache if you plan to use,  say, lighttpd.<br />
+Open-source version control systems are available for Linux and, even  better, in distro repositories. For Debian, you have Git (as git-core),  Mercurial, CVS, Subversion and Bazaar all in the official repository  (though Bazaar is over the backports and unstable). No need to go to a  bunch of different websites.<br />
+<img alt="apt-get suggetions" height="250" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/011.jpg" width="500" /><br />
+<h4>Further Reading</h4><ul><li><a href="http://www.howtoforge.com/perfect-server-debian-lenny-ispconfig3">The Perfect Server: Debian Lenny</a><br />
+Tips and instructions on how to set up a complete server on Debian</li>
+<li><a href="http://www.debianhelp.co.uk/lighttpd.htm">Debian lighttpd</a><br />
+How to configure a lighttpd server on Debian</li>
+<li><a href="http://en.gentoo-wiki.com/wiki/Index:Tutorials">Gentoo Tutorials</a><br />
+A collection of tutorials at Getoo Wiki. Could be useful for others distro, too.</li>
+<li>CrossFTP Server<br />
+An FTP server with an LDAP/database back end and GUI configuration/monitoring.</li>
+<li>GAdmin ProFTPD<br />
+GAdmin module for administrating ProFTPD servers using a GUI.</li>
+<li>PureAdmin<br />
+PureAdmin is a user and server administration for the pure-ftpd.</li>
+</ul><h3>Native Multi-Paste And Multiple Desktops</h3>I started using Linux seriously at the end of 2003, when I got sick  of Windows 98 SE freezing after 20 minutes of use and having to be  reinstalled after 2 weeks.<br />
+After installing Debian and exploring KDE features, I discovered how  cool and useful the virtual multi-desktop concept was. Now when I use  other operating systems, this is what I miss most. But really  understanding how it can help you organize your windows and work takes  some time.<br />
+<img alt="Multiple desktops" height="31" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/012.jpg" width="291" /><br />
+Another thing I find really helpful and miss in every other system I  use is being able to buffer two things on the clipboard with any  external tools. (Okay, I know when using Vim you have as many buffers as  keys, but I’d need a whole book to talk about Vim!) All I need to do is  highlight a piece of text and press the middle button to paste it. And  if I have something in the buffer (loaded previously with Control + C), I  won’t lose it.<br />
+<img alt="Multiple clipboard" height="292" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/013.jpg" width="355" /><br />
+You have plenty of options for controlling multiple buffers in the  clipboard. KDE already comes with Klipper, which is great. GNOME comes  with no such tool, but you do have some good options (I use Parcellite).<br />
+<img alt="Parcelite" height="255" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/014.jpg" width="279" /><br />
+One little thing I miss is a native way to call programs without  having to click on their icons or menu entries or call them through the  terminal. GNOME and KDE both have a <strong>native application runner</strong>  that you can call by pressing Alt + F2. Then, just start typing and it  shows your options. Even though QuickSilver, and programs like it, does  something similar and even better, you have to install it.<br />
+<img alt="Application runner" height="327" src="http://coding.smashingmagazine.com/wp-content/uploads/images/linux-web-development/015.jpg" width="440" /><br />
+<h4>Further Reading</h4><ul><li><a href="http://en.wikipedia.org/wiki/Virtual_desktop#X_Window_System_and_Unix">X Window System Multiple Desktops</a><br />
+Wikipedia entry about multiple desktops on X Window System</li>
+<li>Glipper<br />
+A GTK clipboard manager.</li>
+<li>Parcellite<br />
+Another GTK clipboard manager.</li>
+<li><a href="https://help.ubuntu.com/community/GnomeLaunchBox">GNOME Launch Box</a><br />
+A QuickSilver-like tool for the GNOME environment.</li>
+<li>GNOME Do<br />
+Another tool inspired by QuickSilver.</li>
+<li>Katapult<br />
+KDE’s tool inspired by QuickSilver.</li>
+<li><a href="http://projects.gnome.org/deskbar-applet/">GNOME Deskbar</a><br />
+Deskbar is an applet the comes bundled with GNOME with the goal of providing a common search interface.</li>
+</ul><h3>A Note About KDE</h3>Linux is a rich world and has many variables to experiment with. I  have never used any of KDE’s specific tools. For programming, I use  NetBeans. I have used KWriter for simple edits but never for programming  (nor Kate). Though I haven’t used KDE4, I can say by experience that,  for file browsing, Konqueror is a killer app: integrated preview for  many file types, native access to SSH, (S)FTP and other network  protocols, extensible, tabbed file browsing and many other great  features.<br />
+<h3>Conclusion</h3>We have seen a lot of simple tools to play with, a rich environment  for building testing and development servers and a good range of tools  to improve your workflow. Although Linux isn’t the most popular OS for  desktops, it is not necessarily ill-suited to most kinds of development  work — and it may even be better than more popular OS’s. It is up to you  now to try it if you are not satisfied with your current environment.<br />
+<h4>Further Reading</h4><ul><li><a href="http://www.vim.org/">Vim</a><br />
+Vim official page</li>
+<li><a href="http://vimdoc.sourceforge.net/">Vim doc</a><br />
+A Vim documentation project, with references, tips, FAQs and tutorials. A good resource for any Vim user.</li>
+<li><a href="http://www.shlomifish.org/lecture/Vim/beginners/">Shlomi Fish’s Vim for begginers</a><br />
+A good place to start if you want to learn Vim.</li>
+<li><a href="http://code.djangoproject.com/wiki/UsingVimWithDjango">VIM for Django</a><br />
+Tips, plug-ins and scripts to make Vim more suitable for Django.</li>
+<li><a href="http://www.vim.org/scripts/script.php?script_id=1567">Vim for Rails</a><br />
+A plug-in to enhance Vim for Ruby On Rails.</li>
+</ul></div>

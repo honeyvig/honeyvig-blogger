@@ -1,0 +1,30 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2>
+How to create custom configuration in laravel :-</h2>
+All configuration files of Laravel framework stored in the <code>app/config</code> directory.<br />
+so if we need to create custom configuration values it would be better to keep separate our custom configuration in custom file.<br />
+so we need to create custom file in <code>app/config</code> directory. laravel auto read this file as a config file and will auto manage it<br />
+In this topic we are working with custom configuration in laravel and get configuration value in controller or view.<br />
+
+<h2>
+Create custom configuration in laravel :-</h2>
+create a file in <code>app/config/custom.php</code> which have config keys and value like:-<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="kwd">return</span><span class="pln"> array</span><span class="pun">(</span><span class="pln">
+  </span><span class="str">'my_val'</span><span class="pln"> </span><span class="pun">=&gt;</span><span class="pln"> </span><span class="str">'mysinglelue'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'my_arr_val'</span><span class="pln"> </span><span class="pun">=&gt;</span><span class="pln"> array</span><span class="pun">(</span><span class="str">'1'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'2'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'3'</span><span class="pun">),</span><span class="pln">
+</span><span class="pun">);</span></code></pre>
+Now need to get these config values in view/controller so we will use Config class <code>get()</code> method for this<br />
+<strong>syntax :-</strong> <code>echo Config::get('filename.arraykey');</code><br />
+where filename is the config file’s name, custom in our case, and key is the array key of the value you’re wanting to access.<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+echo </span><span class="typ">Config</span><span class="pun">::</span><span class="kwd">get</span><span class="pun">(</span><span class="str">'custom.my_val'</span><span class="pun">);</span></code></pre>
+<strong>Create run time configuration in laravel</strong> :- <br />
+
+Configuration values which are set at run-time are will set for the current request, not be carried over to subsequent requests.<br />
+
+<pre class="prettyprint"><code class="language-php"><span class="pln">
+</span><span class="typ">Config</span><span class="pun">::</span><span class="kwd">set</span><span class="pun">(</span><span class="str">'custom.my_val'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'mysinglelue'</span><span class="pun">);</span></code></pre>
+For more information about <a href="http://laravel.com/docs/configuration" target="_blank">laravel configuration</a>.</div>

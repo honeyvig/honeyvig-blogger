@@ -1,0 +1,259 @@
+<p>&nbsp;In
+ this article, Ruslan Yevych will show you an easy way how to predict 
+the appearance of a problem known as WCAG Failure Under 1.4.4 Resize 
+Text (AA) while zooming the page. You will have a clear understanding of
+ the possible risks of using responsive typography at the stage of 
+development.</p><p>When I wrote <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous tutorial</a> about the extended use of the CSS <code>clamp</code> function, I was surprised by the drawback of zooming of text in fluid typography.Thanks to <a href="https://www.smashingmagazine.com/2022/01/modern-fluid-typography-css-clamp/">Adrian Bece</a> and <a href="https://adrianroselli.com/2019/12/responsive-type-and-zoom.html">Adrian Roselli</a>, I now know that this problem is known as a WCAG Failure Under 1.4.4 Resize Text (AA).</p><p>But what does this exactly mean?</p><blockquote>“When
+ people zoom a page, it is typically because they want the text to be 
+bigger. When we anchor the text to the viewport size, even with a 
+(fractional) multiplier, we can take away their ability to do that. It 
+can be as much a barrier as disabling zoom. If a user cannot get the 
+text to 200% of the original size, you may also be looking at a WCAG 
+1.4.4 Resize text (AA) problem — check out Failure of Success Criterion 
+1.4.4 due to incorrect use of viewport units to resize text.”<br /><br />— Adrian Roselli</blockquote><p>The prominent example that demonstrates the problem is a <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> from Adrian Roselli’s article, “<a href="https://adrianroselli.com/2019/12/responsive-type-and-zoom.html">Responsive Type and Zoom</a>.”
+ Make the viewport width to 800px and see how text gets smaller while 
+zooming to 220%. If you continue zooming, the text will begin to 
+increase again, but will never reach its 2× increase in size (browsers 
+currently have a zoom limit of 500%).</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/7cfae04a-ad38-44c5-9982-f38a1dd6dce1/1-fluid-typography-predict-problem-users-zoom-in.gif"><img alt="Decreasing of text while zooming" height="448" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/4837b218-b651-48b1-89b2-3b12ddf0ddf4/6-fluid-typography-predict-problem-users-zoom-in.gif" width="500" /></a><figcaption>The text becomes smaller as the zoom increases. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/7cfae04a-ad38-44c5-9982-f38a1dd6dce1/1-fluid-typography-predict-problem-users-zoom-in.gif">Large preview</a>)</figcaption></figure><p>When
+ I started to study this question intently, I found out that there is no
+ solution at the time as well as detailed explanation. The great 
+recommendation is:</p><blockquote>“If you are going to use responsive 
+typography techniques anyway, you must test it by zooming. Zoom across 
+devices, across browsers, across viewport sizes (not everyone surfs 
+full-screen), and across viewport orientations.”<br /><br />— Adrian Roselli</blockquote><p>So,
+ if you want to be sure that the user will be able to zoom in the text 
+to at least 200% of original size, you should make a huge amount of 
+tests. In this article I propose the solution <strong>how to predict</strong>
+ the mentioned WCAG Failure at the stage of development. And I am not 
+sure that my findings will guarantee the 100% absence of the problem, 
+but I am sure that it will be helpful to avoid developers from rough 
+errors in the real use cases.</p><h2 id="not-responsive-typography">Not Responsive Typography&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#not-responsive-typography">#</a></h2><p>So, what is really going on when users try to zoom the web page? The answer to this question is very simple: <strong>All modern browsers assume that pixel is stretchable</strong>. Therefore, the screen size “effectively” decreases on zooming.</p><blockquote><strong>Note</strong>:
+ This article was written a few months ago, and OMG, Firefox now zooms 
+pages correctly. The screen size doesn’t “effectively” decrease as you 
+zoom in, but it is constant. Thus, the problem described in the article 
+is still relevant for Chrome, Opera, but not for Firefox. So, while 
+reading, you may find different behavior of the examples depending on 
+the browser.</blockquote><p>When we try to zoom the page to 200% of its 
+original size, the pixel becomes twice as large in height and width. So,
+ look at the code below:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">p</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Without zooming, we will see a text of this paragraph as text of some <em>“visual-size”</em>. Due to different physical size of pixels for different devices, this <em>“visual-size”</em>
+ will change from one device to another. Really, if your 42-inch TV has a
+ resolution of 1920×1080 pixels, then it contains 2073600 pixels, and 
+your 6.1-inch iPhone 13, for example, has a resolution of 2532×1170 
+pixels and contains a whopping 2962440 pixels. Let introduce some 
+coefficient <em>k</em> that is proportional coefficient between <em>“visual-size”</em> (what we see on screen) and <em>“font-size”</em> (what we set in CSS):</p><p></p><p>This coefficient depends on type of screen. But as we will see below, it does not effect on a final result.</p><p>Now let’s try zoom in and see what happens.</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Increasing of text while zooming" height="134" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Fig.2. Increasing of “visual-size” of text while zooming. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>As we can see, the <code>"visual-siz"e</code> of the text monotonically increases while zooming, and we can describe this by introducing the <code>"zoom-coefficient"</code> (browser zoom) as the following:</p><p></p><p>The <code>"zoom-coefficient"</code> is equal to 1 for the original size (without zoom in), 2 — for 200% of browser zoom, 3 — for 300%, and so on, and <code>"zoom-coefficient"</code> &lt; 1 when we zoom out. Now we can introduce and calculate a <code>"visible-zoom"</code> coefficient, which is a measure of the real visible increasing (decreasing) of a size of the text, as ratio:</p><p></p><p>As we can see from equation (3), the <code>"visible-zoom"</code> is equal to browser <code>"zoom-coefficient"</code>. That is, to double the text size (<code>"visible-size"</code>
+ of text), we need to simple apply browser 200% zoom in. So, the 
+mentioned WCAG Failure Under 1.4.4 Resize Text (AA) will never be 
+observed in the case of not responsive typography (constant font size).</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Online Workshops</a></strong> on <strong>front-end &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. On design systems, UX, web performance and CSS/JS. With Brad Frost, Stephanie Troeth and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="fluid-typography">Fluid Typography&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#fluid-typography">#</a></h2><p>So, what happens in the case of responsive typography? In the mentioned <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> one can find the following record in CSS stylesheet:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">h1</span><span class="token punctuation">{</span>
+   <span class="token property">font-size</span><span class="token punctuation">:</span> <span class="token function">clamp</span><span class="token punctuation">(</span>1rem<span class="token punctuation">,</span> -0.875rem + 8.333333vw<span class="token punctuation">,</span> 3.5rem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">(</span>*<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It
+ is an example of fluid (responsive) typography. Fluid typography give 
+us the possibility to change text smoothly with viewport width. The 
+widespread implementation of such concept in CSS stylesheet is to use a <code>clamp</code> function. Using <code>clamp</code> you can smoothly change <code>"font-size"</code> between <code>"min-value"</code> and <code>"max-value"</code> in the given range of viewport width (from <code>"start-width"</code> to <code>"end-width"</code>).</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Visualization of CSS clamp function" height="612" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Fig.3. Behavior of font size with viewport width defined by <code>clamp</code> function. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>In
+ such the case, when font-size value depends on viewport width, 
+equations (2) and (3) can be easily modified. In these equations we 
+should take into account two facts:</p><ol><li><code>"font-size"</code> depends on (function of) <code>"viewport-width"</code>, so <code>"font-size"</code> = <code>"font-size"("viewport-width")</code>;</li><li>The value of viewport width depends on <code>"zoom-coefficient"</code>.</li></ol><p>The
+ second fact is not so obvious like the first one. But we should 
+remember that under zooming the viewport width “effectively” decreases. 
+So, we will have the following transformation when zooming:</p><p></p><p>Using relation (4), equation (3) take the following form:</p><p></p><p>Equation (5) and a simple criterion (“minimum 200% zoom requirement”):</p><p></p><p>can
+ be used to check whatever users can get text to 200% of its original 
+size for the available range of browser zoom (up to 5 or 500% nowadays) 
+for the any value of viewport width. On a practice, it is better to 
+create some 3D plot in coordinates <code>"visible-zoom"</code> — <code>"viewport-width"</code> — <code>"zoom-coefficient"</code> or corresponding contour map. Such visualization is an easy way to estimate the extent of the problem if it exists.</p><p><strong>Example</strong>: Let’s apply equation (5) to analyze the <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> from Introduction. At first, we can reassemble the <code>(*)</code>
+ record for better understanding of the parent behavior (what developer 
+specified in). Here we will assume that browser’s default font size is <code>16px</code>. The influence of browser default font size on our conclusion will be discussed latter. Keeping in the mind <code>clamp("min-value", "responsive-value", "max-value")</code> function record form, we have from <code>(*)"min-value" = 1rem = 16px</code>, <code>"max-value" = 3.5rem = 56px</code>. Taken into account that viewport width is equal to <code>100vw</code>, we can write two equations to determine <code>"start-width"</code> and <code>"end-width"</code>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-markup"><code class=" language-markup">-0.875rem + 0.08333333 \* "start-width" = 1rem;  
+-0.875rem + 0.08333333 \* "end-width" = 3.5rem.
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>From these equations one can find that <code>"start-width"= 22.5rem= 360px</code>, and <code>"end-width" = 52.5rem=840px</code>, or represent the result graphically:</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Visualization of CSS clamp function with certain parameters" height="612" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Behavior of font size with viewport width defined by <code>clamp(16px, -14px + 8.333333vw, 56px)</code> function from <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a>. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>To obtain the calculated dependency of <code>"visible-zoom"</code> on <code>"zoom-coefficient"</code> at 800px of viewport width where anomalous behavior is observed, we can use equation (5) with fixed value of <em>“viewport-width”</em> = 800px and plot the corresponding curve (by <a href="https://plotly.com/javascript/">Plotly JavaScript Open Source Graphing Library</a>). Here you can see the result:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZEoMrjB">zoom(ex-2) [forked]</a> by <a href="https://codepen.io/ryevych">Ruslan</a>.</figcaption></figure><p>The <code>"visible-zoom"</code> and <code>"zoom-coefficient"</code>
+ are represented on graphics by percentage. So the 100% value mean the 
+original size. As you can see, the observed anomalous behavior, when 
+text becomes smaller as the zoom increases, is well reproduced. 
+Moreover, it is shown that <code>"visible-zoom"</code> coefficient will 
+never reach the value of 200%. Its maximum value is about 150% by 
+applying the maximum possible 500% browser zoom.</p><p>But what happens 
+at other values of the viewport width? To explore this question one can 
+create a 3D plot or corresponding projected contours:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/GRdXQBz">zoom(ex-3) [forked]</a> by <a href="https://codepen.io/ryevych">Ruslan</a>.</figcaption></figure><p>As you can see, when the font size of the text is determined by the <code>(*)</code> record, <code>"visible-zoom"</code>
+ is less than 200% (grey color) when zooming for the wide range of the 
+viewport values — from about 650 to 1680px. According to the <a href="https://www.w3schools.com/browsers/browsers_display.asp">data</a>,
+ this range for screen resolution is still very popular. Given the 
+above, it is very likely that users will have a problem while zooming. <code>MinValue</code>, <code>maxValue</code>, <code>startWidth</code>, <code>endWidth</code> constants in Codepen define the behavior of font size shown in Fig.4. You can change it to test your own cases.</p><p>So,
+ using the equation (5) and the graphs built with it, we were able to 
+easily explain the observed anomalous behavior of the font size while 
+zooming.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_1" href="https://bit.ly/kendo_ui_1">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/e60c3636-2f5c-452d-bc3a-d5cc1a9c00e6/progresskendoui-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">JavaScript UI 
+libraries built natively for jQuery, Angular, React and Vue. Consistent 
+API and theming for building fast and modern UI.</div>
+            </div>
+            <span class="sponsors--cta">Start Free Trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="browser-default-font-size">Browser Default Font Size&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#browser-default-font-size">#</a></h2><p>Let’s analyze the influence of browser default font size on the fulfillment of <em>“minimum 200% zoom requirement”</em> on the example of <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a>. <a href="https://codepen.io/ryevych/pen/YzYbjBq">Here</a> one can change a value for <code>browserDefaultFontSize</code> variable from 16 to another values and see the changes. Figure 5 shows the result for <code>browserDefaultFontSize = 16, …, 28 (px)</code>.</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/3c925362-38dd-4af6-81c8-678fcc520924/5-fluid-typography-predict-problem-users-zoom-in.gif"><img alt="Fig.5. Fulfillment of “minimum 200% zoom requirement” when browser default font size changes" height="500" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/3c925362-38dd-4af6-81c8-678fcc520924/5-fluid-typography-predict-problem-users-zoom-in.gif" width="800" /></a><figcaption>Influence of browser default font size on the fulfillment of “minimum 200% zoom requirement”.</figcaption></figure><p>As you can see there is nothing but a “stretching” along <em>“viewport-width”</em>-axis only. By increasing of browser default font size, we just move the area of viewport widths where <em>“minimum 200% zoom requirement”</em> is failed. The main peculiarities of the text font size changing when zooming remain the same.</p><h2 id="media-queries">Media Queries&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#media-queries">#</a></h2><p>Above
+ we considered the case where there no media queries influent on text 
+font size. It is time to analyze what will change in the opposite case? 
+It is strongly recommended to use relative units in media query 
+condition (read <a href="https://zellwk.com/blog/media-query-units/">this article by Zell</a>,
+ for example). In such the cases, there will no difference how to define
+ the fluid typography — using media queries or not. (You can find the 
+algorithm how to specify an any complicated behavior of responsive font 
+size without media queries in <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous tutorial</a>.)</p><p>Now we can describe a usage of equation (5) for different cases:</p><ol><li>Without media queries — one can directly apply the equation (5).</li><li>With media query/queries (features are in <em>e</em>In
+ this article, Ruslan Yevych will show you an easy way how to predict 
+the appearance of a problem known as WCAG Failure Under 1.4.4 Resize 
+Text (AA) while zooming the page. You will have a clear understanding of
+ the possible risks of using responsive typography at the stage of 
+development.<p>When I wrote <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous tutorial</a> about the extended use of the CSS <code>clamp</code> function, I was surprised by the drawback of zooming of text in fluid typography.Thanks to <a href="https://www.smashingmagazine.com/2022/01/modern-fluid-typography-css-clamp/">Adrian Bece</a> and <a href="https://adrianroselli.com/2019/12/responsive-type-and-zoom.html">Adrian Roselli</a>, I now know that this problem is known as a WCAG Failure Under 1.4.4 Resize Text (AA).</p><p>But what does this exactly mean?</p><blockquote>“When
+ people zoom a page, it is typically because they want the text to be 
+bigger. When we anchor the text to the viewport size, even with a 
+(fractional) multiplier, we can take away their ability to do that. It 
+can be as much a barrier as disabling zoom. If a user cannot get the 
+text to 200% of the original size, you may also be looking at a WCAG 
+1.4.4 Resize text (AA) problem — check out Failure of Success Criterion 
+1.4.4 due to incorrect use of viewport units to resize text.”<br /><br />— Adrian Roselli</blockquote><p>The prominent example that demonstrates the problem is a <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> from Adrian Roselli’s article, “<a href="https://adrianroselli.com/2019/12/responsive-type-and-zoom.html">Responsive Type and Zoom</a>.”
+ Make the viewport width to 800px and see how text gets smaller while 
+zooming to 220%. If you continue zooming, the text will begin to 
+increase again, but will never reach its 2× increase in size (browsers 
+currently have a zoom limit of 500%).</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/7cfae04a-ad38-44c5-9982-f38a1dd6dce1/1-fluid-typography-predict-problem-users-zoom-in.gif"><img alt="Decreasing of text while zooming" height="448" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/4837b218-b651-48b1-89b2-3b12ddf0ddf4/6-fluid-typography-predict-problem-users-zoom-in.gif" width="500" /></a><figcaption>The text becomes smaller as the zoom increases. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/7cfae04a-ad38-44c5-9982-f38a1dd6dce1/1-fluid-typography-predict-problem-users-zoom-in.gif">Large preview</a>)</figcaption></figure><p>When
+ I started to study this question intently, I found out that there is no
+ solution at the time as well as detailed explanation. The great 
+recommendation is:</p><blockquote>“If you are going to use responsive 
+typography techniques anyway, you must test it by zooming. Zoom across 
+devices, across browsers, across viewport sizes (not everyone surfs 
+full-screen), and across viewport orientations.”<br /><br />— Adrian Roselli</blockquote><p>So,
+ if you want to be sure that the user will be able to zoom in the text 
+to at least 200% of original size, you should make a huge amount of 
+tests. In this article I propose the solution <strong>how to predict</strong>
+ the mentioned WCAG Failure at the stage of development. And I am not 
+sure that my findings will guarantee the 100% absence of the problem, 
+but I am sure that it will be helpful to avoid developers from rough 
+errors in the real use cases.</p><h2 id="not-responsive-typography">Not Responsive Typography&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#not-responsive-typography">#</a></h2><p>So, what is really going on when users try to zoom the web page? The answer to this question is very simple: <strong>All modern browsers assume that pixel is stretchable</strong>. Therefore, the screen size “effectively” decreases on zooming.</p><blockquote><strong>Note</strong>:
+ This article was written a few months ago, and OMG, Firefox now zooms 
+pages correctly. The screen size doesn’t “effectively” decrease as you 
+zoom in, but it is constant. Thus, the problem described in the article 
+is still relevant for Chrome, Opera, but not for Firefox. So, while 
+reading, you may find different behavior of the examples depending on 
+the browser.</blockquote><p>When we try to zoom the page to 200% of its 
+original size, the pixel becomes twice as large in height and width. So,
+ look at the code below:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">p</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 16px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Without zooming, we will see a text of this paragraph as text of some <em>“visual-size”</em>. Due to different physical size of pixels for different devices, this <em>“visual-size”</em>
+ will change from one device to another. Really, if your 42-inch TV has a
+ resolution of 1920×1080 pixels, then it contains 2073600 pixels, and 
+your 6.1-inch iPhone 13, for example, has a resolution of 2532×1170 
+pixels and contains a whopping 2962440 pixels. Let introduce some 
+coefficient <em>k</em> that is proportional coefficient between <em>“visual-size”</em> (what we see on screen) and <em>“font-size”</em> (what we set in CSS):</p><p></p><p>This coefficient depends on type of screen. But as we will see below, it does not effect on a final result.</p><p>Now let’s try zoom in and see what happens.</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Increasing of text while zooming" height="134" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Fig.2. Increasing of “visual-size” of text while zooming. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/d56d77eb-f7f6-44ec-aa9a-eb0f9513d875/2-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>As we can see, the <code>"visual-siz"e</code> of the text monotonically increases while zooming, and we can describe this by introducing the <code>"zoom-coefficient"</code> (browser zoom) as the following:</p><p></p><p>The <code>"zoom-coefficient"</code> is equal to 1 for the original size (without zoom in), 2 — for 200% of browser zoom, 3 — for 300%, and so on, and <code>"zoom-coefficient"</code> &lt; 1 when we zoom out. Now we can introduce and calculate a <code>"visible-zoom"</code> coefficient, which is a measure of the real visible increasing (decreasing) of a size of the text, as ratio:</p><p></p><p>As we can see from equation (3), the <code>"visible-zoom"</code> is equal to browser <code>"zoom-coefficient"</code>. That is, to double the text size (<code>"visible-size"</code>
+ of text), we need to simple apply browser 200% zoom in. So, the 
+mentioned WCAG Failure Under 1.4.4 Resize Text (AA) will never be 
+observed in the case of not responsive typography (constant font size).</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Online Workshops</a></strong> on <strong>front-end &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. On design systems, UX, web performance and CSS/JS. With Brad Frost, Stephanie Troeth and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="fluid-typography">Fluid Typography&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#fluid-typography">#</a></h2><p>So, what happens in the case of responsive typography? In the mentioned <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> one can find the following record in CSS stylesheet:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">h1</span><span class="token punctuation">{</span>
+   <span class="token property">font-size</span><span class="token punctuation">:</span> <span class="token function">clamp</span><span class="token punctuation">(</span>1rem<span class="token punctuation">,</span> -0.875rem + 8.333333vw<span class="token punctuation">,</span> 3.5rem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">(</span>*<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It
+ is an example of fluid (responsive) typography. Fluid typography give 
+us the possibility to change text smoothly with viewport width. The 
+widespread implementation of such concept in CSS stylesheet is to use a <code>clamp</code> function. Using <code>clamp</code> you can smoothly change <code>"font-size"</code> between <code>"min-value"</code> and <code>"max-value"</code> in the given range of viewport width (from <code>"start-width"</code> to <code>"end-width"</code>).</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Visualization of CSS clamp function" height="612" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Fig.3. Behavior of font size with viewport width defined by <code>clamp</code> function. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/0d0130d1-26b3-47df-b7de-e70c0ffb6268/3-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>In
+ such the case, when font-size value depends on viewport width, 
+equations (2) and (3) can be easily modified. In these equations we 
+should take into account two facts:</p></li><li><code>"font-size"</code> depends on (function of) <code>"viewport-width"</code>, so <code>"font-size"</code> = <code>"font-size"("viewport-width")</code>;</li><li>The value of viewport width depends on <code>"zoom-coefficient"</code>.</li></ol><p>The
+ second fact is not so obvious like the first one. But we should 
+remember that under zooming the viewport width “effectively” decreases. 
+So, we will have the following transformation when zooming:</p><p></p><p>Using relation (4), equation (3) take the following form:</p><p></p><p>Equation (5) and a simple criterion (“minimum 200% zoom requirement”):</p><p></p><p>can
+ be used to check whatever users can get text to 200% of its original 
+size for the available range of browser zoom (up to 5 or 500% nowadays) 
+for the any value of viewport width. On a practice, it is better to 
+create some 3D plot in coordinates <code>"visible-zoom"</code> — <code>"viewport-width"</code> — <code>"zoom-coefficient"</code> or corresponding contour map. Such visualization is an easy way to estimate the extent of the problem if it exists.</p><p><strong>Example</strong>: Let’s apply equation (5) to analyze the <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a> from Introduction. At first, we can reassemble the <code>(*)</code>
+ record for better understanding of the parent behavior (what developer 
+specified in). Here we will assume that browser’s default font size is <code>16px</code>. The influence of browser default font size on our conclusion will be discussed latter. Keeping in the mind <code>clamp("min-value", "responsive-value", "max-value")</code> function record form, we have from <code>(*)"min-value" = 1rem = 16px</code>, <code>"max-value" = 3.5rem = 56px</code>. Taken into account that viewport width is equal to <code>100vw</code>, we can write two equations to determine <code>"start-width"</code> and <code>"end-width"</code>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-markup"><code class=" language-markup">-0.875rem + 0.08333333 \* "start-width" = 1rem;  
+-0.875rem + 0.08333333 \* "end-width" = 3.5rem.
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>From these equations one can find that <code>"start-width"= 22.5rem= 360px</code>, and <code>"end-width" = 52.5rem=840px</code>, or represent the result graphically:</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png"><img alt="Visualization of CSS clamp function with certain parameters" height="612" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png" width="800" /></a><figcaption class="op-vertical-bottom">Behavior of font size with viewport width defined by <code>clamp(16px, -14px + 8.333333vw, 56px)</code> function from <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a>. (<a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/8b95b206-9327-4b56-b6e7-661b1bffcc99/4-fluid-typography-predict-problem-users-zoom-in.png">Large preview</a>)</figcaption></figure><p>To obtain the calculated dependency of <code>"visible-zoom"</code> on <code>"zoom-coefficient"</code> at 800px of viewport width where anomalous behavior is observed, we can use equation (5) with fixed value of <em>“viewport-width”</em> = 800px and plot the corresponding curve (by <a href="https://plotly.com/javascript/">Plotly JavaScript Open Source Graphing Library</a>). Here you can see the result:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZEoMrjB">zoom(ex-2) [forked]</a> by <a href="https://codepen.io/ryevych">Ruslan</a>.</figcaption></figure><p>The <code>"visible-zoom"</code> and <code>"zoom-coefficient"</code>
+ are represented on graphics by percentage. So the 100% value mean the 
+original size. As you can see, the observed anomalous behavior, when 
+text becomes smaller as the zoom increases, is well reproduced. 
+Moreover, it is shown that <code>"visible-zoom"</code> coefficient will 
+never reach the value of 200%. Its maximum value is about 150% by 
+applying the maximum possible 500% browser zoom.</p><p>But what happens 
+at other values of the viewport width? To explore this question one can 
+create a 3D plot or corresponding projected contours:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/GRdXQBz">zoom(ex-3) [forked]</a> by <a href="https://codepen.io/ryevych">Ruslan</a>.</figcaption></figure><p>As you can see, when the font size of the text is determined by the <code>(*)</code> record, <code>"visible-zoom"</code>
+ is less than 200% (grey color) when zooming for the wide range of the 
+viewport values — from about 650 to 1680px. According to the <a href="https://www.w3schools.com/browsers/browsers_display.asp">data</a>,
+ this range for screen resolution is still very popular. Given the 
+above, it is very likely that users will have a problem while zooming. <code>MinValue</code>, <code>maxValue</code>, <code>startWidth</code>, <code>endWidth</code> constants in Codepen define the behavior of font size shown in Fig.4. You can change it to test your own cases.</p><p>So,
+ using the equation (5) and the graphs built with it, we were able to 
+easily explain the observed anomalous behavior of the font size while 
+zooming.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_1" href="https://bit.ly/kendo_ui_1">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/e60c3636-2f5c-452d-bc3a-d5cc1a9c00e6/progresskendoui-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">JavaScript UI 
+libraries built natively for jQuery, Angular, React and Vue. Consistent 
+API and theming for building fast and modern UI.</div>
+            </div>
+            <span class="sponsors--cta">Start Free Trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="browser-default-font-size">Browser Default Font Size&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#browser-default-font-size">#</a></h2><p>Let’s analyze the influence of browser default font size on the fulfillment of <em>“minimum 200% zoom requirement”</em> on the example of <a href="https://codepen.io/pprg1996/pen/yLONLPv">simple demo</a>. <a href="https://codepen.io/ryevych/pen/YzYbjBq">Here</a> one can change a value for <code>browserDefaultFontSize</code> variable from 16 to another values and see the changes. Figure 5 shows the result for <code>browserDefaultFontSize = 16, …, 28 (px)</code>.</p><figure><a href="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/3c925362-38dd-4af6-81c8-678fcc520924/5-fluid-typography-predict-problem-users-zoom-in.gif"><img alt="Fig.5. Fulfillment of “minimum 200% zoom requirement” when browser default font size changes" height="500" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/3c925362-38dd-4af6-81c8-678fcc520924/5-fluid-typography-predict-problem-users-zoom-in.gif" width="800" /></a><figcaption>Influence of browser default font size on the fulfillment of “minimum 200% zoom requirement”.</figcaption></figure><p>As you can see there is nothing but a “stretching” along <em>“viewport-width”</em>-axis only. By increasing of browser default font size, we just move the area of viewport widths where <em>“minimum 200% zoom requirement”</em> is failed. The main peculiarities of the text font size changing when zooming remain the same.</p><h2 id="media-queries">Media Queries&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#media-queries">#</a></h2><p>Above
+ we considered the case where there no media queries influent on text 
+font size. It is time to analyze what will change in the opposite case? 
+It is strongly recommended to use relative units in media query 
+condition (read <a href="https://zellwk.com/blog/media-query-units/">this article by Zell</a>,
+ for example). In such the cases, there will no difference how to define
+ the fluid typography — using media queries or not. (You can find the 
+algorithm how to specify an any complicated behavior of responsive font 
+size without media queries in <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous tutorial</a>.)</p><p>Now we can describe a usage of equation (5) for different cases:</p><ol><li>Without media queries — one can directly apply the equation (5).</li><li>With media query/queries (features are in <em>em</em>, recommended), <em>“font-size”</em> depends on viewport width as:</li></ol><p></p><ul><li>You can exclude it by using the algorithm proposed in <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous article</a> and return to pt. 1;</li><li>For given <code>"viewport-width"</code> and <code>"zoom-coefficient"</code>, we should transform the equation (7) to use as numerator in equation (5) like:</li></ul><p></p><p>It is your choice how to use equation (5), but I recommend to reduce the task to pt. <sup>1</sup>⁄<sub>2</sub>(i).</p><p>It
+ should be noted that we did not consider operating system zoom here. 
+When user applied it this will also affect on “effective” screen size. 
+As a result, the <code>"zoom-coefficient"</code> should be represented 
+as a product of browser and operating system zoom. Such influence on 
+final prediction will be similar to the case of changing browser default
+ font size.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#conclusion">#</a></h2><p>Now
+ we are able to predict the behavior of text size changing while zooming
+ to avoid the WCAG Failure Under 1.4.4 Resize Text (AA). Equation (5) 
+and <em>“minimum 200% zoom requirement”</em> (6) give us an easy way to 
+anticipate a problem on the stage of development and analyze it. Due to a
+ variety of possible dependencies for a text font size on viewport width
+ that developer can implement, there is no general solution of a 
+problem. But you can slightly change the input parameters and view the 
+predictions. In most cases, such corrections will give the desired 
+result. We should make a choice in favor of completely eliminating 
+possible problems with text scaling.</p><ol><li><em>m</em>, recommended), <em>“font-size”</em> depends on viewport width as:</li></ol><p></p><ul><li>You can exclude it by using the algorithm proposed in <a href="https://www.smashingmagazine.com/2022/08/fluid-sizing-multiple-media-queries/">my previous article</a> and return to pt. 1;</li><li>For given <code>"viewport-width"</code> and <code>"zoom-coefficient"</code>, we should transform the equation (7) to use as numerator in equation (5) like:</li></ul><p></p><p>It is your choice how to use equation (5), but I recommend to reduce the task to pt. <sup>1</sup>⁄<sub>2</sub>(i).</p><p>It
+ should be noted that we did not consider operating system zoom here. 
+When user applied it this will also affect on “effective” screen size. 
+As a result, the <code>"zoom-coefficient"</code> should be represented 
+as a product of browser and operating system zoom. Such influence on 
+final prediction will be similar to the case of changing browser default
+ font size.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="conclusion">Conclusion&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/12/fluid-typography-predict-problem-users-zoom-in/#conclusion">#</a></h2><p>Now
+ we are able to predict the behavior of text size changing while zooming
+ to avoid the WCAG Failure Under 1.4.4 Resize Text (AA). Equation (5) 
+and <em>“minimum 200% zoom requirement”</em> (6) give us an easy way to 
+anticipate a problem on the stage of development and analyze it. Due to a
+ variety of possible dependencies for a text font size on viewport width
+ that developer can implement, there is no general solution of a 
+problem. But you can slightly change the input parameters and view the 
+predictions. In most cases, such corrections will give the desired 
+result. We should make a choice in favor of completely eliminating 
+possible problems with text scaling.</p>

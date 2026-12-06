@@ -1,0 +1,71 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary"><span aria-hidden="true" class="summary__heading" id="article__start"></span><a href="https://penpot.app/?utm_source=SmashingMagazine&amp;utm_medium=Article&amp;utm_campaign=MCPserver">Penpot</a>
+ is experimenting with MCP (Model Context Protocol) servers, which could
+ lead to designers and developers being able to perform tasks in Penpot 
+using AI that’s able to understand and interact with Penpot design 
+files. Daniel Schwarz explains how <a href="https://github.com/penpot/penpot-mcp">Penpot MCP</a>
+ servers work, what they could mean for creating and managing designs in
+ Penpot, and what you can do to help shape their development.</section></div><div class="sponsor-panel c-felix-the-cat"><p class="sponsor-panel-content">This article has been kindly supported by our dear friends at <a href="https://penpot.app?utm_source=SmashingMag&amp;utm_medium=Article&amp;utm_campaign=MCPserver">Penpot</a>,
+ whose mission is to provide an open-source and open-standards platform 
+to bring collaboration between designers and developers to the next 
+level. <em>Thank you!</em></p><a class="sponsor-panel-image" href="https://penpot.app?utm_source=SmashingMag&amp;utm_medium=Article&amp;utm_campaign=MCPserver"><img alt="Penpot" src="https://files.smashing.media/articles/meet-penpot-open-source-design-platform-designers-developers/penpot-logo.svg" width="200" /></a></div><p>Imagine
+ that your Penpot file contains a full icon set in addition to the 
+design itself, which uses some but not all of those icons. If you were 
+to ask an AI such as Claude or Gemini to export only the icons that are 
+being used, it wouldn’t be able to do that. It’s not able to interact 
+with Penpot files.</p><p>However, a <strong>Penpot MCP server</strong> 
+can. It can perform a handpicked number of operations under set rules 
+and permissions, especially since Penpot has an extensive API and even 
+more so because it’s <strong>open-source</strong>.</p><p>The AI’s job is
+ simply to understand your intent, choose the right operation for the 
+MCP server to perform (an export in this case), and pass along any 
+parameters (i.e., icons that are being used). The MCP server then 
+translates this into a structured API request and executes it.</p><p>It 
+might help to think of AI as a server in a restaurant that takes your 
+order, the MCP server as both the menu and chef, and the API request as 
+(hopefully) a hot pizza pie on a warm plate.</p><p>Why MCP servers, 
+exactly? Well, Penpot isn’t able to understand your intent because it’s 
+not an LLM, nor does it allow third-party LLMs to interact with your 
+Penpot files for the security and privacy of your Penpot data. Although 
+Penpot MCP servers do act as a <strong>secure bridge</strong>, translating AI intent into API requests using your Penpot files and data as context.</p><p>What’s even better is that because Penpot takes a <strong>design-expressed-as-code approach</strong>,
+ designs can be programmatically created, edited, and analyzed on a 
+granular level. It’s more contextual, more particular, and therefore 
+more powerful in comparison to what other MCP servers offer, and <em>far</em> more thoughtful than the subpar ‘Describe → Generate’ AI workflow that I don’t think anybody really wants. <a href="https://penpot.app/blog/penpot-ai-whitepaper/">Penpot’s AI whitepaper</a>
+ describes this as the bad approach and the ‘Convert to Code’ approach 
+as the ugly approach, whereas MCP servers are more refined and 
+adaptable.</p><h2 id="features-and-technical-details">Features And Technical Details</h2><p>Before we move on to use cases, here are some features and technical details that further explain how Penpot MCP servers work:</p><ul><li>Complies with MCP standards;</li><li>Integrates with the Penpot API for real-time design data;</li><li>Includes a Python SDK, REST API, plugin system, and CLI tools;</li><li>Works with any MCP-enabled AI assistant (Claude in VS Code, Claude in Cursor, Claude Desktop, etc.);</li><li>Supports sharing design context with AI models, and letting them see and understand components;</li><li>Facilitates communication with Penpot using natural language.</li></ul><p>What, then, could MCP servers enable us to do in Penpot, and what have existing experiments already achieved? Let’s take a look.</p><h2 id="penpot-mcp-server-use-cases">Penpot MCP Server Use-Cases</h2><p>If you just want to skip to what Penpot MCP servers can do, Penpot have a few <a href="https://drive.google.com/drive/u/0/folders/1CCuBqHEevWsp15bYkf3W7CLXLja5R_M_">MCP demos</a>
+ stashed in a Google Drive that are more than worth watching. Penpot CEO
+ Pablo Ruiz-Múzquiz mentioned that videos 03, 04, 06, 08, and 12 are 
+their favorites.</p><p>An even faster way to summarize MCP servers is to <a href="https://www.youtube.com/watch?v=KNsvFc4Elfs&amp;list=PLgcCPfOv5v57Sp_vY4VggqUpAbP5fTIkM">watch the unveiling from Penpot Fest 2025</a>.</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>Otherwise, let’s take a look at some of the more refined examples that Penpot demonstrated in their <a href="https://community.penpot.app/t/penpot-mcp-server-showcase-ask-for-help/10040?utm_source=SmashingMagazine&amp;utm_medium=Article&amp;utm_campaign=MCPserver">public showcase</a>.</p><h3 id="design-to-code-and-back-again-and-more">Design-to-Code and Back Again (and More)</h3><p>Running
+ on from what I was saying earlier about how Penpot designs are 
+expressed as code, this means that MCP servers can be used to convert 
+design to code using AI, but also code to design, design to 
+documentation, documentation to design system elements, design to code 
+again <em>based</em> on said design system, and then completely new components based on said design system.</p><p>It sounds surreal, but the demo below shows off this <strong>transmutability</strong>,
+ and it’s not from vague instruction but rather previous design choices,
+ regardless of how they were expressed (design, code, or documentation).
+ There are no surprises — these are simply the decisions that you 
+would’ve made anyway based on previous decisions, executed swiftly.</p><p>In
+ the demo, Juan de la Cruz García, Designer at Penpot, frictionlessly 
+transmutes some simple components into documentation, design system 
+elements, code, new components, and even a complete Storybook project 
+like a piece of Play-Doh:</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Quick demo: Penpot MCP server in action</figcaption></figure><h3 id="design-to-code-design-code-validation-and-simple-operations">Design-to-Code, Design/Code Validation, And Simple Operations</h3><p>In
+ a similar demo below, Dominik Jain, Co-Founder at Oraios AI, creates a 
+Node.js web app based on the design before updating the frontend styles,
+ saves names and identifiers to memory to ensure smooth design-to-code 
+translation before checking it for consistency, adds a comment next to 
+the selected shape in Penpot, and then replaces a scribble in Penpot 
+with an adapted component. There’s a lot happening here, but you can see
+ exactly what Dominik is typing into Claude Desktop as well as Claude’s 
+responses, and it’s <em>very</em> robust:</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Penpot MCP Server: Developer Workflow. Applications</figcaption></figure><p>By the way, the previous demo used Claude in VS Code, so I should note that <strong>Penpot MCP servers are LLM-agnostic</strong>. Your tech stack is totally up to you. IvanTheGeek managed to <a href="https://community.penpot.app/t/penpot-mcp-server-showcase-ask-for-help/10040/3?utm_source=SmashingMagazine&amp;utm_medium=Article&amp;utm_campaign=MCPserver">set up their MCP server with the JetBrains Rider IDE and Junie AI</a>.</p><h3 id="more-use-cases">More Use Cases</h3><p>Translate
+ a Penpot board to production-ready semantic HTML and modular CSS while 
+leveraging any Penpot design tokens (remember that Penpot designs are 
+already expressed as code, so this isn’t a shot in the dark):</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>Generate an interactive web prototype without changing the existing HTML:</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>As shown earlier, convert a scribble into a component, leveraging existing design and/or design system elements:</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>Create design system documentation from a Penpot file:</p><figure class="video-embed-container"><div class="video-embed-container--wrapper"></div></figure><p>And here are some more use-cases from Penpot and the community:</p><ul><li>Advanced exports,</li><li>Search for design elements using natural language,</li><li>Pull data from external APIs using natural language,</li><li>Easily connect Penpot to other external tools,</li><li>Saving repetitive tasks to memory and executing them,</li><li>Visual regression testing,</li><li>Design consistency and redundancy checking,</li><li>Accessibility and usability analysis and feedback,</li><li>Design system compliance checking,</li><li>Guideline compliance checking (brand, content, etc.),</li><li>Monitor adoption and usage with design analytics,</li><li>Automatically keep documentation in sync with design,</li><li>Design file organization (e.g., tagging/categorization).</li></ul><p>Essentially, Penpot MCP servers lead the way to an <strong>infinite number of workflows</strong> thanks to the efficiency and ease of your chosen LLM/LLM client, but without exposing your data to it.</p><h2 id="what-would-you-use-mcp-servers-for">What Would You Use MCP Servers For?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2026/01/penpot-experimenting-mcp-servers-ai-powered-design-workflows/#what-would-you-use-mcp-servers-for">#</a></h2><p>Penpot MCP servers aren’t even at the beta stage, but it is an <strong>active experiment</strong>
+ that you can be a part of. Penpot users have already begun exploring 
+use cases for MCP servers, but Penpot wants to see more. To ensure that 
+the next generation of design tools meets the needs of designers, 
+developers, and product teams in general, they must be built <strong>collectively</strong> and <strong>collaboratively</strong>, especially where AI is concerned.</p><p><strong>Note</strong>: <em>Penpot is looking for beta testers eager to explore, experiment with, and help refine Penpot’s MCP Server. To join, write to <a href="mailto:support@penpot.app">support@penpot.app</a> with the subject line “MCP beta test volunteer.”</em></p><p>Is
+ there anything that you feel Penpot MCP servers could do that current 
+tools aren’t able to do well enough, fast enough, or aren’t able to do 
+at all?</p><p>You can learn <a href="https://github.com/penpot/penpot-mcp">how to set up a Penpot MCP server right here</a> and start tinkering today, or if your brain’s buzzing with ideas already, Penpot want you to <a href="https://community.penpot.app/t/penpot-mcp-server-showcase-ask-for-help/10040?utm_source=SmashingMagazine&amp;utm_medium=Article&amp;utm_campaign=MCPserver">join the discussion</a>,
+ share your feedback, and talk about your use-cases. Alternatively, the 
+comment section right below isn’t a bad place to start either!</p>

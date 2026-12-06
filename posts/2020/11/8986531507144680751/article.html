@@ -1,0 +1,378 @@
+<p>&nbsp;</p><p>SWR is a lightweight library created by Vercel (formerly ZEIT) that 
+allows fetching, caching, or refetching data in realtime using React 
+Hooks. It’s built with <a href="https://reactjs.org/docs/concurrent-mode-suspense.html">React Suspense</a>
+ which lets your components “wait” for something before they can render,
+ including data. SWR ships also with great features such as dependent 
+fetching, focus on revalidation, scroll position recovery, and so on. 
+It’s also a very powerful tool since it’s backend agnostic and has good 
+support for TypeScript. It’s a package that has a bright future.</p><p>Why
+ should you care? You should care if you’ve been looking for a library 
+that does not only fetch data from APIs but also make it possible to do 
+things like caching and dependent fetching. What will be covered in this
+ tutorial will come in handy when building React applications with a lot
+ of moving parts. It’s expected that you should have made use of Axios 
+and the Fetch API, even though we’ll compare how they differ from SWR, 
+we won’t be going into details on how they’ll be implemented.</p><p>In 
+this guide, I will introduce you to React Hooks for Remote Data Fetching
+ by building a Pokedex app that requests data from the Pokemon API. We 
+will also dive into other features that come with SWR as well, and 
+highlight its differences compared to popular solutions such as the 
+Fetch API and the Axios library and give you the reasons why using this 
+library and why you should keep an eye on SWR.</p><p>So, let’s start by answering a fundamental question: What is SWR?</p><p>&nbsp;</p><h3 id="what-is-swr">What Is SWR?</h3><p>SWR is an initialism of 
+stale-while-revalidate. It’s a React Hooks library for remote data 
+fetching. SWR works with three main steps: first, it returns the data 
+from the cache (the stale part), then sends the fetch request (the 
+revalidate part), and finally comes with the up-to-date data. But no 
+worries, SWR handles all these steps for us. The only thing we have to 
+do is give the <code>useSWR</code> hook the needed parameters to make the request.</p><p>SWR has also some nice features such as:</p><ul><li>Back-end agnostic</li><li>Fast page navigation</li><li>Revalidation on focus</li><li>Interval polling</li><li>Request deduplication</li><li>Local mutation</li><li>Pagination</li><li>TypeScript ready</li><li>SSR support</li><li>Suspense mode</li><li>React Native support</li><li>Lightweight.</li></ul><p>Sounds
+ magical? Well, SWR simplifies things and increases for sure the user 
+experience of your React app. And once we start implementing it in our 
+project, you will see why this hook is handy.</p><p>It’s important to know that the name of the package is <code>swr</code> or SWR and the hook used to get SWR features is named <code>useSWR</code>.</p><p>In
+ theory, the SWR is maybe what you need to enhance your data fetching. 
+However, we already have two great ways of making HTTP requests in our 
+app: the Fetch API and the Axios library.</p><p>So, why using a new library to retrieve data? let’s try answering this legit question in the next section.</p><h3 id="comparison-with-fetch-and-axios">Comparison With Fetch And Axios</h3><p>We
+ already have many ways to make HTTP requests in our React Apps, and two
+ of the most popular is the Fetch API and the Axios library. They are 
+both great and allows us to fetch or send data easily. However, once the
+ operation is done, they will not help us to cache or paginate data, you
+ have to do it on our own.</p><p>Axios or Fetch will just handle the request and return the expected response, nothing more.</p><p>And
+ compared to SWR, it’s a bit different because the SWR under the hood 
+uses the Fetch API to request data from the server — it’s kind of a 
+layer built on top of it. However, it has some nice features such as 
+caching, pagination, scroll position recovery, dependent fetching, etc, 
+and to be precise a certain level of reactivity out of the box that 
+Axios or Fetch do not have. It’s a big advantage because having such 
+features help to make our React Apps fast and user-friendly and reduce 
+markedly the size of our code.</p><p>And to conclude, just keep in mind 
+that SWR is not the same as Axios or Fetch even if it helps to deal with
+ HTTP requests. SWR is more advanced than them, it provides some 
+enhancements to keep our app synchronized with the back-end and hence 
+increases the performance of our app.</p><p>Now we know what’s 
+differences SWR has compared to the Axios library or the Fetch API, it’s
+ time to dive into why using such a tool</p><p>&nbsp;</p><h3 id="why-using-swr-for-data-fetching">Why Using SWR For Data Fetching?</h3><p>As
+ I said earlier SWR ships with some handy features that help to increase
+ the usability of your app easily. With SWR, you can paginate your data 
+in no-time using <code>useSWRPages</code>, you can also fetch data that 
+depends on another request or recover a scroll position when you get 
+back to a given page, and so much more.</p><p>Usually, we show to the 
+user a loading message or a spinner while fetching data from the server.
+ And with SWR, you can make it better by showing to the user the cached 
+or stale data while retrieving new data from the API. And once that 
+operation is done, it will revalidate the data to show the new version. 
+And you don’t need to do anything, SWR will cache the data the first 
+time you fetch it and retrieve it automatically when a new request is 
+made.</p><p>So far, we already see why using SWR over Axios or Fetch is 
+better depending obviously on what you are aiming to build. But for many
+ cases, I will recommend using SWR because it has great features that go
+ beyond just fetching and returning data.</p><p>That said, we can now start building our React app and use the SWR library to fetch remote data.</p><p>So, let’s start by setting up a new project.</p><h3 id="setting-up">Setting Up</h3><p>As I said earlier in the 
+introduction, we will build an app that fetches data from the Pokemon 
+API. You can use a different API if you want too, I will stick with it 
+for now.</p><p>And to create a new app, we need to run the following command on the terminal:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">npx create-react-app react-swr</code></pre></div><p>Next, we need to install the SWR library by first navigating to the folder that holds the React app.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token builtin class-name">cd</span> react-swr</code></pre></div><p>And run on the terminal the following command to install the SWR package.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> <span class="token function">add</span> swr</code></pre></div><p>Or if you’re using npm:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> swr</code></pre></div><p>Now we have all set up done, let’s structure the project as follow to start using SWR:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">src
+├── components
+<span class="token operator">|</span>  └── Pokemon.js
+├── App.js
+├── App.test.js
+├── index.js
+├── serviceWorker.js
+├── setupTests.js
+├── package.json
+├── README.md
+├── yarn-error.log
+└── yarn.lock</code></pre></div><p>As you can see, the folder structure is simple. The only thing to notice is the <code>components</code> folder that holds the <code>Pokemon.js</code> file. It will be used later as a presentational component to show a single Pokemon once we get data from the API.</p><p>Great! With that in place, we can now start fetching data from the API using <code>useSWR</code>.</p><h3 id="fetching-remote-data">Fetching Remote Data</h3><p>The
+ SWR package has some handy features as we have seen above. However, 
+there are two ways of configuring this library: either locally or 
+globally.</p><p>A local setup means that every time we create a new 
+file, we have to setup SWR again to be able to fetch remote data. And a 
+global setup allows us to reuse a part of our configuration within 
+different files because a <code>fetcher</code> function can be declared once and used everywhere.</p><p>And no worries, we will see both in this article, but for now, let’s get hands dirty and add some meaningful code in the <code>App.js</code> file.</p><h4 id="displaying-the-data">Displaying The Data</h4><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> useSWR <span class="token keyword">from</span> <span class="token string">'swr'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Pokemon <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./components/Pokemon'</span>
+
+<span class="token keyword">const</span> url <span class="token operator">=</span> <span class="token string">'https://pokeapi.co/api/v2/pokemon'</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">fetcher</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>args</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token operator">...</span>args<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">res</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token operator">:</span> result<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWR</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> fetcher<span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>result<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>main className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Pokedex<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>result<span class="token punctuation">.</span>results<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">pokemon</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+                    <span class="token operator">&lt;</span>Pokemon key<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">.</span>name<span class="token punctuation">}</span> pokemon<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App</code></pre></div></div><p>As you can see, we start by importing <code>useSWR</code> from the SWR library. This declares the URL of the API you want to get data from, and a function to fetch these data.</p><p>The function <code>fetcher</code> is used here to transform the data into JSON. It receives the data fetched as an argument and returns something.</p><p>Notice that here, I use the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters">Rest</a> operator (<code>(...args)</code>)
+ since I’m not sure of the type and length of data received as a 
+parameter, therefore, I copy everything before passing it again as an 
+argument to the <code>fetch</code> method provided by <code>useSWR</code> which transforms the data into JSON and returns it.</p><p>That said, the <code>fetcher</code> and the <code>url</code> of the API can be now passed as parameters to the <code>useSWR</code> hook. With that, it can now make the request and it returns two states: the data fetched and an error state. And <code>data: result</code> is the same as <code>data.result</code>, we use object destructuring to pull <code>result</code> from <code>data</code>.</p><p>With
+ the returned values, we can now check if the data is successfully 
+fetched and then loop through it. And for each user, use the Pokemon 
+component to display it.</p><p>Now we have the data and pass it down to the Pokemon Component, it’s time to update <code>Pokemon.js</code> to be able to receive and display the data.</p><h4 id="creating-the-pokemon-component">Creating The Pokemon Component</h4><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> useSWR <span class="token keyword">from</span> <span class="token string">'swr'</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">fetcher</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>args</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token operator">...</span>args<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">res</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">Pokemon</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> pokemon <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> name <span class="token punctuation">}</span> <span class="token operator">=</span> pokemon
+    <span class="token keyword">const</span> url <span class="token operator">=</span> <span class="token string">'https://pokeapi.co/api/v2/pokemon/'</span> <span class="token operator">+</span> name
+
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWR</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> fetcher<span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>data<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'Card'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--id'</span><span class="token operator">&gt;</span>#<span class="token punctuation">{</span>data<span class="token punctuation">.</span>id<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>img
+                className<span class="token operator">=</span><span class="token string">'Card--image'</span>
+                src<span class="token operator">=</span><span class="token punctuation">{</span>data<span class="token punctuation">.</span>sprites<span class="token punctuation">.</span>front_default<span class="token punctuation">}</span>
+                alt<span class="token operator">=</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1 className<span class="token operator">=</span><span class="token string">'Card--name'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--details'</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>data<span class="token punctuation">.</span>types<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">poke</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> poke<span class="token punctuation">.</span>type<span class="token punctuation">.</span>name<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">', '</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>Here,
+ we have a component that receives a single Pokemon data from the API 
+and displays it. However, the data received does not contain all fields 
+needed, hence we have to make another request to the API to get the 
+complete Pokemon object.</p><p>And as you can see, we use the same process to retrieve the data even if this time we append the name of the Pokemon to the URL.</p><p>By the way, if you are not familiar with destructuring, <code>({ pokemon })</code> is the same as receiving props and accessing to the pokemon object with <code>props.pokemon</code>. It’s just a shorthand to pull out values from objects or arrays.</p><p>With that in place, if you navigate to the root folder of the project and run on the terminal the following command:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> start</code></pre></div><p>Or if you’re using npm:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> start</code></pre></div><p>You should see that the data are successfully fetched from the Pokemon API and displayed as expected.</p><p>Great!
+ We are now able to fetch remote data with SWR. However, this setup is a
+ local one and can be a bit redundant because you can already see that <code>App.js</code> and <code>Pokemon.js</code> use the same fetcher function to do the same thing.</p><p>But luckily, the package comes with a handy provider named <code>SWRConfig</code>
+ that helps to configure SWR globally. It’s a wrapper component that 
+allows child components to use the global configuration and therefore 
+the fetcher function.</p><p>To setup SWR globally, we need to update the <code>index.js</code> file because it’s where the App component is rendered using React DOM. If you want, you can use <code>SWRConfig</code> directly in the <code>App.js</code> file.</p><h4 id="configuring-swr-globally">Configuring SWR Globally</h4><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> ReactDOM <span class="token keyword">from</span> <span class="token string">'react-dom'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> SWRConfig <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'swr'</span>
+<span class="token keyword">import</span> App <span class="token keyword">from</span> <span class="token string">'./App'</span>
+<span class="token keyword">import</span> <span class="token string">'./index.css'</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">fetcher</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>args</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token operator">...</span>args<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">res</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> res<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+ReactDOM<span class="token punctuation">.</span><span class="token function">render</span><span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>React<span class="token punctuation">.</span>StrictMode<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>SWRConfig value<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> fetcher <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>SWRConfig<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>React<span class="token punctuation">.</span>StrictMode<span class="token operator">&gt;</span><span class="token punctuation">,</span>
+    document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">'root'</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span></code></pre></div></div><p>As you can see, we start by importing <code>SWRConfig</code>
+ which is a provider that needs to wrap the higher component or just 
+part of your React app that needs to use SWR features. It takes as props
+ a value that expects an object of config. You can pass more than one 
+property to the config object, here I just need the function to fetch 
+data.</p><p>Now, instead of declaring the <code>fetcher</code> function in every file, we create it here and pass it as value to <code>SWRConfig</code>. With that, we can now retrieve data at any level in our app without creating another function and hence avoid redundancy.</p><p>Besides that, <code>fetcher</code> is equal to <code>fetcher: fetcher</code>, it’s just syntactic sugar proposed by ES6. With that change, we need now to update our components to use the global config.</p><h4 id="using-the-global-swr-config">Using The Global SWR Config</h4><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> useSWR <span class="token keyword">from</span> <span class="token string">'swr'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Pokemon <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./components/Pokemon'</span>
+
+<span class="token keyword">const</span> url <span class="token operator">=</span> <span class="token string">'https://pokeapi.co/api/v2/pokemon'</span>
+
+<span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token operator">:</span> result<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWR</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>result<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>main className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Pokedex<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>result<span class="token punctuation">.</span>results<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">pokemon</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+                    <span class="token operator">&lt;</span>Pokemon key<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">.</span>name<span class="token punctuation">}</span> pokemon<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App</code></pre></div></div><p>Now we only need to pass the <code>url</code> to <code>useSWR</code>, instead of passing the <code>url</code> and <code>fetcher</code> method. Let’s also tweak the Pokemon component a bit.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> useSWR <span class="token keyword">from</span> <span class="token string">'swr'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">Pokemon</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> pokemon <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> name <span class="token punctuation">}</span> <span class="token operator">=</span> pokemon
+    <span class="token keyword">const</span> url <span class="token operator">=</span> <span class="token string">'https://pokeapi.co/api/v2/pokemon/'</span> <span class="token operator">+</span> name
+
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWR</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>data<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'Card'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--id'</span><span class="token operator">&gt;</span>#<span class="token punctuation">{</span>data<span class="token punctuation">.</span>id<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>img
+                className<span class="token operator">=</span><span class="token string">'Card--image'</span>
+                src<span class="token operator">=</span><span class="token punctuation">{</span>data<span class="token punctuation">.</span>sprites<span class="token punctuation">.</span>front_default<span class="token punctuation">}</span>
+                alt<span class="token operator">=</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1 className<span class="token operator">=</span><span class="token string">'Card--name'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--details'</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>data<span class="token punctuation">.</span>types<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">poke</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> poke<span class="token punctuation">.</span>type<span class="token punctuation">.</span>name<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">', '</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>You can already see that we have no fetcher function anymore, thanks to the global configuration which passes the function to <code>useSWR</code> under the hood.</p><p>Now, you can use the global fetcher function everywhere in your app. The only thing that the <code>useSWR</code> hook needs to fetch remote data is the URL.</p><p>However,
+ we can still enhance the setup furthermore by creating a custom hook to
+ avoid declaring the URL again and again, and instead, just pass as 
+parameter the path.</p><h4 id="advanced-setup-by-creating-a-custom-hook">Advanced Setup By Creating A Custom Hook</h4><p>To do so, you have to create a new file in the root of the project named <code>useRequest.js</code> (you can name it whatever you want) and add this code block below to it.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> useSwr <span class="token keyword">from</span> <span class="token string">'swr'</span>
+
+<span class="token keyword">const</span> baseUrl <span class="token operator">=</span> <span class="token string">'https://pokeapi.co/api/v2'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">useRequest</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">path<span class="token punctuation">,</span> name</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>path<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">'Path is required'</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">const</span> url <span class="token operator">=</span> name <span class="token operator">?</span> baseUrl <span class="token operator">+</span> path <span class="token operator">+</span> <span class="token string">'/'</span> <span class="token operator">+</span> name <span class="token operator">:</span> baseUrl <span class="token operator">+</span> path
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSwr</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> error <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>Here,
+ we have a function that receives a path and optionally a name and 
+appends it to the base URL to build the complete URL. Next, it checks if
+ a name parameter is received or not and handle it consequently.</p><p>Then, that URL is passed as a parameter to the <code>useSWR</code> hook to be able to fetch the remote data and return it. And if no path is passed, it throws an error.</p><p>Great! we need now to tweak the components a bit to use our custom hook.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useRequest <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./useRequest'</span>
+<span class="token keyword">import</span> <span class="token string">'./styles.css'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Pokemon <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./components/Pokemon'</span>
+
+<span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token operator">:</span> result<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useRequest</span><span class="token punctuation">(</span><span class="token string">'/pokemon'</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>result<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>main className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Pokedex<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>result<span class="token punctuation">.</span>results<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">pokemon</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+                    <span class="token operator">&lt;</span>Pokemon key<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">.</span>name<span class="token punctuation">}</span> pokemon<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App</code></pre></div></div><p>Now,
+ instead of using the SWR hook, we use the custom hook built on top of 
+it and then pass as expected the path as an argument. With that in 
+place, everything will work like before but with a much cleaner and 
+flexible configuration.</p><p>Let’s also update the Pokemon component.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useRequest <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'../useRequest'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">Pokemon</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> pokemon <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> name <span class="token punctuation">}</span> <span class="token operator">=</span> pokemon
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useRequest</span><span class="token punctuation">(</span><span class="token string">'/pokemon'</span><span class="token punctuation">,</span> name<span class="token punctuation">)</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>data<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">'Card'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--id'</span><span class="token operator">&gt;</span>#<span class="token punctuation">{</span>data<span class="token punctuation">.</span>id<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>img
+                className<span class="token operator">=</span><span class="token string">'Card--image'</span>
+                src<span class="token operator">=</span><span class="token punctuation">{</span>data<span class="token punctuation">.</span>sprites<span class="token punctuation">.</span>front_default<span class="token punctuation">}</span>
+                alt<span class="token operator">=</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span>
+            <span class="token operator">/</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1 className<span class="token operator">=</span><span class="token string">'Card--name'</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>span className<span class="token operator">=</span><span class="token string">'Card--details'</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>data<span class="token punctuation">.</span>types<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">poke</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> poke<span class="token punctuation">.</span>type<span class="token punctuation">.</span>name<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">', '</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>span<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>You
+ can already see how our custom hook makes things easier and more 
+flexible. Here, we just need to pass additionally the name of the 
+Pokemon to fetch to <code>useRequest</code> and it handles everything for us.</p><p>I
+ hope you start enjoying this cool library — However, we still have 
+things to discover because SWR offers so many features, and one of them 
+is <code>useSWRPages</code> which is a hook to paginate data easily. So, let’s use that hook in the project.</p><h4 id="paginate-our-data-with-useswrpages">Paginate Our Data With <code>useSWRPages</code></h4><p>SWR allows us to paginate data easily and request only a part of it, and when needed refetch data to show for the next page.</p><p>Now, let’s create a new file in the root of the project <code>usePagination.js</code> and use it as a custom hook for pagination.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> useSWR<span class="token punctuation">,</span> <span class="token punctuation">{</span> useSWRPages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'swr'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Pokemon <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./components/Pokemon'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> <span class="token function-variable function">usePagination</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">path</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> pages<span class="token punctuation">,</span> isLoadingMore<span class="token punctuation">,</span> loadMore<span class="token punctuation">,</span> isReachingEnd <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useSWRPages</span><span class="token punctuation">(</span>
+        <span class="token string">'pokemon-page'</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> offset<span class="token punctuation">,</span> withSWR <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+            <span class="token keyword">const</span> url <span class="token operator">=</span> offset <span class="token operator">||</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://pokeapi.co/api/v2</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span>
+            <span class="token keyword">const</span> <span class="token punctuation">{</span> data<span class="token operator">:</span> result<span class="token punctuation">,</span> error <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">withSWR</span><span class="token punctuation">(</span><span class="token function">useSWR</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Something went wrong<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>result<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Loading<span class="token operator">...</span><span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+
+            <span class="token keyword">return</span> result<span class="token punctuation">.</span>results<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">pokemon</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+                <span class="token operator">&lt;</span>Pokemon key<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">.</span>name<span class="token punctuation">}</span> pokemon<span class="token operator">=</span><span class="token punctuation">{</span>pokemon<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        <span class="token punctuation">(</span><span class="token parameter"><span class="token constant">SWR</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token constant">SWR</span><span class="token punctuation">.</span>data<span class="token punctuation">.</span>next<span class="token punctuation">,</span>
+        <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token punctuation">)</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> pages<span class="token punctuation">,</span> isLoadingMore<span class="token punctuation">,</span> loadMore<span class="token punctuation">,</span> isReachingEnd <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>As you can see, here we start by importing <code>useSWRPages</code> which is the helper that allows paginating data easily. It receives 4 arguments: the key of the request <code>pokemon-page</code>
+ which is also used for caching, a function to fetch the data that 
+returns a component if the data are successfully retrieved, and another 
+function that takes the <code>SWR</code> object and request data from the next page, and an array of dependencies.</p><p>And once the data fetched, the function <code>useSWRPages</code> returns several values, but here we need 4 of them: the <code>pages</code> that is the component returned with the data, the function <code>isLoadingMore</code> which checks if the data are currently fetched, the function <code>loadMore</code> that helps fetching more data, and the method <code>isReachingEnd</code> which determines whether there is still data to retrieve or not.</p><p>Now we have the custom hook that returns the needed values to paginate data, we can now move to the <code>App.js</code> file and tweak it a bit.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> usePagination <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./usePagination'</span>
+<span class="token keyword">import</span> <span class="token string">'./styles.css'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">App</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> pages<span class="token punctuation">,</span> isLoadingMore<span class="token punctuation">,</span> loadMore<span class="token punctuation">,</span> isReachingEnd <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">usePagination</span><span class="token punctuation">(</span>
+        <span class="token string">'/pokemon'</span>
+    <span class="token punctuation">)</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>main className<span class="token operator">=</span><span class="token string">'App'</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>Pokedex<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span><span class="token punctuation">{</span>pages<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>button
+                onClick<span class="token operator">=</span><span class="token punctuation">{</span>loadMore<span class="token punctuation">}</span>
+                disabled<span class="token operator">=</span><span class="token punctuation">{</span>isLoadingMore <span class="token operator">||</span> isReachingEnd<span class="token punctuation">}</span>
+            <span class="token operator">&gt;</span>
+                Load more<span class="token operator">...</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre></div></div><p>Once the <code>usePagination</code> hook imported, we can now pass the path as a parameter and get back the returned values. And since <code>pages</code> is a component, we don’t need to loop through the data or anything like that.</p><p>Next, we use the function <code>loadMore</code> on the button to fetch more data and disable it if the retrieving operation is not finished or if there is no data to fetch.</p><p>Great! with that change, we can now browse on the root of the project and start the server with this command to preview our app.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> start</code></pre></div><p>Or if you’re using npm:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> start</code></pre></div><p>You should see that the data are successfully fetched and if you click on the button, new data will be retrieved by SWR</p><p>So
+ far, we have seen in practice the SWR library, and I hope you are 
+finding value on it. However, it still has some features to offer. Let’s
+ dive into these functionalities in the next section.</p><h3 id="other-features-of-swr">Other Features Of SWR</h3><p>The SWR library has a bunch of handy things that simplifies the way we build React apps.</p><h5 id="focus-revalidation">Focus Revalidation</h5><p>It’s
+ a feature that allows updating or revalidating to be precise the data 
+when you re-focus a page or switch between tabs. And by default, this 
+functionality is enabled, but you can disable it anyway if it does not 
+fit your need. It can be useful especially if you have data with 
+high-level-frequency updates.</p><h5 id="refetch-on-interval">Refetch on Interval</h5><p>The
+ SWR library allows refetching data after a certain amount of time. It 
+can be handy when your data changes at high speed or you need to make a 
+new request to get a piece of new information from your database.</p><h5 id="local-mutation">Local Mutation</h5><p>With
+ SWR, you can set a temporary local state that will update automatically
+ when new data are fetched(revalidation). This feature comes in play 
+particularly when you deal with an Offline-first approach, it helps to 
+update data easily.</p><h5 id="scroll-position-recovery">Scroll Position Recovery</h5><p>This
+ feature is very handy, especially when it comes to dealing with huge 
+lists. It allows you to recover the scroll position after getting back 
+to the page. And in any case, it increases the usability of your app.</p><h5 id="dependent-fetching">Dependent Fetching</h5><p>SWR
+ allows you to fetch data that depends on other data. That means it can 
+fetch data A, and once that operation is done, it uses it to fetch data B
+ while avoiding waterfalls. And this feature helps when you have 
+relational data.</p><p>That said, SWR helps to increase the user 
+experience in any matter. It has more features than that, and for many 
+cases it’s better to use it over the Fetch API or the Axios library.</p><h3 id="conclusion">Conclusion</h3><p>Throughout
+ this article, we have seen why SWR is an awesome library. It allows 
+remote data fetching using React Hooks and helps to simplify some 
+advanced features out of the box such as pagination, caching data, 
+refetching on interval, scroll position recovery, and so on. SWR is also
+ backend agnostic which means it can fetch data from any kind of APIs or
+ databases. In definitive, SWR increases a lot the user experience of 
+your React apps, it has a bright future and you should keep an eye on it
+ or better use it in your next React app.</p><p>You can preview the finished project live <a href="https://codesandbox.io/s/react-swr-e2vel">here</a>.</p><p>Thanks for reading!</p><h4 id="next-steps">Next Steps</h4><p>You can go on to check the following links which will give you a better understanding beyond the scope of this tutorial.</p><ul><li><a href="https://github.com/zeit/swr">SWR</a></li><li><a href="https://swr.now.sh">SWR Docs</a></li></ul><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>

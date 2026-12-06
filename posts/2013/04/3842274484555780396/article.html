@@ -1,0 +1,278 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In this tutorial, you’ll learn how to create the Tabber widget, which
+ is very useful for when multiple widgets need to fit in a sidebar. It <strong>saves space and streamlines the appearance</strong> and functionality of your WordPress-powered website.<br />
+
+In the past, there were different methods of doing this, most of 
+which were theme-dependent. As we’ll see in this tutorial, creating a 
+tabbed widget that works on its own and with any theme is easily 
+accomplished. So, let’s jump in and learn how to create our own Tabber 
+widget, which we’ve made available for downloading at the end of this 
+article.<br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/create-tabber-widget-splash.png" style="border: medium none;"><img alt="create-tabber-widget-splash" class="alignnone size-full wp-image-108415" src="http://media.smashingmagazine.com/wp-content/uploads/2013/02/create-tabber-widget-splash.png" /></a><br />
+<h3>
+Saving Sidebar Space</h3>
+The main advantage of tabs is that you can fit more widgets into the 
+sidebar. And tabs look good. The image below shows how much vertical 
+space is taken up by three standard widgets (using the default Twenty 
+Ten theme). The default layout is on the left, and our tabber widget is 
+on the right:<br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_example.png" style="border: medium none;"><img alt="tabber_example" class="alignnone size-full wp-image-108407" src="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_example.png" /></a><br />
+
+<h3>
+Before We Start</h3>
+A few things are useful to know. Because we are building a widget in 
+this article, you might want to learn about WordPress’ Widgets API and 
+how to create a basic widget:<br />
+
+<ul>
+<li>“<a href="http://codex.wordpress.org/Widgets_API">Widgets API</a>,” WordPress Codex</li>
+<li>“<a href="http://azuliadesigns.com/creating-widgets-wordpress-28/">Creating Widgets for WordPress 2.8</a>,” Tim Trott, Azulia Designs</li>
+<li>“<a href="http://www.wproots.com/advanced-wordpress-widgets/">Advanced WordPress Widgets</a>,” WP Roots</li>
+</ul>
+Use these resources as needed while following the tutorial along.<br />
+
+<h3>
+The Basic Idea</h3>
+The idea for this widget is simple: <strong>select a sidebar</strong>,
+ and the Tabber widget will grab all of its widgets and display them as 
+tabs. In the widget’s interface, you can select a sidebar, specify an 
+extra CSS class and optionally apply your own styles. When enabled, the 
+plugin will register an extra sidebar (which may be removed if you have 
+other ways to add a sidebar). Then, using the same code, you can add 
+more sidebars, and each of them can hold instances of the Tabber widget.<br />
+
+To control your widgets, Tabber uses <a href="http://www.sunsean.com/idTabs/">idTabs</a>
+ for jQuery, created by Sean Catchpole, but you could always use another
+ solution. Note that additional CSS is loaded to style the resulting 
+widget.<br />
+
+Here is the basic HTML structure required to create tabs:<br />
+
+<pre class=" language-markup"><code class=" tmp-html language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation">=</span>"#widget-1"</span><span class="token punctuation">&gt;</span></span>Widget one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation">=</span>"#widget-2"</span><span class="token punctuation">&gt;</span></span>Widget two<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span>"widget-1"</span><span class="token punctuation">&gt;</span></span>
+  Widget one's content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span>"widget-2"</span><span class="token punctuation">&gt;</span></span>
+  Widget two's content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+Unfortunately, you can’t get such a structure directly by using 
+WordPress’ sidebar and widget rendering. Typically, WordPress’ widget 
+structure looks like this:<br />
+
+<pre class=" language-markup"><code class=" tmp-html language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span>"widget-1"</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Widget one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  Widget one's content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span>"widget-2"</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">&gt;</span></span>Widget two<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">&gt;</span></span>
+  Widget two's content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+So, the goal with Tabber is to <strong>transform any widget’s output into markup that can be used to display tabs</strong>. To complicate matters, different themes might register sidebars that do not use a <code>&lt;div&gt;</code> to hold a widget or use <code>&lt;h2&gt;</code> to show its title. For example, WordPress’ new default theme, Twenty Twelve, uses <code>&lt;aside&gt;</code> and <code>&lt;h3&gt;</code>
+ tags for this. Other themes may use complicated markup that can’t be 
+predicted or successfully transformed into the output needed for tabs.<br />
+
+The solution to this problem is to intercept the widget’s parameters 
+before rendering, and then to restructure them into useful structures 
+using JavaScript or jQuery for the tabbed output. More on that later.<br />
+
+<h3>
+Tabber Widget Loading</h3>
+Now that we understand the goal, let’s look at the demo plugin. Our 
+plugin contains a main PHP file, one JavaScript file and one CSS file. 
+The PHP file contains the widget and loads the CSS and JavaScript, like 
+so:<br />
+
+<pre class=" language-php"><code class=" language-php">add_action<span class="token punctuation">(</span><span class="token string">'init'</span><span class="token punctuation">,</span> <span class="token string">'d4p_st_init'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+add_action<span class="token punctuation">(</span><span class="token string">'widgets_init'</span><span class="token punctuation">,</span> <span class="token string">'d4p_st_widgets_init'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> d4p_st_init<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    register_sidebar<span class="token punctuation">(</span><span class="token keyword">array</span><span class="token punctuation">(</span><span class="token string">'name'</span> <span class="token operator">=</span><span class="token ignore">&gt;</span> <span class="token string">'Tabber Example Sidebar'</span><span class="token punctuation">,</span> <span class="token string">'description'</span> <span class="token operator">=</span><span class="token ignore">&gt;</span> <span class="token string">'Add widgets to this sidebar to use it from Tabber widget.'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>is_admin<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token variable">$url</span> <span class="token operator">=</span> plugins_url<span class="token punctuation">(</span><span class="token string">'d4p-smashing-tabber'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        wp_enqueue_script<span class="token punctuation">(</span><span class="token string">'jquery'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        wp_enqueue_script<span class="token punctuation">(</span><span class="token string">'d4p_st_tabber'</span><span class="token punctuation">,</span> <span class="token variable">$url</span><span class="token punctuation">.</span><span class="token string">'/tabber.js'</span><span class="token punctuation">,</span> <span class="token keyword">array</span><span class="token punctuation">(</span><span class="token string">'jquery'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        wp_enqueue_style<span class="token punctuation">(</span><span class="token string">'d4p_st_tabber'</span><span class="token punctuation">,</span> <span class="token variable">$url</span><span class="token punctuation">.</span><span class="token string">'/tabber.css'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> d4p_st_widgets_init<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    register_widget<span class="token punctuation">(</span><span class="token string">'d4p_sr_tabber'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+Here, the function <code>d4p_st_init</code> is run during WordPress’ <code>init</code> action. It will register one sidebar (line 5) and enqueue the jQuery, JavaScript and CSS files using the <code>wp_enqueue_script</code> and <code>wp_enqueue_style</code> functions (lines 10 to 12).<br />
+
+Then, the function <code>d4p_st_widgets_init</code> is called during WordPress’ <code>widgets_init</code> action. We register the widget on line 17.<br />
+
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_widget.png" style="border: medium none;"><img alt="Widget Interface" class="size-full wp-image-108410" src="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_widget.png" /></a><br />
+<em>Widget interface.</em><br />
+
+<h3>
+The Main Tabber Widget Class</h3>
+Tabber is a normal widget, and in this case it is located in the <code>d4p_sr_tabber</code> class.<br />
+
+<h4>
+Settings: Plugin Interface</h4>
+The widget has two settings:<br />
+
+<ul>
+<li>“sidebar”<br />
+to hold the ID of the selected sidebar</li>
+<li>“css”<br />
+for extra CSS classes to style the Tabber widget</li>
+</ul>
+When selecting which sidebar to use, you must <strong>avoid using the sidebar that holds the Tabber widget</strong>.
+ Otherwise, it will spin into endless recursion. To avoid this, before 
+rendering the widget’s content, check whether the selected sidebar is 
+the same as the parent sidebar. This can’t be prevented while the widget
+ is set up, because the widget’s panel affords very little control over 
+this.<br />
+
+Also, using sidebars that are not normally used is a good idea. To 
+help with this, the plugin includes sample code to help you add an extra
+ sidebar.<br />
+
+The <code>form</code> and <code>update</code> methods contained in the <code>d4p_sr_tabber</code>
+ class are used to display the widget’s interface in the “Widgets” panel
+ and to save its settings, and they are not that interesting. But it is 
+worth taking a closer look at how to display the widget on the front 
+end.<br />
+
+<h4>
+Main Display Method</h4>
+Here is the main <code>widget</code> method:<br />
+
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">public</span> <span class="token keyword">function</span> widget<span class="token punctuation">(</span><span class="token variable">$args</span><span class="token punctuation">,</span> <span class="token variable">$instance</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  add_filter<span class="token punctuation">(</span><span class="token string">'dynamic_sidebar_params'</span><span class="token punctuation">,</span> <span class="token keyword">array</span><span class="token punctuation">(</span><span class="token ignore">&amp;</span><span class="token variable">$this</span><span class="token punctuation">,</span> <span class="token string">'widget_sidebar_params'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  extract<span class="token punctuation">(</span><span class="token variable">$args</span><span class="token punctuation">,</span> EXTR_SKIP<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token variable">$this</span><span class="token operator">-</span><span class="token ignore">&gt;</span>id <span class="token operator">=</span> <span class="token variable">$widget_id</span><span class="token punctuation">;</span>
+
+  <span class="token function">echo</span> <span class="token variable">$before_widget</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$args</span><span class="token punctuation">[</span><span class="token string">'id'</span><span class="token punctuation">]</span> <span class="token operator">!</span><span class="token operator">=</span> <span class="token variable">$instance</span><span class="token punctuation">[</span><span class="token string">'sidebar'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">echo</span> '<span class="token ignore">&lt;</span>div id<span class="token operator">=</span>"'<span class="token punctuation">.</span><span class="token variable">$widget_id</span><span class="token punctuation">.</span>'"<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+    <span class="token function">echo</span> '<span class="token ignore">&lt;</span>ul<span class="token ignore">&gt;</span><span class="token ignore">&lt;</span><span class="token operator">/</span>ul<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+    dynamic_sidebar<span class="token punctuation">(</span><span class="token variable">$instance</span><span class="token punctuation">[</span><span class="token string">"sidebar"</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">echo</span> '<span class="token ignore">&lt;</span><span class="token operator">/</span>div<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    <span class="token function">echo</span> <span class="token string">'Tabber widget is not properly configured.'</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">echo</span> <span class="token variable">$after_widget</span><span class="token punctuation">;</span>
+
+  remove_filter<span class="token punctuation">(</span><span class="token string">'dynamic_sidebar_params'</span><span class="token punctuation">,</span> <span class="token keyword">array</span><span class="token punctuation">(</span><span class="token ignore">&amp;</span><span class="token variable">$this</span><span class="token punctuation">,</span> <span class="token string">'widget_sidebar_params'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+In this code, line 2 adds a filter that modifies the widget’s 
+rendering parameters before they are processed. With this filter, all 
+widgets rendered after that point will have their parameters modified as
+ needed for successful transformation to tabbed form. And that will be 
+done for the widgets in the selected sidebar on line 11, using the <code>dynamic_sidebar</code> function.<br />
+
+This function requires the name of the sidebar, and it will display 
+all widgets in it. Line 9 contains the check mentioned before, to 
+prevent recursion when displaying sidebar content if the selected 
+sidebar is the same as the parent sidebar.<br />
+
+Lastly, the filter is removed, and any widgets belonging to other sidebars are displayed normally, without modification.<br />
+
+<h4>
+Widget Modification</h4>
+To prepare for the transformation done with JavaScript, the tabber widget includes the <code>d4p-tabber-widget</code> class, which contains an empty <code>&lt;ul&gt;</code> tag.<br />
+
+The filter used to modify the widget’s parameters looks like this:<br />
+
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">public</span> <span class="token keyword">function</span> widget_sidebar_params<span class="token punctuation">(</span><span class="token variable">$params</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token variable">$params</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'before_widget'</span><span class="token punctuation">]</span> <span class="token operator">=</span> '<span class="token ignore">&lt;</span>div id<span class="token operator">=</span>"'<span class="token punctuation">.</span><span class="token variable">$params</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'widget_id'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>'"<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+  <span class="token variable">$params</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'after_widget'</span><span class="token punctuation">]</span> <span class="token operator">=</span> '<span class="token ignore">&lt;</span><span class="token operator">/</span>div<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+  <span class="token variable">$params</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'before_title'</span><span class="token punctuation">]</span> <span class="token operator">=</span> '<span class="token ignore">&lt;</span>a href<span class="token operator">=</span><span class="token string">"#"</span><span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+  <span class="token variable">$params</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'after_title'</span><span class="token punctuation">]</span> <span class="token operator">=</span> '<span class="token ignore">&lt;</span><span class="token operator">/</span>a<span class="token ignore">&gt;</span>'<span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token variable">$params</span><span class="token punctuation">;</span><span class="token punctuation">}</span></code></pre>
+Depending on how the sidebar is registered, this code will change the
+ rendering parameters to a format that is close to the format needed for
+ tabs. But JavaScript is still needed to move the widget’s title into 
+the <code>&lt;ul&gt;</code> tag for the control tabs. After this filter, the widget’s output will look like this:<br />
+
+<pre class=" language-markup"><code class=" tmp-html language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span>"widget-1"</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation">=</span>"#"</span><span class="token punctuation">&gt;</span></span>Widget one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">&gt;</span></span>
+  Widget one's content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span></code></pre>
+<h3>
+JavaScript For Widget Transformation</h3>
+Once the widget’s presentation is modified, one thing remains: to 
+complete the transformation and get the titles from the widgets and turn
+ them into tabs:<br />
+
+<pre class=" language-javascript"><code class=" language-javascript">jQuery<span class="token punctuation">(</span>document<span class="token punctuation">)</span><span class="token punctuation">.</span>ready<span class="token punctuation">(</span><span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+  jQuery<span class="token punctuation">(</span><span class="token string">".d4p-tabber-widget"</span><span class="token punctuation">)</span><span class="token punctuation">.</span>each<span class="token punctuation">(</span><span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+  <span class="token keyword">var</span> ul <span class="token operator">=</span> jQuery<span class="token punctuation">(</span>this<span class="token punctuation">)</span><span class="token punctuation">.</span>find<span class="token punctuation">(</span><span class="token string">"ul.d4p-tabber-header"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  jQuery<span class="token punctuation">(</span>this<span class="token punctuation">)</span><span class="token punctuation">.</span>children<span class="token punctuation">(</span><span class="token string">"div.d4p-st-tab"</span><span class="token punctuation">)</span><span class="token punctuation">.</span>each<span class="token punctuation">(</span><span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">var</span> widget <span class="token operator">=</span> jQuery<span class="token punctuation">(</span>this<span class="token punctuation">)</span><span class="token punctuation">.</span>attr<span class="token punctuation">(</span><span class="token string">"id"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    jQuery<span class="token punctuation">(</span>this<span class="token punctuation">)</span><span class="token punctuation">.</span>find<span class="token punctuation">(</span><span class="token string">'a.d4p-st-title'</span><span class="token punctuation">)</span><span class="token punctuation">.</span>attr<span class="token punctuation">(</span><span class="token string">"href"</span><span class="token punctuation">,</span> <span class="token string">"#"</span> <span class="token operator">+</span> widget<span class="token punctuation">)</span><span class="token punctuation">.</span>wrap<span class="token punctuation">(</span><span class="token string">'&lt;li&gt;&lt;/li&gt;'</span><span class="token punctuation">)</span><span class="token punctuation">.</span>parent<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>detach<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>appendTo<span class="token punctuation">(</span>ul<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  jQuery<span class="token punctuation">(</span>this<span class="token punctuation">)</span><span class="token punctuation">.</span>idTabs<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+This code uses jQuery to get all of the Tabber widgets based on the <code>.d4p-tabber-widget</code> CSS class, and each one gets the element (where the tabs will go):<br />
+
+<ul>
+<li>With line 5, we find all individual widgets belonging to the Tabber widget.</li>
+<li>On line 6, we get the widget’s ID needed for the tab to connect it to the widget’s content.</li>
+<li>On line 7, we find the title <code>&lt;a&gt;</code> element, set its <code>href</code> attribute to that of the widget’s ID, wrap it in a <code>&lt;/li&gt;</code> element, remove it from its current location, and move it into the tab’s <code>&lt;ul&gt;</code> element.</li>
+<li>After this, the <code>&lt;div&gt;</code> will hold only its content.</li>
+</ul>
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_example_final.png" style="border: medium none;"><img alt="Final Tabber Example" class="size-full wp-image-108409" src="http://media.smashingmagazine.com/wp-content/uploads/2013/02/tabber_example_final.png" /></a><br />
+<em>Final Tabber example.</em><br />
+
+Finally, when all this is done, we enable idTabs to activate the tabs control. And with the default styling loaded from the <code>tabber.css</code>
+ file, you can see how Tabber looks with three widgets in it (see 
+screenshot above). Feel free to experiment and adjust the styling to 
+your theme.<br />
+
+<h3>
+How To Install The Tabber Plugin</h3>
+<ul>
+<li><a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/d4p-smashing-tabber.1.0.0.zip">Download version 1.0.0 of the Tabber plugin.</a></li>
+</ul>
+As with any other plugin, unpack it, upload it to WordPress’ plugins 
+folder, and activate it from the plugins panel. When you go to the 
+“Widgets” panel, you will see an additional sidebar, “Tabber Example 
+Sidebar,” at the end on the right. And “Available Widgets” will show one
+ more widget, “D4P Smashing Tabber.”<br />
+
+Add this new widget to the “Main Sidebar.” From the “Sidebar” widget 
+drop-down menu, select “Tabber Example Sidebar,” and save the widget. 
+Now, open the “Tabber Example Sidebar” and add the widgets you want to 
+be displayed as tabs. You can add as many widgets as you want, but pay 
+attention because if you add too many, the tab’s control will break to 
+two or more lines, and it will not look pretty. Starting with two or 
+three widgets is best.<br />
+
+<h3>
+Conclusion</h3>
+Creating one widget to display several other widgets as a tab isn’t 
+very difficult, as you can see. The trick is in adjusting the widgets’ 
+output to a format that can be transformed into tabs, and then using 
+JavaScript to display them. We’ve explored just one possible 
+transformation method; you can always experiment with ways to rearrange 
+widget elements.<br />
+
+We used idTabs here, but there are many methods of displaying tabs, and not all of them require JavaScript:<br />
+
+<ul>
+<li><a href="http://www.sunsean.com/idTabs/">idTabs</a></li>
+<li><a href="http://os.alfajango.com/easytabs/">EasyTabs</a></li>
+<li><a href="http://jqueryui.com/tabs/">jQueryUI Tabs</a></li>
+<li><a href="http://unwrongest.com/projects/tabify/">Tabify</a></li>
+</ul>
+I prefer using a jQuery-based solution, and idTabs is very easy to 
+use and easy to style and it works in all browsers. Check out other 
+solutions, and see what extra features they offer to enhance your own 
+tabbed widgets.<br />
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2013/02/create-tabber-widget-splash.png" style="border: medium none;"></a></div>

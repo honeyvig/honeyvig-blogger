@@ -1,0 +1,152 @@
+<p>&nbsp;Are
+ you ready for a little exercise of pulling a framework apart and 
+putting the pieces back together? In this article, Atila Fassina 
+explains how meta-frameworks have evolved around core libraries in their
+ own unique ways.</p><p>The current landscape of web tooling
+ is increasingly more complex than ever before. We have libraries such 
+as Solid, Vue, Svelte, Angular, React, and others that handle UI (User 
+Interface) updates in an ergonomic fashion. The ever more important 
+topic weighing on developers is the balance and trade-off of performance
+ and usability best practices.</p><p>Developers are also blurring the 
+lines between front-end and back-end code. The way we colocate logic and
+ data is becoming more interesting as we integrate and mesh the way they
+ work together to deliver a unified app experience.</p><p>With these 
+shifts in ideology in mind, meta-frameworks have evolved around the core
+ libraries in unique ways. To encapsulate the paradigms in which the UI 
+is rendered and create seamless interoperability between our server code
+ and our browser code, <strong>new practices are emerging</strong>.</p><p>While
+ the initial idea of having a “meta” framework was to stitch together 
+different sets of tools in order to build smooth experiences, it is 
+tough to create integrations without making some level of opinionated 
+decisions. So frameworks such as QwikCity, SvelteKit, Redwood, and 
+Next.js went all the way into their own opinionated territory and 
+provided a hard railway to ensure a defined set of conventions.</p><p>Meanwhile,
+ others like Nuxt, Remix, and Analog stayed with a more shallow 
+abstraction of their integrations, allowing a mix of their toolings and 
+more easily using resources from the community (Vite is a good example 
+of a tool that is shallowly used by all of them).</p><p>This not only 
+produces a lower vendor lock-in to developers but also allows 
+configuration to be re-used in some cases as such decisions are stripped
+ out of opinions in favor of stronger abstractions. <strong>SolidStart takes a giant step beyond</strong>
+ that into unbiased territory. Its own core is around 1500 lines of 
+code, and the biggest pieces of functionality are provided with a 
+meshing of well-integrated tools.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingmagazine.com/printed-books/image-optimization/">Image Optimization</a></strong>, Addy Osmani’s new practical guide to optimizing and delivering <strong>high-quality images</strong> on the web. Everything in one single <strong>528-pages</strong> book.</p><a class="btn btn--green btn--large" data-instant="" href="https://www.smashingmagazine.com/printed-books/image-optimization/">Jump to table of contents&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/image-optimization/"><div class="feature-panel-image"><picture><source type="image/avif"></source><img alt="Feature Panel" class="feature-panel-image-img" height="697" src="https://archive.smashing.media/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/87fd0cfa-692e-459c-b2f3-15209a1f6aa7/image-optimization-shop-cover-opt.png" width="480" /></picture></div></a></div></aside></div><h2 id="modules-over-monoliths">Modules Over Monoliths&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#modules-over-monoliths">#</a></h2><p>The
+ impetus behind decoupling the architecture completely is to give power 
+to the consuming developer to pick the framework and build it according 
+to their desire. A developer may want to use Solid and SSR, but let’s 
+imagine legacy code has a tight dependency on TanStack Router, while 
+SolidStart and most Solid projects have Solid-Router instead. With a 
+decoupled architecture, it becomes possible to either create an 
+incremental adoption or integration layer so that everything will work 
+tailored to the team’s best benefit.</p><p>The decoupled architecture sustaining newer frameworks also empowers the developer for a <strong>better debugging experience</strong>
+ within and beyond its community. If an issue is encountered on the 
+server, you’re not restricted to the knowledge of a specific framework.</p><p>For
+ example, since both are based on Nitro, the Analog and SolidStart 
+communities can now share knowledge with each other. Beyond that, 
+because all of them are based in Nitro and Vite, Nuxt, Analog, and 
+SolidStart can deploy to the same platforms and share implementation 
+details to make each ecosystem grow together. The community wins with 
+this approach, and the library/framework developers win as well. This is
+ a radically <strong>new pattern and approach</strong> to jointly sharing the weight of meta-framework maintenance (one of the most feared responsibilities of maintainers).</p><h2 id="what-is-solidstart-exactly">What Is SolidStart Exactly?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#what-is-solidstart-exactly">#</a></h2><p>SolidStart is built from five fundamental pillars:</p><ol><li><a href="https://solidjs.com">Solid</a>: the view library that provides rendering abstractions.</li><li><a href="https://vite.dev/">Vite</a> (within Vinxi): the bundler to optimize code for execution in different runtimes.</li><li><a href="https://nitro.unjs.io/">Nitro</a> (within Vinxi): the agnostic web server created by the Nuxt team and based on h3 with Rollup.</li><li><a href="https://github.com/nksaraf/vinxi">Vinxi</a>: the orchestrator, what determines where the runtimes and the code each one has.</li><li><a href="https://github.com/lxsmnsyc/seroval">Seroval</a>: the data serializer that will bridge data from server to browser and back.</li></ol><figure class="break-out article__image"><a href="https://files.smashing.media/articles/solidstart-different-breed-meta-framework/anatomy-solidstart.png"><img alt="the anatomy of SolidStart" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/solidstart-different-breed-meta-framework/anatomy-solidstart.png" width="800" /></a><figcaption class="op-vertical-bottom">The anatomy of SolidStart.</figcaption></figure><h2 id="1-solid">1. Solid&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#1-solid">#</a></h2><p>Solid
+ as a rendering library has become increasingly popular because of its 
+incredible rendering performance and thin abstraction layer. It’s built 
+on top of Signals, a renewing and modern implementation of the classical
+ Observer Pattern, and provides a series of helpers to empower the 
+developer to create extremely <strong>high-performance and easy-to-read code</strong>.</p><p>It
+ uses JSX and has syntax that is very similar to React, but under the 
+hood, it operates in a completely different manner. Bringing the 
+developer closer to the DOM while still providing the needed ergonomics 
+to be productive in the developer environment. At only 3Kb of bundle 
+size, it’s often a choice even for mostly static sites. e.g., many 
+people use Solid to bring interactivity to their content-based Astro 
+websites when needed.</p><p>Solid also brings first-class primitives, 
+built-in Control Flow components, high-quality state management, and 
+full TypeScript support. Solid packs a punch in a small efficient 
+package.</p><h2 id="2-vite">2. Vite&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#2-vite">#</a></h2><p>Arguably
+ the best bundler in the JavaScript ecosystem, Vite has the right 
+balance between declarative and customizable configuration. It’s fully 
+based on TypeScript, which makes it easy to extend by the consuming 
+library or framework, and has a large enough user base that guarantees 
+its versatility. Vite works with and has become the <strong>de-facto tool for many frameworks</strong>, such as Astro, Vue, Preact, Elm, Lit, Svelte, Nuxt, Analog, Remix, and many others.</p><p>Aside
+ from its popularity, it is particularly loved for its fast server start
+ time, HMR support, optimized builds, ease of configuration, rich 
+plug-in ecosystem, modern tooling, and high-quality overall developer 
+experience.</p><h2 id="3-nitro">3. Nitro&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#3-nitro">#</a></h2><p>A framework in itself, Nitro is written in TypeScript and is completely agnostic and open for every <strong>meta-framework</strong>
+ to use as a foundation. It provides a powerful set of tools and APIs to
+ manage caching, routes, and tree-shaking. It is a fast base for any 
+JavaScript-based project to build their server on. Nitro is highly 
+scalable, integrating easily into DevOps and CI/CD pipelines, 
+security-focused, robust, and boasts a rich set of adapters, making it 
+deployable on most, if not all, major vendor platforms.</p><p>Think of 
+Nitro as a bolt-on extension that makes Vite easier to build on and more
+ pliable. It solves a majority of run-time level concerns that would 
+need to be solved in Vite.</p><h2 id="4-vinxi">4. Vinxi&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#4-vinxi">#</a></h2><p>Vinxi is an SDK (Software Development Kit) that brings <strong>a powerful set of configuration-based tools</strong>
+ to create full-stack applications. It composes Nitro under the hood to 
+establish a web server and leverages Vite for the bundling components. 
+It is inspired by the Bun App API and works via a very declarative 
+interface to instantiate an app by setting routers for each runtime.</p><p>For example:</p><div class="break-out"><div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> createApp <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vinxi"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> solid <span class="token keyword">from</span> <span class="token string">"vite-plugin-solid"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> resources <span class="token operator">=</span> <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"public"</span><span class="token punctuation">,</span>
+    mode<span class="token operator">:</span> <span class="token string">"static"</span><span class="token punctuation">,</span>
+    dir<span class="token operator">:</span> <span class="token string">"./public"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> spa <span class="token operator">=</span> <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"client"</span><span class="token punctuation">,</span>
+    mode<span class="token operator">:</span> <span class="token string">"build"</span><span class="token punctuation">,</span>
+    handler<span class="token operator">:</span> <span class="token string">"./app/client.tsx"</span><span class="token punctuation">,</span>
+    target<span class="token operator">:</span> <span class="token string">"browser"</span><span class="token punctuation">,</span>
+    <span class="token function-variable function">plugins</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">[</span><span class="token function">solid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> ssr<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    base<span class="token operator">:</span> <span class="token string">"/_build"</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> server <span class="token operator">=</span> <span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"ssr"</span><span class="token punctuation">,</span>
+    mode<span class="token operator">:</span> <span class="token string">"handler"</span><span class="token punctuation">,</span>
+    handler<span class="token operator">:</span> <span class="token string">"./app/server.tsx"</span><span class="token punctuation">,</span>
+    target<span class="token operator">:</span> <span class="token string">"server"</span><span class="token punctuation">,</span>
+    <span class="token function-variable function">plugins</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">[</span><span class="token function">solid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> ssr<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">createApp</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    routers<span class="token operator">:</span> <span class="token punctuation">[</span>resources<span class="token punctuation">,</span> spa<span class="token punctuation">,</span> server<span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>As resource routes work as a bucket, by defining <code>mode: "static"</code> there’s no need to define a handler. Your router can also be statically built (<code>mode: “build”</code>) and targeted towards the browser runtime, or it can be on the server and handle each request via its entry-point <code>handler: "./app/server.tsx"</code>.</p><p>Vinxi
+ will leverage the right set of APIs from Nitro and Vite so your 
+resources aren’t exposed to the wrong runtimes and so that <strong>deployment works smoothly</strong> for defined platform providers.</p><h2 id="5-seroval">5. Seroval&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#5-seroval">#</a></h2><p>Once
+ routers are set, and the app can handle navigation (hard navigation via
+ the “ssr” handler and soft navigation via the “client” handler), it’s 
+time to stitch them together. This is the part where SolidStart’s core 
+comes into place. It supplies APIs that deliver the ergonomics to <strong>fetch and mutate requests</strong>.</p><p>All
+ these APIs are powered by yet another agnostic library called Seroval. 
+In order to send data between server and client in a secure manner, it 
+all needs to be serialized. Seroval defines itself in an over-simplistic
+ way: “Stringify JS Values.” However, this definition doesn’t address 
+the fact it does so in an extremely powerful and fast fashion.</p><p>Thanks to Seroval, SolidStart is able to safely and efficiently cross the <strong>serialization boundary.</strong>
+ Resource serialization is arguably the most important feature of a 
+full-stack framework — without it, the back-end and front-end bridge 
+simply won’t work in a smooth way.</p><p>Besides resource serialization, SolidStart can also use <strong>server actions.</strong> Straight from the <a href="https://start.solidjs.com/core-concepts/actions">documentation</a>, this is how server actions look for us (note the <code>"use server"</code> directive that allows Vinxi to put the code in the correct place.</p><div class="break-out"><div class="code-toolbar"><pre class="  language-tsx"><code class="  language-tsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> action<span class="token punctuation">,</span> redirect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@solidjs/router"</span><span class="token punctuation">;</span>
+ 
+<span class="token keyword">const</span> isAdmin <span class="token operator">=</span> <span class="token function">action</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter">formData<span class="token operator">:</span> FormData</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token string">"use server"</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token keyword">new</span> <span class="token class-name"><span class="token builtin">Promise</span></span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">resolve<span class="token punctuation">,</span> reject</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token function">setTimeout</span><span class="token punctuation">(</span>resolve<span class="token punctuation">,</span> <span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> username <span class="token operator">=</span> formData<span class="token punctuation">.</span><span class="token keyword">get</span><span class="token punctuation">(</span><span class="token string">"username"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>username <span class="token operator">===</span> <span class="token string">"admin"</span><span class="token punctuation">)</span> <span class="token keyword">throw</span> <span class="token function">redirect</span><span class="token punctuation">(</span><span class="token string">"/admin"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"Invalid username"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">MyComponent</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>isAdmin<span class="token punctuation">}</span></span> <span class="token attr-name">method</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>post<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>username<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token plain-text">Username:</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>username<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span><span class="token plain-text">
+      </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>submit<span class="token punctuation">"</span></span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>submit<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span><span class="token plain-text">
+    </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">&gt;</span></span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="everything-comes-together">Everything Comes Together&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/01/solidstart-different-breed-meta-framework/#everything-comes-together">#</a></h2><p>After this breakdown, things may still be a bit up in the air. So, let’s close the loop by assembling the parts:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/solidstart-different-breed-meta-framework/solidstart-explained.png"><img alt="SolidStart explained" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/solidstart-different-breed-meta-framework/solidstart-explained.png" width="800" /></a></figure><p>Hopefully,
+ this little exercise of pulling the framework apart and putting the 
+pieces back together was interesting and insightful. Let me know in the 
+comments below or on <a href="https://atila.io/x">X</a> if this has helped you better understand or even choose the tools for your next project.</p>

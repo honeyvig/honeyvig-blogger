@@ -1,0 +1,662 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+If you are going to build a facial recognition web app, this article 
+will introduce you to an easy way of integrating such. In this article, 
+we will take a look at the Face Detection model and Predict API for our 
+face recognition web app with React.<br />
+<h3 id="what-is-facial-recognition-and-why-is-it-important">
+What Is Facial Recognition And Why Is It Important?</h3>
+Facial
+ recognition is a technology that involves classifying and recognizing 
+human faces, mostly by mapping individual facial features and recording 
+the unique ratio mathematically and storing the data as a face print. 
+The face detection in your mobile camera makes use of this technology.<br />
+<h3 id="how-facial-recognition-technology-works">
+How Facial Recognition Technology Works</h3>
+Facial recognition is an enhanced application <a href="https://en.wikipedia.org/wiki/Biometrics">bio-metric software</a>
+ that uses a deep learning algorithm to compare a live capture or 
+digital image to the stored face print to verify individual identity. 
+However, <strong>deep learning</strong> is a class of machine learning 
+algorithms that uses multiple layers to progressively extract 
+higher-level features from the raw input. For example, in image 
+processing, lower layers may identify edges, while higher layers may 
+identify the concepts relevant to a human such as digits or letters or 
+faces.<br />
+Facial detection is the process of identifying a human face
+ within a scanned image; the process of extraction involves obtaining a 
+facial region such as the eye spacing, variation, angle and ratio to 
+determine if the object is human.<br />
+<br />
+<h3 id="a-brief-introduction-to-clarifai">
+A Brief Introduction To Clarifai</h3>
+In this tutorial, we will be using <a href="https://www.clarifai.com/">Clarifai</a>,
+ a platform for visual recognition that offers a free tier for 
+developers. They offer a comprehensive set of tools that enable you to 
+manage your input data, annotate inputs for training, create new models,
+ predict and search over your data. However, there are other face 
+recognition API that you can use, check <a href="https://analyticsindiamag.com/top-5-face-recognition-and-detection-api-services/">here</a>
+ to see a list of them. Their documentation will help you to integrate 
+them into your app, as they all almost use the same model and process 
+for detecting a face.<br />
+<h3 id="getting-started-with-clarifai-api">
+Getting Started With Clarifai API</h3>
+In this article, we are just focusing on one of the Clarifai model called <a href="https://www.clarifai.com/models/face-detection-image-recognition-model-a403429f2ddf4b49b307e318f00e528b-detection">Face Detection</a>.
+ This particular model returns probability scores on the likelihood that
+ the image contains human faces and coordinates locations of where those
+ faces appear with a bounding box. This model is great for anyone 
+building an app that monitors or detects human activity. The <a href="https://docs.clarifai.com/api-guide/predict">Predict API</a>
+ analyzes your images or videos and tells you what’s inside of them. The
+ API will return a list of concepts with corresponding probabilities of 
+how likely it is that these concepts are contained within the image.<br />
+You
+ will get to integrate all these with React as we continue with the 
+tutorial, but now that you have briefly learned more about the Clarifai 
+API, you can deep dive more about it <a href="https://docs.clarifai.com/">here</a>.<br />
+What we are building in this article is similar to the face detection box on a pop-up camera in a mobile phone.<br />
+<br />
+You can see a rectangular box detecting a human face. This is the kind of simple app we will be building with React.<br />
+<h3 id="setting-development-environment">
+Setting Development Environment</h3>
+The
+ first step is to create a new directory for your project and start a 
+new react project, you can give it any name of your choice. I will be 
+using the <a href="https://www.npmjs.com/">npm</a> package manager for this project, but you can use yarn depending on your choice.<br />
+<strong>Note</strong>: <em>Node.js is required for this tutorial. If you don’t have it, go to the <a href="https://nodejs.org/en/">Node.js official website</a> to download and install before continuing.</em><br />
+Open your terminal and create a new React project.<br />
+We are using <a href="https://reactjs.org/docs/create-a-new-react-app.html"><code>create-react-app</code></a> which is a comfortable environment for <strong>learning React</strong> and is the best way to start building a new <a href="https://reactjs.org/docs/glossary.html#single-page-application">single-page</a>application
+ to React. It is a global package that we would install from npm. it 
+creates a starter project that contains webpack, babel and a lot of nice
+ features.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">/* install react app globally */</span>
+npm install <span class="token operator">-</span>g create<span class="token operator">-</span>react<span class="token operator">-</span>app
+
+<span class="token comment">/* create the app in your new directory */</span>
+create<span class="token operator">-</span>react<span class="token operator">-</span>app face<span class="token operator">-</span>detect
+
+<span class="token comment">/* move into your new react directory */</span>
+cd face<span class="token operator">-</span>detect
+
+<span class="token comment">/* start development sever */</span>
+npm start</code></pre>
+</div>
+Let me first explain the code above. We are using <code>npm install -g create-react-app</code> to install the <a href="https://reactjs.org/docs/create-a-new-react-app.html"><code>create-react-app</code></a> package globally so you can use it in any of your projects. <code>create-react-app face-detect</code> will create the project environment for you since it’s available globally. After that, <code>cd face-detect</code> will move you into our project directory. <code>npm start</code> will start our development server. Now we are ready to start building our app.<br />
+You
+ can open the project folder with any editor of your choice. I use 
+visual studio code. It’s a free IDE with tons of plugins to make your 
+life easier, and it is available for all major platforms. You can 
+download it from the official <a href="https://code.visualstudio.com/">website.</a><br />
+At this point, you should have the following folder structure.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token constant">FACE</span><span class="token operator">-</span><span class="token constant">DETECT</span> <span class="token constant">TEMPLATE</span>
+├── node_modules
+├── <span class="token keyword">public</span> 
+├── src
+├── <span class="token punctuation">.</span>gitignore
+├── <span class="token keyword">package</span><span class="token operator">-</span>lock<span class="token punctuation">.</span>json
+├── <span class="token keyword">package</span><span class="token punctuation">.</span>json
+├── <span class="token constant">README</span><span class="token punctuation">.</span>md</code></pre>
+</div>
+<strong>Note:</strong> React provide us with a single page React app template, let us get rid of what we won’t be needing. First, delete the <strong>logo.svg</strong> file in <strong>src</strong> folder and replace the code you have in <strong>src/app.js</strong> to look like this.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Component <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./App.css"</span><span class="token punctuation">;</span>
+<span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">Component</span> <span class="token punctuation">{</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      
+      
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span></code></pre>
+</div>
+What
+ we did was to clear the component by removing the logo and other 
+unnecessary code that we will not be making use of. Now replace your <strong>src/App.css</strong> with the minimal CSS below:<br />
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css"><span class="token selector">.App</span> <span class="token punctuation">{</span>
+  <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">.center</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+We’ll be using <a href="https://tachyons.io/">Tachyons</a>
+ for this project, It is a tool that allows you to create fast-loading, 
+highly readable, and 100% responsive interfaces with as little CSS as 
+possible.<br />
+You can install tachyons to this project through npm:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"># install tachyons into your project
+npm install tachyons</code></pre>
+</div>
+After the installation has completely let us add the Tachyons into our project below at <strong>src/index.js</strong> file.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> ReactDOM <span class="token keyword">from</span> <span class="token string">"react-dom"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./index.css"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> App <span class="token keyword">from</span> <span class="token string">"./App"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token operator">*</span> <span class="token keyword">as</span> serviceWorker <span class="token keyword">from</span> <span class="token string">"./serviceWorker"</span><span class="token punctuation">;</span>
+<span class="token comment">// add tachyons below into your project, note that its only the line of code you adding here</span>
+<span class="token keyword">import</span> <span class="token string">"tachyons"</span><span class="token punctuation">;</span>
+
+ReactDOM<span class="token punctuation">.</span><span class="token function">render</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">,</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"root"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">// If you want your app to work offline and load faster, you can change</span>
+<span class="token comment">// unregister() to register() below. Note this comes with some pitfalls.</span>
+<span class="token comment">// Learn more about service workers: https://bit.ly/CRA-PWA</span>
+serviceWorker<span class="token punctuation">.</span><span class="token function">register</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+The code above isn’t different from what you had before, all we did was to add the import statement for <strong>tachyons</strong>.<br />
+So let us give our interface some styling at <strong>src/index.css</strong> file.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css">
+<span class="token selector">body</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> <span class="token string">"Courier New"</span><span class="token punctuation">,</span> Courier<span class="token punctuation">,</span> monospace<span class="token punctuation">;</span>
+  <span class="token property">-webkit-font-smoothing</span><span class="token punctuation">:</span> antialiased<span class="token punctuation">;</span>
+  <span class="token property">-Moz-osx-font-smoothing</span><span class="token punctuation">:</span> grayscale<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> #485563<span class="token punctuation">;</span> <span class="token comment">/* fallback for old browsers */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+    to right<span class="token punctuation">,</span>
+    #29323c<span class="token punctuation">,</span>
+    #485563
+  <span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */</span>
+<span class="token punctuation">}</span>
+<span class="token selector">button</span> <span class="token punctuation">{</span>
+  <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">code</span> <span class="token punctuation">{</span>
+  <span class="token property">font-family</span><span class="token punctuation">:</span> source-code-pro<span class="token punctuation">,</span> Menlo<span class="token punctuation">,</span> Monaco<span class="token punctuation">,</span> Consolas<span class="token punctuation">,</span> <span class="token string">"Courier New"</span><span class="token punctuation">,</span>
+    monospace<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+</div>
+In
+ the code block above, I added a background color and a cursor pointer 
+to our page, at this point we have our interface setup, let get to start
+ creating our components in the next session.<br />
+<h3 id="building-our-react-components">
+Building Our React Components</h3>
+In this project, we’ll have two components, we have a URL input box to fetch images for us from the internet — <code>ImageSearchForm</code>, we’ll also have an image component to display our image with a face detection box — <code>FaceDetect</code>. Let us start building our components below:<br />
+Create a new folder called <strong>Components</strong> inside the <strong>src</strong> directory. Create another two folders called <strong>ImageSearchForm</strong> and <strong>FaceDetect</strong> inside the <strong>src/Components</strong> after that open <strong>ImageSearchForm</strong> folder and create two files as follow <strong>ImageSearchForm.js</strong> and <strong>ImageSearchForm.css</strong>.<br />
+Then open <strong>FaceDetect</strong> directory and create two files as follow <strong>FaceDetect.js</strong> and <strong>FaceDetect.css</strong>.<br />
+When you are done with all these steps your folder structure should look like this below in <strong>src/Components</strong> directory:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">src<span class="token operator">/</span>Components <span class="token constant">TEMPLATE</span>
+
+├── src
+  ├── Components 
+    ├── FaceDetect
+      ├── FaceDetect<span class="token punctuation">.</span>css 
+      ├── FaceDetect<span class="token punctuation">.</span>js 
+    ├── ImageSearchForm
+      ├── ImageSearchForm<span class="token punctuation">.</span>css 
+      ├── ImageSearchForm<span class="token punctuation">.</span>js</code></pre>
+</div>
+At this point, we have our Components folder structure, now let us import them into our <code>App</code> component. Open your <strong>src/App.js</strong> folder and make it look like what I have below.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Component <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./App.css"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> ImageSearchForm <span class="token keyword">from</span> <span class="token string">"./components/ImageSearchForm/ImageSearchForm"</span><span class="token punctuation">;</span>
+<span class="token comment">// import FaceDetect from "./components/FaceDetect/FaceDetect";</span>
+
+<span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">Component</span> <span class="token punctuation">{</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"App"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>ImageSearchForm <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token punctuation">{</span><span class="token comment">/* &lt;FaceDetect /&gt; */</span><span class="token punctuation">}</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+In the code above, we mounted our components at lines 10 and 11, but if you notice <code>FaceDetect</code>
+ is commented out because we are not working on it yet till our next 
+section and to avoid error in the code we need to add a comment to it. 
+We have also imported our components into our app.<br />
+To start working on our <strong>ImageSearchForm</strong> file, open the <code>ImageSearchForm.js</code> file and let us create our component below.
+This example below is our ImageSearchForm component which will contain an input form and the button.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./ImageSearchForm.css"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// imagesearch form component</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">ImageSearchForm</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"ma5 to"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"center"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"form center pa4 br3 shadow-5"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>input className<span class="token operator">=</span><span class="token string">"f4 pa2 w-70 center"</span> type<span class="token operator">=</span><span class="token string">"text"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>button className<span class="token operator">=</span><span class="token string">"w-30 grow f4 link ph3 pv2 dib white bg-blue"</span><span class="token operator">&gt;</span>
+            Detect
+          <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> ImageSearchForm<span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+In the above line component, we have our input form to fetch the image from the web and a <strong>Detect</strong> button to perform face detection action. I’m using <em>Tachyons</em> CSS here that works like bootstrap; all you just have to call is <code>className</code>. You can find more details on their <a href="https://tachyons.io/">website</a>.<br />
+To style our component, open the <strong>ImageSearchForm.css</strong> file. Now let’s style the components below:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css"><span class="token selector">.form</span> <span class="token punctuation">{</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 700px<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">radial-gradient</span><span class="token punctuation">(</span>
+      circle<span class="token punctuation">,</span>
+      transparent 20%<span class="token punctuation">,</span>
+      slategray 20%<span class="token punctuation">,</span>
+      slategray 80%<span class="token punctuation">,</span>
+      transparent 80%<span class="token punctuation">,</span>
+      transparent
+    <span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">radial-gradient</span><span class="token punctuation">(</span>
+        circle<span class="token punctuation">,</span>
+        transparent 20%<span class="token punctuation">,</span>
+        slategray 20%<span class="token punctuation">,</span>
+        slategray 80%<span class="token punctuation">,</span>
+        transparent 80%<span class="token punctuation">,</span>
+        transparent
+      <span class="token punctuation">)</span>
+      50px 50px<span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#a8b1bb 8px<span class="token punctuation">,</span> transparent 8px<span class="token punctuation">)</span> 0 -4px<span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>90deg<span class="token punctuation">,</span> #a8b1bb 8px<span class="token punctuation">,</span> transparent 8px<span class="token punctuation">)</span> -4px 0<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> slategray<span class="token punctuation">;</span>
+  <span class="token property">background-size</span><span class="token punctuation">:</span> 100px 100px<span class="token punctuation">,</span> 100px 100px<span class="token punctuation">,</span> 50px 50px<span class="token punctuation">,</span> 50px 50px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+</div>
+The
+ CSS style property is a CSS pattern for our form background just to 
+give it a beautiful design. You can generate the CSS pattern of your 
+choice <a href="http://lea.verou.me/css3patterns">here</a> and use it to replace it with.<br />
+Open your terminal again to run your application.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">/* To start development server again */</span>
+npm start</code></pre>
+</div>
+We have our <code>ImageSearchForm</code> component display in there.<br />
+<br />
+Now we have our application running with our first components.<br />
+<h3 id="image-recognition-api">
+Image Recognition API</h3>
+It’s time to create some functionalities where we enter an image URL, press Detect and an image appear with a <strong>face detection box</strong> if a face exists in the image. Before that let setup our Clarifai account to be able to integrate the API into our app.<br />
+<h4 id="how-to-setup-clarifai-account">
+How to Setup Clarifai Account</h4>
+This
+ API makes it possible to utilize its machine learning app or services. 
+For this tutorial, we will be making use of the tier that’s available 
+for <strong>free</strong> to developers with 5,000 operations per month. You can read more <a href="https://www.clarifai.com/pricing">here</a> and <strong>sign up</strong>, after <strong>sign in</strong> it will take you to your account <strong>dashboard</strong> click on my first application or create an application to get your API-key that we will be using in this app as we progress.<br />
+<br />
+<br />
+This is how your dashboard above should look. Your API key there 
+provides you with access to Clarifai services. The arrow below the image
+ points to a copy icon to copy your API key.<br />
+If you go to <a href="https://www.clarifai.com/models">Clarifai model</a>
+ you will see that they use machine learning to train what is called 
+models, they train a computer by giving it many pictures, you can also 
+create your own model and teach it with your own images and concepts. 
+But here we would be making use of their <a href="https://www.clarifai.com/models/face-detection-image-recognition-model-a403429f2ddf4b49b307e318f00e528b-detection">Face Detection model</a>.<br />
+The Face detection model has a predict API we can make a call to (read more in the documentation <a href="https://www.clarifai.com/models/face-detection-image-recognition-model-a403429f2ddf4b49b307e318f00e528b-detection">here</a>).<br />
+So let’s install the <code>clarifai</code> package below.<br />
+Open your terminal and run this code:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">/* Install the client from npm */</span>
+npm install clarifai</code></pre>
+</div>
+When you are done installing <code>clarifai</code>, we need to import the package into our app with the above installation we learned earlier.<br />
+However,
+ we need to create functionality in our input search-box to detect what 
+the user enters. We need a state value so that our app knows what the 
+user entered, remembers it, and updates it anytime it gets changes.<br />
+You need to have your API key from <strong>Clarifai</strong> and must have also installed <code>clarifai</code> through npm.<br />
+The example below shows how we import <code>clarifai</code> into the app and also implement our API key.<br />
+Note
+ that (as a user) you have to fetch any clear image URL from the web and
+ paste it in the input field; that URL will the state value of <code>imageUrl</code> below.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Component <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token comment">// Import Clarifai into our App</span>
+<span class="token keyword">import</span> Clarifai <span class="token keyword">from</span> <span class="token string">"clarifai"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> ImageSearchForm <span class="token keyword">from</span> <span class="token string">"./components/ImageSearchForm/ImageSearchForm"</span><span class="token punctuation">;</span>
+<span class="token comment">// Uncomment FaceDetect Component</span>
+<span class="token keyword">import</span> FaceDetect <span class="token keyword">from</span> <span class="token string">"./components/FaceDetect/FaceDetect"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./App.css"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// You need to add your own API key here from Clarifai.</span>
+<span class="token keyword">const</span> app <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Clarifai<span class="token punctuation">.</span>App</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  apiKey<span class="token operator">:</span> <span class="token string">"ADD YOUR API KEY HERE"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">Component</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Create the State for input and the fectch image</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token punctuation">{</span>
+      input<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+      imageUrl<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+<span class="token comment">// setState for our input with onInputChange function</span>
+  <span class="token function-variable function">onInputChange</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> input<span class="token operator">:</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span>value <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Perform a function when submitting with onSubmit</span>
+  <span class="token function-variable function">onSubmit</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token comment">// set imageUrl state</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> imageUrl<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>input <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    app<span class="token punctuation">.</span>models<span class="token punctuation">.</span><span class="token function">predict</span><span class="token punctuation">(</span>Clarifai<span class="token punctuation">.</span><span class="token constant">FACE_DETECT_MODEL</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>input<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span>
+      <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// response data fetch from FACE_DETECT_MODEL </span>
+        console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>response<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token comment">/* data needed from the response data from clarifai API, 
+           note we are just comparing the two for better understanding 
+           would to delete the above console*/</span> 
+        console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>
+          response<span class="token punctuation">.</span>outputs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>data<span class="token punctuation">.</span>regions<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>region_info<span class="token punctuation">.</span>bounding_box
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">err</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// there was an error</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"App"</span><span class="token operator">&gt;</span>
+        <span class="token comment">// update your component with their state</span>
+        <span class="token operator">&lt;</span>ImageSearchForm
+          onInputChange<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>onInputChange<span class="token punctuation">}</span>
+          onSubmit<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>onSubmit<span class="token punctuation">}</span>
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token comment">// uncomment your face detect app and update with imageUrl state</span>
+        <span class="token operator">&lt;</span>FaceDetect imageUrl<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>imageUrl<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+In the above code block, we imported <code>clarifai</code> so that we can have access to <a href="https://www.clarifai.com/">Clarifai</a> services and also add our API key. We use <code>state</code> to manage the value of <code>input</code> and the <code>imageUrl</code>. We have an <code>onSubmit</code> function that gets called when the <strong>Detect</strong> button is clicked, and we set the state of <code>imageUrl</code> and also fetch image with Clarifai <strong>FACE DETECT MODEL</strong> which returns a response data or an error.<br />
+For
+ now, we’re logging the data we get from the API to the console; we’ll 
+use that in the future when determining the face detect model.<br />
+For now, there will be an error in your terminal because we need to update the <code>ImageSearchForm</code> and <code>FaceDetect</code> Components files.<br />
+Update the <strong>ImageSearchForm.js</strong> file with the code below:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./ImageSearchForm.css"</span><span class="token punctuation">;</span>
+<span class="token comment">// update the component with their parameter</span>
+<span class="token keyword">const</span> <span class="token function-variable function">ImageSearchForm</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> onInputChange<span class="token punctuation">,</span> onSubmit <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"ma5 mto"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"center"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"form center pa4 br3 shadow-5"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>input
+            className<span class="token operator">=</span><span class="token string">"f4 pa2 w-70 center"</span>
+            type<span class="token operator">=</span><span class="token string">"text"</span>
+            onChange<span class="token operator">=</span><span class="token punctuation">{</span>onInputChange<span class="token punctuation">}</span>    <span class="token comment">// add an onChange to monitor input state</span>
+          <span class="token operator">/</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>button
+            className<span class="token operator">=</span><span class="token string">"w-30 grow f4 link ph3 pv2 dib white bg-blue"</span>
+            onClick<span class="token operator">=</span><span class="token punctuation">{</span>onSubmit<span class="token punctuation">}</span>  <span class="token comment">// add onClick function to perform task</span>
+          <span class="token operator">&gt;</span>
+            Detect
+          <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> ImageSearchForm<span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+In the above code block, we passed <code>onInputChange</code> from props as a function to be called when an <code>onChange</code> event happens on the input field, we’re doing the same with <code>onSubmit</code> function we tie to the <code>onClick</code> event.<br />
+Now let us create our <code>FaceDetect</code> component that we uncommented in <strong>src/App.js</strong> above. Open <strong>FaceDetect.js</strong> file and input the code below:<br />
+In the example below, we created the <code>FaceDetect</code> component to pass the props <code>imageUrl</code>.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token comment">// Pass imageUrl to FaceDetect component</span>
+<span class="token keyword">const</span> <span class="token function-variable function">FaceDetect</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> imageUrl <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+  # This div is the container that is holding our fetch image and the face detect box
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"center ma"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"absolute mt2"</span><span class="token operator">&gt;</span>
+                        # we <span class="token keyword">set</span> our image <span class="token constant">SRC</span> to the url <span class="token keyword">of</span> the fetch image 
+        <span class="token operator">&lt;</span>img alt<span class="token operator">=</span><span class="token string">""</span> src<span class="token operator">=</span><span class="token punctuation">{</span>imageUrl<span class="token punctuation">}</span> width<span class="token operator">=</span><span class="token string">"500px"</span> heigh<span class="token operator">=</span><span class="token string">"auto"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> FaceDetect<span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+This
+ component will display the image we have been able to determine as a 
+result of the response we’ll get from the API. This is why we are 
+passing the <code>imageUrl</code> down to the component as props, which we then set as the <code>src</code> of the <code>img</code> tag.<br />
+Now we both have our <code>ImageSearchForm</code> component and <code>FaceDetect</code> components are working. The Clarifai <strong>FACE_DETECT_MODEL</strong> has detected the position of the face in the image with their <strong>model</strong> and provided us with data but not a box that you can check in the console.<br />
+<br />
+Now our <code>FaceDetect</code> component is working and Clarifai Model is working while fetching an image from the URL we input in the <code>ImageSearchForm</code>
+ component. However, to see the data response Clarifai provided for us 
+to annotate our result and the section of data we would be needing from 
+the response if you remember we made two <code>console.log</code> in <strong>App.js</strong> file.<br />
+So let’s open the console to see the response.<br />
+<br />
+The first <code>console.log</code> statement which you can see above is the response data from Clarifai <strong>FACE_DETECT_MODEL</strong> made available for us if successful, while the second <code>console.log</code> is the data we are making use of in order to detect the face using the <code>data.region.region_info.bounding_box</code>. At the second console.log, <code>bounding_box</code> data are:<br />
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css"><span class="token property">bottom_row</span><span class="token punctuation">:</span> 0.52811456
+<span class="token property">left_col</span><span class="token punctuation">:</span> 0.29458505
+<span class="token property">right_col</span><span class="token punctuation">:</span> 0.6106333
+<span class="token property">top_row</span><span class="token punctuation">:</span> 0.10079138</code></pre>
+</div>
+This might look twisted to us but let me break it down briefly. At this point the Clarifai <strong>FACE_DETECT_MODEL</strong> has detected the position of face in the image with their <strong>model</strong>
+ and provided us with a data but not a box, it ours to do a little bit 
+of math and calculation to display the box or anything we want to do 
+with the data in our application. So let me explain the data above,<br />
+<table class="tablesaw table--no-stripe table-saw tablesaw-fix-persist" data-tablesaw-minimap="" data-tablesaw-mode="stack" data-tablesaw-swipe-media="(max-width: 800px)" style="min-width: auto;"><tbody>
+<tr><td><code>bottom_row: 0.<span class="rh">52</span>811456</code></td><td>This indicates our face detection box start at <strong>52%</strong> of the image height from the bottom.</td></tr>
+<tr><td><code>left_col: 0.<span class="rh">29</span>458505</code></td><td>This indicates our face detection box start at <strong>29%</strong> of the image width from the left.</td></tr>
+<tr><td><code>right_col: 0.<span class="rh">61</span>06333</code></td><td>This indicates our face detection box start at <strong>61%</strong> of the image width from the right.</td></tr>
+<tr><td><code>top_row: 0.<span class="rh">10</span>079138</code></td><td>This indicates our face detection box start at <strong>10%</strong> of the image height from the top.</td></tr>
+</tbody></table>
+If you take a look at our app inter-phase above, you will see that the model is accurate to detect the <strong>bounding_box</strong>
+ from the face in the image. However, it left us to write a function to 
+create the box including styling that will display a box from earlier 
+information on what we are building based on their response data 
+provided for us from the API. So let’s implement that in the next 
+section.<br />
+<h3 id="creating-a-face-detection-box">
+Creating A Face Detection Box</h3>
+This
+ is the final section of our web app where we get our facial recognition
+ to work fully by calculating the face location of any image fetch from 
+the web with Clarifai <strong>FACE_DETECT_MODEL</strong> and then display a facial box. Let open our <strong>src/App.js</strong> file and include the code below:<br />
+In the example below, we created a <code>calculateFaceLocation</code>
+ function with a little bit of math with the response data from Clarifai
+ and then calculate the coordinate of the face to the image width and 
+height so that we can give it a style to display a face box.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> Component <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Clarifai <span class="token keyword">from</span> <span class="token string">"clarifai"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> ImageSearchForm <span class="token keyword">from</span> <span class="token string">"./components/ImageSearchForm/ImageSearchForm"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> FaceDetect <span class="token keyword">from</span> <span class="token string">"./components/FaceDetect/FaceDetect"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"./App.css"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// You need to add your own API key here from Clarifai.</span>
+<span class="token keyword">const</span> app <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Clarifai<span class="token punctuation">.</span>App</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  apiKey<span class="token operator">:</span> <span class="token string">"ADD YOUR API KEY HERE"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">Component</span> <span class="token punctuation">{</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token punctuation">{</span>
+      input<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+      imageUrl<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+      box<span class="token operator">:</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">,</span>  # a <span class="token keyword">new</span> <span class="token class-name">object</span> state that hold the bounding_box value
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// this function calculate the facedetect location in the image</span>
+  <span class="token function-variable function">calculateFaceLocation</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">data</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> clarifaiFace <span class="token operator">=</span>
+      data<span class="token punctuation">.</span>outputs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>data<span class="token punctuation">.</span>regions<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>region_info<span class="token punctuation">.</span>bounding_box<span class="token punctuation">;</span>
+    <span class="token keyword">const</span> image <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"inputimage"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> width <span class="token operator">=</span> <span class="token function">Number</span><span class="token punctuation">(</span>image<span class="token punctuation">.</span>width<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> height <span class="token operator">=</span> <span class="token function">Number</span><span class="token punctuation">(</span>image<span class="token punctuation">.</span>height<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      leftCol<span class="token operator">:</span> clarifaiFace<span class="token punctuation">.</span>left_col <span class="token operator">*</span> width<span class="token punctuation">,</span>
+      topRow<span class="token operator">:</span> clarifaiFace<span class="token punctuation">.</span>top_row <span class="token operator">*</span> height<span class="token punctuation">,</span>
+      rightCol<span class="token operator">:</span> width <span class="token operator">-</span> clarifaiFace<span class="token punctuation">.</span>right_col <span class="token operator">*</span> width<span class="token punctuation">,</span>
+      bottomRow<span class="token operator">:</span> height <span class="token operator">-</span> clarifaiFace<span class="token punctuation">.</span>bottom_row <span class="token operator">*</span> height<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token comment">/* this function display the face-detect box base on the state values */</span>
+  <span class="token function-variable function">displayFaceBox</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">box</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> box<span class="token operator">:</span> box <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token function-variable function">onInputChange</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> input<span class="token operator">:</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span>value <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token function-variable function">onSubmit</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> imageUrl<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>input <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    app<span class="token punctuation">.</span>models
+      <span class="token punctuation">.</span><span class="token function">predict</span><span class="token punctuation">(</span>Clarifai<span class="token punctuation">.</span><span class="token constant">FACE_DETECT_MODEL</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>input<span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+        # calculateFaceLocation <span class="token keyword">function</span> pass to displaybox <span class="token keyword">as</span> is parameter
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">displayFaceBox</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">calculateFaceLocation</span><span class="token punctuation">(</span>response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">)</span>
+      <span class="token comment">// if error exist console.log error</span>
+      <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">err</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>err<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"App"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>ImageSearchForm
+          onInputChange<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>onInputChange<span class="token punctuation">}</span>
+          onSubmit<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>onSubmit<span class="token punctuation">}</span>
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+        <span class="token comment">// box state pass to facedetect component</span>
+        <span class="token operator">&lt;</span>FaceDetect box<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>box<span class="token punctuation">}</span> imageUrl<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>imageUrl<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span>
+</code></pre>
+</div>
+</div>
+The first thing we did here was to create another state value called <code>box</code>
+ which is an empty object that contains the response values that we 
+received. The next thing we did was to create a function called <code>calculateFaceLocation</code> which will receive the response we get from the API when we call it in the <code>onSubmit</code> method. Inside the <code>calculateFaceLocation</code> method, we assign <code>image</code> to the element object we get from calling <code>document.getElementById("inputimage")</code> which we use to perform some calculation.<br />
+<table class="tablesaw table--no-stripe table-saw tablesaw-fix-persist" data-tablesaw-minimap="" data-tablesaw-mode="stack" data-tablesaw-swipe-media="(max-width: 800px)" style="min-width: auto;"><tbody>
+<tr><td><code>leftCol</code></td><td><code>clarifaiFace.left_col</code> is the % of the width multiply with the width of the image then we would get the actual width of the image and where the <code>left_col</code> should be.</td></tr>
+<tr><td><code>topRow</code></td><td><code>clarifaiFace.top_row</code> is the % of the height multiply with the height of the image then we would get the actual height of the image and where the <code>top_row</code> should be.</td></tr>
+<tr><td><code>rightCol</code></td><td>This subtracts the width from (<code>clarifaiFace.right_col</code> width) to know where the <code>right_Col</code> should be.</td></tr>
+<tr><td><code>bottomRow</code></td><td>This subtract the height from (<code>clarifaiFace.right_col</code> height) to know where the <code>bottom_Row</code> should be.</td></tr>
+</tbody></table>
+In the <code>displayFaceBox</code> method, we update the state of <code>box</code> value to the data we get from calling <code>calculateFaceLocation</code>.<br />
+We need to update our <code>FaceDetect</code> component, to do that open <strong>FaceDetect.js</strong> file and add the following update to it.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token comment">// add css to style the facebox</span>
+<span class="token keyword">import</span> <span class="token string">"./FaceDetect.css"</span><span class="token punctuation">;</span>
+<span class="token comment">// pass the box state to the component</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">FaceDetect</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> imageUrl<span class="token punctuation">,</span> box <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"center ma"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"absolute mt2"</span><span class="token operator">&gt;</span>
+            <span class="token comment">/* insert an id to be able to manipulate the image in the DOM */</span>
+        <span class="token operator">&lt;</span>img id<span class="token operator">=</span><span class="token string">"inputimage"</span> alt<span class="token operator">=</span><span class="token string">""</span> src<span class="token operator">=</span><span class="token punctuation">{</span>imageUrl<span class="token punctuation">}</span> width<span class="token operator">=</span><span class="token string">"500px"</span> heigh<span class="token operator">=</span><span class="token string">"auto"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+       <span class="token comment">//this is the div displaying the faceDetect box base on the bounding box value </span>
+      <span class="token operator">&lt;</span>div
+          className<span class="token operator">=</span><span class="token string">"bounding-box"</span>
+          <span class="token comment">// styling that makes the box visible base on the return value</span>
+          style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+            top<span class="token operator">:</span> box<span class="token punctuation">.</span>topRow<span class="token punctuation">,</span>
+            right<span class="token operator">:</span> box<span class="token punctuation">.</span>rightCol<span class="token punctuation">,</span>
+            bottom<span class="token operator">:</span> box<span class="token punctuation">.</span>bottomRow<span class="token punctuation">,</span>
+            left<span class="token operator">:</span> box<span class="token punctuation">.</span>leftCol<span class="token punctuation">,</span>
+          <span class="token punctuation">}</span><span class="token punctuation">}</span>
+        <span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> FaceDetect<span class="token punctuation">;</span></code></pre>
+</div>
+</div>
+In order to show the box around the face, we pass down <code>box</code> object from the parent component into the <code>FaceDetect</code> component which we can then use to style the <code>img</code> tag.<br />
+We imported a CSS we have not yet created, open <strong>FaceDetect.css</strong> and add the following style:<br />
+<div class="code-toolbar">
+<pre class=" language-css"><code class=" language-css"><span class="token selector">.bounding-box</span> <span class="token punctuation">{</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 0 0 3px #fff inset<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  <span class="token property">flex-wrap</span><span class="token punctuation">:</span> wrap<span class="token punctuation">;</span>
+  <span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+Note the style and our final output below, you could see we set our box-shadow color to be white and display flex.<br />
+At
+ this point, your final output should look like this below. In the 
+output below, we now have our face detection working with a face box to 
+display and a border style color of white.<br />
+<br />
+<h3 id="conclusion">
+Conclusion</h3>
+I hope you enjoyed working through
+ this tutorial. We’ve learned how to build a face recognition app that 
+can be integrated into our future project with more functionality, you 
+also learn how to use an amazing machine learning API with react. You 
+can always read more on <strong>Clarifai</strong> API from the 
+references below. If you have any questions, you can leave them in the 
+comments section and I’ll be happy to answer every single one and work 
+you through any issues.<br />
+<br />
+<h4 id="resources-and-further-reading">
+Resources And Further Reading</h4>
+<ul>
+<li><a href="https://reactjs.org/docs/getting-started.html">React Doc</a></li>
+<li><a href="https://www.clarifai.com/">Getting Started with Clarifai</a></li>
+<li><a href="https://docs.clarifai.com/">Clarifai Developer Documentation</a></li>
+<li><a href="https://www.clarifai.com/models/face-detection-image-recognition-model-a403429f2ddf4b49b307e318f00e528b-detection">Clarifai Face Detection Model</a></li>
+<li>“<a href="https://www.udemy.com/course/the-complete-web-developer-zero-to-mastery/">The Complete Web Developer in 2020: Zero to Mastery</a>,” Andrei Neagoie, Udemy</li>
+</ul>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<figcaption>src/<em>App.js</em></figcaption><figcaption><em>src/index.css</em></figcaption><figcaption>src/<em>App.js</em></figcaption><figcaption><em>ImageSearchForm.js</em></figcaption><br />
+<br />
+</div>

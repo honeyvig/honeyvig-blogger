@@ -1,0 +1,665 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<div class="c-garfield-summary">
+<section aria-label="quick summary" class="article__summary">In
+ this tutorial, we will learn how to make a request in our Nuxt.js 
+applications using the Axios module. We will also learn how to use the <code>ayncData</code> and <code>fetch</code>
+ methods to fetch data on the server-side using Axios and the 
+differences between the two methods. Finally, we will learn how to add 
+authentication to our application using the Auth module.</section></div>
+Nuxt.js
+ provides an Axios module for easy integration with your application. 
+Axios is a promise-based HTTP client that works in the browser and 
+Node.js environment or, in simpler terms, it is a tool for making 
+requests (e.g API calls) in client-side applications and Node.js 
+environment.<br />
+In this tutorial, we’re going to learn how to use the Axios module and how to make a request on the server-side using <a href="https://nuxtjs.org/guide/async-data/">asyncData</a>
+ and fetch. These two methods make a request on the server-side but they
+ have some differences which we’re also going to cover. Finally, we’ll 
+learn how to perform authentication and secure pages/routes using the 
+auth module and auth middleware.<br />
+<em>This article requires basic 
+knowledge of Nuxtjs and Vuejs as we’ll be building on top of that. For 
+those without experience with Vuejs, I recommend you start from their <a href="http://vuejs.org/">official documentation</a> and the <a href="https://nuxtjs.org/">Nuxt official page</a> before continuing with this article.</em><br />
+<h3 id="what-is-the-nuxt-js-axios-module">
+What Is The Nuxt.js Axios Module?</h3>
+According to the <a href="https://axios.nuxtjs.org/">official Documentation</a>,<br />
+<blockquote>
+“It is a Secure and easy Axios integration with Nuxt.js.”</blockquote>
+Here are some of its features:<br />
+<ol>
+<li>Automatically set base URL for client-side &amp; server-side.</li>
+<li>Proxy request headers in SSR (Useful for auth).</li>
+<li>Fetch Style requests.</li>
+<li>Integrated with Nuxt.js Progressbar while making requests.</li>
+</ol>
+To use the axios module in your application, you will have to first install it by using either <code>npm</code> or <code>yarn</code>.<br />
+<strong>YARN</strong><br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> <span class="token function">add</span> @nuxtjs/axios</code></pre>
+</div>
+<strong>NPM</strong><br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> @nuxtjs/axios</code></pre>
+</div>
+Add it into your <code>nuxt.config.js</code> file:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">modules<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token string">'@nuxtjs/axios'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+
+  axios<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token comment">// extra config e.g</span>
+    <span class="token comment">// BaseURL: 'https://link-to-API'</span>
+  <span class="token punctuation">}</span></code></pre>
+</div>
+The <code>modules</code>
+ array accepts a list of Nuxt.js modules such as dotenv, auth and in 
+this case, Axios. What we’ve done is to inform our application that we 
+would be using the Axios module, which we reference using <code>@nuxtjs/axios</code>. This is then followed by the <code>axios</code> property which is an object of configurations like the baseURL for both client-side and server-side.<br />
+Now, you can access Axios from anywhere in your application by calling <code>this.$axios.method</code> or <code>this.$axios.$method</code>. Where <em>method</em> can be <code>get</code>, <code>post</code>, or <code>delete</code>.<br />
+<br />
+<br />
+<h3 id="making-your-first-request-using-axios">
+Making Your First Request Using Axios</h3>
+<br />
+After cloning the repo and opening the <code>start</code> folder, we would need to install all our packages in the <code>package.json</code> file so open your terminal and run the following command:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span></code></pre>
+</div>
+Once that is done, we can start our app using the <code>npm run dev</code> command. This is what you should see when you go to <code>localhost:3000</code>.<br />
+<br />
+The next thing we have to do is to create a <code>.env</code> file in
+ the root folder of our application and add our API URL to it. For this 
+tutorial, we’ll be using a sample API built to collect reports from 
+users.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token constant">API_URL</span><span class="token operator">=</span>https<span class="token operator">:</span><span class="token operator">/</span><span class="token operator">/</span>ireporter<span class="token operator">-</span>endpoint<span class="token punctuation">.</span>herokuapp<span class="token punctuation">.</span>com<span class="token operator">/</span>api<span class="token operator">/</span>v2<span class="token operator">/</span></code></pre>
+</div>
+This
+ way, we do not have to hard code our API into our app which is useful 
+for working with two APIs (development and production).<br />
+The next step would be to open our <code>nuxt.config.js</code> file and add the environmental variable to our axios config that we added above.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">/*
+   ** Axios module configuration
+   */</span>
+  axios<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token comment">// See https://github.com/nuxt-community/axios-module#options</span>
+    baseURL<span class="token operator">:</span> process<span class="token punctuation">.</span>env<span class="token punctuation">.</span><span class="token constant">API_URL</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span></code></pre>
+</div>
+</div>
+Here, we tell Nuxt.js to use this <code>baseURL</code> for both our <em>client-side</em> and <em>server-side</em> requests whenever we use this Axios module.<br />
+Now, to fetch a list of reports, let us open the <code>index.vue</code> file and add the following method to the script section.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token function">getIncidents</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">let</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$store<span class="token punctuation">.</span><span class="token function">dispatch</span><span class="token punctuation">(</span><span class="token string">"getIncidents"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>incidents <span class="token operator">=</span> res<span class="token punctuation">.</span>data<span class="token punctuation">.</span>data<span class="token punctuation">.</span>incidents<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+What we have done is to create an async function that we call <code>getIncidents()</code> and we can tell what it does from the name — it fetches a list of incidents using the Vuex store action method <code>this.$store.dispatch</code>. We assign the response from this action to our incidents property so we can be able to make use of it in the component.<br />
+We want to call the <code>getIncidents()</code> method whenever the component mounts. We can do that using the <code>mounted</code> hook.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">mounted</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">getIncidents</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span></code></pre>
+</div>
+<code>mounted()</code> is a <a href="https://vuejs.org/v2/guide/instance.html#Lifecycle-Diagram">lifecycle hook</a>
+ that gets called when the component mounts. That will cause the call to
+ the API to happen when the component mounts. Now, let us go into our <code>index.js</code> file in our store and create this action where we’ll be making our Axios request from.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">const</span> actions <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">getIncidents</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'/incidents'</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> res<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+Here, we created the action called <code>getIncidents</code> which is an async function, then we <em>await</em> a response from the server and return this response. The response from this action is sent back to our <code>getIncidents()</code> method in our <code>index.vue</code> file.<br />
+If we refresh our application, we should now be able to see a long list of incidents rendered on the page.<br />
+<br />
+We have made our first request using Axios but we won’t stop there, we are going to be trying out <code>asyncData</code> and <code>fetch</code> to see the differences between them and using Axios.<br />
+<h4 id="asyncdata">
+AsyncData</h4>
+AsyncData fetches data on the server-side and it’s called before loading the page component. It does not have access to <code>this</code> because it is called before your page component data is created. <code>this</code> is only available after the <code>created</code> hook has been called so Nuxt.js automatically merges the returned data into the component’s data.<br />
+Using <code>asyncData</code> is good for SEO because it fetches your site’s content on the server-side and also helps in loading content faster.
+Note that <code>asyncData</code> method can only be used in the pages folder of your application as it would not work in the components folder. This is because <code>asyncData</code> hook gets called before your component is created.<br />
+<br />
+Let us add <code>asyncData</code> to our <code>index.vue</code> file and observe how fast our <em>incidents</em> <em>data</em> loads. Add the following code after our <em>components</em> property and let us get rid of our mounted hook.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">async</span> <span class="token function">asyncData</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> $axios <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> $axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"/incidents"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> incidents<span class="token operator">:</span> data<span class="token punctuation">.</span>data<span class="token punctuation">.</span>incidents <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token comment">// mounted() {</span>
+  <span class="token comment">//   this.getIncidents();</span>
+  <span class="token comment">// },</span></code></pre>
+</div>
+Here, the <code>asyncData</code> method accepts a property from <a href="https://nuxtjs.org/api/context">the context</a> <code>$axios</code>.
+ We use this property to fetch the list of incidents and the value is 
+then returned. This value is automatically injected into our component. 
+Now, you can notice how fast your content loads if you refresh the page 
+and <em>at no time</em> is there no incident to render.<br />
+<h4 id="fetch">
+Fetch</h4>
+The
+ Fetch method is also used to make requests on the server-side. It is 
+called after the created hook in the life cycle which means it has 
+access to the component’s data. Unlike the <code>asyncData</code> method, the fetch method can be used in all <strong>.vue</strong> files and be used with the <em>Vuex store.</em> This means that if you have the following in your data function.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">data</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      incidents<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+      id<span class="token operator">:</span> <span class="token number">5</span><span class="token punctuation">,</span>
+      gender<span class="token operator">:</span> <span class="token string">'male'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+You can easily modify <em>id</em> or <em>gender</em> by calling <code>this.id</code> or <code>this.gender</code>.<br />
+<br />
+<h3 id="using-axios-as-a-plugin">
+Using Axios As A Plugin</h3>
+During 
+the process of development with Axios, you might find that you need 
+extra configuration like creating instances and interceptors for your 
+request so your application can work as intended and thankfully, we can 
+do that by extending our Axios into a plugin.<br />
+To extend <code>axios</code>, you have to create a plugin (e.g. <em>axios.js</em>) in your <code>plugins</code> folder.<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>
+  $axios<span class="token punctuation">,</span>
+  store<span class="token punctuation">,</span>
+  redirect
+<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  $axios<span class="token punctuation">.</span><span class="token function">onError</span><span class="token punctuation">(</span><span class="token parameter">error</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>error<span class="token punctuation">.</span>response <span class="token operator">&amp;&amp;</span> error<span class="token punctuation">.</span>response<span class="token punctuation">.</span>status <span class="token operator">===</span> <span class="token number">500</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token function">redirect</span><span class="token punctuation">(</span><span class="token string">'/login'</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  $axios<span class="token punctuation">.</span>interceptors<span class="token punctuation">.</span>response<span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>
+    <span class="token parameter">response</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>response<span class="token punctuation">.</span>status <span class="token operator">===</span> <span class="token number">200</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>response<span class="token punctuation">.</span>request<span class="token punctuation">.</span>responseURL <span class="token operator">&amp;&amp;</span> response<span class="token punctuation">.</span>request<span class="token punctuation">.</span>responseURL<span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span><span class="token string">'login'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          store<span class="token punctuation">.</span><span class="token function">dispatch</span><span class="token punctuation">(</span><span class="token string">"setUser"</span><span class="token punctuation">,</span> response<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+      <span class="token keyword">return</span> response
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+</div>
+This is an example of a plugin I wrote for a Nuxt application. Here, your function takes in a <a href="https://nuxtjs.org/api/context">context object</a> of <code>$axios</code>, <code>store</code> and <code>redirect</code> which we would use in configuring the plugin. The first thing we do is to listen for an error with a status of <code>500</code> using <code>$axios.onError</code> and redirect the user to the login page.<br />
+We
+ also have an interceptor that intercepts every request response we make
+ in our application checks if the status of the response we get is <code>200</code>. If that is true we proceed and check that there is a <code>response.request.responseURL</code>
+ and if it includes login. If this checks out to be true, we then send 
+this response using our store’s dispatch method where it then mutated in
+ our state.<br />
+Add this plugin to your <code>nuxt.config.js</code> file:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">plugins<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token string">'~/plugins/axios'</span>
+  <span class="token punctuation">]</span></code></pre>
+</div>
+After doing this, your Axios plugin would intercept any request you make and check if you have defined a special case for it.<br />
+<h3 id="introduction-to-the-auth-module">
+Introduction To The Auth Module</h3>
+The
+ auth module is used for performing authentication for your Nuxt 
+application and can be accessed from anywhere in your application using <code>$this.auth</code>. It is also available in <code>fetch</code>, <code>asyncData</code>, <code>middleware</code> and <code>NuxtInitServer</code> from the context object as <code>$auth</code>.<br />
+The <code>context</code>
+ provides additional objects/params from Nuxt to Vue components and is 
+available in special nuxt lifecycle areas like those mentioned above.<br />
+To use the auth module in your application, you would have to install it using <code>yarn</code> or <code>npm</code>.<br />
+<strong>YARN</strong><br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">yarn</span> <span class="token function">add</span> @nuxtjs/auth</code></pre>
+</div>
+<strong>NPM</strong><br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token function">npm</span> <span class="token function">install</span> @nuxtjs/auth</code></pre>
+</div>
+Add it to your <code>nuxt.config.js</code> file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">modules<span class="token operator">:</span> <span class="token punctuation">[</span>
+  <span class="token string">'@nuxtjs/auth'</span>
+<span class="token punctuation">]</span><span class="token punctuation">,</span>
+auth<span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Options</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+The <em>auth</em> property accepts a list of properties such as <code>strategies</code> and <code>redirect</code>. Here, <code>strategies</code> accepts your preferred authentication method which can be:<br />
+<ul>
+<li><code>local</code><br />For username/email and password-based flow.</li>
+<li><code>facebook</code><br />For using Facebook accounts as a means of authentication.</li>
+<li><code>Github</code><br />For authenticating users with Github accounts.</li>
+<li><code>Google</code><br />For authenticating users with Google accounts.</li>
+<li>Auth0</li>
+<li>Laravel Passport</li>
+</ul>
+<div id="redirect">
+The <strong>redirect property</strong> accepts an object of links for:</div>
+<ul>
+<li><code>login</code><br />Users would be redirected to this link if login is required.</li>
+<li><code>logout</code><br />Users would be redirected here if after logout current route is protected.</li>
+<li><code>home</code><br />Users would be redirected here after login.</li>
+</ul>
+Now, let us add the following to our <code>nuxt.config.js</code> file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">/*
+ ** Auth module configuration
+ */</span>
+auth<span class="token operator">:</span> <span class="token punctuation">{</span>
+  redirect<span class="token operator">:</span> <span class="token punctuation">{</span>
+    login<span class="token operator">:</span> <span class="token string">'/login'</span><span class="token punctuation">,</span>
+    logout<span class="token operator">:</span> <span class="token string">'/'</span><span class="token punctuation">,</span>
+    home<span class="token operator">:</span> <span class="token string">'/my-reports'</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  strategies<span class="token operator">:</span> <span class="token punctuation">{</span>
+    local<span class="token operator">:</span> <span class="token punctuation">{</span>
+      endpoints<span class="token operator">:</span> <span class="token punctuation">{</span>
+        login<span class="token operator">:</span> <span class="token punctuation">{</span>
+          url<span class="token operator">:</span> <span class="token string">"/user/login"</span><span class="token punctuation">,</span>
+          method<span class="token operator">:</span> <span class="token string">"post"</span><span class="token punctuation">,</span>
+          propertyName<span class="token operator">:</span> <span class="token string">"data.token"</span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        logout<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+        user<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      tokenType<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+      tokenName<span class="token operator">:</span> <span class="token string">'x-auth'</span><span class="token punctuation">,</span>
+      autoFetchUser<span class="token operator">:</span> <span class="token boolean">false</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+<em>Please note that the <code>auth</code> method works best when there is a <code>user</code> endpoint provided in the option above.</em><br />
+Inside the <code>auth</code> config object, we have a <code>redirect</code> option in which we set our <em>login</em> route to <code>/login</code>, <em>logout</em> route to <code>/</code> and <em>home</em> route to <code>/my-reports</code> which would all behave as expected. We also have a <code>tokenType</code> property which represents the Authorization type in the header of our Axios request. It is set to <code>Bearer</code> by default and can be changed to work with your API.<br />
+For our API, there is no token type and this is why we’re going to leave it as an empty string. The <code>tokenName</code>
+ represents the Authorization name (or the header property you want to 
+attach your token to) inside your header in your Axios request.<br />
+By default, it is set to <code>Authorization</code> but for our API, the Authorization name is <code>x-auth</code>. The <code>autoFetchUser</code> property is used to enable user fetch object using the <code>user</code> endpoint property after login. It is <code>true</code> by default but our API does not have a <code>user</code> endpoint so we have set that to <code>false</code>.<br />
+For
+ this tutorial, we would be using the local strategy. In our strategies,
+ we have the local option with endpoints for login, user and logout but 
+in our case, we would only use the <code>*login*</code> option because our demo API does not have a <code>*logout*</code> endpoint and our user object is being returned when <code>*login*</code> is successful.<br />
+<strong>Note:</strong> <em>The <code>auth</code>
+ module does not have a register endpoint option so that means we’re 
+going to register the traditional way and redirect the user to the login
+ page where we will perform the authentication using <code>this.$auth.loginWith</code>. This is the method used in authenticating your users. It accepts a ‘strategy’ (e.g <code>local</code>) as a first argument and then an object to perform this authentication with. Take a look at the following example.</em><br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> data <span class="token punctuation">{</span>
+          email<span class="token operator">:</span> <span class="token string">'test@test.com'</span><span class="token punctuation">,</span>
+          password<span class="token operator">:</span> <span class="token string">'123456'</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">this</span><span class="token punctuation">.</span>$auth<span class="token punctuation">.</span><span class="token function">loginWith</span><span class="token punctuation">(</span><span class="token string">'local'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre>
+</div>
+<h3 id="using-the-auth-module">
+Using The Auth Module</h3>
+Now that we have configured our auth module, we can proceed to our registration page. If you visit the <code>/register</code> page, you should see a registration form.<br />
+<br />
+Let us make this form functional by adding the following code:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">methods<span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">registerUser</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+    <span class="token keyword">let</span> data <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>register<span class="token punctuation">;</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+      <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$axios<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">"/user/create"</span><span class="token punctuation">,</span> data<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>$router<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token string">"/login"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        group<span class="token operator">:</span> <span class="token string">"success"</span><span class="token punctuation">,</span>
+        title<span class="token operator">:</span> <span class="token string">"Success!"</span><span class="token punctuation">,</span>
+        text<span class="token operator">:</span> <span class="token string">"Account created successfully"</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        group<span class="token operator">:</span> <span class="token string">"error"</span><span class="token punctuation">,</span>
+        title<span class="token operator">:</span> <span class="token string">"Error!"</span><span class="token punctuation">,</span>
+        text<span class="token operator">:</span> error<span class="token punctuation">.</span>response
+          <span class="token operator">?</span> error<span class="token punctuation">.</span>response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>error
+          <span class="token operator">:</span> <span class="token string">"Sorry an error occured, check your internet"</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+Here, we have an <em>async</em> function called <code>registerUser</code> which is tied to a click event in our template and makes an Axios request wrapped in a <em>try/catch block</em> to an endpoint <code>/user/create</code>. This redirects to the <code>/login</code>
+ page and notifies the user of a successful registration. We also have a
+ catch block that alerts the user of any error if the request is not 
+successful.<br />
+If the registration is successful, you would be redirected to the login page.<br />
+<br />
+Here, we’re going to make use of auth authentication method <code>this.$auth.loginWith('local', loginData)</code> after which we would use the <code>this.$auth.setUser(userObj)</code> to set the user in our <code>auth</code> instance.<br />
+To get the login page working, let’s add the following code to our <code>login.vue</code> file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">methods<span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">logIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> data <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>login<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$auth<span class="token punctuation">.</span><span class="token function">loginWith</span><span class="token punctuation">(</span><span class="token string">"local"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+        data
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+      <span class="token keyword">let</span> user <span class="token operator">=</span> res<span class="token punctuation">.</span>data<span class="token punctuation">.</span>data<span class="token punctuation">.</span>user<span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>$auth<span class="token punctuation">.</span><span class="token function">setUser</span><span class="token punctuation">(</span>user<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        group<span class="token operator">:</span> <span class="token string">"success"</span><span class="token punctuation">,</span>
+        title<span class="token operator">:</span> <span class="token string">"Success!"</span><span class="token punctuation">,</span>
+        text<span class="token operator">:</span> <span class="token string">"Welcome!"</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        group<span class="token operator">:</span> <span class="token string">"error"</span><span class="token punctuation">,</span>
+        title<span class="token operator">:</span> <span class="token string">"Error!"</span><span class="token punctuation">,</span>
+        text<span class="token operator">:</span> error<span class="token punctuation">.</span>response
+          <span class="token operator">?</span> error<span class="token punctuation">.</span>response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>error
+          <span class="token operator">:</span> <span class="token string">"Sorry an error occured, check your internet"</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+We created an async function called <code>logIn</code> using the auth method <code>this.$auth.loginWith('local, loginData)</code>. If this login attempt is successful, we then assign the user data to our auth instance using <code>this.$auth.setUser(userInfo)</code> and redirect the user to the <code>/my-report</code> page.<br />
+You can now get user data using <code>this.$auth.user</code> or with Vuex using <code>this.$store.state.auth.user</code> but that’s not all. The <code>auth</code> instance contains some other properties which you can see if you log in or check your state using your Vue dev tools.<br />
+If you log <code>this.$store.state.auth</code> to the console, you’ll see this:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash"><span class="token punctuation">{</span>
+  <span class="token string">"auth"</span><span class="token builtin class-name">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"user"</span><span class="token builtin class-name">:</span> <span class="token punctuation">{</span>
+      <span class="token string">"id"</span><span class="token builtin class-name">:</span> <span class="token string">"d7a5efdf-0c29-48aa-9255-be818301d602"</span>,
+      <span class="token string">"email"</span><span class="token builtin class-name">:</span> <span class="token string">"tmxo@test.com"</span>,
+      <span class="token string">"lastName"</span><span class="token builtin class-name">:</span> <span class="token string">"Xo"</span>,
+      <span class="token string">"firstName"</span><span class="token builtin class-name">:</span> <span class="token string">"Tm"</span>,
+      <span class="token string">"othernames"</span><span class="token builtin class-name">:</span> null,
+      <span class="token string">"isAdmin"</span><span class="token builtin class-name">:</span> false,
+      <span class="token string">"phoneNumber"</span><span class="token builtin class-name">:</span> null,
+      <span class="token string">"username"</span><span class="token builtin class-name">:</span> null
+    <span class="token punctuation">}</span>,
+    <span class="token string">"loggedIn"</span><span class="token builtin class-name">:</span> true,
+    <span class="token string">"strategy"</span><span class="token builtin class-name">:</span> <span class="token string">"local"</span>,
+    <span class="token string">"busy"</span><span class="token builtin class-name">:</span> <span class="token boolean">false</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+The <code>auth</code> instance contains a <code>loggedIn</code>
+ property that is useful in switching between authenticated links in the
+ nav/header section of your application. It also contains a strategy 
+method that states the type of strategy the instance is running (e.g 
+local).<br />
+Now, we will make use of this <code>loggedIn</code> property to arrange our <code>nav</code> links. Update your <code>navBar</code> component to the following:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>header <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"header"</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"logo"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>nuxt<span class="token operator">-</span>link to<span class="token operator">=</span><span class="token string">"/"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>Logo <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>nuxt<span class="token operator">-</span>link<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>nav <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__user"</span> v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"auth.loggedIn"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span><span class="token punctuation">{</span><span class="token punctuation">{</span> auth<span class="token punctuation">.</span>user<span class="token punctuation">.</span>email <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>button <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__link nav__link--long"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>nuxt<span class="token operator">-</span>link to<span class="token operator">=</span><span class="token string">"/report-incident"</span><span class="token operator">&gt;</span>Report incident<span class="token operator">&lt;</span><span class="token operator">/</span>nuxt<span class="token operator">-</span>link<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>button <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__link nav__link--long"</span><span class="token operator">&gt;</span>
+          <span class="token operator">&lt;</span>nuxt<span class="token operator">-</span>link to<span class="token operator">=</span><span class="token string">"/my-reports"</span><span class="token operator">&gt;</span>My Reports<span class="token operator">&lt;</span><span class="token operator">/</span>nuxt<span class="token operator">-</span>link<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>button <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__link"</span> @click<span class="token punctuation">.</span>prevent<span class="token operator">=</span><span class="token string">"logOut"</span><span class="token operator">&gt;</span>Log out<span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>button <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__link"</span> v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"!auth.loggedIn"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>nuxt<span class="token operator">-</span>link to<span class="token operator">=</span><span class="token string">"/login"</span><span class="token operator">&gt;</span>Login<span class="token operator">&lt;</span><span class="token operator">/</span>nuxt<span class="token operator">-</span>link<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>button <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"nav__link"</span> v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"!auth.loggedIn"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>nuxt<span class="token operator">-</span>link to<span class="token operator">=</span><span class="token string">"/register"</span><span class="token operator">&gt;</span>Register<span class="token operator">&lt;</span><span class="token operator">/</span>nuxt<span class="token operator">-</span>link<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>nav<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>header<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> mapState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vuex"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> Logo <span class="token keyword">from</span> <span class="token string">"@/components/Logo"</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">"nav-bar"</span><span class="token punctuation">,</span>
+  <span class="token function">data</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  computed<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token operator">...</span><span class="token function">mapState</span><span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token string">"auth"</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  methods<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function">logOut</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>$store<span class="token punctuation">.</span><span class="token function">dispatch</span><span class="token punctuation">(</span><span class="token string">"logOut"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>$router<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token string">"/login"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  components<span class="token operator">:</span> <span class="token punctuation">{</span>
+    Logo
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>style<span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>style<span class="token operator">&gt;</span></code></pre>
+</div>
+</div>
+In our template section, we have several links to different parts of the application in which we are now using <code>auth.loggedIn</code> to display the appropriate links depending on the authentication status. We have a logout button that has a <code>click</code> event with a <code>logOut()</code>
+ function attached to it. We also display the user’s email gotten from 
+the auth property which is accessed from our Vuex store using the <code>mapState</code> method which maps our state auth to the computed property of the nav component. We also have a <code>logout</code> method that calls our Vuex action <code>logOut</code> and redirects the user to the <code>login</code> page.<br />
+Now, let us go ahead and update our store to have a <code>logOut</code> action.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">const</span> actions <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ....</span>
+  <span class="token function">logOut</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>$auth<span class="token punctuation">.</span><span class="token function">logout</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+The <code>logOut</code> action calls the auth <code>logout</code> method which clears user data, deletes tokens from <code>localStorage</code> and sets <code>loggedIn</code> to <code>false</code>.<br />
+Routes like <code>/my-reports</code> and <code>report-incident</code> should not be visible to <em>guests</em> but at this point in our app, that is not the case. Nuxt does not have a <a href="https://router.vuejs.org/guide/advanced/navigation-guards.html">navigation guard</a> that can protect your routes, but it has is the <a href="https://auth.nuxtjs.org/guide/middleware.html">auth middleware</a>. It gives you the freedom to create your own middleware so you can configure it to work the way you want.<br />
+It can be set in two ways:<br />
+<ol>
+<li>Per route.</li>
+<li>Globally for the whole app in your <code>nuxt.config.js</code> file.</li>
+</ol>
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">router<span class="token operator">:</span> <span class="token punctuation">{</span>
+  middleware<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'auth'</span><span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+This <code>auth</code> middleware works with your <code>auth</code> instance so you do not need to create an <code>auth.js</code> file in your middleware folder.<br />
+Let us now add this middleware to our <code>my-reports.vue</code> and <code>report-incident.vue</code> files. Add the following lines of code to the script section of each file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">middleware<span class="token operator">:</span> <span class="token string">'auth'</span></code></pre>
+</div>
+Now, our application would check if the user trying to access these routes has an <code>auth.loggedIn</code> value of <code>true</code>. It’ll redirect them to the login page using our redirect option in our <em>auth</em> config file — if you’re not logged in and you try to visit either <code>/my-report</code> or <code>report-incident</code>, you would be redirected to <code>/login</code>.<br />
+<br />
+<br />
+This page is for adding incidents but that right now the form does not send <em>incident</em>
+ to our server because we are not making the call to the server when the
+ user attempts to submit the form. To solve this, we will add a <code>reportIncident</code> method which will be called when the user clicks on <strong>Report</strong>. We’ll have this in the script section of the component. This method will send the form data to the server.
+Update your <code>report-incident.vue</code> file with the following:<br />
+<div class="break-out">
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>template<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>section <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"report"</span><span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>h1 <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"report__heading"</span><span class="token operator">&gt;</span>Report an Incident<span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>form <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"report__form"</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__container"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>label <span class="token keyword">for</span><span class="token operator">=</span><span class="token string">"title"</span> <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__label"</span><span class="token operator">&gt;</span>Title<span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>input
+          type<span class="token operator">=</span><span class="token string">"text"</span>
+          name<span class="token operator">=</span><span class="token string">"title"</span>
+          id<span class="token operator">=</span><span class="token string">"title"</span>
+          v<span class="token operator">-</span>model<span class="token operator">=</span><span class="token string">"incident.title"</span>
+          <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__field"</span>
+          required
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__container"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>label <span class="token keyword">for</span><span class="token operator">=</span><span class="token string">"location"</span> <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__label"</span><span class="token operator">&gt;</span>Location<span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>input
+          type<span class="token operator">=</span><span class="token string">"text"</span>
+          name<span class="token operator">=</span><span class="token string">"location"</span>
+          id<span class="token operator">=</span><span class="token string">"location"</span>
+          v<span class="token operator">-</span>model<span class="token operator">=</span><span class="token string">"incident.location"</span>
+          required
+          <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__field"</span>
+        <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>div <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__container"</span><span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>label <span class="token keyword">for</span><span class="token operator">=</span><span class="token string">"comment"</span> <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__label"</span><span class="token operator">&gt;</span>Comment<span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span>textarea
+          name<span class="token operator">=</span><span class="token string">"comment"</span>
+          id<span class="token operator">=</span><span class="token string">"comment"</span>
+          v<span class="token operator">-</span>model<span class="token operator">=</span><span class="token string">"incident.comment"</span>
+          <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__area"</span>
+          cols<span class="token operator">=</span><span class="token string">"30"</span>
+          rows<span class="token operator">=</span><span class="token string">"10"</span>
+          required
+        <span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>textarea<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>input type<span class="token operator">=</span><span class="token string">"submit"</span> value<span class="token operator">=</span><span class="token string">"Report"</span> <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"input__button"</span> @click<span class="token punctuation">.</span>prevent<span class="token operator">=</span><span class="token string">"reportIncident"</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>p <span class="token keyword">class</span><span class="token operator">=</span><span class="token string">"loading__indicator"</span> v<span class="token operator">-</span><span class="token keyword">if</span><span class="token operator">=</span><span class="token string">"loading"</span><span class="token operator">&gt;</span>Please wait<span class="token operator">...</span><span class="token punctuation">.</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>form<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>section<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>template<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">"report-incident"</span><span class="token punctuation">,</span>
+  middleware<span class="token operator">:</span> <span class="token string">"auth"</span><span class="token punctuation">,</span>
+  <span class="token function">data</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      incident<span class="token operator">:</span> <span class="token punctuation">{</span>
+        type<span class="token operator">:</span> <span class="token string">"red-flag"</span><span class="token punctuation">,</span>
+        title<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+        location<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span>
+        comment<span class="token operator">:</span> <span class="token string">""</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  methods<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token keyword">async</span> <span class="token function">reportIncident</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">let</span> data <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>incident<span class="token punctuation">;</span>
+      <span class="token keyword">let</span> formData <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">FormData</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      formData<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"title"</span><span class="token punctuation">,</span> data<span class="token punctuation">.</span>title<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      formData<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"type"</span><span class="token punctuation">,</span> data<span class="token punctuation">.</span>type<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      formData<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"location"</span><span class="token punctuation">,</span> data<span class="token punctuation">.</span>location<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      formData<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"comment"</span><span class="token punctuation">,</span> data<span class="token punctuation">.</span>comment<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+      <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token keyword">let</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$store<span class="token punctuation">.</span><span class="token function">dispatch</span><span class="token punctuation">(</span><span class="token string">"reportIncident"</span><span class="token punctuation">,</span> formData<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+          group<span class="token operator">:</span> <span class="token string">"success"</span><span class="token punctuation">,</span>
+          title<span class="token operator">:</span> <span class="token string">"Success"</span><span class="token punctuation">,</span>
+          text<span class="token operator">:</span> <span class="token string">"Incident reported successfully!"</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>$router<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token string">"/my-reports"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>loading <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">$notify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+          group<span class="token operator">:</span> <span class="token string">"error"</span><span class="token punctuation">,</span>
+          title<span class="token operator">:</span> <span class="token string">"Error!"</span><span class="token punctuation">,</span>
+          text<span class="token operator">:</span> error<span class="token punctuation">.</span>response
+            <span class="token operator">?</span> error<span class="token punctuation">.</span>response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>error
+            <span class="token operator">:</span> <span class="token string">"Sorry an error occured, check your internet"</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span>style<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>style<span class="token operator">&gt;</span></code></pre>
+</div>
+</div>
+Here, we have a form with input fields for title, location, and comment with two-way data binding using <code>v-model</code>. We also have a <code>submit</code> button with a click event. In the script section, we have a <code>reportIncident</code> method that collects all the information provided in the form and is sent to our server using <a href="https://developer.mozilla.org/en-US/docs/Web/API/FormData">FormData</a> because the API is designed to also accept images and videos.<br />
+This <code>formData</code> is attached to a Vuex action using the dispatch method, if the request is successful, you get redirected to <code>/my-reports</code>
+ with a notification informing you that this request was successful 
+otherwise, you would be notified of an error with the error message.<br />
+At this point, we don’t have <code>reportIncident</code> action in our store yet so in your browser console, you would see an error if you try to click submit on this page.<br />
+<br />
+To fix this, add the <em>reportIncident</em> action your <code>index.js</code> file.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">   
+<span class="token keyword">export</span> <span class="token keyword">const</span> actions <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment">// ...</span>
+  <span class="token keyword">async</span> <span class="token function">reportIncident</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">,</span> data</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> res <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$axios<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">'/incident/create'</span><span class="token punctuation">,</span> data<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> res<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+</div>
+Here, we have a <code>reportIncident</code> function that takes in an empty context object and the data we’re sending from our form. This data is then attached to a <code>post</code> request that creates an incident and returns back to our <code>report-incident.vue</code> file.<br />
+At this point, you should be able to add a report using the form after which you would be redirected to <code>/my-reports</code> page.<br />
+<br />
+This
+ page should display a list of incidents created by the user but right 
+now it only shows what we see above, let’s go ahead to fix that.<br />
+We’re going to be using the <code>fetch</code> method we learned about to get this list. Update your <code>my-reports.vue</code> file with the following:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>script<span class="token operator">&gt;</span>
+<span class="token keyword">import</span> incidentCard <span class="token keyword">from</span> <span class="token string">"@/components/incidentCard.vue"</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">{</span>
+  middleware<span class="token operator">:</span> <span class="token string">"auth"</span><span class="token punctuation">,</span>
+  name<span class="token operator">:</span> <span class="token string">"my-reports"</span><span class="token punctuation">,</span>
+  <span class="token function">data</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span>
+      incidents<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  components<span class="token operator">:</span> <span class="token punctuation">{</span>
+    incidentCard
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token keyword">async</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">this</span><span class="token punctuation">.</span>$axios<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"/user/incidents"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>incidents <span class="token operator">=</span> data<span class="token punctuation">.</span>data<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">&gt;</span></code></pre>
+</div>
+Here, we use <code>fetch</code> method to get user-specific incidents and assign the response to our incidents array.<br />
+<br />
+At this point, we would notice a difference in how <code>fetch</code> method and <code>asyncData</code> loads our data.<br />
+<h3 id="conclusion">
+Conclusion</h3>
+So
+ far, we have learned about the Axios module and all of its features. We
+ have also learned more about asyncData, and how we can fetch both of 
+them together despite their differences. We’ve also learned how to 
+perform authentication in our application using the auth module and how 
+to use the auth middleware to protect our routes. Here are some useful 
+resources that talk more about all we’ve covered.<br />
+<ul>
+<li>Getting started with <a href="https://nuxtjs.org/api/pages-head/">meta tags</a> in <a href="https://vue-meta.nuxtjs.org/">Nuxjs</a>.</li>
+<li>Using the <a href="https://github.com/nuxt-community/dotenv-module">dotenv module</a> in <a href="https://nuxtjs.org/api/configuration-env/">Nuxt</a>.</li>
+<li>Using <a href="https://nuxtjs.org/blog/understanding-how-fetch-works-in-nuxt-2-12/">Fetch in your Nuxt app</a>.</li>
+<li>Getting started with <a href="https://nuxtjs.org/api/">asyncData</a>.</li>
+</ul>
+<h4 id="resources">
+Resources</h4>
+<ol>
+<li>“<a href="https://auth.nuxtjs.org/">Auth Module</a>,” NuxtJS.org</li>
+<li>“<a href="https://axios.nuxtjs.org/">Axios Module: Introduction</a>,” NuxtJS.org</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/FormData"><code>FormData</code></a>, MDN web docs</li>
+<li>“<a href="https://nuxtjs.org/api/">API: The <code>asyncData</code> Method</a>,” NuxtJS.org</li>
+<li>“<a href="https://vuejs.org/v2/guide/instance.html#Lifecycle-Diagram">The Vue Instance: Lifecycle Diagram</a>,” VueJS.org</li>
+<li>“<a href="https://nuxtjs.org/blog/understanding-how-fetch-works-in-nuxt-2-12/">Understanding How <code>fetch</code> Works In Nuxt 2.12</a>,” NuxtJS.org</li>
+</ol>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+</div>

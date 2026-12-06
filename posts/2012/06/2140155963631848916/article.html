@@ -1,0 +1,948 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+This is a story that dates back to the earliest days of computers. 
+The story has a plot, well, sort of. It has competition and intrigue, as
+ well as traversing oodles of countries and languages. There is conflict
+ and resolution, and a happyish ending. But the main focus is the 
+characters — <strong>110,116</strong> of them. By the end of the story, they will all find their own unique place in this world.<br />
+
+This story will follow a few of those characters more closely, as 
+they journey from Web server to browser, and back again. Along the way, 
+you’ll find out more about the history of characters, character sets, 
+Unicode and UTF-8, and why question marks and odd accented characters 
+sometimes show up in databases and text files.<br />
+
+<strong>Warning</strong>: This article contains lots of numbers, including a bit of binary — best approached <em>after</em> your morning cup of coffee.<br />
+
+<h3>
+ASCII</h3>
+Computers only deal in numbers and not letters, so it’s important 
+that all computers agree on which numbers represent which letters.<br />
+
+Let’s say my computer used the number 1 for A, 2 for B, 3 for C, 
+etc., and yours used 0 for A, 1 for B, etc. If I sent you the message 
+HELLO, then the numbers 8, 5, 12, 12, 15 would whiz across the wires. 
+But for you, 8 means I, so you would receive and decode it as IFMMP. To 
+communicate effectively, we would need to <strong>agree on a standard way of encoding</strong> the characters.<br />
+
+To this end, in the 1960s the American Standards Association created a 7-bit encoding called the <em>American Standard Code for Information Interchange</em> (<a href="http://en.wikipedia.org/wiki/ASCII">ASCII</a>).
+ In this encoding, HELLO is 72, 69, 76, 76, 79 and would be transmitted 
+digitally as 1001000 1000101 1001100 1001100 1001111. Using 7 bits gives
+ 128 possible values from 0000000 to 1111111, so ASCII has enough room 
+for all lower case and upper case Latin letters, along with each 
+numerical digit, common punctuation marks, spaces, tabs and other 
+control characters. In 1968, US President Lyndon Johnson <a href="http://www.presidency.ucsb.edu/ws/index.php?pid=28724#axzz1s2VIkMsP">made it official</a> — all computers must use and understand ASCII.<br />
+
+<h4>
+Trying It Yourself</h4>
+There are plenty of <a href="http://www.asciitable.com/">ASCII tables</a>
+ available, displaying or describing the 128 characters. Or you can make
+ one of your own with a little bit of CSS, HTML and Javascript, most of 
+which is to get it to display nicely:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_595811">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;html&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&lt;body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">&lt;style type=</code><code class="string">"text/css"</code><code class="plain">&gt;p {float: left; padding: 0 15px; margin: 0; font-size: 80%;}&lt;/style&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;script type=</code><code class="string">"text/javascript"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="keyword">for</code> <code class="plain">(</code><code class="keyword">var</code> <code class="plain">i=0; i&lt;128; i++) document.writeln ((i%32?</code><code class="string">''</code><code class="plain">:</code><code class="string">'&lt;p&gt;'</code><code class="plain">) + i + </code><code class="string">': '</code> <code class="plain">+ String.fromCharCode (i) + </code><code class="string">'&lt;br&gt;'</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">&lt;/body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">&lt;/html&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+This will display a table like this:<br />
+
+<img alt="Do-It-Yourself Javascript ASCII table viewed in Firefox" class="alignnone size-full wp-image-119956" src="http://media.smashingmagazine.com/wp-content/uploads/2012/04/ascii-chart-javascript-red.png" title="Do-It-Yourself Javascript ASCII table viewed in Firefox" /><br /><em>Do-It-Yourself Javascript ASCII table viewed in Firefox.</em><br />
+
+The most important bit of this is the Javascript <code>String.fromCharCode</code>
+ function. It takes a number and turns it into a character. In fact, the
+ following four lines of HTML and Javascript all produce the same 
+result. They all get the browser to display character numbers 72, 69, 
+76, 76 and 79:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_542258">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">HELLO</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&amp;#72;&amp;#69;&amp;#76;&amp;#76;&amp;#79;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">&lt;script&gt;document.write (</code><code class="string">"HELLO"</code><code class="plain">);&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;script&gt;document.write (String.fromCharCode (72,69,76,76,79));&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Also notice how Firefox displays the unprintable characters (like 
+backspace and escape) in the first column. Some browsers show blanks or 
+question marks. Firefox squeezes four hexadecimal digits into a small 
+box.<br />
+
+<h3>
+The Eighth Bit</h3>
+<a href="http://en.wikipedia.org/wiki/Teleprinter">Teleprinters</a> and stock tickers were quite happy sending 7 bits of information to each other. But the new fangled <a href="http://en.wikipedia.org/wiki/Microprocessor#8-bit_designs">microprocessors</a> of the 1970s preferred to work with powers of 2. They could process 8 bits at a time and so used 8 bits (aka a <em>byte </em>or <em>octet</em>) to store each character, giving 256 possible values.<br />
+
+An 8 bit character can store a number up to 255, but ASCII only 
+assigns up to 127. The other values from 128 to 255 are spare. 
+Initially, IBM PCs used the spare slots to represent accented letters, 
+various symbols and shapes and a handful of Greek letters. For instance,
+ number 200 was the lower left corner of a box: +, and 224 was the Greek
+ letter alpha in lower case: <strong>a</strong>. This way of encoding the letters was later given the name <a href="http://en.wikipedia.org/wiki/Code_page_437">code page 437</a>.<br />
+
+However, unlike ASCII, characters 128-255 were never standardized, 
+and various countries started using the spare slots for their own 
+alphabets. Not everybody agreed that 224 should display <strong>a</strong>, not even the Greeks. This led to the creation of a handful of new<a href="http://en.wikipedia.org/wiki/Code_pages#IBM_PC_.28OEM.29_code_pages"> code pages</a>. For example, in Russian IBM computers using code page 885, 224 represents the Cyrillic letter&nbsp;<strong>?</strong>. And in Greek code page 737, it is lower case omega: <strong>?</strong>.<br />
+
+Even then, there was disagreement. From the 1980s Microsoft Windows 
+introduced its own code pages. In the Cyrillic code page Windows-1251, 
+224 represents the Cyrillic letter <strong>a</strong>, and&nbsp;<strong>?</strong> is at 223.<br />
+
+In the late 1990s, an attempt at standardization was made. Fifteen 
+different 8 bit character sets were created to cover many different 
+alphabets such as Cyrillic, Arabic, Hebrew, Turkish, and Thai. They are 
+called <a href="http://en.wikipedia.org/wiki/Iso-8859">ISO-8859-1 up to ISO-8859-16</a> (number 12 was abandoned). In the Cyrillic ISO-8859-5, 224 represents the letter <strong>?</strong>, and <strong>?</strong> is at 207.<br />
+
+So if a Russian friend sends you a document, you really need to know 
+what code page it uses. The document by itself is just a sequence of 
+numbers. Character 224 could be <strong>?</strong>, <strong>a</strong> or <strong>?</strong>. Viewed using the wrong code page, it will look like a bunch of scrambled letters and symbols.<br />
+
+(The situation isn’t quite as bad when viewing Web pages — as Web 
+browsers can usually detect a page’s character set based on frequency 
+analysis and other such techniques. But this is a false sense of 
+security — they can and do get it wrong.)<br />
+
+<h4>
+Trying It Yourself</h4>
+Code pages are also known as <strong>character sets</strong>. You can
+ explore these character sets yourself, but you have to use PHP or a 
+similar server side language this time (roughly because the character 
+needs to be in the page before it gets to the browser). Save these lines
+ in a PHP file and upload it to your server:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_997433">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;html&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&lt;head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">&lt;meta charset=</code><code class="string">"ISO-8859-5"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;/head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">&lt;body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">&lt;style type=</code><code class="string">"text/css"</code><code class="plain">&gt;p {float: left; padding: 0 15px; margin: 0; font-size: 80%;}&lt;/style&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">&lt;?php&nbsp; </code><code class="keyword">for</code> <code class="plain">(</code><code class="variable">$i</code><code class="plain">=0; </code><code class="variable">$i</code><code class="plain">&lt;256; </code><code class="variable">$i</code><code class="plain">++) </code><code class="functions">echo</code> <code class="plain">(</code><code class="variable">$i</code><code class="plain">%32?</code><code class="string">''</code><code class="plain">:</code><code class="string">'&lt;p&gt;'</code><code class="plain">) . </code><code class="variable">$i</code> <code class="plain">. </code><code class="string">': '</code> <code class="plain">. </code><code class="functions">chr</code> <code class="plain">(</code><code class="variable">$i</code><code class="plain">) . </code><code class="string">'&lt;br&gt;'</code><code class="plain">; ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">&lt;/body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>9</code></td><td class="content"><code class="plain">&lt;/html&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+This will display a table like this:<br />
+
+<img alt="Cyrillic character set ISO-8859-5 viewed in Firefox" class="alignnone size-full wp-image-119957" src="http://media.smashingmagazine.com/wp-content/uploads/2012/04/iso-8859-5-php-orange.png" title="Cyrillic character set ISO-8859-5 viewed in Firefox" /><br /><em>Cyrillic character set ISO-8859-5 viewed in Firefox.</em><br />
+
+The PHP function <code>chr</code> does a similar thing to Javascript’s <code>String.fromCharCode</code>. For example, <code>chr(224)</code>
+ embeds the number 224 into the Web page before sending it to the 
+browser. As we’ve seen above, 224 can mean many different things. So, 
+the browser needs to know which character set to use to display the 224.
+ That’s what the first line above is for. It tells the browser to use 
+the Cyrillic character set ISO-8858-5:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_621335">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;meta charset=</code><code class="string">"ISO-8859-5"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+If you exclude the&nbsp;<code>charset</code> line, then it will display 
+using the browser’s default. In countries with Latin-based alphabets 
+(like the UK and US), this is probably ISO-8859-1, in which case 224 is 
+an a with grave accent: <strong>à</strong>. Try changing this line to 
+ISO-8859-7 or Windows-1251 and refresh the page. You can also override 
+the character set in the browser. In Firefox, go to View &gt; Character 
+Encoding. Swap between a few to see what effect it has. If you try to 
+display more than 256 characters, the sequence will repeat.<br />
+
+<h4>
+Summary Circa 1990</h4>
+This is the situation in about 1990. Documents can be written, saved and exchanged in many languages, but <strong>you need to know which character set they use</strong>.
+ There is also no easy way to use two or more non-English alphabets in 
+the same document, and alphabets with more than 256 characters like 
+Chinese and Japanese have to use entirely different systems.<br />
+
+Finally, the Internet is coming! Internationalization and 
+globalization is about to make this a much bigger issue. A new standard 
+is required.<br />
+
+<h3>
+Unicode To The Rescue</h3>
+Starting in the late 1980s, a new standard was proposed — one that 
+would assign a unique number (officially known as a code point) to every
+ letter in every language, one that would have way more than 256 slots. 
+It was called <a href="http://en.wikipedia.org/wiki/Unicode">Unicode</a>. It is now in version 6.1 and consists of over 110,000 code points. If you have a few hours to spare you can <a href="http://www.babelstone.co.uk/Unicode/unicode.html">watch them all whiz past</a>.<br />
+
+The first 128 Unicode code points are the same as ASCII. The range 
+128-255 contains currency symbols and other common signs and accented 
+characters (aka characters with <a href="http://en.wikipedia.org/wiki/Diacritic">diacritical marks</a>),
+ and much of it is borrowed ISO-8859-1. After 256 there are many more 
+accented characters. After 880 it gets into Greek letters, then 
+Cyrillic, Hebrew, Arabic, Indic scripts, and Thai. Chinese, Japanese and
+ Korean start from 11904 with many others in between.<br />
+
+This is great – no more ambiguity — each letter is represented by its own unique number. Cyrillic <strong>?</strong> is always 1071 and Greek <strong>a</strong> is always 945. 224 is always <strong>à</strong>, and <strong>H</strong>
+ is still 72. Note that these Unicode code points are officially written
+ in hexadecimal preceded by U+. So the Unicode code point H is usually 
+written as U+0048 rather than 72 (to convert from hexadecimal to 
+decimal: 4*16+8=72).<br />
+
+The major problem is that there are more than 256 of them. The characters will no longer fit into 8 bits. However <strong>Unicode is not a character set or code page</strong>.
+ So officially that is not the Unicode Consortium’s problem. They just 
+came up with the idea and left someone else to sort out the 
+implementation. That will be discussed in the next two sections.<br />
+
+<h3>
+Unicode Inside The Browser</h3>
+Unicode does not fit into 8 bits, not even into 16. Although only 
+110,116 code points are in use, it has the capability to define up to 
+1,114,112 of them, which would require 21 bits.<br />
+
+However, computers have advanced since the 1970s. An 8 bit 
+microprocessor is a bit out of date. New computers now have 64 bit 
+processors, so why can’t we move beyond an 8 bit character and into a 32
+ bit or 64 bit character?<br />
+
+The first answer is: we can!<br />
+
+A lot of software is written in C or C++, which supports a “wide character”. This is a 32 bit character called <code>wchar_t</code>. It is an extension of C’s 8 bit <code>char</code>
+ type. Internally, modern Web browsers use these wide characters (or 
+something similar) and can theoretically quite happily deal with over 4 
+billion distinct characters. This is plenty for Unicode. So, <strong>i</strong><strong>nternally, modern Web browers use Unicode</strong>.<br />
+
+<h4>
+Trying It Yourself</h4>
+The Javascript code below is similar to the ASCII code above, except 
+it goes up to a much higher number. For each number, it tells the 
+browser to display the corresponding Unicode code point:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_348140">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;html&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&lt;body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">&lt;style type=</code><code class="string">"text/css"</code><code class="plain">&gt;p {float: left; padding: 0 15px; margin: 0; font-size: 80%;}&lt;/style&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;script type=</code><code class="string">"text/javascript"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="keyword">for</code> <code class="plain">(</code><code class="keyword">var</code> <code class="plain">i=0; i&lt;2096; i++)</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">document.writeln ((i%256?</code><code class="string">''</code><code class="plain">:</code><code class="string">'&lt;p&gt;'</code><code class="plain">) + i + </code><code class="string">': '</code> <code class="plain">+ String.fromCharCode (i) + </code><code class="string">'&lt;br&gt;'</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">&lt;/body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>9</code></td><td class="content"><code class="plain">&lt;/html&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+It will output a table like this:<br />
+
+<img alt="A selection of Unicode code points viewed in Firefox" class="alignnone size-full wp-image-119960" src="http://media.smashingmagazine.com/wp-content/uploads/2012/05/unicode-javascript-yellow.png" title="A selection of Unicode code points viewed in Firefox" /><br /><em>A selection of Unicode code points viewed in Firefox.</em><br />
+
+The screenshot above only shows a subset of the first few thousand 
+code points output by the Javascript. The selection includes some 
+Cyrillic and Arabic characters, displayed right-to-left.<br />
+
+The important point here is that Javascript runs completely in the 
+Web browser where 32 bit characters are perfectly acceptable. The 
+Javascript function <code>String.fromCharCode(1071)</code> outputs the Unicode code point 1071 which is the letter <strong>?</strong>.<br />
+
+Similarly if you put the HTML entity <code>&amp;#1071;</code> into an HTML page, a modern Web browser would display <strong>?</strong>. Numerical HTML entities also refer to Unicode.<br />
+
+On the other hand, the PHP function <code>chr(1071)</code> would output a forward slash<strong> / </strong>because the <code>chr</code>
+ function only deals with 8 bit numbers up to 256 and repeats itself 
+after that, and 1071%256=47 which has been a / since the 1960s.<br />
+
+<h3>
+UTF-8 To The Rescue</h3>
+So if browsers can deal with Unicode in 32 bit characters, where is 
+the problem? The problem is in the sending and receiving, as well as in 
+the reading and writing of characters.<br />
+
+The problem remains because:<br />
+
+<ol>
+<li>A lot of existing software and protocols send/receive and read/write 8 bit characters</li>
+<li>Using 32 bits to send/store English text would quadruple the amount of bandwidth/space required</li>
+</ol>
+<strong>Although browsers can deal with Unicode internally</strong>, 
+you still have to get the data from the Web server to the Web browser 
+and back again, and you need to save it in a file or database somewhere.
+ So you still need a way to make 110,000 Unicode code points fit into 
+just 8 bits.<br />
+
+There have been several attempts to solve this problem such as UCS2 
+and UTF-16. But the winner in recent years is UTF-8, which stands for 
+Universal Character Set Transformation Format 8 bit.<br />
+
+UTF-8 is a clever. It works a bit like the Shift key on your 
+keyboard. Normally when you press the H on your keyboard a lower case 
+“h” appears on the screen. But if you press Shift first, a capital H 
+will appear.<br />
+
+UTF-8 treats numbers 0-127 as ASCII, 192-247 as Shift keys, and 
+128-192 as the key to be shifted. For instance, characters 208 and 209 
+shift you into the Cyrillic range. <a href="http://en.wikipedia.org/wiki/%D0%AF#Computing_codes">208 followed by 175</a> is character 1071, the Cyrillic <strong>?</strong>. The <a href="http://en.wikipedia.org/wiki/UTF-8#Examples">exact calculation</a> is (208%32)*64 + (175%64) = 1071. Characters 224-239 are like a double shift. <a href="http://www.fileformat.info/info/unicode/char/2F80/index.htm">226 followed by 190 and then 128</a> is character 12160: ?. 240 and over is a triple shift.<br />
+
+UTF-8 is therefore a multi-byte variable-width encoding. Multi-byte because a single character like <strong>?</strong> takes more than one byte to specify it. Variable-width because some characters like <strong>H</strong> take only 1 byte and some up to 4.<br />
+
+Best of all it is backward compatible with ASCII. Unlike some of the 
+other proposed solutions, any document written only in ASCII, using only
+ characters 0-127, is perfectly valid UTF-8 as well – which saves 
+bandwidth and hassle.<br />
+
+<h4>
+Trying It Yourself</h4>
+This is a different experiment. PHP embeds the 6 numbers mentioned 
+above into an HTML page: 72, 208, 175, 226, 190, 128. The browser 
+interprets those numbers as UTF-8, and internally converts them into 
+Unicode code points. Then Javascript outputs the Unicode values. Try 
+changing the character set from UTF-8 to ISO-8859-1 and see what 
+happens:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_469243">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;html&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">&lt;head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">&lt;meta charset=</code><code class="string">"UTF-8"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain">&lt;/head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">&lt;body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">&lt;p&gt;Characters embedded in the page:&lt;br&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">&lt;span id=</code><code class="string">"chars"</code><code class="plain">&gt;&lt;?php </code><code class="functions">echo</code> <code class="functions">chr</code><code class="plain">(72).</code><code class="functions">chr</code><code class="plain">(208).</code><code class="functions">chr</code><code class="plain">(175).</code><code class="functions">chr</code><code class="plain">(226).</code><code class="functions">chr</code><code class="plain">(190).</code><code class="functions">chr</code><code class="plain">(128); ?&gt;&lt;/span&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">&lt;p&gt;Character values according to Javascript:&lt;br&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">&lt;script type=</code><code class="string">"text/javascript"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="keyword">function</code> <code class="plain">ShowCharacters (s) {</code><code class="keyword">var</code> <code class="plain">r=</code><code class="string">''</code><code class="plain">; </code><code class="keyword">for</code> <code class="plain">(</code><code class="keyword">var</code> <code class="plain">i=0; i&lt;s.length; i++)</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">r += s.charCodeAt (i) + </code><code class="string">': '</code> <code class="plain">+ s.</code><code class="functions">substr</code> <code class="plain">(i, 1) + </code><code class="string">'&lt;br&gt;'</code><code class="plain">; </code><code class="keyword">return</code> <code class="plain">r;}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">document.writeln (ShowCharacters (document.getElementById(</code><code class="string">'chars'</code><code class="plain">).innerHTML));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">&lt;/body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">&lt;/html&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+If you are in a hurry, this is what it will look like:<br />
+
+<img alt="A sequence of numbers shown using the UTF-8 character set" class="alignnone size-full wp-image-119961" src="http://media.smashingmagazine.com/wp-content/uploads/2012/05/utf8-green.png" title="A sequence of numbers shown using the UTF-8 character set" /><br /><em>The sequence of numbers above shown using the UTF-8 character set.</em><br />
+
+<img alt="Same sequence of numbers shown using the ISO-8859-1 character set" class="alignnone size-full wp-image-119962" src="http://media.smashingmagazine.com/wp-content/uploads/2012/05/characters-iso-8859-1-blue.png" title="Same sequence of numbers shown using the ISO-8859-1 character set" /><br /><em>Same sequence of numbers shown using the ISO-8859-1 character set.</em><br />
+
+If you display the page&nbsp; using the UTF-8 character set, you will see 
+only 3 characters: H??. If you display it using the character set 
+ISO-8859-1, you will see six separate characters:&nbsp;HÐ¯â¾€ . This is what 
+is happening:<br />
+
+<ol>
+<li>On your Web server, PHP is embedding the numbers 72, 208, 175, 226, 190 and 128 into a Web page</li>
+<li>The Web page whizzes across the Internet from the Web server to your Web browser</li>
+<li>The browser receives those numbers and interprets them according to the character set</li>
+<li>The browser internally represents the characters using their Unicode values</li>
+<li>Javascript outputs the corresponding Unicode values</li>
+</ol>
+Notice that when viewed as ISO-8859-1 the first 5 numbers are the 
+same (72, 208, 175, 226, 190) as their Unicode code points. This is 
+because Unicode borrowed heavily from ISO-8859-1 in that range. The last
+ number however, the euro symbol €, is different. It is at position 128 
+in ISO-8859-1 and has the Unicode value 8364.<br />
+
+<h4>
+Summary Circa 2003</h4>
+UTF-8 is becoming the most popular international character set on the
+ Internet, superseding the older single-byte character sets like 
+ISO-8859-5. When you view or send a non-English document, you still need
+ to know what character set it uses. For widest interoperability, 
+website administrators need to make sure all their Web pages use the 
+UTF-8 character sets.<br />
+
+Perhaps the Ð looks familiar – it will sometimes show up if you try 
+to view Russian UTF-8 documents. The next section describes how 
+character sets get confused and end up storing things wrongly in a 
+database.<br />
+
+<h3>
+Lots Of Problems</h3>
+As long as everybody is speaking UTF-8, this should all work 
+swimmingly. If they aren’t, then characters can get mangled. To explain 
+way, imagine a typical interaction a website, such as a user making a 
+comment on a blog post:<br />
+
+<ol>
+<li>A Web page displays a comment form</li>
+<li>The user types a comment and submits.</li>
+<li>The comment is sent back to the server and saved in a database.</li>
+<li>The comment is later retrieved from the database and displayed on a Web page</li>
+</ol>
+This simple process can go wrong in lots of ways and produce the following types of problems:<br />
+
+<h4>
+HTML Entities</h4>
+Pretend for a moment that you don’t know anything about character 
+sets — erase the last 30 minutes from your memory. The form on your blog
+ will probably display itself using the character set ISO-8859-1. This 
+character set doesn’t know any Russian or Thai or Chinese, and only a 
+little bit of Greek. If you attempt to copy and paste any into the form 
+and press Submit, a modern browser will try to convert it into HTML 
+numerical entities like <code>&amp;#1071;</code> for <strong>?</strong>.<br />
+
+That’s what will get saved in your database, and that’s what will be 
+output when the comment is displayed – which means it will display fine 
+on a Web page, but cause problems when you try to output it to a PDF or 
+email, or run text searches for it in a database.<br />
+
+<h4>
+Confused Characters</h4>
+How about if you operate a Russian website, and you have not 
+specified a character set in your Web page? Imagine a Russian user whose
+ default character set is ISO-8859-5. To say “hi”, they might type 
+??????. When the user presses Submit<span class="short_text" id="result_box" lang="ru"><span class="hps">, <strong>the characters are encoded according to the character set of the sending page</strong>. In this case, </span></span>??????
+ is encoded as the numbers 191, 224, 216, 210, 213 and 226. Those 
+numbers will get sent across the Internet to the server, and saved like 
+that into a database.<br />
+
+If somebody later views that comment using ISO-8859-5, they will see 
+the correct text. But if they view using a different Russian character 
+set like Windows-1251, they will see ??????. It’s still Russian, but 
+makes no sense.<br />
+
+<h4>
+Accented Characters with Lots of Vowels</h4>
+If someone views the same comment using ISO-8859-1, they will see 
+¿àØÒÕâ instead of ??????. A longer phrase like ? ???? ???? ??? ?????? 
+(“nice to see you” in a formal way to a female), submitted as 
+ISO-8859-5, will show up in ISO-8859-1 as Ï âÞÖÕ àÐÔÐ. It looks like 
+that because the 128-255 range of ISO-8859-1 contains lots of vowels 
+with accents.<br />
+
+So if you see this sort of pattern, it’s probably because text has 
+been entered in a single byte character set (one of the ISO-8859s or 
+Windows ones) and is being displayed as ISO-8859-1. To fix the text, 
+you’ll need to figure out which character set it was entered as, and 
+resubmit it as UTF-8 instead.<br />
+
+<h4>
+Alternating Accented Characters</h4>
+What if the user submitted the comment in UTF-8? In that case the 
+Cyrillic characters which make up the word ?????? would each get sent as
+ 2 numbers each: 208/159, 209/128, 208/184, 208/178, 208/181 and 
+209/130. If you viewed that in ISO-8859-1 it would look like: 
+ÐŸÑ€Ð¸Ð²ÐµÑ‚.<br />
+
+Notice that every other character is a Ð or Ñ. Those characters are 
+numbers 208 and 209, and they tell UTF-8 to switch to the Cyrillic 
+range. So if you see a lot of Ð and Ñ, you can assume that you are 
+looking at Russian text entered in UTF-8, viewed as ISO-8859-1. 
+Similarly, Greek will have lots of Î and Ï, 206 and 207. And Hebrew has 
+alternating ×, number 215.<br />
+
+<h4>
+Vowels Before a Pound and Copyright Sign</h4>
+A very common issue in the UK is the currency symbol £ getting 
+converted into Â£. This is exactly the same issue as above with a 
+coincidence thrown in to add confusion. The £ symbol has the Unicode and
+ ISO-8859-1 value of 163. Recall that in UTF-8 any character over 127 is
+ represented by a sequence of two or more numbers. In this case, the 
+UTF-8 sequence is 194/163. Mathematically, this is because (194%32)*64 +
+ (<strong>163</strong>%64) = <strong>163</strong>.<br />
+
+Visually it means that the if you view the UTF-8 sequence using 
+ISO-8859-1, it appears to gain a Â which is character 194 in ISO-8859-1.
+ The same thing happens for all Unicode code points 161-191, which 
+includes © and ® and ¥.<br />
+
+So if your £ or © suddenly inherit a Â, it is because they were entered as UTF-8.<br />
+
+<h4>
+Black Diamond Question Marks</h4>
+How about the other way around? If you enter ?????? as ISO-8859-5, it
+ will get saved as the numbers shown above: 191, 224, etc. If you then 
+try to view this as UTF-8, you may well see lots of question marks 
+inside black diamonds: ?. The browser displays these when it can’t make 
+sense of the numbers it is reading.<br />
+
+UTF-8 is self-synchronzising. Unlike other multi-byte character 
+encodings, you always know where you are with UTF-8. If you see a number
+ 192-247, you know you are at the beginning of a multi-byte sequence. If
+ you see 128-191 you know you are in the middle of one. There’s no 
+danger of missing the first number and garbling the rest of the text.<br />
+
+This means that in UTF-8, the sequence 191 followed by 224 will never
+ occur naturally, so the browser doesn’t know what to do with it and 
+displays ?? instead.<br />
+
+This can also cause £ and © related problems. £50 in ISO-8859-1 is 
+the numbers 163, 53 and 48. The 53 and 48 cause no issues, but in UTF-8,
+ 163 can never occur by itself, so this will show up as ?50. Similarly 
+if you see ?2012, it is probably because ©2012 was input as ISO-8859-1 
+but is being displayed as UTF-8.<br />
+
+<h4>
+Blanks, Question Marks and Boxes</h4>
+Even if they are fully up-to-speed with UTF-8 and Unicode, a browser 
+still may not know how to display a character. The first few ASCII 
+characters 1-31 are mostly control sequences for teleprinters (things 
+like Acknowledge and Stop). If you try to display them, a browser might 
+show a ? or a blank or a box with tiny numbers inside it.<br />
+
+Also, Unicode defines over 110,000 characters. <strong>Your browser may not have the correct font to display all of them.</strong>
+ Some of the more obscure characters may also get shown as ? or blank or
+ a small box. In older browsers, even fairly common non-English 
+characters may show as boxes.<br />
+
+Older browsers may also behave differently for some of the issues above, showing ? and blank boxes more often.<br />
+
+<h4>
+Databases</h4>
+The discussion above has avoided the middle step in the process – 
+saving data to a database. Databases like MySQL can also specify a 
+character set for a database, table or column. But it is less important 
+that the Web pages’ character set.<br />
+
+When saving and retrieving data, MySQL deals just with numbers. If 
+you tell it to save number 163, it will. If you give it 208/159 it will 
+save those two numbers. And when you retrieve the data, you’ll get the 
+same two numbers back.<br />
+
+The character set becomes more important when you use database 
+functions to compare, convert and measure the data. For example, the&nbsp;<code>LENGTH</code>&nbsp; of a field may depend on its character set, as do string comparisons using&nbsp;<code>LIKE</code> and <code><code>=</code></code>. The method used to compare strings is called a <a href="http://dev.mysql.com/doc/refman/5.5/en/charset-general.html">collation</a>.<br />
+
+Character sets and collations in MySQL are an in-depth subject. It’s 
+not simply a case of changing the character set of a table to UTF-8. 
+There are further SQL commands to take into account to make sure the 
+data goes in and out in the right format as well. <a href="http://blog.tremend.ro/2006/09/26/mysql-php-and-utf8/">This blog</a> is a good starting point.<br />
+
+<h4>
+Trying It Yourself</h4>
+The following PHP and Javascript code allows you to experiment with 
+all these issues. You can specify which character set is used to input 
+and output text, and you can see what the browser thinks about it too.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_786192">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="variable">$charset</code> <code class="plain">= </code><code class="variable">$_POST</code><code class="plain">[</code><code class="string">'charset'</code><code class="plain">]; </code><code class="keyword">if</code> <code class="plain">(!</code><code class="variable">$charset</code><code class="plain">) </code><code class="variable">$charset</code> <code class="plain">= </code><code class="string">'ISO-8859-1'</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="variable">$string</code> <code class="plain">= </code><code class="variable">$_POST</code><code class="plain">[</code><code class="string">'string'</code><code class="plain">];</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$string</code><code class="plain">) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="functions">echo</code> <code class="string">'&lt;p&gt;This is what PHP thinks you entered:&lt;br&gt;'</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">for</code> <code class="plain">(</code><code class="variable">$i</code><code class="plain">=0; </code><code class="variable">$i</code><code class="plain">&lt;</code><code class="functions">strlen</code><code class="plain">(</code><code class="variable">$string</code><code class="plain">); </code><code class="variable">$i</code><code class="plain">++) {</code><code class="variable">$c</code><code class="plain">=</code><code class="functions">substr</code> <code class="plain">(</code><code class="variable">$string</code><code class="plain">,</code><code class="variable">$i</code><code class="plain">,1); </code><code class="functions">echo</code> <code class="plain">ord (</code><code class="variable">$c</code><code class="plain">).</code><code class="string">': '</code><code class="plain">.</code><code class="variable">$c</code><code class="plain">.</code><code class="string">' &lt;br/&gt;'</code><code class="plain">;}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">?&gt;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">&lt;html&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">&lt;head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">&lt;meta charset=</code><code class="string">"&lt;?=$charset?&gt;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">&lt;/head&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">&lt;body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">&lt;form method=</code><code class="string">"post"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">&lt;input name=</code><code class="string">"lastcharset"</code> <code class="plain">type=</code><code class="string">"hidden"</code> <code class="plain">value=</code><code class="string">"&lt;?php echo $charset?&gt;"</code><code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">Form was submitted </code><code class="keyword">as</code><code class="plain">: &lt;?php </code><code class="functions">echo</code> <code class="variable">$_POST</code><code class="plain">[</code><code class="string">'lastcharset'</code><code class="plain">]?&gt;&lt;br/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="plain">Text is displayed </code><code class="keyword">as</code><code class="plain">: &lt;?php </code><code class="functions">echo</code> <code class="variable">$charset</code><code class="plain">?&gt;&lt;br/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">Text will be submitted </code><code class="keyword">as</code><code class="plain">: &lt;?php </code><code class="functions">echo</code> <code class="variable">$charset</code><code class="plain">?&gt;&lt;br/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="functions">Copy</code> <code class="keyword">and</code> <code class="plain">paste </code><code class="keyword">or</code> <code class="plain">type here:</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="plain">&lt;input name=</code><code class="string">"string"</code> <code class="plain">type=</code><code class="string">"text"</code> <code class="plain">size=</code><code class="string">"20"</code> <code class="plain">value=</code><code class="string">"&lt;?php echo $string?&gt;"</code><code class="plain">/&gt;&lt;br/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">Next page will display </code><code class="keyword">as</code><code class="plain">:</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="plain">&lt;select name=</code><code class="string">"charset"</code><code class="plain">&gt;&lt;option&gt;ISO-8859-1&lt;option&gt;ISO-8859-5</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">&lt;option&gt;Windows-1251&lt;option&gt;ISO-8859-7&lt;option&gt;UTF-8&lt;/select&gt;&lt;br/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="plain">&lt;input type=</code><code class="string">"submit"</code> <code class="plain">value=</code><code class="string">"Submit"</code> <code class="plain">onclick=</code><code class="string">"ShowCharacters (this.form.string.value); return 1;"</code><code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">&lt;/form&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="plain">&lt;script type=</code><code class="string">"text/javascript"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="keyword">function</code> <code class="plain">ShowCharacters (s) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">r=</code><code class="string">'You entered:'</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">for</code> <code class="plain">(</code><code class="keyword">var</code> <code class="plain">i=0; i&lt;s.length; i++) r += </code><code class="string">'\n'</code> <code class="plain">+ s.charCodeAt (i) + </code><code class="string">': '</code> <code class="plain">+ s.</code><code class="functions">substr</code> <code class="plain">(i, 1);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="plain">alert (r);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="plain">&lt;/script&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="plain">&lt;/body&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="plain">&lt;/html&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+This is an example of the code in action. The numbers at the top are 
+the numerical values of each of the characters and their representation 
+(when viewed individually) in the current character set:<br />
+
+<img alt="Example of inputting and output in different character sets" class="alignnone size-full wp-image-120202" src="http://media.smashingmagazine.com/wp-content/uploads/2012/05/input-output-purple1.png" title="Example of inputting and output in different character sets" /><br />
+<em>Example of inputting and output in different character sets. This shows a £ sign turning into a ? in Google Chrome.</em><br />
+
+The page above shows the previous, current and future character sets.
+ You can use this code to quickly see how text can get really mangled. 
+For example, if you pressed Submit again above, the<em></em> ? has 
+Unicode code point 65533 which is 239/191/189 in UTF-8 and will be 
+displayed as ï¿½50&nbsp; in ISO-8859-1. So if you ever get £ symbols turning 
+into ï¿½, that is probably the route they took.<br />
+
+Note that the select box at the bottom will change back to ISO-8859-1 each time.<br />
+
+<h3>
+One Solution</h3>
+All the encoding problems above are caused by text being submitted in
+ one character set and viewed in another. The solution is to <strong>make sure that every page on your website uses UTF-8</strong>. You can do this with one of these lines immediately after the <code>&lt;head&gt;</code> tag:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_672301">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;meta charset=</code><code class="string">"UTF-8"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">&lt;meta http-equiv=</code><code class="string">"Content-type"</code> <code class="plain">content=</code><code class="string">"text/html; charset=UTF-8"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+It has to be one of the first things in your Web page, as it will 
+cause the browser to look again at the page in a whole new light. For 
+speed and efficiency, it should do this as soon as possible.<br />
+
+You can also specify UTF-8 in your MySQL tables, though to fully use this feature, you’ll need to delve deeper.<br />
+
+Note that users can still override the character set in their 
+browsers. This is rare, but does mean that this solution is not 
+guaranteed to work. For extra safety, you could implement a back-end 
+check to ensure data is arriving in the correct format.<br />
+
+<h4>
+Existing Websites</h4>
+If your website has already been collecting text in a variety of 
+languages, then you will also need to convert your existing data into 
+UTF-8. If there is not much of it, you can use a PHP page like the one 
+above to figure out the original character set, and use the browser to 
+convert the data into UTF-8.<br />
+
+If you have lots of data in various character sets, you’ll need to 
+first detect the character set and then convert it. In PHP, you can use <a href="http://www.php.net/manual/en/function.mb-detect-encoding.php"><code>mb_detect_encoding</code></a> to detect and <a href="http://www.php.net/manual/en/function.iconv.php"><code>iconv</code></a> to convert. Reading the comments for&nbsp; <code>mb_detect_encoding</code>,
+ it looks like quite a fussy function, so be sure to experiment to make 
+sure you are using it properly and getting the right results.<br />
+
+A potentially misleading function is <a href="http://php.net/manual/en/function.utf8-decode.php"><code>utf8_decode</code></a>.
+ It turns UTF-8 into ISO-8859-1. Any characters not available in 
+ISO-8859-1 (like Cyrillic, Greek, Thai, etc) are turned into question 
+marks. It’s misleading because you might have expected more from it, but
+ it does the best it can.<br />
+
+<h3>
+Summary</h3>
+This article has relied heavily on numbers and has tried to leave no 
+stone unturned. Hopefully it has provided an exhaustive understanding of
+ character sets, Unicode, UTF-8 and the various problems that can arise.
+ <br />
+
+The morals of the story are:<br />
+
+<ul>
+<li>You need to know the character set in order to make sense of non-Latin text.</li>
+<li>Internally, browsers use Unicode to represent characters.</li>
+<li>Make sure all your Web pages specify the UTF-8 character set.</li>
+</ul>
+For a slightly different approach to this subject, <a href="http://www.joelonsoftware.com/articles/Unicode.html">this 2003 character set article</a> is excellent. Thank you for sticking with this epic journey.<br />
+
+<em>Image credits (front page): <a href="http://www.flickr.com/photos/dersven/504584715/">nevsred</a>.</em></div>

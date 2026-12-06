@@ -1,0 +1,150 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Does it matter how you format and organize your css? Are there  compelling reasons to writing single line css as opposed to multi-line  css? Or in the end is it all a matter of personal choice?<br />
+<span id="more-3943"></span><br />
+I thought it was a conversation worthy of a post and also fit with the recent talk here about different ways to write css.<br />
+<a href="http://www.flickr.com/photos/youramir/5757666877/"><img alt="Instructions for exam format" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/exam-format.jpg" /></a><br />
+<h2>Why CSS Formatting is Important</h2>If the only reader of our css was a browser, then how the code was  formatted wouldn’t matter. We’d all minify our css and be done with it.  You and I might not be able to read the minified code, but browsers  would be fine with it. In fact we probably should be minifying our  production code at this point.<br />
+However, we do need to read our css and likely have others read it as well. Given that human beings will be reading your css the basic goals of formatting should be.<br />
+<ul><li>Readability</li>
+<li>Maintainability</li>
+</ul>While we should write code that we can both read and maintain first  and foremost, we can’t ignore that other people will likely read our  code at some point. We should also think of our future selves.  I’m sure  you’ve written css that seemed clear when you wrote, but not so much  several months later when you needed to modify it. I know I have.<br />
+<a href="http://www.flickr.com/photos/kurafire/5811931998/"><img alt="CSS with multi-line formatting" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/09/attribute-selectors.jpg" /></a><br />
+<h2>Different Styles of CSS Formatting</h2>There are a <a href="http://css-tricks.com/different-ways-to-format-css/">variety of ways to format css</a>,  each with some pros and cons. Ultimately I don’t think there’s a single  way css needs to be formatted as we all have different preferences.  Still we should be aware of the pros and cons of the choices we make.<br />
+One of the first formatting choices you’ll make is to write single line or multi-line css.<br />
+<strong>Single line css</strong> — makes it easier to find selectors  across a document, however it’s usually harder to find a specific  property within a selector. This wasn’t so much an issue in the past  when we didn’t use too many properties, but as css has given us more to  play with and vendor prefixes have entered the picture, our list of  properties has grown.<br />
+<div class="fvch-codeblock" id="fvch-codeblock-0"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+4
+5
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-0"><span class="css">#globalnav { }
+#globalnav a { }
+#globalnav a:hover { }
+#globalnav li ul { }
+#globalnav li ul a { }</span></pre></td> </tr>
+</tbody></table></div>Having all your selectors grouped together like above, each on a  single line makes it easy to scan a file and find blocks of code that  style a particular design element, in this case a global navigation bar.  It would be quick to zero in on #globalnav a for example, even in a  large document.<br />
+However once you start adding in some properties it’s not so clean and nice.<br />
+<div class="fvch-codeblock" id="fvch-codeblock-1"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-1"><span class="css">#globalnav {<span class="css-property">list-style<span class="css-selector">:</span><span class="css-value"> none</span></span>; <span class="css-property">font-family<span class="css-selector">:</span><span class="css-value"> <span class="css-string">'Helvetica'</span></span></span>; <span class="css-property">border-radius<span class="css-selector">:</span><span class="css-value"> 7px</span></span>; <span class="css-property">background<span class="css-selector">:</span><span class="css-value"> #777</span></span>; <span class="css-property">overflow<span class="css-selector">:</span><span class="css-value"> hidden</span></span>; <span class="css-property">-webkit-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>; <span class="css-property">box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>; <span class="css-property">-moz-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>; <span class="css-property">-o-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>; <span class="css-property">padding<span class="css-selector">:</span><span class="css-value"> 0</span></span>; <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -webkit-linear-gradient(#777, #555)</span></span>; <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -moz-linear-gradient(#777, #555)</span></span>; <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -o-linear-gradient(#777, #555)</span></span>; }</span></pre></td> </tr>
+</tbody></table></div>That’s one long line of css. Not too hard to find the #globalnav selector, but not too easy to find specific properties within.<br />
+<strong>Multiple line css</strong> — is the opposite. It’s easier to  find properties within a selector, since each get’s it’s own line,  however it’s usually harder to find a specific selector as more  scrolling up and down is needed.<br />
+<div class="fvch-codeblock" id="fvch-codeblock-2"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-2"><span class="css">#globalnav {
+  <span class="css-property">list-style<span class="css-selector">:</span><span class="css-value"> none</span></span>;
+  <span class="css-property">font-family<span class="css-selector">:</span><span class="css-value"> <span class="css-string">'Helvetica'</span></span></span>;
+  <span class="css-property">border-radius<span class="css-selector">:</span><span class="css-value"> 7px</span></span>;
+  <span class="css-property">background<span class="css-selector">:</span><span class="css-value"> #777</span></span>;
+  <span class="css-property">overflow<span class="css-selector">:</span><span class="css-value"> hidden</span></span>;
+  <span class="css-property">box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>;
+  <span class="css-property">-webkit-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>;
+  <span class="css-property">-moz-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>;
+  <span class="css-property">-o-box-shadow<span class="css-selector">:</span><span class="css-value"> 2px 2px 10px #ccc</span></span>;
+  <span class="css-property">padding<span class="css-selector">:</span><span class="css-value"> 0</span></span>;
+  <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -webkit-linear-gradient(#777, #555)</span></span>;
+  <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -moz-linear-gradient(#777, #555)</span></span>;
+  <span class="css-property">background-image<span class="css-selector">:</span><span class="css-value"> -o-linear-gradient(#777, #555)</span></span>;
+}</span></pre></td> </tr>
+</tbody></table></div>Much easier to read the properties of #globalnav when written on  multiple lines, isn’t it? Of course the other selectors around it have  probably been pushed off the screen and so finding #globalnav a might  not be as quick and easy.<br />
+<a href="http://seswei.deviantart.com/art/Organize-74300083"><img alt="Drawing of a school of fish organized into a single larger fish" src="http://www.vanseodesign.com/blog/wp-content/uploads/2010/10/organize.jpg" /></a><br />
+<h2>Organizing and Improving CSS Formatting</h2>You probably have a strong preference for one of the two styles of  formatting above. In either case there are things you can do to improve  readability and maintainability.<br />
+<strong>Ordering css properties</strong> — With either single or  multiple lines we can be consistent with the order we write properties.   Jonathon Snook suggested an order of:<br />
+<ul><li>box properties</li>
+<li>border properties</li>
+<li>background properties</li>
+<li>text properties</li>
+<li>other properties</li>
+</ul>Seems like a good idea even if you prefer a different order of  property groups. In the multi-line case we could leave a blank line  between groups and in the single line case we might compromise and start  each group on a new line.<br />
+<strong>Tabs between properties</strong> — With single line css some people have attempted to use whitespace through tabs to improve readability.<br />
+Unfortunately properties don’t necessarily line up in columns well  since they aren’t the same from one selector to the next. I’ve tried  this a few times and outside of special cases have never found it to  work well.<br />
+<strong>Indentation of nested selectors</strong> — WIth multi-line css some will use <a href="http://webdev.gregdking.com/2007/05/nested-format-for-css-files.html">indentation to show selector relationships and structure</a>.  The selectors aren’t technically nested, but use whitespace to make them appear that way.<br />
+<div class="fvch-codeblock" id="fvch-codeblock-3"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-3"><span class="css">#globalnav {
+  property: value;
+  property: value;
+}
+
+  #globalnav a {
+    property: value;  
+    property: value;  
+  }
+
+    #globalnav a:hover {
+      property: value;  
+      property: value;  
+    }</span></pre></td> </tr>
+</tbody></table></div>While showing the relationships is appealing, I haven’t had much luck  with this style of formatting either as I find the “nested” selectors  get lost and appear to be properties of the main selector at first  glance. It might just be case of needing to get used to it, though.<br />
+<h3>Higher Level Improvements</h3>There are some things we can do at a higher level to improve css  readability and maintainability regardless of your choices with anything  above.<br />
+<strong>Sectioning and organizing files</strong> — At the very least  we should be organizing our css files in some way. All your global  navigation styles in one section and your footer styles in another.  Perhaps you’d prefer all typographic styles in one location and all  color styles in another.<br />
+It’s not always clear how best to organize sections though, which is what led me into this recent look at css.<br />
+Taking things a little further you might choose to use a single css  file or multiple css files. Multiple files might be cleaner, but require  additional http requests.<br />
+<strong>Comments</strong> — You certainly want to use comments for  for major sections and probably for  specific properties to remind  yourself why you chose a particular value. If you still use the  occasional hack for one browser or another a comment is likely  necessary.<br />
+Comments need to strike a balance. Commenting everything is just as bad as commenting nothing,<br />
+<strong>Better naming of classes and ids</strong> — This is always a  good idea. Good names need little explanation, though it’s not always  obvious how to best name classes and ids.<br />
+<a href="http://sarcasmsxwhore.deviantart.com/art/Formatting-52312293"><img alt="Abstract art with the word Formatting" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/formatting.jpg" /></a><br />
+<h2>My CSS Formatting Practice</h2>You might be curious about my formatting practices. I’m ashamed to  admit they haven’t changed much over the years. I still format based on  habits established long ago.<br />
+Early on I made the decision to write single line css for a couple of reasons.<br />
+<ul><li>Less whitespace to keep file sizes smaller. This is in the days before minification.</li>
+<li>Ease of finding selectors. I  used less properties in the past</li>
+</ul>Since then I’ve experimented here and there with refining things, but  nothing has stuck. When presenting examples here I do write multi-line  css, since I agree it’s much easier to read for short blocks of css.<br />
+I’d like to tell you I’ve been good at commenting my code, but I can  only say I’ve been good on an inconsistent level. I generally keep files  organized, but the comments don’t always find their way in. I’m happy  to say I’m getting better at being more consistent.<br />
+I’ve typically organized css styles in a top down approach  to mimic how the html is structured, as I suspect most of you do. There  are sections for base styles and common classes, but otherwise my css  is typically organized as follows:<br />
+<div class="fvch-codeblock" id="fvch-codeblock-4"><table><tbody>
+<tr> <td class="fvch-line-numbers"> <pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+</pre></td> <td class="fvch-code"> <pre id="fvch-code-4"><span class="css">#header { }
+blocks of styles relating to the header
+
+#main-content { }
+blocks of styles relating to the main <span class="css-property">content
+
+#sidebar { </span>}
+blocks of styles relating to the sidebar
+
+#footer { }
+blocks of styles relating to the footer</span></pre></td> </tr>
+</tbody></table></div>I’m been consistent in regards to naming classes and ids, though I’ve changed my convention over the years.<br />
+<a href="http://www.flickr.com/photos/geirarne/110995239/"><img alt="CSS" src="http://www.vanseodesign.com/blog/wp-content/uploads/2011/09/css.png" /></a><br />
+<h2>Closing Thoughts</h2>I think how you format your css is mostly a matter of personal  choice. If you’re working in a team it makes sense to agree upon a consistent system,  but when working for yourself it’s hard to argue against writing it  your own way. You aren’t going to know the preferences of those who  later read your code so why try to predict it.<br />
+Your main choice will be single or multiple lines. After that you should try to refine your approach to make things more readable  and maintainable. You can organize files and properties, try tabbed or  nested indentation, or anything else you think will make your css  clearer.<br />
+I have a feeling my current preference is going to change once I  explore css preprocessors. I think it’ll be enough of a difference to  shake me out of long ingrained habits. I assume at that point I’ll write  multi-line and nested preprocessed css and output minified css for production.<br />
+However, viewing source code was and is a great way to learn to code  and I want to provide that resource here.  Whether that means not  minifying or whether it means providing a non-minified version for  download is something I’ll decide when I get there.<br />
+How about you. Do you have a formatting preference? Do you write  single line or multi-line css? What additional refinements do you make  to improve readability and maintenance?</div>

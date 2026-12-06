@@ -1,0 +1,28 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+If you set up configurable products in Magento, you will notice that 
+the product page now has the price listed twice:  once at the top of the
+ product page and a second time below the configurable product options. 
+ This post details how to remove the top and / or the bottom price 
+display.<br />
+
+<strong>To remove the top price display:</strong><br />
+1) Open /app/design/frontend/default/THEME/template/catalog/product/view/type/configurable.phtml.<br />
+
+2) At the bottom of the file, add the following code:<br />
+
+<div>
+<code> &lt;script&gt;<br />
+$$('div.product-shop&nbsp;.price-box').invoke('setStyle',&nbsp;{&nbsp;display:&nbsp;'none'&nbsp;});<br />
+&lt;/script&gt; </code></div>
+This is a bit of a hack and is not the most elegant solution, but 
+most importantly it works.  It removes the top price and not the bottom 
+price.  It only does this for configurable products.<br />
+
+<strong>To remove the bottom price display:</strong><br />
+1) Open app/design/frontend/default/THEME/template/catalog/product/view/price_clone.phtml .<br />
+
+2) Comment out the below code:<br />
+
+<div>
+<code> &lt;?php&nbsp;echo&nbsp;$this-&gt;getPriceHtml($_product,&nbsp;false,&nbsp;'_clone')&nbsp;?&gt; </code></div>
+Voila!</div>

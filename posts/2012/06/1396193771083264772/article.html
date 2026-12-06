@@ -1,0 +1,1384 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+This article will guide you through the process of creating a front-end 
+page in WordPress that lists your authors. We’ll discuss why you would 
+want to do this, we’ll introduce the <code>WP_User_Query</code> class, and then we’ll put it it all together.<br />
+<h3>
+User Engagement And WordPress</h3>
+At its core, WordPress is a rock-solid publishing platform. With a 
+beautiful and easy to use interface, and support for custom post types 
+and post formats, publishers have the flexibility to do what they do 
+best: <strong>write content</strong>.<br />
+
+However, WordPress is lacking in social interaction between content 
+authors and readers. BuddyPress is trying to solve this, but I believe 
+it’s going in the wrong direction by trying to be a full-fledged social 
+network.<br />
+
+A big phrase in the publishing world is “user engagement.” This is 
+about getting readers to spend more time on the website, actively 
+searching for content and even generating their own. While one could 
+write a few books on the subject, here are a few things a WordPress 
+publisher can do:<br />
+
+<ul>
+<li>Create a daily or weekly newsletter, with top stories from selected categories;</li>
+<li>Provide an editorial-driven open forum in which editors propose themes, stories and questions and readers comment on them;</li>
+<li>Continue the discussion of articles on social platforms;</li>
+<li>Encourage users to submit articles and images for contests;</li>
+<li><strong>Highlight your authors.</strong></li>
+</ul>
+<h4>
+Listing Authors, And Why It’s A Good Thing</h4>
+If you’re a publisher, your authors are your biggest asset. They are 
+the content creators. Their writing gets consumed by millions of people 
+all over the world.<br />
+
+Showcasing them exposes them for what they really are: authorities. 
+Your authors will thank you for acknowledging them, and readers will get
+ to see the human face behind the technology.<br />
+
+<h3>
+Coding The Perfect Author Listing</h3>
+Here are the things we want to achieve with our page:<br />
+
+<ul>
+<li>Build it as a WordPress plugin so that we can reuse it more easily;</li>
+<li>Display the name, biography, number of posts and latest published post of all authors;</li>
+<li>Paginate the listing if we have many authors;</li>
+<li>Make the listing searchable.</li>
+</ul>
+<h4>
+Introducing WP_User_Query And get_users</h4>
+The <a href="http://codex.wordpress.org/Class_Reference/WP_User_Query"><code>WP_User_Query</code></a> class allows us to query the user database.<br />
+
+Besides returning an array of users, <code>WP_User_Query</code> returns general information about the query and, most importantly, the total number of users (for pagination).<br />
+
+One can use <code>WP_User_Query</code> by passing a series of arguments and listing the output.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_169169">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="variable">$my_authors</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_User_Query(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'blog_id'</code> <code class="plain">=&gt; </code><code class="variable">$GLOBALS</code><code class="plain">[</code><code class="string">'blog_id'</code><code class="plain">],</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'role'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'meta_key'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'meta_value'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'meta_compare'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'include'</code> <code class="plain">=&gt; </code><code class="keyword">array</code><code class="plain">(),</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'exclude'</code> <code class="plain">=&gt; </code><code class="keyword">array</code><code class="plain">(),</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'search'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'orderby'</code> <code class="plain">=&gt; </code><code class="string">'login'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'order'</code> <code class="plain">=&gt; </code><code class="string">'ASC'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'offset'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'number'</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'count_total'</code> <code class="plain">=&gt; true,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'fields'</code> <code class="plain">=&gt; </code><code class="string">'all'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'who'</code> <code class="plain">=&gt; </code><code class="string">''</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+We’ll focus on only a few arguments, rather than go through all of them:<br />
+
+<ul>
+<li><code>role</code><br />
+This is the user’s role. In our example, we’ll query for <code>author</code>.</li>
+<li><code>offset</code><br />
+The first <code>n</code> users to be skipped in the returned array.</li>
+<li><code>number</code><br />
+Limit the total number of users returned.</li>
+</ul>
+We also have the <a href="http://codex.wordpress.org/Function_Reference/get_users"><code>get_users</code></a> class, which (like <code>WP_User_Query</code>) returns a number of users based on the parameters set.<br />
+
+The important difference between the two is that <code>get_users</code> only returns an array of users and their meta data, whereas <code>WP_User_Query</code> returns extra information such as the <strong>total number of users</strong> (which is useful when it comes time to paginate).<br />
+
+<h4>
+Simple User Listing Using get_users()</h4>
+Before moving on with the full user listing, including pagination and search, let’s see <code>get_users</code> in action.<br />
+
+If all you need is a simple list of authors, then you could just use <a href="http://codex.wordpress.org/Function_Reference/wp_list_authors"><code>wp_list_authors</code></a>, like so:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_466102">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">wp_list_authors(</code><code class="string">'show_fullname=1&amp;optioncount=1&amp;orderby=post_count&amp;order=DESC&amp;number=3'</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h3>
+Creating A Plugin And Shortcode With A Bit More Functionality</h3>
+A simple and straightforward way to build our user listing would be 
+to create a shortcode that we could include on any page we like. Housing
+ this type of functionality in a plugin is ideal, so that we don’t have 
+to worry about migrating it when we change the theme.<br />
+
+Let’s keep it simple. Our entire plugin will consist of just one file: <code>simple-user-listing.php</code>.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_594378">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>001</code></td><td class="content"><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>002</code></td><td class="content"><code class="comments">/*</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>003</code></td><td class="content"><code class="comments">Plugin Name: Simple User Listing</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>004</code></td><td class="content"><code class="comments">Plugin URI: <a href="http://cozmoslabs.com/">http://cozmoslabs.com</a></code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>005</code></td><td class="content"><code class="comments">Description: Create a simple shortcode to list our WordPress users.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>006</code></td><td class="content"><code class="comments">Author: Cristian Antohe</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>007</code></td><td class="content"><code class="comments">Version: 0.1</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>008</code></td><td class="content"><code class="comments">Author URI: <a href="http://cozmoslabs.com/">http://cozmoslabs.com</a></code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>009</code></td><td class="content"><code class="comments">*/</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>010</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>011</code></td><td class="content"><code class="keyword">function</code> <code class="plain">sul_user_listing(</code><code class="variable">$atts</code><code class="plain">, </code><code class="variable">$content</code> <code class="plain">= null) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>012</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">global</code> <code class="variable">$post</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>013</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>014</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">extract(shortcode_atts(</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>015</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">"role"</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>016</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">"number"</code> <code class="plain">=&gt; </code><code class="string">'10'</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>017</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">), </code><code class="variable">$atts</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>018</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>019</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$role</code> <code class="plain">= sanitize_text_field(</code><code class="variable">$role</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>020</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$number</code> <code class="plain">= sanitize_text_field(</code><code class="variable">$number</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>021</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>022</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// We're outputting a lot of HTML, and the easiest way</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>023</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// to do it is with output buffering from PHP.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>024</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">ob_start();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>025</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>026</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Get the Search Term</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>027</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$search</code> <code class="plain">= ( isset(</code><code class="variable">$_GET</code><code class="plain">[</code><code class="string">"as"</code><code class="plain">]) ) ? sanitize_text_field(</code><code class="variable">$_GET</code><code class="plain">[</code><code class="string">"as"</code><code class="plain">]) : false ;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>028</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>029</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Get Query Var for pagination. This already exists in WordPress</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>030</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$page</code> <code class="plain">= (get_query_var(</code><code class="string">'paged'</code><code class="plain">)) ? get_query_var(</code><code class="string">'paged'</code><code class="plain">) : 1;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>031</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>032</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Calculate the offset (i.e. how many users we should skip)</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>033</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$offset</code> <code class="plain">= (</code><code class="variable">$page</code> <code class="plain">- 1) * </code><code class="variable">$number</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>034</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>035</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$search</code><code class="plain">){</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>036</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Generate the query based on search field</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>037</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$my_users</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_User_Query(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>038</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>039</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'role'</code> <code class="plain">=&gt; </code><code class="variable">$role</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>040</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'search'</code> <code class="plain">=&gt; </code><code class="string">'*'</code> <code class="plain">. </code><code class="variable">$search</code> <code class="plain">. </code><code class="string">'*'</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>041</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>042</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>043</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Generate the query</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>044</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$my_users</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_User_Query(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>045</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>046</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'role'</code> <code class="plain">=&gt; </code><code class="string">'author'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>047</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'offset'</code> <code class="plain">=&gt; </code><code class="variable">$offset</code> <code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>048</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'number'</code> <code class="plain">=&gt; </code><code class="variable">$number</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>049</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>050</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>051</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>052</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Get the total number of authors. Based on this, offset and number</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>053</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// per page, we'll generate our pagination.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>054</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$total_authors</code> <code class="plain">= </code><code class="variable">$my_users</code><code class="plain">-&gt;total_users;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>055</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>056</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Calculate the total number of pages for the pagination</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>057</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$total_pages</code> <code class="plain">= </code><code class="functions">intval</code><code class="plain">(</code><code class="variable">$total_authors</code> <code class="plain">/ </code><code class="variable">$number</code><code class="plain">) + 1;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>058</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>059</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// The authors object.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>060</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$authors</code> <code class="plain">= </code><code class="variable">$my_users</code><code class="plain">-&gt;get_results();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>061</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>062</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>063</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;div </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"author-search"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>064</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2&gt;Search authors by name&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>065</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;form method=</code><code class="string">"get"</code> <code class="plain">id=</code><code class="string">"sul-searchform"</code> <code class="plain">action=</code><code class="string">"&lt;?php the_permalink() ?&gt;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>066</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;label </code><code class="keyword">for</code><code class="plain">=</code><code class="string">"as"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"assistive-text"</code><code class="plain">&gt;Search&lt;/label&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>067</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;input type=</code><code class="string">"text"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"field"</code> <code class="plain">name=</code><code class="string">"as"</code> <code class="plain">id=</code><code class="string">"sul-s"</code> <code class="plain">placeholder=</code><code class="string">"Search Authors"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>068</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;input type=</code><code class="string">"submit"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"submit"</code> <code class="plain">name=</code><code class="string">"submit"</code> <code class="plain">id=</code><code class="string">"sul-searchsubmit"</code> <code class="plain">value=</code><code class="string">"Search Authors"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>069</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/form&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>070</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>071</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(</code><code class="variable">$search</code><code class="plain">){ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>072</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2 &gt;Search Results </code><code class="keyword">for</code><code class="plain">: &lt;em&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$search</code><code class="plain">; ?&gt;&lt;/em&gt;&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>073</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;a href=</code><code class="string">"&lt;?php the_permalink(); ?&gt;"</code><code class="plain">&gt;Back To Author Listing&lt;/a&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>074</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>075</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>076</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/div&gt;&lt;!-- .author-search --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>077</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>078</code></td><td class="content"><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(!</code><code class="functions">empty</code><code class="plain">(</code><code class="variable">$authors</code><code class="plain">))&nbsp;&nbsp; { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>079</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;ul </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"author-list"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>080</code></td><td class="content"><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>081</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// loop through each author</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>082</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">foreach</code><code class="plain">(</code><code class="variable">$authors</code> <code class="keyword">as</code> <code class="variable">$author</code><code class="plain">){</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>083</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$author_info</code> <code class="plain">= get_userdata(</code><code class="variable">$author</code><code class="plain">-&gt;ID);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>084</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>085</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;li&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>086</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="functions">echo</code> <code class="plain">get_avatar( </code><code class="variable">$author</code><code class="plain">-&gt;ID, 90 ); ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>087</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2&gt;&lt;a href=</code><code class="string">"&lt;?php echo get_author_posts_url($author-&gt;ID); ?&gt;"</code><code class="plain">&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;display_name; ?&gt;&lt;/a&gt; - &lt;?php </code><code class="functions">echo</code> <code class="plain">count_user_posts( </code><code class="variable">$author</code><code class="plain">-&gt;ID ); ?&gt; posts&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>088</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;description; ?&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>089</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="variable">$latest_post</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_Query( </code><code class="string">"author=$author-&gt;ID&amp;post_count=1"</code> <code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>090</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(!</code><code class="functions">empty</code><code class="plain">(</code><code class="variable">$latest_post</code><code class="plain">-&gt;post)){ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>091</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;strong&gt;Latest Article:&lt;/strong&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>092</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;a href=</code><code class="string">"&lt;?php echo get_permalink($latest_post-&gt;post-&gt;ID) ?&gt;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>093</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="functions">echo</code> <code class="plain">get_the_title(</code><code class="variable">$latest_post</code><code class="plain">-&gt;post-&gt;ID) ;?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>094</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/a&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>095</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } </code><code class="comments">//endif ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>096</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;a href=</code><code class="string">"&lt;?php echo get_author_posts_url($author-&gt;ID); ?&gt; "</code><code class="plain">&gt;Read &lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;display_name; ?&gt; posts&lt;/a&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>097</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/li&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>098</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>099</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>100</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>101</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/ul&gt; &lt;!-- .author-list --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>102</code></td><td class="content"><code class="plain">&lt;?php } </code><code class="keyword">else</code> <code class="plain">{ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>103</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2&gt;No authors found&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>104</code></td><td class="content"><code class="plain">&lt;? } </code><code class="comments">//endif ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>105</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>106</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;nav id=</code><code class="string">"nav-single"</code> <code class="plain">style=</code><code class="string">"clear:both; float:none; margin-top:20px;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>107</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h3 </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"assistive-text"</code><code class="plain">&gt;Post navigation&lt;/h3&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>108</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$page</code> <code class="plain">!= 1) { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>109</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"nav-previous"</code><code class="plain">&gt;&lt;a rel=</code><code class="string">"prev"</code> <code class="plain">href=</code><code class="string">"&lt;?php the_permalink() ?&gt;page/&lt;?php echo $page - 1; ?&gt;/"</code><code class="plain">&gt;&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"meta-nav"</code><code class="plain">&gt;←&lt;/span&gt; Previous&lt;/a&gt;&lt;/span&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>110</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>111</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>112</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$page</code> <code class="plain">&lt; </code><code class="variable">$total_pages</code> <code class="plain">) { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>113</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"nav-next"</code><code class="plain">&gt;&lt;a rel=</code><code class="string">"next"</code> <code class="plain">href=</code><code class="string">"&lt;?php the_permalink() ?&gt;page/&lt;?php echo $page + 1; ?&gt;/"</code><code class="plain">&gt;Next &lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"meta-nav"</code><code class="plain">&gt;→&lt;/span&gt;&lt;/a&gt;&lt;/span&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>114</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>115</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/nav&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>116</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>117</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>118</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Output the content.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>119</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$output</code> <code class="plain">= ob_get_contents();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>120</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">ob_end_clean();</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>121</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>122</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Return only if we're inside a page. This won't list anything on a post or archive page.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>123</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(is_page()) </code><code class="keyword">return</code>&nbsp; <code class="variable">$output</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>124</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>125</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>126</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>127</code></td><td class="content"><code class="comments">// Add the shortcode to WordPress.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>128</code></td><td class="content"><code class="plain">add_shortcode(</code><code class="string">'userlisting'</code><code class="plain">, </code><code class="string">'sul_user_listing'</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>129</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h3>
+Breaking Down The Code</h3>
+The top of our plugin’s main PHP file must contain the standard 
+header of information. This header tells WordPress that our plugin 
+exists, and it adds it to the plugin management screen so that it can be
+ activated, loaded and run.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_455397">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/*</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="comments">Plugin Name: Simple User Listing</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="comments">Plugin URI: <a href="http://cozmoslabs.com/">http://cozmoslabs.com</a></code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="comments">Description: Create a simple shortcode to list our WordPress users.</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="comments">Author: Cristian Antohe</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="comments">Version: 0.1</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="comments">Author URI: <a href="http://cozmoslabs.com/">http://cozmoslabs.com</a></code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="comments">*/</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Creating a Shortcode</h4>
+Adding a new shortcode in WordPress is rather easy. We find the function that returns the desired output (in our case, <code>sul_user_listing</code>), and then we add it using the <code>add_shortcode</code> WordPress function.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_693304">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">function</code> <code class="plain">sul_user_listing(</code><code class="variable">$atts</code><code class="plain">, </code><code class="variable">$content</code> <code class="plain">= null) {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="comments">// return our output</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">add_shortcode(</code><code class="string">'userlisting'</code><code class="plain">, </code><code class="string">'sul_user_listing'</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Extracting Our Shortcode Arguments</h4>
+We want to be able to list users based on their roles and to control 
+how many users are displayed on the page. We do this through shortcode 
+arguments. We’ll add the shortcode to our theme in this way: <code>[userlisting role="author" number="15"]</code>. This will allow us to reuse the plugin to list our subscribers as well.<br />
+
+To do this, we need to use shortcode arguments:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_43001">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">extract(shortcode_atts(</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">"role"</code> <code class="plain">=&gt; </code><code class="string">''</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">"number"</code> <code class="plain">=&gt; </code><code class="string">'10'</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">), </code><code class="variable">$atts</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The <code>extract</code> function imports variables into our function from an array. The WordPress function <code>shortcode_atts</code> basically returns an array with our arguments; and we’ll set up some defaults in case none are found.<br />
+
+Note that the <strong><code>role</code> default is an empty string</strong>, which would list all users regardless of their role.<br />
+
+<h4>
+Shortcodes Should Never Echo Stuff Out</h4>
+The return value of a shortcode handler function gets inserted into 
+the post content’s output in place of the shortcode. You should use <code>return</code> and not <code>echo</code>;
+ anything that is echoed will be outputted to the browser but will 
+probably appear above everything else. You would also probably get 
+“headers already sent” type of errors.<br />
+
+For simplicity, we’re buffering the output through <code>ob_start()</code>, so we put everything into an object and return it once we’re done.<br />
+
+<h4>
+Setting Up Our Variables</h4>
+Now we can start building our listing of authors. First, we need to set up a few variables:<br />
+
+<ul>
+<li><code>$search</code><br />
+This takes the <code>GET</code> parameter <code>as</code> if it exists.</li>
+<li><code>$page</code><br />
+The <code>get_query_var</code> for the pagination. This already exists in WordPress.</li>
+<li><code>$offset</code><br />
+Calculate the offset (i.e. how many users to skip when paginating).</li>
+<li><code>$total_authors</code><br />
+Get the total number of authors.</li>
+<li><code>$total_pages</code><br />
+Calculate the total number of pages for the pagination.</li>
+</ul>
+<h4>
+The Query</h4>
+We actually have two queries: the default listing and the search results.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_692655">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$search</code><code class="plain">){</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Generate the query based on search field</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$my_users</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_User_Query(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'role'</code> <code class="plain">=&gt; </code><code class="variable">$role</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'search'</code> <code class="plain">=&gt; </code><code class="string">'*'</code> <code class="plain">. </code><code class="variable">$search</code> <code class="plain">. </code><code class="string">'*'</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// Generate the query</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$my_users</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_User_Query(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">array</code><code class="plain">(</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'role'</code> <code class="plain">=&gt; </code><code class="string">'author'</code><code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'offset'</code> <code class="plain">=&gt; </code><code class="variable">$offset</code> <code class="plain">,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="string">'number'</code> <code class="plain">=&gt; </code><code class="variable">$number</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">));</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+WP_User_Query-&gt;total_users and WP_User_Query-&gt;get_results</h4>
+WP_User_Query provides us with two useful functions, among others:<br />
+
+<ul>
+<li><code>total_users</code><br />
+Returns the total number of authors. This, the offset and the number of users per page will generate our pagination.</li>
+<li><code>get_results</code><br />
+Returns an object with the authors alone. This is similar to what <code>get_users()</code> returns.</li>
+</ul>
+<h4>
+The Search Form</h4>
+For the search, we’re using a simple form. There’s nothing complex here.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_569972">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;div </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"author-search"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">&lt;h2&gt;Search authors by name&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;form method=</code><code class="string">"get"</code> <code class="plain">id=</code><code class="string">"sul-searchform"</code> <code class="plain">action=</code><code class="string">"&lt;?php the_permalink() ?&gt;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;label </code><code class="keyword">for</code><code class="plain">=</code><code class="string">"as"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"assistive-text"</code><code class="plain">&gt;Search&lt;/label&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;input type=</code><code class="string">"text"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"field"</code> <code class="plain">name=</code><code class="string">"as"</code> <code class="plain">id=</code><code class="string">"s"</code> <code class="plain">placeholder=</code><code class="string">"Search Authors"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;input type=</code><code class="string">"submit"</code> <code class="keyword">class</code><code class="plain">=</code><code class="string">"submit"</code> <code class="plain">name=</code><code class="string">"submit"</code> <code class="plain">id=</code><code class="string">"searchsubmit"</code> <code class="plain">value=</code><code class="string">"Search Authors"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/form&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="keyword">if</code><code class="plain">(</code><code class="variable">$search</code><code class="plain">){ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2 &gt;Search Results </code><code class="keyword">for</code><code class="plain">: &lt;em&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$search</code><code class="plain">; ?&gt;&lt;/em&gt;&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;a href=</code><code class="string">"&lt;?php the_permalink(); ?&gt;"</code><code class="plain">&gt;Back To Author Listing&lt;/a&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">&lt;/div&gt;&lt;!-- .author-search --&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+User Data and Listing the Authors</h4>
+Looping through our results is fairly simple. However, getting 
+information about users is a bit confusing in WordPress. You see, there 
+are a lot of ways to get user data. We could get it directly from the 
+returned query; we could use general functions such as <code>get_userdata</code>, <code>get_user_meta</code>, <code>the_author_meta</code> and <code>get_the_author_meta</code>; or we could even use dedicated functions such as <code>the_author_link</code> and <code>the_author_posts</code>.<br />
+
+We’ll just use <code>get_userdata</code> plus two other functions: <code>get_author_posts_url</code> and <code>get_avatar</code>.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_887301">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(!</code><code class="functions">empty</code><code class="plain">(</code><code class="variable">$authors</code><code class="plain">))&nbsp;&nbsp; { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;ul </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"author-list"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">// loop through each author</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">foreach</code><code class="plain">(</code><code class="variable">$authors</code> <code class="keyword">as</code> <code class="variable">$author</code><code class="plain">){</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="variable">$author_info</code> <code class="plain">= get_userdata(</code><code class="variable">$author</code><code class="plain">-&gt;ID);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;li&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="functions">echo</code> <code class="plain">get_avatar( </code><code class="variable">$author</code><code class="plain">-&gt;ID, 90 ); ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2&gt;&lt;a href=</code><code class="string">"&lt;?php echo get_author_posts_url($author-&gt;ID); ?&gt;"</code><code class="plain">&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;display_name; ?&gt;&lt;/a&gt; - &lt;?php </code><code class="functions">echo</code> <code class="plain">count_user_posts( </code><code class="variable">$author</code><code class="plain">-&gt;ID ); ?&gt; posts&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;description; ?&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="variable">$latest_post</code> <code class="plain">= </code><code class="keyword">new</code> <code class="plain">WP_Query( </code><code class="string">"author=$author-&gt;ID&amp;post_count=1"</code> <code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(!</code><code class="functions">empty</code><code class="plain">(</code><code class="variable">$latest_post</code><code class="plain">-&gt;post)){ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;strong&gt;Latest Article:&lt;/strong&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;a href=</code><code class="string">"&lt;?php echo get_permalink($latest_post-&gt;post-&gt;ID) ?&gt;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="functions">echo</code> <code class="plain">get_the_title(</code><code class="variable">$latest_post</code><code class="plain">-&gt;post-&gt;ID) ;?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/a&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } </code><code class="comments">//endif ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;p&gt;&lt;a href=</code><code class="string">"&lt;?php echo get_author_posts_url($author-&gt;ID); ?&gt; "</code><code class="plain">&gt;Read &lt;?php </code><code class="functions">echo</code> <code class="variable">$author_info</code><code class="plain">-&gt;display_name; ?&gt; posts&lt;/a&gt;&lt;/p&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/li&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/ul&gt; &lt;!-- .author-list --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">&lt;?php } </code><code class="keyword">else</code> <code class="plain">{ ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h2&gt;No authors found&lt;/h2&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="plain">&lt;? } </code><code class="comments">//endif ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Pagination</h4>
+We need pagination because each listing will generate two extra 
+queries. So, if we were listing 100 people, we would end up with 200 
+extra queries per page. That’s a bit much, so pagination is really 
+needed. Otherwise, for websites with many authors, the load could get so
+ heavy that it brings down the website.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_204352">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;nav id=</code><code class="string">"nav-single"</code> <code class="plain">style=</code><code class="string">"clear:both; float:none; margin-top:20px;"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;h3 </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"assistive-text"</code><code class="plain">&gt;Post navigation&lt;/h3&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$page</code> <code class="plain">!= 1) { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"nav-previous"</code><code class="plain">&gt;&lt;a rel=</code><code class="string">"prev"</code> <code class="plain">href=</code><code class="string">"&lt;?php the_permalink() ?&gt;page/&lt;?php echo $page - 1; ?&gt;/"</code><code class="plain">&gt;&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"meta-nav"</code><code class="plain">&gt;←&lt;/span&gt; Previous&lt;/a&gt;&lt;/span&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php </code><code class="keyword">if</code> <code class="plain">(</code><code class="variable">$page</code> <code class="plain">&lt; </code><code class="variable">$total_pages</code> <code class="plain">) { ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"nav-next"</code><code class="plain">&gt;&lt;a rel=</code><code class="string">"next"</code> <code class="plain">href=</code><code class="string">"&lt;?php the_permalink() ?&gt;page/&lt;?php echo $page + 1; ?&gt;/"</code><code class="plain">&gt;Next &lt;span </code><code class="keyword">class</code><code class="plain">=</code><code class="string">"meta-nav"</code><code class="plain">&gt;→&lt;/span&gt;&lt;/a&gt;&lt;/span&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;?php } ?&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">&lt;/nav&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h3>
+Final Thoughts</h3>
+We’ve discussed the code for an authors listing, but it has so many more uses:<br />
+
+<ul>
+<li>List your company’s employees;</li>
+<li>Showcase users who have won a competition (by listing users with the role of “winners”);</li>
+<li>Present your company’s departments, each with its respective team (based on user roles).</li>
+</ul>
+If you allow users to register on your website, you could use more or
+ less the same code to generate any listing of users based on your 
+needs. If you require users to log in in order to comment (an effective 
+way to stop automated spam), then listing users and their number of 
+comments could increase engagement.<br />
+
+Have you used something similar for a project? If so, let us know in the comments!<br />
+<h4>
+&nbsp;</h4>
+<br /></div>

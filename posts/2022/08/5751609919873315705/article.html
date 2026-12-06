@@ -1,0 +1,132 @@
+<p>&nbsp;</p><p>Here’s the problem: a shopper sees an item she likes in your store. 
+It comes in a variety of colors. Your shopper selects red from the 
+Shopify variant images swatches, decides she likes it in red, and clicks
+ “Buy it now.”&nbsp;</p>
+<p>Unfortunately, she may have forgotten or doesn’t know to select red 
+from the color picker. The item she receives is in black. She’s 
+disappointed, she doesn’t like it, and now you have a return on your 
+hands.</p>
+<p><span style="font-weight: 400;">Let’s say this shopper is not the 
+only one who makes this all too common mistake. Now you’ve got two, 
+three, or even four returns! What to do?</span></p>
+<p><span style="font-weight: 400;">Luckily, there’s a solution to 
+prevent further mishaps like this one. This Shopify tutorial will show 
+you how to add variants in Shopify.</span></p>
+<h2><span style="color: #0b0b0b;"><b>Choose Variant by Clicking on Image</b><span style="font-weight: 400;">&nbsp;</span> </span></h2>
+<p>Normally, variants are selected from a drop-down menu. You might want
+ your customers to be able to choose a product variant by clicking a 
+variant image.</p>
+<p><span style="font-weight: 400;">This solution will not work in the themes </span><b>Boundless</b><span style="font-weight: 400;">, </span><b>Express,</b><span style="font-weight: 400;"> or </span><b>Narrative</b><span style="font-weight: 400;">. If you use the </span><b>Brooklyn</b><span style="font-weight: 400;"> theme, the solution will work, but you will need to set the picker type to </span><b>dropdown</b><span style="font-weight: 400;"> on your product page.</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span>Each variant image must be 
+unique for this solution to work, and most themes update the main image 
+when a variant with an image is selected. The update never happens in 
+both directions, though, because having a change of the main image 
+automatically updates a variant selection might confuse shoppers into 
+adding the wrong variant to the cart. So, proceed with caution in 
+applying this customization to your store.</p>
+<ol><li>
+<span>From your Shopify admin, go to </span><b>Online Store</b><span> &gt; </span><b>Themes</b><span>.</span>
+</li><li>
+<span>Find the theme you want to edit, and then click </span><b>Actions</b><span> &gt; </span><b>Edit code</b><span>.</span>
+</li><li>
+<span>Open the theme.js or theme.js.liquid file in your </span><b>Assets</b><span> folder.</span>
+</li><li>At the bottom of the file, paste the following code:</li></ol>
+<div class="code_sec">
+<p><em><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> selectVariantByClickingImage = {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;</span><span style="font-weight: 400;">// Create variant images from productJson object</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;</span><span style="font-weight: 400;">_createVariantImage</span><span style="font-weight: 400;">: </span><span style="font-weight: 400;">function</span><span style="font-weight: 400;"> (product) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> variantImageObject = {};</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;product.variants.forEach((variant) =&gt; {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;typeof variant.featured_image !== '</span><span style="font-weight: 400;">undefined</span><span style="font-weight: 400;">' &amp;&amp;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;variant.featured_image !== </span><span style="font-weight: 400;">null</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> variantImage = variant.featured_image.src</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.split('</span><span style="font-weight: 400;">?</span><span style="font-weight: 400;">')[</span><span style="font-weight: 400;">0</span><span style="font-weight: 400;">]</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.replace(</span><span style="font-weight: 400;">/http</span><span style="font-weight: 400;">(</span><span style="font-weight: 400;">s</span><span style="font-weight: 400;">)?</span><span style="font-weight: 400;">:/</span><span style="font-weight: 400;">, '');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;variantImageObject[variantImage] =</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;variantImageObject[variantImage] || {};</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;product.options.forEach((option, index) =&gt; {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> optionValue = variant.options[index];</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> optionKey = </span><span style="font-weight: 400;">`option-</span><span style="font-weight: 400;">${index}</span><span style="font-weight: 400;">`</span><span style="font-weight: 400;">;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;typeof variantImageObject[variantImage][optionKey] === '</span><span style="font-weight: 400;">undefined</span><span style="font-weight: 400;">'</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;variantImageObject[variantImage][optionKey] = optionValue;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> oldValue = variantImageObject[variantImage][optionKey];</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (oldValue !== </span><span style="font-weight: 400;">null</span><span style="font-weight: 400;"> &amp;&amp; oldValue !== optionValue) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;variantImageObject[variantImage][optionKey] = </span><span style="font-weight: 400;">null</span><span style="font-weight: 400;">;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;},</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;</span><span style="font-weight: 400;">_updateVariant</span><span style="font-weight: 400;">: </span><span style="font-weight: 400;">function</span><span style="font-weight: 400;"> (event, id, product, variantImages) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> arrImage = event.target.src</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.split('</span><span style="font-weight: 400;">?</span><span style="font-weight: 400;">')[</span><span style="font-weight: 400;">0</span><span style="font-weight: 400;">]</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.replace(</span><span style="font-weight: 400;">/http</span><span style="font-weight: 400;">(</span><span style="font-weight: 400;">s</span><span style="font-weight: 400;">)?</span><span style="font-weight: 400;">:/</span><span style="font-weight: 400;">, '')</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.split('</span><span style="font-weight: 400;">.</span><span style="font-weight: 400;">');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> strExtention = arrImage.pop();</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> strRemaining = arrImage.pop().replace(</span><span style="font-weight: 400;">/_</span><span style="font-weight: 400;">[</span><span style="font-weight: 400;">a-zA-Z0-9@</span><span style="font-weight: 400;">]</span><span style="font-weight: 400;">+$/</span><span style="font-weight: 400;">, '');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> strNewImage = </span><span style="font-weight: 400;">`</span><span style="font-weight: 400;">${arrImage.join('</span><span style="font-weight: 400;">.</span><span style="font-weight: 400;">')}</span><span style="font-weight: 400;">.</span><span style="font-weight: 400;">${strRemaining}</span><span style="font-weight: 400;">.</span><span style="font-weight: 400;">${strExtention}</span><span style="font-weight: 400;">`</span><span style="font-weight: 400;">;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if (typeof variantImages[strNewImage] !== '</span><span style="font-weight: 400;">undefined</span><span style="font-weight: 400;">') {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;product.variants.forEach((option, index) =&gt; {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> optionValue = variantImages[strNewImage][</span><span style="font-weight: 400;">`option-</span><span style="font-weight: 400;">${index}</span><span style="font-weight: 400;">`</span><span style="font-weight: 400;">];</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (optionValue !== </span><span style="font-weight: 400;">null</span><span style="font-weight: 400;"> &amp;&amp; optionValue !== </span><span style="font-weight: 400;">undefined</span><span style="font-weight: 400;">) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> selects = </span><span style="font-weight: 400;">document</span><span style="font-weight: 400;">.querySelectorAll('</span><span style="font-weight: 400;">#</span><span style="font-weight: 400;">'+ id + '</span><span style="font-weight: 400;"> [class*=single-option-selector]</span><span style="font-weight: 400;">');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> options = selects[index].options;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for (</span><span style="font-weight: 400;">let</span><span style="font-weight: 400;"> option, n = </span><span style="font-weight: 400;">0</span><span style="font-weight: 400;">; (option = options[n]); n += </span><span style="font-weight: 400;">1</span><span style="font-weight: 400;">) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (option.value === optionValue) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selects[index].selectedIndex = n;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;selects[index].dispatchEvent(new Event('</span><span style="font-weight: 400;">change</span><span style="font-weight: 400;">'));</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;},</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;</span><span style="font-weight: 400;">_selectVariant</span><span style="font-weight: 400;">: </span><span style="font-weight: 400;">function</span><span style="font-weight: 400;">() {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> productJson = </span><span style="font-weight: 400;">document</span><span style="font-weight: 400;">.querySelectorAll('</span><span style="font-weight: 400;">[id^=ProductJson-</span><span style="font-weight: 400;">');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;if (productJson.length &gt; </span><span style="font-weight: 400;">0</span><span style="font-weight: 400;">) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;productJson.forEach((product) =&gt; {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> sectionId = product.id.replace("</span><span style="font-weight: 400;">ProductJson-</span><span style="font-weight: 400;">", "</span><span style="font-weight: 400;">shopify-section-</span><span style="font-weight: 400;">");</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> thumbnails = </span><span style="font-weight: 400;">document</span><span style="font-weight: 400;">.querySelectorAll('</span><span style="font-weight: 400;">#</span><span style="font-weight: 400;">'+ sectionId + '</span><span style="font-weight: 400;"> img[src*="/products/"]</span><span style="font-weight: 400;">');</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (thumbnails.length &gt; </span><span style="font-weight: 400;">1</span><span style="font-weight: 400;">) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> productObject = JSON.parse(product.innerHTML);</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> variantImages = this._createVariantImage(productObject);</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="font-weight: 400;">// need to check variants &gt; 1</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (productObject.variants.length &gt; </span><span style="font-weight: 400;">1</span><span style="font-weight: 400;">) {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;thumbnails.forEach((thumbnail) =&gt; {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;thumbnail.addEventListener('</span><span style="font-weight: 400;">click</span><span style="font-weight: 400;">', (e) =&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this._updateVariant(e, sectionId, productObject, variantImages),</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;},</span></em></p>
+<p><em><span style="font-weight: 400;">};</span></em></p>
+<p><em><span style="font-weight: 400;">if (</span><span style="font-weight: 400;">document</span><span style="font-weight: 400;">.readyState !== '</span><span style="font-weight: 400;">loading</span><span style="font-weight: 400;">') {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;selectVariantByClickingImage._selectVariant();</span></em></p>
+<p><em><span style="font-weight: 400;">} else {</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;</span><span style="font-weight: 400;">document</span><span style="font-weight: 400;">.addEventListener(</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;'</span><span style="font-weight: 400;">DOMContentLoaded</span><span style="font-weight: 400;">',</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;selectVariantByClickingImage._selectVariant(),</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;);</span></em></p>
+<p><em><span style="font-weight: 400;">}</span></em></p></div>
+Click on Save!<br />
+
+<p><span style="font-weight: 400;">This Shopify how to lesson has 
+hopefully allowed you to connect your Shopify variant images with the 
+color picker so that when you click on the Shopify variants colors, the 
+color picker will automatically adjust to the Shopify variants selected 
+by the shopper.&nbsp;</span></p>
+<p><span style="font-weight: 400;">Now there’s no confusion about what 
+your customer is purchasing, which will save you money because he’s less
+ likely to return the item. This will also keep your relationship with 
+your customers healthy, and they’ll be more likely to return to your 
+Shopify store.</span></p>

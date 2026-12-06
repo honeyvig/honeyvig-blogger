@@ -1,0 +1,213 @@
+<p>&nbsp;Let’s play with images and experiment with CSS masks. The idea is fairly simple: take a single <code>&lt;img&gt;</code>
+ tag and harness the power of CSS to accomplish complex hover 
+transitions. Through different demos, you will see how CSS masks 
+combined with gradients allow us to create fancy effects — with 
+efficient, reusable code.</p><p><a href="https://www.smashingmagazine.com/2023/07/shines-perspective-rotations-css-3d-effects-images/">In a previous article</a>,
+ we explored fancy hover effects for images that involve shines, 
+rotations, and 3D perspectives. We are going to continue playing with 
+images, but this time, we are making animations that reveal images on 
+hover. Specifically, we will learn about CSS masks and how they can be 
+used to cover portions of an image that are revealed when the cursor 
+hovers over the image.</p><p>Here is the HTML we will use for our work:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Yes, that’s right, only one image tag. The challenge I like to take on with each new CSS project is: <strong>Let CSS do all of the work without extra markup.</strong></p><p>As
+ we go, you may notice minor differences between the code I share in the
+ article and what is used inside the demos. The code throughout the 
+article reflects the CSS specification. But since browser support is 
+inconsistent with some of the features we’re using, I include prefixed 
+properties for broader support.</p><h2 id="example-1-circle-reveal">Example 1: Circle Reveal&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/#example-1-circle-reveal">#</a></h2><p>In this first one, an image sits in a square container that is wiped away on hover to reveal the image.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/abQGGew">Hover reveal animation using mask</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>The
+ first step for us is to create the image container and the gradient 
+border around it. The container is actually a repeating linear gradient <code>background</code> set on the <code>&lt;img&gt;</code> tag. If we add a little amount of padding on the image, that allows the gradient background to show through.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #FF6B6B 0 10px<span class="token punctuation">,</span> #4ECDC4 0 20px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure><a href="https://files.smashing.media/articles/revealing-images-css-mask-animations/1-square-images-sstriped-gradient-borders.png"><img alt="Two square images with striped gradient borders" height="313" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/revealing-images-css-mask-animations/1-square-images-sstriped-gradient-borders.png" width="800" /></a><figcaption class="op-vertical-bottom">Two square images with striped gradient borders. (<a href="https://files.smashing.media/articles/revealing-images-css-mask-animations/1-square-images-sstriped-gradient-borders.png">Large preview</a>)</figcaption></figure><p>So, we have two images, each with a gradient background that is revealed with a touch of padding. We could have added a <code>&lt;div&gt;</code> — or perhaps even a <code>&lt;figure&gt;</code> — to the markup to create a true container, but that goes against the challenge of letting CSS do all of the work.</p><p>While we were able to work around the need for extra markup, we now have to ask ourselves: <em>How do we hide the image without affecting the gradient background?</em> What we need is to hide the image but continue to show the padded area around it. <strong>Enter CSS masks.</strong></p><p>It’s
+ not terribly complicated to apply a mask to an element, but it’s a 
+little trickier in this context. The “trick” is to chain two mask layers
+ together and be more explicit about where the masks are applied:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* etc. */</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span> padding-box<span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span> content-box<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now we have two masks “sources”:</p><ol><li><code>content-box</code>: one that is restricted to the image’s content,</li><li><code>padding-box</code>: one that covers the whole image area, including the padded area.</li></ol><p>We need two layers because then we can combine them with the CSS <code>mask-composite</code> property. We have different ways to combine mask layers with <code>mask-composite</code>, one of which is to <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/mask-composite">“exclude” the area where the two masks overlap each other</a>.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* etc. */</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span> padding-box<span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span> content-box<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This will make only the gradient visible (the padded area), as you can see below.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/wvQOJrZ">Overview of the exclude composition</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>Notice that we can remove the <code>padding-box</code> from the code since, by default, a gradient covers the whole area, and this is what we need.</p><p>Are there other ways we could do this without <code>mask-composite</code>? There are many ways to hide the content box while showing only the padded area. Here is one approach using a <code>conic-gradient</code> as the mask:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">mask</span><span class="token punctuation">:</span>
+  <span class="token function">conic-gradient</span><span class="token punctuation">(</span>from 90deg at 10px 10px<span class="token punctuation">,</span> #0000 25%<span class="token punctuation">,</span> #000 0<span class="token punctuation">)</span>
+  0 0 / <span class="token function">calc</span><span class="token punctuation">(</span>100% - 10px<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% - 10px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">/* 10px is the value of padding */</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/vYQPxWr">Border-only using conic-gradient</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>There
+ are others, of course, but I think you get the idea. The approach you 
+choose is totally up to you. I personally think that using <code>mask-composite</code>
+ is best since it doesn’t require us to know the padding value in 
+advance or change it in more than one place. Plus, it’s a good chance to
+ practice using <code>mask-composite</code>.</p><p>Now, let’s replace the second gradient (the one covering only the content area) with a <code>radial-gradient</code>. We want a circle swipe for the hover transition, after all.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">radial-gradient</span><span class="token punctuation">(</span>#000 70%<span class="token punctuation">,</span>#0000 71%<span class="token punctuation">)</span> content-box<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/wvQOJmb">Adding the radial-gradient</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>See that? The <code>exclude</code>
+ mask composite creates a hole in the image. Let’s play with the size 
+and position of that cutout and see what is happening. Specifically, I’m
+ going to cut the size in half and position the circle in the center of 
+the image:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token property">mask</span><span class="token punctuation">:</span>
+  <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token function">radial-gradient</span><span class="token punctuation">(</span>#000 70%<span class="token punctuation">,</span>#0000 71%<span class="token punctuation">)</span> content-box
+    center / 50% 50% no-repeat<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/YzRgZvj">Updating the radial-gradient size and position</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>I bet you can already see where this is going. We adjust the size of the <code>radial-gradient</code>
+ to either hide the image (increase) or reveal the image (decrease). To 
+fully hide the image, we need to scale the mask up to such an extent 
+that the circle covers up the image. That means we need something <em>greater</em> than <code>100%</code>. I did some boring math and found that <code>141%</code> is the precise amount, but you could wing it with a round number if you’d like.</p><p>That gives us our final CSS for the effect:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* control the thickness of the gradient "border" */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #FF6B6B 0 10px<span class="token punctuation">,</span> #4ECDC4 0 20px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">radial-gradient</span><span class="token punctuation">(</span>#000 70%<span class="token punctuation">,</span> #0000 71%<span class="token punctuation">)</span> content-box
+      50% / <span class="token function">var</span><span class="token punctuation">(</span>--_s<span class="token punctuation">,</span> 150% 150%<span class="token punctuation">)</span> no-repeat<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> .5s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">--_s</span><span class="token punctuation">:</span> 0% 0%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>A few minor details:</p><ul><li>We start with a size equal to <code>150% 150%</code> to initially hide the image. I am taking the additional step of applying the size as a CSS variable (<code>--_s</code>) with the full size (<code>150% 150%</code>) as a fallback value. This way, all we need to do is update the variable on hover.</li><li>Add a hover state that decreases the size to zero so that the image is fully revealed.</li><li>Apply a slight transition of <code>.5s</code> to smooth out the hover effect.</li></ul><p>Here’s the final demo one more time:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/abQGGew">Hover reveal animation using mask</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>We
+ just created a nice reveal animation with only a few lines of CSS — and
+ no additional markup! We didn’t even need to resort to pseudo-elements.
+ And this is merely one way to configure things. For example, we could 
+play with the mask’s position to create a slick variation of the effect:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/dyQrvEq">Another variation of the circular reveal animation</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>I’m
+ a big fan of putting an idea out there and pushing it forward with more
+ experiments. Fork the demo and let me know what interesting things you 
+can make out of it!</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Workshops</a></strong> on <strong>front-end, design &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. With Brad Frost, Stéph Walter and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="example-2-diagonal-reveal">Example 2: Diagonal Reveal&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/#example-2-diagonal-reveal">#</a></h2><p>Let’s increase the difficulty and try to create a hover effect that needs three gradients instead of two.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBQKMKa">Hover reveal animation using mask II</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>Don’t
+ look at the code just yet. Let’s try to create it step-by-step, 
+starting with a simpler effect that follows the same pattern we created 
+in the first example. The difference is that we’re swapping the <code>radial-gradient</code> with a <code>linear-gradient</code>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* control the thickness of the gradient "border" */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #FF6B6B 0 10px<span class="token punctuation">,</span> #4ECDC4 0 20px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>135deg<span class="token punctuation">,</span> #000 50%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      0% 0% / 200% 200% no-repeat<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> .5s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">mask-position</span><span class="token punctuation">:</span> 100% 100%<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>You’ll notice that the other minor difference between this CSS and the first example is that the size of the mask is equal to <code>200% 200%</code>. Also, this time, the mask’s position is updated on hover instead of its size, going from <code>0% 0%</code> (top-left) to <code>100% 100%</code> (bottom-right) to create a swiping effect.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/OJaqmWV">Diagonal reveal animation using mask</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>We can change the swipe direction merely by reversing the linear gradient angle from <code>135deg</code> to <code>-45deg</code>, then updating the position to <code>0% 0%</code> on hover instead of <code>100% 100%</code>:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* control the thickness of the gradient "border" */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #FF6B6B 0 10px<span class="token punctuation">,</span> #4ECDC4 0 20px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>-45deg<span class="token punctuation">,</span> #000 50%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      100% 100% / 200% 200% no-repeat<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> .5s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">mask-position</span><span class="token punctuation">:</span> 0% 0%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZEmPaYM">Diagonal reveal animation using mask</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>One more thing: I defined only <em>one</em> <code>mask-position</code> value on hover, but we have <em>two</em>
+ gradients. If you’re wondering how that works, the mask’s position 
+applies to the first gradient, but since a gradient occupies the full 
+area it is applied to, it cannot be moved with percentage values. That 
+means we can safely define only one value for both gradients, and it 
+will affect only the second gradient. I explain this idea much more 
+thoroughly in <a href="https://stackoverflow.com/a/51734530/8620333">this Stack Overflow answer</a>. The answer discusses <code>background-position</code>, but the same logic applies to <code>mask-position</code>.</p><p>Next,
+ I’d like to try to combine the last two effects we created. Check the 
+demo below to understand how I want the combination to work:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/OJaqOym">Combination of two diagonal reveal</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>This time, both gradients start at the center (<code>50% 50%</code>).
+ The first gradient hides the top-left part of the image, while the 
+second gradient hides the bottom-right part of it. On hover, both 
+gradients slide in the opposite direction to reveal the full image.</p><p>If you’re like me, you’re probably thinking: <em>Add all the gradients together, and we’re done.</em> Yes, that is the most intuitive solution, and it would look like this:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* control the thickness of the gradient "border" */</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">repeating-linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> #FF6B6B 0 10px<span class="token punctuation">,</span> #4ECDC4 0 20px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>135deg<span class="token punctuation">,</span> #000 50%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      50% 50% / 200% 200% no-repeat<span class="token punctuation">,</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>-45deg<span class="token punctuation">,</span> #000 50%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      50% 50 / 200% 200% no-repeat<span class="token punctuation">;</span>
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> .5s<span class="token punctuation">;</span>
+  <span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">mask-position</span><span class="token punctuation">:</span> 0% 0%<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBQvVPd">Combining both effects</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>This approach <em>kind of</em>
+ works, but we have a small visual glitch. Notice how a strange diagonal
+ line is visible due to the nature of gradients and issues with 
+anti-aliasing. We can try to fix this by increasing the percentage 
+slightly to <code>50.5%</code> instead of <code>50%</code>:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/ZEmPaXP">Trying to fix the anti-aliasing issue</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>Yikes,
+ that makes it even worse. You are probably wondering if I should 
+decrease the percentage instead of increasing it. Try it, and the same 
+thing happens.</p><p>The fix is to update the <code>mask-composite</code> property. If you recall, we are already using the <code>exclude</code> value. Instead of declaring <code>exclude</code> alone, we need to also apply the <code>add</code> value to make sure the bottom layers (the swiping gradients) aren’t excluded from each other but are instead added together:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">mask</span><span class="token punctuation">:</span>
+    <span class="token comment">/* 1st layer */</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>#000 0 0<span class="token punctuation">)</span><span class="token punctuation">,</span>
+
+    <span class="token comment">/* 2nd layer */</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>135deg<span class="token punctuation">,</span> #000 50.5%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      50% 50% / 200% 200% no-repeat<span class="token punctuation">,</span>
+
+    <span class="token comment">/* 3rd layer */</span>
+    <span class="token function">linear-gradient</span><span class="token punctuation">(</span>-45deg<span class="token punctuation">,</span> #000 50.5%<span class="token punctuation">,</span> #0000 0<span class="token punctuation">)</span> content-box 
+      50% 50% / 200% 200% no-repeat<span class="token punctuation">;</span>
+
+  <span class="token property">mask-composite</span><span class="token punctuation">:</span> exclude<span class="token punctuation">,</span> add<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, the second and third layers will use the <code>add</code>
+ composition to create an intermediate layer that will be excluded from 
+the first one. In other words, we must exclude all the layers from the 
+first one.</p><p>I know <code>mask-composite</code> is a convoluted concept. I highly recommend you read Ana Tudor’s <a href="https://css-tricks.com/mask-compositing-the-crash-course/">crash course on mask composition</a> for a deeper and more thorough explanation of how the <code>mask-composite</code> property works with multiple layers.</p><p>This fixes the line issue in our hover effect:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/zYMbPLY">Diagonal reveal animation using mask</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>One more small detail you may have spotted: we have defined <em>three</em> gradients in the code but only <em>two</em> <code>mask-position</code> values on the hover state:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">mask-position</span><span class="token punctuation">:</span> 0% 0%<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The first value (<code>0% 0%</code>) is applied to the first gradient layer; it won’t move as it did before. The second value (<code>100% 100%</code>)
+ is applied to the second gradient layer. Meanwhile, the third gradient 
+layer uses the first value! When fewer values are declared on <code>mask-position</code> than the number of mask layers, the series of comma-separated values repeats until all of the mask layers are accounted for.</p><p>In this case, the series repeats circles back to the first value (<code>0% 0%</code>) to ensure the third mask layer takes a value. So, really, the code above is a more succinct equivalent to writing this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">mask-position</span><span class="token punctuation">:</span> 0% 0%<span class="token punctuation">,</span> 100% 100%<span class="token punctuation">,</span> 0% 0%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Here is the final demo again with both variations. You will see that the second example uses the same code with minor updates.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBQKMKa">Hover reveal animation using mask II</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><div aria-hidden="true" class="c-promotion-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_angular" href="https://bit.ly/kendo_ui_angular">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://files.smashing.media/partners/progress/kendoui-angular.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">It has never been more accessible to have a Data Grid ready in a day.</div>
+            </div>
+            <span class="sponsors--cta">Try Our Grid</span>
+          </a>
+          
+        </li></ul></div><h2 id="example-3-zig-zag-reveal">Example 3: Zig-Zag Reveal&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/#example-3-zig-zag-reveal">#</a></h2><p>I
+ have one more example for you, this time revealing the image with 
+zig-zag edges sliding apart, sort of like teeth chomping on the image.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/vYQaLaZ">Hover reveal animation using mask III</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><p>While
+ this may look like a more complex hover effect than the last two we 
+covered, it still uses the same underlying CSS pattern we’ve used all 
+along. In fact, I’m not even going to dive into the code as I want you 
+to reverse-engineer it using what you now know about using CSS gradients
+ as masks and combining mask layers with <code>mask-composite</code>.</p><p>I won’t give you the answer, but I will share an article I wrote that <a href="https://css-tricks.com/css-borders-using-masks/">demonstrates how I created the zig-zag shape</a>. And since I’m feeling generous, I’ll link up <a href="https://css-generators.com/custom-borders/">this online border generator</a> as another resource.</p><div aria-hidden="true" class="c-promotion-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="sponsors__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="wrapping-up">Wrapping Up&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/09/revealing-images-css-mask-animations/#wrapping-up">#</a></h2><p>I
+ hope you enjoyed this little experiment with CSS masks and gradients! 
+Gradients can be confusing, but mixing them with masks is nothing short 
+of complicated. But after spending the time it takes to look at three 
+examples in pieces, we can clearly see how gradients can be used as 
+masks as well as how we can combine them to “draw” visible areas.</p><p>Once
+ we have an idea of how that works, it’s amazing that all we need to do 
+to get the effect is update either the mask’s position or size on the 
+element’s hover state. And the fact that we can accomplish all of this 
+with a single HTML element shows just how powerful CSS is.</p><p>We saw 
+how the same general CSS pattern can be tweaked to generate countless 
+variations of the same effect. I thought I’d end this article with a few
+ more examples for you to play with.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/PoxLMOy">Hover reveal animation using mask IV</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/jOQJgxN">Hover reveal animation using mask V</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/gOQEVdQ">Hover reveal animation using mask VI</a> by <a href="https://codepen.io/t_afif">Temani Afif</a>.</figcaption></figure>

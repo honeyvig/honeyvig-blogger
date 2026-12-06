@@ -1,0 +1,130 @@
+<p>&nbsp;</p><p><strong>REST (Representational state transfer) API</strong> is a set of methods like <strong>GET, PUT, POST, DELETE</strong>
+ to create web services. The RESTful Web services allow to request to 
+access and manipulate textual representations of data using uniform and 
+predefined set of stateless methods. Web services are useful when 
+develop a application for web and mobile.</p>
+<p>In our previous tutorial you have learned how to create Restful API using PHP and MySQL. In this tutorial you will learn how to <strong>create RESTful API using CodeIgniter</strong>.</p>
+<p>We will cover this tutorial to create RESTful API with methods <strong>GET, PUT, POST, DELETE</strong> with live example.</p><p>&nbsp;</p><p>Before proceeding with this tutorial, we hope that you have <a href="https://webdamn.com/codeigniter-tutorial-for-beginners-step-by-step/" rel="noopener noreferrer" target="_blank">setup your CodeIgniter project</a> with MySQL database connection details to use with this example. So let’s start</p>
+<h2>Step1: Create MySQL Database Table</h2>
+<p>As we will implement methods <code>GET, PUT, POST, DELETE</code>, so we will create <code>employee</code> table to add, edit delete and display employee operations with REST API.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">CREATE TABLE </span><span class="str">`employee`</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+  </span><span class="str">`id`</span><span class="pln"> </span><span class="kwd">int</span><span class="pun">(</span><span class="lit">11</span><span class="pun">)</span><span class="pln"> NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`name`</span><span class="pln"> varchar</span><span class="pun">(</span><span class="lit">255</span><span class="pun">)</span><span class="pln"> NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`skills`</span><span class="pln"> varchar</span><span class="pun">(</span><span class="lit">255</span><span class="pun">)</span><span class="pln"> NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`address`</span><span class="pln"> varchar</span><span class="pun">(</span><span class="lit">255</span><span class="pun">)</span><span class="pln"> NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`designation`</span><span class="pln"> varchar</span><span class="pun">(</span><span class="lit">255</span><span class="pun">)</span><span class="pln"> NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`age`</span><span class="pln"> </span><span class="kwd">int</span><span class="pun">(</span><span class="lit">11</span><span class="pun">)</span><span class="pln"> NOT NULL
+</span><span class="pun">)</span><span class="pln"> ENGINE</span><span class="pun">=</span><span class="typ">InnoDB</span><span class="pln"> DEFAULT CHARSET</span><span class="pun">=</span><span class="pln">latin1</span><span class="pun">;</span><span class="pln">
+ALTER TABLE </span><span class="str">`employee`</span><span class="pln">
+  ADD PRIMARY KEY </span><span class="pun">(</span><span class="str">`id`</span><span class="pun">);</span><span class="pln">
+ALTER TABLE </span><span class="str">`employee`</span><span class="pln">
+  MODIFY </span><span class="str">`id`</span><span class="pln"> </span><span class="kwd">int</span><span class="pun">(</span><span class="lit">11</span><span class="pun">)</span><span class="pln"> NOT NULL AUTO_INCREMENT</span><span class="pun">;</span><span class="pln">
+COMMIT</span><span class="pun">;</span></pre>
+<h2>Step2: Create REST API Config File</h2>
+<p>First we will create REST config file <code>application/config/rest.php</code>. We will create config file using following code.</p>
+<pre class="prettyprint prettyprinted"><span class="pun">&lt;?</span><span class="pln">php
+</span><span class="kwd">defined</span><span class="pun">(</span><span class="str">'BASEPATH'</span><span class="pun">)</span><span class="pln"> OR </span><span class="kwd">exit</span><span class="pun">(</span><span class="str">'No direct script access allowed'</span><span class="pun">);</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'force_https'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_default_format'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'json'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_supported_formats'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="str">'json'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'array'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'csv'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'html'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'jsonp'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'php'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'serialized'</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">'xml'</span><span class="pun">,</span><span class="pln">
+</span><span class="pun">];</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_status_field_name'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'status'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_message_field_name'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'error'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'enable_emulate_request'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> TRUE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_realm'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'REST API'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_auth'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'auth_source'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'ldap'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'allow_auth_and_keys'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> TRUE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'auth_library_class'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">''</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'auth_library_function'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">''</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_valid_logins'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[</span><span class="str">'admin'</span><span class="pln"> </span><span class="pun">=&gt;</span><span class="pln"> </span><span class="str">'1234'</span><span class="pun">];</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ip_whitelist_enabled'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_handle_exceptions'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> TRUE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ip_whitelist'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">''</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ip_blacklist_enabled'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ip_blacklist'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">''</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_database_group'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'default'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_keys_table'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'keys'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_enable_keys'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_key_column'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'key'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_limits_method'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'ROUTED_URL'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_key_length'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="lit">40</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_key_name'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'X-API-KEY'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_enable_logging'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_logs_table'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'logs'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_enable_access'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_access_table'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'access'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_logs_json_params'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_enable_limits'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_limits_table'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'limits'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ignore_http_accept'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_ajax_only'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'rest_language'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'english'</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'check_cors'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'allowed_cors_headers'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+  </span><span class="str">'Origin'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'X-Requested-With'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'Content-Type'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'Accept'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'Access-Control-Request-Method'</span><span class="pln">
+</span><span class="pun">];</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'allowed_cors_methods'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+  </span><span class="str">'GET'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'POST'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'OPTIONS'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'PUT'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'PATCH'</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">'DELETE'</span><span class="pln">
+</span><span class="pun">];</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'allow_any_cors_domain'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> FALSE</span><span class="pun">;</span><span class="pln">
+$config</span><span class="pun">[</span><span class="str">'allowed_cors_origins'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="pun">[];</span></pre>
+<h2>Step3: Create REST Library Files</h2>
+<p>We will create libaray files for handling RESTful web services operations. We will create <code>application/libraries/Rest_lib.php</code> and <code>application/libraries/Format.php</code>. The <code>Rest_lib.php</code> library will be extended into <code>Emp.php</code> API controller. Both the files are already created and available in download project files.</p>
+<h2>Step4: Create REST API Controller</h2>
+<p>We will create <code>application/controllers/api/Emp.php</code> to handle RESTful API methods like <code>GET</code>, <code>PUT</code>, <code>POST</code> and <code>DELETE</code> to handle web services operations.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="filled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 280px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 280px; margin: 0px; overflow: visible; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="pun">&lt;?</span><span class="pln">php
+</span><span class="kwd">require</span><span class="pln"> APPPATH </span><span class="pun">.</span><span class="pln"> </span><span class="str">'libraries/Rest_lib.php'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">class</span><span class="pln"> </span><span class="typ">Emp</span><span class="pln"> </span><span class="kwd">extends</span><span class="pln"> </span><span class="typ">Rest_lib</span><span class="pln"> </span><span class="pun">{</span><span class="pln">    
+	</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> __construct</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+       parent</span><span class="pun">::</span><span class="pln">__construct</span><span class="pun">();</span><span class="pln">
+       $this</span><span class="pun">-&gt;</span><span class="pln">load</span><span class="pun">-&gt;</span><span class="pln">database</span><span class="pun">();</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> index_get</span><span class="pun">(</span><span class="pln">$id </span><span class="pun">=</span><span class="pln"> </span><span class="lit">0</span><span class="pun">){</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pun">(!</span><span class="pln">empty</span><span class="pun">(</span><span class="pln">$id</span><span class="pun">)){</span><span class="pln">
+            $empData </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="pln">get_where</span><span class="pun">(</span><span class="str">"employee"</span><span class="pun">,</span><span class="pln"> </span><span class="pun">[</span><span class="str">'id'</span><span class="pln"> </span><span class="pun">=&gt;</span><span class="pln"> $id</span><span class="pun">])-&gt;</span><span class="pln">row_array</span><span class="pun">();</span><span class="pln">
+        </span><span class="pun">}</span><span class="kwd">else</span><span class="pun">{</span><span class="pln">
+            $empData </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="kwd">get</span><span class="pun">(</span><span class="str">"employee"</span><span class="pun">)-&gt;</span><span class="pln">result</span><span class="pun">();</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">     
+        $this</span><span class="pun">-&gt;</span><span class="pln">response</span><span class="pun">(</span><span class="pln">$empData</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Rest_lib</span><span class="pun">::</span><span class="pln">HTTP_OK</span><span class="pun">);</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">    
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> index_post</span><span class="pun">(){</span><span class="pln">
+        $postData </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">input</span><span class="pun">-&gt;</span><span class="pln">post</span><span class="pun">();</span><span class="pln">
+        $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="pln">insert</span><span class="pun">(</span><span class="str">'employee'</span><span class="pun">,</span><span class="pln">$postData</span><span class="pun">);</span><span class="pln">     
+        $this</span><span class="pun">-&gt;</span><span class="pln">response</span><span class="pun">([</span><span class="str">'Employee created successfully.'</span><span class="pun">],</span><span class="pln"> </span><span class="typ">Rest_lib</span><span class="pun">::</span><span class="pln">HTTP_OK</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">    
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> index_put</span><span class="pun">(</span><span class="pln">$id</span><span class="pun">){</span><span class="pln">
+        $putData </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">put</span><span class="pun">();</span><span class="pln">
+        $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="pln">update</span><span class="pun">(</span><span class="str">'employee'</span><span class="pun">,</span><span class="pln"> $putData</span><span class="pun">,</span><span class="pln"> array</span><span class="pun">(</span><span class="str">'id'</span><span class="pun">=&gt;</span><span class="pln">$id</span><span class="pun">));</span><span class="pln">
+     
+        $this</span><span class="pun">-&gt;</span><span class="pln">response</span><span class="pun">([</span><span class="str">'Employee updated successfully.'</span><span class="pun">],</span><span class="pln"> </span><span class="typ">Rest_lib</span><span class="pun">::</span><span class="pln">HTTP_OK</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">    
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> index_delete</span><span class="pun">(</span><span class="pln">$id</span><span class="pun">){</span><span class="pln">
+        $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="kwd">delete</span><span class="pun">(</span><span class="str">'employee'</span><span class="pun">,</span><span class="pln"> array</span><span class="pun">(</span><span class="str">'id'</span><span class="pun">=&gt;</span><span class="pln">$id</span><span class="pun">));</span><span class="pln">       
+        $this</span><span class="pun">-&gt;</span><span class="pln">response</span><span class="pun">([</span><span class="str">'Employee deleted successfully.'</span><span class="pun">],</span><span class="pln"> </span><span class="typ">Rest_lib</span><span class="pun">::</span><span class="pln">HTTP_OK</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">    	
+</span><span class="pun">}</span></pre>
+<h2>Step5: Run RESTful API</h2>
+<p>The following RESTful web service URL create to perform <code>GET</code>, <code>PUT</code>, <code>POST</code> and <code>DELETE</code> operation for employee. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">https</span><span class="pun">:</span><span class="com">//webdamn.com/demo/restfull_api_codeigniter/api/emp</span></pre>
+<p>Now we will make request to this web service using <code>Postman</code> browser extension. </p>

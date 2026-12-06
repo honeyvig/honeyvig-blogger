@@ -1,0 +1,108 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+I had a hectic day changing the currency symbol in Magento. Though 
+different blogs and magento forum helped me, I am writing this article 
+for my reference. <img alt=";)" class="wp-smiley" src="http://www.magentotricks.com/wp-includes/images/smilies/icon_wink.gif" /> <br />
+
+I had to change the currency symbol of Nepalese Rupee (from Nrs to 
+Rs). By default, the currency symbol for Nepalese Rupee is Nrs.<br />
+
+For this, you need to edit lib/Zend/Locale/Data/en.xml<br />
+
+Well, the xml file to edit depends upon your locale settings. My 
+locale is set to English (United States). So, I will have to change 
+en.xml file.<br />
+
+You can change your locale setting from<br />
+Admin Panel –&gt; System –&gt; Configuration –&gt; GENERAL –&gt; General –&gt; Locale options –&gt; Locale<br />
+
+If your locale is Japanese (Japan), you need to change lib/Zend/Locale/Data/ja.xml<br />
+
+If your locale is Hindi (India), you need to change lib/Zend/Locale/Data/ne.xml<br />
+
+It’s similar for other locale settings. I have locale setting as English, so I will be editing en.xml file.<br />
+
+- Open lib/Zend/Locale/Data/en.xml<br />
+
+- Find the following :-<br />
+
+<div>
+<div class="syntaxhighlighter  xml" id="highlighter_518374">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+<div class="line number3 index2 alt2">
+3</div>
+<div class="line number4 index3 alt1">
+4</div>
+<div class="line number5 index4 alt2">
+5</div>
+<div class="line number6 index5 alt1">
+6</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="xml plain">&lt;</code><code class="xml keyword">currency</code> <code class="xml color1">type</code><code class="xml plain">=</code><code class="xml string">"NPR"</code><code class="xml plain">&gt;</code></div>
+<div class="line number2 index1 alt1">
+<code class="xml spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="xml plain">&lt;</code><code class="xml keyword">displayName</code><code class="xml plain">&gt;Nepalese Rupee&lt;/</code><code class="xml keyword">displayName</code><code class="xml plain">&gt;</code></div>
+<div class="line number3 index2 alt2">
+<code class="xml spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="xml plain">&lt;</code><code class="xml keyword">displayName</code> <code class="xml color1">count</code><code class="xml plain">=</code><code class="xml string">"one"</code><code class="xml plain">&gt;Nepalese rupee&lt;/</code><code class="xml keyword">displayName</code><code class="xml plain">&gt;</code></div>
+<div class="line number4 index3 alt1">
+<code class="xml spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="xml plain">&lt;</code><code class="xml keyword">displayName</code> <code class="xml color1">count</code><code class="xml plain">=</code><code class="xml string">"other"</code><code class="xml plain">&gt;Nepalese rupees&lt;/</code><code class="xml keyword">displayName</code><code class="xml plain">&gt;</code></div>
+<div class="line number5 index4 alt2">
+<code class="xml spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="xml plain">&lt;</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;Nrs&lt;/</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;</code></div>
+<div class="line number6 index5 alt1">
+<code class="xml plain">&lt;/</code><code class="xml keyword">currency</code><code class="xml plain">&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+- Change<br />
+
+<div>
+<div class="syntaxhighlighter  xml" id="highlighter_551748">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="xml plain">&lt;</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;Nrs&lt;/</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+to<br />
+
+<div>
+<div class="syntaxhighlighter  xml" id="highlighter_617011">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="xml plain">&lt;</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;Rs&lt;/</code><code class="xml keyword">symbol</code><code class="xml plain">&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+- That’s it.<br />
+
+But wait, you are still not done. The most important thing is still left.<br />
+
+- Clear the Cache.<br />
+- Go to System –&gt; Cache Management<br />
+- Refreh Cache.<br />
+
+- If you have not enabled the Cache OR if it didn’t work even after refreshing the cache, then<br />
+- delete the cache folder present inside var (var/cache)<br />
+
+Now, it should definitely work. <img alt=":)" class="wp-smiley" src="http://www.magentotricks.com/wp-includes/images/smilies/icon_smile.gif" /> <br />
+
+I changed the currency symbol for Nepalese Rupee. You can do similarly for your currency type.<br />
+
+Hope this helps. Thanks.<br />
+
+PS: Your changes will be gone when you upgrade Magento. You need to redo the above changes after upgrade.hanges after upgrade.</div>

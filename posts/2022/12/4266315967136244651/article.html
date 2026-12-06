@@ -1,0 +1,49 @@
+<p>&nbsp;</p><p>Here’s a quick overview of Unix permissions:</p>
+<ul><li>A file, or directory, has associated permissions for an <strong>owner</strong>, a <strong>group</strong> and for <strong>all other users</strong>.</li><li>Each of those three categories, owner, group or world, can have permissions for being able to&nbsp;<strong>read,&nbsp;</strong><strong>write,&nbsp;</strong>and&nbsp;<strong>execute</strong> a file or directory on the system. Each is set to either 1 (true, able to do so) or 0 (false, not able to do so)</li><li>The state of these permissions are represented by a single number, 
+which, viewed in binary, correlates to each of the three permissions. 
+Your final permission is represented by <strong>adding together</strong> all of the bits for each user.&nbsp;With all three bits set to true, the number would be 7; with none set, the number is 0.</li><li>In total, there are <strong>9 possible permissions</strong> that can
+ be set; the read, write and execture ability for the owner, a group and
+ all other users in relation to a file or&nbsp;directory.</li></ul>
+<p>If you look at the diagram below, permissions can be added up in each
+ of the columns to give you the final permission for that 
+particular&nbsp;category.</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/fileperm3.png"><img alt="fileperm3" class=" size-full wp-image-215 aligncenter" height="70" src="http://www.troliver.com/wp-content/uploads/2015/05/fileperm3.png" width="266" /></a></p>
+<p>So a permission of 6&nbsp;doesn’t&nbsp;necessarily grant any more than than a 
+permission of 5 would; it is simply a combination of 
+different&nbsp;permissions; a 6&nbsp;means you can write to a file or directory 
+instead of execute it, which 5 would allow you to do. The next example 
+might explain that further;</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/fileperm2.png"><img alt="fileperm2" class=" wp-image-207 size-full aligncenter" height="218" src="http://www.troliver.com/wp-content/uploads/2015/05/fileperm2-e1431941735502.png" width="707" /></a></p>
+<p>This example of permissions set to <em>766</em>&nbsp;allows everybody to 
+do anything, but only the owner can execute files. It is probably best 
+advised that you only allow the owner and the group to have the write 
+bit set, unless you want anyone at all to be able to change files!</p>
+<p>If you want to set the permissions to a file or folder in Linux, you 
+can type the following, which will set the new permissions for a file or
+ directory;</p>
+<pre class="lang:sh decode:true">chmod 766 filename</pre>
+<p>To see the permissions of any files, you can list the files in a directory with the switch -l</p>
+<p><a href="http://www.troliver.com/wp-content/uploads/2015/05/test4.png"><img alt="test4" class=" size-full wp-image-218 aligncenter" height="66" src="http://www.troliver.com/wp-content/uploads/2015/05/test4.png" width="534" /></a></p>
+<p>Here you can see that the file&nbsp;<em>hello.txt</em> can be read and written only by the owner, but everyone else can still read it. Similarly, both the owner and group of the&nbsp;<em>public-resources</em>
+ folder can read, write and execute it, but anyone else can only view 
+and execute it. You can also see the group and owner association of the 
+file or directory.</p>
+<p>Note also that there is an additional bit at the start, which sometimes says “<em>d</em>”
+ – this indicates that it is a directory. It is important to&nbsp;mention is 
+that in order to browse a directory, to “open” it, you have to execute 
+it. In this way, you can allow or deny access to being able to view the 
+contents of a directory by removing the execute bit. It is probably 
+advisable, if you want folders.</p>
+<h2>Default permissions; Umask, Fmask and Dmask</h2>
+<p>One addition to the above post is&nbsp;<em>masks</em>. What are the default permissions for files and folders?</p>
+<ul><li>Fmask is the&nbsp;<strong>f</strong>ile mask. This is 666 by default.</li><li>Dmask is the&nbsp;<strong>d</strong>irectory mask. This is 777 by default.</li><li>The Umask is what will restrict these two masks simultaneously, by binary&nbsp;<em>AND</em> logic (in other words, subtracting itself from the other two masks)</li></ul>
+<p>Notice that, although the&nbsp;<em>dmask</em> is not restricted in any way, the&nbsp;<em>fmask</em> doesn’t allow execution by default. You can manually make the file executable with&nbsp;<em>chmod</em>&nbsp;<em>+x,&nbsp;</em>however. To display your current mask (per user), simply type in&nbsp;<em>umask</em>
+ – it will likely be 0002 or 0022 – meaning that groups and other users 
+have their write permission disabled by default. You can set it by 
+typing the new mask you want in, e.g.&nbsp;<em>umask 0062</em>, which will now restrict group members from being able to do anything (there are times this might be useful!).</p>
+<p>As for why you can’t have execute set on files by default? Security I
+ guess; to stop people accidentally creating executable files that 
+should just be text. <a href="http://unix.stackexchange.com/questions/102075/why-are-666-the-default-file-creation-permissions">Here’s a good look</a>
+ at what actually happens when a file is created; its apparent that this
+ limit is hard coded (so even Linux caters for users who might 
+accidentally mess things up!).</p>

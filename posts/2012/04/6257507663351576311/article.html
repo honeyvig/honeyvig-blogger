@@ -1,0 +1,1798 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Thanks to CSS3, we can create effects and animations without using JavaScript, which will facilitate the work of many designers.<br />
+
+But we must be careful to avoid abusing CSS3, not only because old 
+browsers do not support all of its properties. In any case, we all see 
+the potential of CSS3, and in this article we’ll discuss how to create 
+an infinitely looping slider of images using only <strong>CSS3 animation</strong>.<br />
+<br />To get a solid sense of the process from beginning to end, below is 
+an outline of the article. Please note that this effect will <strong>only work properly in modern browsers that support the CSS3 properties</strong> being used.<a href="http://media.smashingmagazine.com/wp-content/uploads/2011/12/final-slider.jpg" style="border: medium none;"><img alt="Pure CSS3 Cycle Slider" class="alignnone size-full wp-image-116935" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/final-slider.jpg" title="Pure CSS3 Cycle Slider" /></a><br />
+<h3>
+1. Introduction</h3>
+To follow this tutorial, having a basic understanding of CSS, 
+especially CSS3 transitions and keyframe animation, is important. Using 
+this simple concept, we will see how to make a functional image slider.<br />
+
+<h4>
+Basic Concepts of CSS3 Transitions</h4>
+Normally when you change a CSS value, the change is instant. Now, thanks to the <strong>transition</strong> property, we can easily animate from the old to new state.<br />
+
+We can use four transition properties:<br />
+
+<ol>
+<li><code>transition-property</code><br />
+Defines the name(s) of the CSS properties to which the transitions should be applied.</li>
+<li><code>transition-duration</code><br />
+Defines the duration over which the transitions should occur.</li>
+<li><code>transition-timing-function</code><br />
+Determines how intermediate values of the transition are calculated. The
+ effects from the timing function are commonly called easing functions.</li>
+<li><code>transition-delay</code><br />
+Defines when the transition starts.</li>
+</ol>
+At the moment, CSS3 transitions are supported in Safari 3.2+, Chrome,
+ Firefox 4+, Opera 10.5+ and IE 10. Because the technology is still 
+relatively new, <strong>prefixes for browsers are required</strong>. So 
+far, the syntax is exactly the same for each browser, with only a prefix
+ change required. We will omit them in the snippets in this article, but
+ please remember to include the prefixes in your code.<br />
+
+Let’s see how to apply a simple transition to a link:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_538191">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">a {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#000</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition-property: color;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition-duration: </code><code class="value">0.7</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition-timing-function: ease-in;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition-delay: </code><code class="value">0.3</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">a:hover {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+When assigning an animation to an element, you can also use the shorthand:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_232045">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">a&nbsp; {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#000</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition: color </code><code class="value">0.7</code><code class="plain">s ease-in </code><code class="value">0.3</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">a:hover {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The W3C has a list of all “<a href="http://www.w3.org/TR/css3-transitions/#properties-from-css-" title="Animatable Properties">Animatable Properties</a>.”<br />
+
+<h4>
+Basic Concepts of CSS3 Animations</h4>
+CSS animation enables us to create animations without JavaScript by using a set of <strong>keyframes</strong>.<br />
+
+Unlike CSS transitions, keyframe animations are currently supported 
+only in Webkit browsers and Firefox and soon in IE 10. Unsupported 
+browsers will simply ignore your animation code.<br />
+
+The animation property has eight subproperties:<br />
+
+<ol>
+<li><code>animation-delay</code><br />
+Defines when the animation starts.</li>
+<li><code>animation-direction</code><br />
+Sets the animation to play in reverse on alternate cycles.</li>
+<li><code>animation-duration</code><br />
+Defines the length of time an animation takes to complete one cycle.</li>
+<li><code>animation-iteration-count</code><br />
+Defines the number of times an animation cycle should play before stopping.</li>
+<li><code>animation-name</code><br />
+Specifies the name of the <code>@keyframes</code> rule.</li>
+<li><code>animation-play-state</code><br />
+Determines whether an animation is running or paused.</li>
+<li><code>animation-timing-function</code><br />
+Describes how an animation progresses over one cycle.</li>
+<li><code>animation-fill-mode</code><br />
+Specifies how a CSS animation should apply styles to its target before and after executing.</li>
+</ol>
+Let’s see how to apply a simple animation to a div.
+<br />
+<div class="syntaxhighlighter  " id="highlighter_189505">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* This is the element we are applying the animation to. */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">div {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-name: </code><code class="value">move</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-duration: </code><code class="value">1</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-timing-function: ease-in-out;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-delay: </code><code class="value">0.5</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-iteration-count: </code><code class="value">2</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-</code><code class="keyword">direction</code><code class="plain">: alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-name: </code><code class="value">move</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-duration: </code><code class="value">1</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-timing-function: ease-in-out;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-delay: </code><code class="value">0.5</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-iteration-count: </code><code class="value">2</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation-</code><code class="keyword">direction</code><code class="plain">: alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-name: </code><code class="value">move</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-duration: </code><code class="value">1</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-timing-function: ease-in-out;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-delay: </code><code class="value">0.5</code><code class="plain">s;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-iteration-count: </code><code class="value">2</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation-</code><code class="keyword">direction</code><code class="plain">: alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="comments">/* This is the animation code. */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="plain">@keyframes </code><code class="value">move</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">from {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">transform: translateX(</code><code class="value">0</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">to {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">transform: translateX(</code><code class="value">100px</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="plain">@-moz-keyframes </code><code class="value">move</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">from {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-transform: translateX(</code><code class="value">0</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">to {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-transform: translateX(</code><code class="value">100px</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content"><code class="plain">@-webkit-keyframes </code><code class="value">move</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">from {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>48</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-transform: translateX(</code><code class="value">0</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>49</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>50</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">to {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>51</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-transform: translateX(</code><code class="value">100px</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>52</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>53</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+But we can use the shorthand property to conveniently set all of the animation properties at once.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_106105">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">div {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: </code><code class="value">move</code> <code class="value">1</code><code class="plain">s ease-in-out </code><code class="value">0.5</code><code class="plain">s </code><code class="value">2</code> <code class="plain">alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-moz-animation: </code><code class="value">move</code> <code class="value">1</code><code class="plain">s ease-in-out </code><code class="value">0.5</code><code class="plain">s </code><code class="value">2</code> <code class="plain">alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">-webkit-animation: </code><code class="value">move</code> <code class="value">1</code><code class="plain">s ease-in-out </code><code class="value">0.5</code><code class="plain">s </code><code class="value">2</code> <code class="plain">alternate;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Keyframes</h4>
+Each keyframe describes how an animated element should render at a given point in the animation sequence. The <strong>keyframes</strong> take a percentage value to specify time: <code>0%</code> is the start of the animation, while <code>100%</code> is the end. You can optionally add keyframes for intermediate animations.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_542972">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* Animation from 0% to 100% */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">@keyframes </code><code class="value">move</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code> <code class="plain">{ transform: translateX(</code><code class="value">0</code><code class="plain">); }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code> <code class="plain">{ transform: translateX(</code><code class="value">100px</code><code class="plain">); }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">} </code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="comments">/* Animation with intermediate keyframes */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">@keyframes </code><code class="value">move</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code> <code class="plain">{ transform: translateX(</code><code class="value">0</code><code class="plain">); }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">50%</code> <code class="plain">{ transform: translateX(</code><code class="value">20px</code><code class="plain">); }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code> <code class="plain">{ transform: translateX(</code><code class="value">100px</code><code class="plain">); }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The W3C has a lot of useful and detailed information on “<a href="http://www.w3.org/TR/css3-animations/" title="CSS3 Animation">CSS3 Animations</a>.”<br />
+
+<h4>
+Basic Structure of Our Slider</h4>
+Now that we know how transitions and animation work, let’s see how to
+ create our slider using only CSS3. This sketch shows how the animation 
+should work:<br />
+
+<img alt="Sketch animation slider function" class="alignnone size-full wp-image-119152" src="http://media.smashingmagazine.com/wp-content/uploads/2012/03/sketch-1.jpg" title="Sketch animation slider function" /><br />
+<em>How the animation slider functions</em><br />
+
+As you can see, the slider will be a container inside of which the images will be displayed.<br />
+
+The animation is very simple: the image follow a predefined path, animating the <code>top</code> property and changing the <code>z-index</code> and <code>opacity</code> properties when the image returns to its initial position.<br />
+
+Let’s dive right into the HTML markup to create the slider.<br />
+
+<a href="" id="2" name="2"></a><br />
+
+<h3>
+2. HTML Markup</h3>
+The HTML markup is very simple; it’s all organized and SEO-friendly. 
+Let’s see the full code first and then figure out in detail how 
+everything works.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_237820">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"container"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"content-slider"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"slider"</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- Slider container --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"mask"</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- Mask --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"first"</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"firstanimation"</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- ID for tooltip and class for animation --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt; &lt;</code><code class="keyword">img</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"images/img_1.jpg"</code> <code class="color1">alt</code><code class="plain">=</code><code class="string">"Cougar"</code><code class="plain">/&gt; &lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"tooltip"</code><code class="plain">&gt; &lt;</code><code class="keyword">h1</code><code class="plain">&gt;Cougar&lt;/</code><code class="keyword">h1</code><code class="plain">&gt; &lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"second"</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"secondanimation"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt; &lt;</code><code class="keyword">img</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"images/img_2.jpg"</code> <code class="color1">alt</code><code class="plain">=</code><code class="string">"Lions"</code><code class="plain">/&gt; &lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"tooltip"</code><code class="plain">&gt; &lt;</code><code class="keyword">h1</code><code class="plain">&gt;Lions&lt;/</code><code class="keyword">h1</code><code class="plain">&gt; &lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"third"</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"thirdanimation"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt; &lt;</code><code class="keyword">img</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"images/img_3.jpg"</code> <code class="color1">alt</code><code class="plain">=</code><code class="string">"Snowalker"</code><code class="plain">/&gt; &lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"tooltip"</code><code class="plain">&gt; &lt;</code><code class="keyword">h1</code><code class="plain">&gt;Snowalker&lt;/</code><code class="keyword">h1</code><code class="plain">&gt; &lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"fourth"</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"fourthanimation"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt; &lt;</code><code class="keyword">img</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"images/img_4.jpg"</code> <code class="color1">alt</code><code class="plain">=</code><code class="string">"Howling"</code><code class="plain">/&gt; &lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"tooltip"</code><code class="plain">&gt; &lt;</code><code class="keyword">h1</code><code class="plain">&gt;Howling&lt;/</code><code class="keyword">h1</code><code class="plain">&gt; &lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"fifth"</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"fifthanimation"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"#"</code><code class="plain">&gt; &lt;</code><code class="keyword">img</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"images/img_5.jpg"</code> <code class="color1">alt</code><code class="plain">=</code><code class="string">"Sunbathing"</code><code class="plain">/&gt; &lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"tooltip"</code><code class="plain">&gt; &lt;</code><code class="keyword">h1</code><code class="plain">&gt;Sunbathing&lt;/</code><code class="keyword">h1</code><code class="plain">&gt; &lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- End Mask --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"progress-bar"</code><code class="plain">&gt;&lt;/</code><code class="keyword">div</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- Progress Bar --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;&nbsp; </code><code class="comments">&lt;!-- End Slider Container --&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<ol>
+<li><code>div id="slider"</code><br />
+This is the main container of the slider. It does not have a particular function, but we will need it to pause the animation.</li>
+<li><code>div id="mask"</code><br />
+We will use this to hide everything that happens outside of the slider. 
+In addition to hiding the content, the mask allows us to display the 
+contents of the slider.</li>
+<li><code>li id="first" class="firstanimation"</code><br />
+Every list item has an ID and a class. The ID displays the tooltip, and the class is tied to the animation that has to occur.</li>
+<li><code>div class="tooltip"</code><br />
+This simply displays the title of the image. You can modify it to your 
+needs; for example, by making it clickable and adding a short 
+description.</li>
+<li><code>div class="progress-bar"</code><br />
+This contains the function that shows the progress of the animation.</li>
+</ol>
+Now it’s time for the CSS file.<br />
+
+<a href="" id="3" name="3"></a><br />
+
+<h3>
+3. CSS Style</h3>
+Let’s create the basic structure of the slider. It will have the same
+ image size. The border property will be useful to create a frame around
+ the image.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_684410">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* SLIDER STRUCTURE */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">#slider {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#000</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">5px</code> <code class="value">solid</code> <code class="value">#eaeaea</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">box-shadow: </code><code class="value">1px</code> <code class="value">1px</code> <code class="value">5px</code> <code class="plain">rgba(</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0.7</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">320px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">680px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">40px</code> <code class="value">auto</code> <code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">visible</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The <code>mask</code> class will hide all of the elements that lie outside of the slider; its height must be equal to the height of the slider.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_933727">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="comments">/* HIDE ALL OUTSIDE OF THE SLIDER */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">#mask {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">overflow</code><code class="plain">: </code><code class="value">hidden</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">320px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Finally, to sort the list of images, we’ll have <code>position: absolute</code> and <strong>top: -325px</strong> so that all of the images are positioned outside of the slider.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_615682">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* IMAGE LIST */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">#slider ul {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#slider li {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">680px</code><code class="plain">;&nbsp; </code><code class="comments">/* Width Image */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">320px</code><code class="plain">; </code><code class="comments">/* Height Image */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">absolute</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; </code><code class="comments">/* Original Position - Outside of the Slider */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">list-style</code><code class="plain">: </code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+With these few lines of code, we have created our slider. Now we just need to add the animation.<br />
+
+<a href="" id="4" name="4"></a><br />
+
+<h3>
+4. CSS3 Keyframes Animation</h3>
+<img alt="Slider Animation" class="alignnone size-full wp-image-118691" src="http://media.smashingmagazine.com/wp-content/uploads/2012/02/slider_animation.jpg" title="Slider Animation" /><br />
+<em>Image animation for the slider</em><br />
+
+Before we begin with the animation, we have to specify some parameters in order to get the right view of the animation.<br />
+
+As we know, the total duration of the animation will be 25 seconds, but we have to know how many keyframes equals 1 second.<br />
+
+So, let’s work out a series of operations that gives us the exact 
+number of keyframes based on the images we have and the total duration 
+of the animation. Here are the calculations:<br />
+
+<ol>
+<li><strong>Define the total number of images to use in the slider</strong><br />
+5</li>
+<li><strong>Define the length of animation for each image</strong><br />
+5 seconds</li>
+<li><strong>Define the total duration of the animation</strong><br />
+Multiply the total number of images by the duration of each image:<br />
+5 images × 5 seconds = 25 seconds</li>
+<li><strong>Calculate how many keyframes equals one second</strong><br />
+Divide the total number of keyframes by the total duration of the animation.<br />
+100 keyframes / 25 seconds = 4 keyframes<br />
+4 keyframes = 1 second</li>
+</ol>
+With all of this math, we can now apply the CSS animation to the 
+slider. We will be able to put the animation on infinite loop because 
+each image will follow its own animation that activates once it comes up
+ in the slider.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_545578">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#slider li.firstanimation {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: cycle </code><code class="value">25</code><code class="plain">s linear infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">#slider li.secondanimation {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: cycletwo </code><code class="value">25</code><code class="plain">s linear infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#slider li.thirdanimation {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: cyclethree </code><code class="value">25</code><code class="plain">s linear infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">#slider li.fourthanimation {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: cyclefour </code><code class="value">25</code><code class="plain">s linear infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="plain">#slider li.fifthanimation {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: cyclefive </code><code class="value">25</code><code class="plain">s linear infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Once the properties of the animation have been assigned, we need to use keyframes to set the animation in motion.<br />
+
+Following this principle, we can connect the animations to each other
+ even though they are separate, which will give us an infinite loop.<br />
+
+I’ve added the <code>opacity</code> and <code>z-index</code> properties to make the transition from one image to the next more attractive.<br />
+
+As you can see in the code, the first animation has more keyframes 
+than the rest. The reason for this is that when the gallery is started, 
+the first image is positioned to make way for the second image; but when
+ the last image has finished its animation, the first image has to have 
+additional keyframes in order for the user not to see a break between 
+animation cycles.<br />
+
+Here is all of the code for the animations:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_661991">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* ANIMATION */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">@keyframes cycle {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; } </code><code class="comments">/* When you start the slide, the first image is already visible */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">4%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; } </code><code class="comments">/* Original Position */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">16%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity:</code><code class="value">1</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">:</code><code class="value">0</code><code class="plain">; } </code><code class="comments">/* From 4% to 16 % = for 3 seconds the image is visible */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">20%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; } </code><code class="comments">/* From 16% to 20% = for 1 second exit image */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">21%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; } </code><code class="comments">/* Return to Original Position */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">92%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">96%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; } </code><code class="comments">/* From 96% to 100% = for 1 second enter image*/</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code><code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">@keyframes cycletwo {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; } </code><code class="comments">/* Original Position */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">16%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code><code class="comments">/* Starts moving after 16% to this position */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">20%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">24%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }&nbsp; </code><code class="comments">/* From 20% to 24% = for 1 second enter image*/</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">36%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }&nbsp;&nbsp; </code><code class="comments">/* From 24% to 36 % = for 3 seconds the image is visible */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">40%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; } </code><code class="comments">/* From 36% to 40% = for 1 second exit image */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">41%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }&nbsp;&nbsp; </code><code class="comments">/* Return to Original Position */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code><code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">@keyframes cyclethree {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">36%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">40%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">44%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">56%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">60%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">61%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code><code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="plain">@keyframes cyclefour {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">56%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">60%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">64%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">76%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">80%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">81%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code><code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">-1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content"><code class="plain">@keyframes cyclefive {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code>&nbsp; <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>48</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">76%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">-325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>49</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">80%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>50</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">84%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>51</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">96%</code> <code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">0px</code><code class="plain">; opacity: </code><code class="value">1</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>52</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">100%</code><code class="plain">{ </code><code class="keyword">top</code><code class="plain">: </code><code class="value">325px</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; </code><code class="keyword">z-index</code><code class="plain">: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>53</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Having created the animations, we have to add a progress bar to display the duration of each animation.<br />
+
+<a href="" id="5" name="5"></a><br />
+
+<h3>
+5. Progress Bar</h3>
+<img alt="Progress bar Animation for each image" class="alignnone size-full wp-image-118688" src="http://media.smashingmagazine.com/wp-content/uploads/2012/02/Progress_bar.jpg" title="Progress Bar Animation" /><br />
+<em>The progress bar for each animation</em><br />
+
+The process of animating the progress bar is the same as it was for the slider. First, we create the progress bar itself:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_617043">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* PROGRESS BAR */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">.progress-bar {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">top</code><code class="plain">: </code><code class="value">-5px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">680px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">5px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">#000</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation: fullexpand </code><code class="value">25</code><code class="plain">s ease-out infinite;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Don’t be afraid of the syntax here. It has the same function as <code>from to</code>; you can see that the keyframes set the appearance and disappearance of each image.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_861434">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">/* ANIMATION BAR */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">@keyframes fullexpand {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">/* In these keyframes, the progress-bar is stationary */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">0%</code><code class="plain">, </code><code class="value">20%</code><code class="plain">, </code><code class="value">40%</code><code class="plain">, </code><code class="value">60%</code><code class="plain">, </code><code class="value">80%</code><code class="plain">, </code><code class="value">100%</code> <code class="plain">{ </code><code class="keyword">width</code><code class="plain">: </code><code class="value">0%</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">/* In these keyframes, the progress-bar starts to come alive */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">4%</code><code class="plain">, </code><code class="value">24%</code><code class="plain">, </code><code class="value">44%</code><code class="plain">, </code><code class="value">64%</code><code class="plain">, </code><code class="value">84%</code> <code class="plain">{ </code><code class="keyword">width</code><code class="plain">: </code><code class="value">0%</code><code class="plain">; opacity: </code><code class="value">0.3</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">/* In these keyframes, the progress-bar moves forward for 3 seconds */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">16%</code><code class="plain">, </code><code class="value">36%</code><code class="plain">, </code><code class="value">56%</code><code class="plain">, </code><code class="value">76%</code><code class="plain">, </code><code class="value">96%</code> <code class="plain">{ </code><code class="keyword">width</code><code class="plain">: </code><code class="value">100%</code><code class="plain">; opacity: </code><code class="value">0.7</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">/* In these keyframes, the progress-bar has finished his path */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">17%</code><code class="plain">, </code><code class="value">37%</code><code class="plain">, </code><code class="value">57%</code><code class="plain">, </code><code class="value">77%</code><code class="plain">, </code><code class="value">97%</code> <code class="plain">{ </code><code class="keyword">width</code><code class="plain">: </code><code class="value">100%</code><code class="plain">; opacity: </code><code class="value">0.3</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">/* In these keyframes, the progress-bar will disappear and then resume the cycle */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="value">18%</code><code class="plain">, </code><code class="value">38%</code><code class="plain">, </code><code class="value">58%</code><code class="plain">, </code><code class="value">78%</code><code class="plain">, </code><code class="value">98%</code> <code class="plain">{ </code><code class="keyword">width</code><code class="plain">: </code><code class="value">100%</code><code class="plain">; opacity: </code><code class="value">0</code><code class="plain">; }</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<a href="" id="6" name="6"></a><br />
+
+<h3>
+6. Tooltip</h3>
+The slider is more or less complete, but let’s add a few details to 
+make it more functional. We’ll insert tooltips for the image titles that
+ will be visible on hover.<br />
+
+<img alt="Simple Tooltip on image" class="alignnone size-full wp-image-118689" src="http://media.smashingmagazine.com/wp-content/uploads/2012/02/simple_tooltip.jpg" title="Simple Tooltip" /><br />
+<em>Simple tooltip</em><br />
+
+Here is the CSS for the tooltips:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_601828">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">#slider .tooltip {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: rgba(</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0</code><code class="plain">,</code><code class="value">0.7</code><code class="plain">);</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">300px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">60px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">bottom</code><code class="plain">: </code><code class="value">75px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">left</code><code class="plain">: </code><code class="value">-320px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#slider .tooltip h</code><code class="value">1</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">#fff</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">font-size</code><code class="plain">: </code><code class="value">24px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">font-weight</code><code class="plain">: </code><code class="value">300</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">line-height</code><code class="plain">: </code><code class="value">60px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">0</code> <code class="value">0</code> <code class="value">0</code> <code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Here we’ve made only the image titles visible, but you can do the same to custom text, links or whatever you like.<br />
+
+<a href="" id="7" name="7"></a><br />
+
+<h3>
+7. CSS3 Transitions</h3>
+<img alt="Tooltip Animation" class="alignnone size-full wp-image-118687" src="http://media.smashingmagazine.com/wp-content/uploads/2012/02/tooltip_animation.jpg" title="Tooltip Animation" /><br />
+<em>Animate the tooltip on hover</em><br />
+
+We have seen how to apply CSS3 transitions to elements; now let’s do it to the tooltips.<br />
+
+If you remember, we added an ID to each list (<code>first</code>, <code>second</code>, etc.) to have only the tooltip associated with an image appear on hover, rather than all of the tooltips appear together.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_796503">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#slider .tooltip {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">…</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">transition: </code><code class="value">all</code> <code class="value">0.3</code><code class="plain">s ease-in-out;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">#slider li#first: hover .tooltip,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#slider li#second: hover .tooltip,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">#slider li#third: hover .tooltip,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">#slider li#fourth: hover .tooltip,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">#slider li#fifth: hover .tooltip {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">left</code><code class="plain">: </code><code class="value">0px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<a href="" id="8" name="8"></a><br />
+
+<h3>
+8. Pause And Restart</h3>
+<img alt="Stop slider on mouse hover" class="alignnone size-full wp-image-118690" src="http://media.smashingmagazine.com/wp-content/uploads/2012/02/stop_slider.jpg" title="Stop slider on mouse hover" /><br />
+<em>Stop slider on mouse hover</em><br />
+
+To allow users to pause to read content or look at an image, we 
+should stop the animation when they hover over an image. (We’ll also 
+have to stop the animation of the progress bar.)<br />
+
+<div class="syntaxhighlighter  " id="highlighter_712711">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#slider: hover li,</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">#slider: hover .progress-bar {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">animation-play-state: paused;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<a href="" id="9" name="9"></a><br />
+
+<h3>
+9. Demo</h3>
+Finally, we’ve reached the end of the tutorial. The slider is now 100% complete!<br />
+
+<a href="http://www.alessioatzeni.com/CSS3-Cycle-Image-Slider/" style="border: medium none;"><img alt="Pure CSS3 Cycle Slider" class="alignnone size-full wp-image-116935" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/final-slider.jpg" title="Pure CSS3 Cycle Slider" /></a><br />
+<em>Pure CSS3 cycling slider demo</em><br />
+
+<a href="http://www.alessioatzeni.com/CSS3-Cycle-Image-Slider/" title="Pure CSS3 Cycle Slider">Check out the demo</a>. It works in Firefox 5+, Safari 4+ and Google Chrome, as well as the iPhone and iPad. You can also <a href="http://www.alessioatzeni.com/CSS3-Cycle-Image-Slider/CSS3-Slider.zip">download the ZIP file</a>.<br />
+
+Thanks to <a href="http://www.massimorighi.com/" title="Massimo Righi">Massimo Righi</a> for his images.<br />
+
+<a href="" id="10" name="10"></a><br />
+
+<h3>
+10. Conclusion</h3>
+The effect is impressive, but admittedly, this slider is not very 
+versatile. For instance, to add more images, you have to edit all of 
+keyframes. CSS3 has great potential, but it does have limits, and 
+sometimes JavaScript is preferable, depending on your target users.<br />
+
+This slider has some interesting features, such as pausing on hover 
+and uniques link for the images, which allow users to interact with the 
+slider. If you want <strong>full support among browsers</strong>, this 
+is not possible, so JavaScript is recommended. Unfortunately, CSS3 
+animation has many limitations; its lack of flexibility in particular 
+will prevent its widespread use for now. Hopefully this will spur you on
+ to further study of CSS3.<br />
+
+Feel free to share your thoughts in the comments section below!<br />
+</div>

@@ -1,0 +1,255 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+How we might organize css files differently and whether or not some of our long held best practices aren’t as best as we thought.
+ We might be able to improve things by reaching a little further into 
+the development world and learning to make better use of abstraction in 
+our design process.<br />
+<span id="more-3888"></span><br />
+<a href="http://www.flickr.com/photos/pinkmoose/595080334/"><img alt="Abstract photograph from a detailed closeup of a traffic sign and its shadow" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semanticabstraction-6.jpg" /></a>
+<br />
+<h2>
+What Is Abstraction?</h2>
+“Abstraction is the ability to define a new concept in terms of 
+other, more simple concepts,” in the words of Chris Eppstein, who’s 
+post, <a href="http://chriseppstein.github.com/blog/2009/09/20/why-stylesheet-abstraction-matters/">Why Stylesheet Abstraction Matters</a>, is one I’ll be leaning heavily on in writing this post.<br />
+
+<a href="http://en.wikipedia.org/wiki/Abstraction_%28computer_science%29">Abstraction</a>
+ attempts to factor out implementation details so you can focus on fewer
+ concepts at one time. I suspect most of you have used a php include 
+statement at one time or another. It’s a simple example of abstraction. 
+You want to include the same set of code in the header to each page on a
+ site. No need to reinvent that code over and over. Write it once, place
+ it in its own file, and include that file wherever you need it.<br />
+
+The principle of <a href="http://coding.smashingmagazine.com/2011/11/07/the-future-of-css-embracing-the-machine/">DRY (don’t repeat yourself) calls for abstraction</a>.<br />
+
+Other common abstractions you might already use:<br />
+
+<ul>
+<li>css classes</li>
+<li>WordPress template_tags</li>
+<li>php functions</li>
+<li>grid frameworks like 960 and Blueprint</li>
+<li>libraries like jQuery</li>
+</ul>
+Let’s look at the first. A css class is an abstraction. You define a 
+set of styles that can be reused anywhere in your html. Someone working 
+in the html alone doesn’t need to see all the details of the class. They
+ just need to know that by adding class=”frame” to any html element, 
+they get a consistent frame style applied.<br />
+
+Abstractions make the complex easier to work with. Take jQuery. Look 
+at the explosion of Javascript solutions since its introduction. jQuery 
+is a lot easier to learn and work with than Javascript itself. It’s 
+easier because it hides low level details you don’t really need to know,
+ like how to make an Ajax request. You just want to make the request and
+ get a response. How it all happens is probably less important to you.<br />
+
+<a href="http://djvue.deviantart.com/art/And-Justice-for-All-29294048"><img alt="Scale of justice" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semanticscale.jpg" /></a><br />
+
+<h3>
+Some Pros and Cons of Abstraction</h3>
+Abstraction isn’t a perfect solution. It has a few downfalls, thought
+ the pros generally outweigh the cons. Here are some of those pros and 
+cons.<br />
+
+<strong>Pros:</strong><br />
+
+<ul>
+<li><strong>Compatibility</strong> — The hidden implementation can be made to work across browsers, devices, etc.</li>
+<li><strong>Ease of maintenance</strong> — The code is maintained in one place</li>
+<li><strong>Productivity</strong> — It’s quicker to use the abstraction than reinvent it’s details</li>
+<li><strong>Reuse of code</strong> — Aids DRY principles</li>
+<li><strong>Refactoring</strong> — With implementation in one place it’s easier to improve the code</li>
+<li><strong>Organizational clarity</strong> — Less visible code is easier to read and follow</li>
+<li><strong>Reduces errors</strong> —  With code is in one place errors aren’t repeated across a project</li>
+</ul>
+<strong>Cons:</strong><br />
+
+<ul>
+<li><strong>Additional learning curve</strong> — The abstractions need to be learned</li>
+<li><strong>Loss of knowledge about what’s being abstracted</strong> — Learning the abstraction doesn’t necessarily mean understanding the underlying language</li>
+<li><strong>Finding code</strong> — Sometimes it’s not so easy to find where the implementation details are located</li>
+<li><strong>Fixing code</strong> — If you don’t understand the underlying language it could be difficult to correct low level errors</li>
+</ul>
+<a href="http://www.flickr.com/photos/nostri-imago/2963304002/"><img alt="1962-D, Oil on canvas by Clyfford Still" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semanticabstract-expressionism-5.jpg" /></a><br />
+
+<h2>
+How Can We Abstract CSS?</h2>
+I’ve already mentioned a couple of ways, classes and frameworks. A 
+class creates a reusable set of styles that can be applied anywhere in 
+your html. The person applying the class doesn’t need to know the 
+details of how the background-color is set.<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-0">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+3
+4
+5
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-0"><span class="css">.box {
+  <span class="css-property">background-color<span class="css-selector">:</span><span class="css-value"> green</span></span>;
+  <span class="css-property">background-color<span class="css-selector">:</span><span class="css-value"> #0f0</span></span>;
+  <span class="css-property">background-color<span class="css-selector">:</span><span class="css-value"> rgb(0,255,0</span></span>;
+}</span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+They just need to know it’s visually green. Instead of having to 
+think about the implementation details they can work at a higher layer 
+in the design.<br />
+
+Creating reusable classes is at the heart of both <a href="http://oocss.org/">OOCSS</a> and <a href="http://smacss.com/book/">SMACSS</a>. These classes can be chained to create even more flexibility and abstraction.<br />
+
+Frameworks might be collection of different classes you apply to 
+create something more complex like a grid. They might also be a 
+collection of styles applied directly to html elements to create 
+something consistent and maintainable.<br />
+
+CSS is a relatively simple language to learn. Once you understand how
+ to use selectors and properties and gain some additional understanding 
+of how precedence works,
+ you’ve got much of the language. That simplicity is sometimes limiting 
+though and creates complexity for the designer/developer. It’s easy 
+enough to understand that floating something to the left does indeed 
+float it to the left. What’s harder to do is understand how to use 
+floats to build a fluid 3 column layout.<br />
+
+The simplicity of css also leads us to repeatition. You’re either 
+going to specify the same color over and over again or repeat the same 
+series of selectors in multiple places, once to define a color, another 
+to define a width and so on. Worse though is when you want to change a 
+color used many times. Search and replace is about our only option other
+ than manually finding every occurrence that needs changing.<br />
+
+<a href="http://hexeno.deviantart.com/art/ProgrammingOOP-Wallpaper-Black-153952067"><img alt="Object oriented programming languages" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semanticobject-oriented.jpg" /></a><br />
+
+<strong>Variables</strong> could easily fix the above. Wouldn’t it be better to define <em>!link_color</em> once at the top of your stylesheet and then apply <em>color: !link_color;</em>
+ in the rest of the file. In terms of abstraction the variable becomes a
+ new higher level concept that’s defined by something simple, a value. 
+The abstraction is easier to work with.<br />
+
+Even with something as simple as variables, there are those who suggest they should not be added to css.<br />
+
+<ul>
+<li><a href="http://meiert.com/en/blog/20090401/why-css-needs-no-variables/">Why CSS Needs No Variables</a></li>
+<li><a href="http://www.w3.org/People/Bos/CSS-variables">Why “variables” in CSS are harmful</a></li>
+</ul>
+Their arguments don’t appear to have stopped others from pushing toward a css with variables.<br />
+
+<ul>
+<li><a href="http://disruptive-innovations.com/zoo/cssvariables/">CSS Variables</a></li>
+<li><a href="http://www.xanthir.com/blog/b4AD0">CSS Variables Draft</a></li>
+<li><a href="http://dev.w3.org/csswg/css-variables/">CSS Variables Module Level 1</a></li>
+</ul>
+<strong>Functions</strong> are familiar abstractions to anyone who 
+works with a programming language. The implementation of the function is
+ written once and then the function is called whenever we need that 
+implementation. CSS already has some built in functions like rgba() and 
+url(). What’s mainly absent is an ability to define new functions.<br />
+
+<strong>Expressions</strong> create new values by combining values, variables, operators, and functions. If you’re working with elastic grids you’re likely familiar with the expression:<br />
+
+result = target ÷ context<br />
+
+which helps us turn a fixed grid into a flexible one. CSS expressions
+ could give us a way to define some things like this once in terms of 
+variables and place the result into a new reusable variable. It’s a way 
+to build up higher level variables from lower level variables.<br />
+
+<strong>Mixins</strong> are the contents of a selector (the 
+properties and values) without the selector itself. They sit in for 
+larger blocks of css and can be passed variables to control behavior. 
+For example<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-1">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+3
+4
+5
+6
+7
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-1"><span class="css">=<span class="css-property">border-radius(!border-radius)
+  <span class="css-selector">:</span><span class="css-value">border-radius: !border-radius
+  :-webkit-border-radius: !border-radius
+  :-moz-border-radius: !border-radius
+  &amp;#58</span></span>;<span class="css-property">-o-border-radius<span class="css-selector">:</span><span class="css-value"> !border-radius
+  :-ms-border-radius: !border-radius
+  :-khtml-border-radius: !border-radius</span></span></span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+is a Sass mixin for using border-radius cross browser. Using the 
+mixin whenever you want to add a border-radius to an element you would 
+add<br />
+
+<div class="fvch-codeblock" id="fvch-codeblock-2">
+<table>
+<tbody>
+<tr>
+<td class="fvch-line-numbers">
+<pre>1
+2
+</pre>
+</td>
+<td class="fvch-code">
+<pre id="fvch-code-2"><span class="css">div 
+  +<span class="css-property">border-radius(0.5em</span></span></pre>
+</td>
+</tr>
+</tbody></table>
+</div>
+Much simpler than having to write out all the vendor prefixes every 
+time. Just as nice is that as browsers drop the prefix in favor of the 
+standard you only need to make the change once, in the mixin.<br />
+
+One last abstraction I’ll mention is <strong>Macro Expansion</strong>,
+ which generates selectors and styles through variables, loops, and 
+conditionals. I’ll save the details for when I talk about Sass, but the 
+general idea will be familiar if you’ve worked with any programming 
+language.<br />
+
+<a href="http://www.flickr.com/photos/98618639@N00/5172150243/"><img alt="Abstract painting of sunset on a beach at low tide" src="http://www.vanseodesign.com/blog/wp-content/uploads/2012/03/semanticabstract-expressionism.jpg" /></a><br />
+
+<h2>
+Summary</h2>
+As currently exists css is a pretty simple language to learn and use.
+ It’s simplicity is a benefit to helping more people learn to use the 
+language, but that same simplicity can be limiting in what it enables 
+you to do.<br />
+
+Abstraction is a way to use simple concepts as building blocks
+ to create new and higher level concepts. They hide implementation 
+details and allow you to focus on using the abstraction instead of 
+having to rebuild it time and again. Abstractions offer a variety of 
+benefits, though not without some cons thrown into the mix.<br />
+
+CSS already gives us one abstraction in the form of reusable classes 
+and OOCSS and SMACSS take classes to a new level. Developers have built 
+additional css abstractions in the form of frameworks that combine 
+classes or groups of selectors to make site development quicker and 
+easier.<br />
+
+Unfortunately some fundamental abstractions like variables and 
+functions are missing. Fortunately these missing abstractions exist in 
+css preprocessors like Sass and Less.<br />
+
+Have you started using OOCSS or SMACSS? How about Sass or Less? Any 
+thoughts on how abstractions have helped you design and develop better 
+sites?</div>

@@ -1,0 +1,144 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When developing on some customer site, we have met this error in the report file “<em><strong>SQLSTATE[HY000]: General error: 1205 Lock wait timeout exceeded; try restarting transactio</strong>n</em>“. We have researched about this issue and we have found people suggests to run this statement via phpMyAdmin “<em>SET innodb_lock_wait_timeout = 120;</em>” or restart mysql service. But sometime, we don’t have permission to run this statement and have hosting admin done it.<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjOJ9ojBSd0gr8IjwRH5aPuinsxH6UJJZRrx-gpaZsD1_DnyKANSaidQ_IUBYWT9cD_CgtuzedrXikpQr4PHUfIpzRda60flDmmDoeUVkMJyGVjC549sBShXwuQoDesqLUrQh1PSbk-8w/s1600/4-8-2013-2-41-49-PM.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img border="0" height="217" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjOJ9ojBSd0gr8IjwRH5aPuinsxH6UJJZRrx-gpaZsD1_DnyKANSaidQ_IUBYWT9cD_CgtuzedrXikpQr4PHUfIpzRda60flDmmDoeUVkMJyGVjC549sBShXwuQoDesqLUrQh1PSbk-8w/s320/4-8-2013-2-41-49-PM.png" width="320" /></a></div>
+&nbsp;We have found other quick solution to do by modifying the file <em><strong>&lt;Magento root folder&gt;/lib/Zend/Db/Statement/Pdo.php</strong></em> at <em>public function _execute(array &amp;params = null)</em>
+<br />
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+<div class="line number14 index13 alt1">
+14</div>
+<div class="line number15 index14 alt2">
+15</div>
+<div class="line number16 index15 alt1">
+16</div>
+<div class="line number17 index16 alt2">
+17</div>
+<div class="line number18 index17 alt1">
+18</div>
+<div class="line number19 index18 alt2">
+19</div>
+<div class="line number20 index19 alt1">
+20</div>
+<div class="line number21 index20 alt2">
+21</div>
+<div class="line number22 index21 alt1">
+22</div>
+<div class="line number23 index22 alt2">
+23</div>
+<div class="line number24 index23 alt1">
+24</div>
+<div class="line number25 index24 alt2">
+25</div>
+<div class="line number26 index25 alt1">
+26</div>
+<div class="line number27 index26 alt2">
+27</div>
+<div class="line number28 index27 alt1">
+28</div>
+<div class="line number29 index28 alt2">
+29</div>
+<div class="line number30 index29 alt1">
+30</div>
+<div class="line number31 index30 alt2">
+31</div>
+<div class="line number32 index31 alt1">
+32</div>
+<div class="line number33 index32 alt2">
+33</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">public</code> <code class="php keyword">function</code> <code class="php plain">_execute(</code><code class="php keyword">array</code> <code class="php variable">$params</code> <code class="php plain">= null)</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">{</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php comments">/*try {</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">if ($params !== null) {</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">return $this-&gt;_stmt-&gt;execute($params);</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">} else {</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">return $this-&gt;_stmt-&gt;execute();</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">}</code></div>
+<div class="line number9 index8 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php comments">} catch (PDOException $e) {</code></div>
+<div class="line number10 index9 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">#require_once 'Zend/Db/Statement/Exception.php';</code></div>
+<div class="line number11 index10 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php comments">throw new Zend_Db_Statement_Exception($e-&gt;getMessage(), (int) $e-&gt;getCode(), $e);</code></div>
+<div class="line number12 index11 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php comments">}*/</code></div>
+<div class="line number13 index12 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code>&nbsp;</div>
+<div class="line number14 index13 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php variable">$timeoutMessage</code> <code class="php plain">= </code><code class="php string">'SQLSTATE[HY000]: General error: 1205 Lock wait timeout exceeded; try restarting transaction'</code><code class="php plain">;</code></div>
+<div class="line number15 index14 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php variable">$tries</code> <code class="php plain">= 0;</code></div>
+<div class="line number16 index15 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php keyword">do</code> <code class="php plain">{</code></div>
+<div class="line number17 index16 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$retry</code> <code class="php plain">= false;</code></div>
+<div class="line number18 index17 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">try</code> <code class="php plain">{</code></div>
+<div class="line number19 index18 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">if</code> <code class="php plain">(</code><code class="php variable">$params</code> <code class="php plain">!== null) {</code></div>
+<div class="line number20 index19 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php variable">$this</code><code class="php plain">-&gt;_stmt-&gt;execute(</code><code class="php variable">$params</code><code class="php plain">);</code></div>
+<div class="line number21 index20 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">} </code><code class="php keyword">else</code> <code class="php plain">{</code></div>
+<div class="line number22 index21 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php variable">$this</code><code class="php plain">-&gt;_stmt-&gt;execute();</code></div>
+<div class="line number23 index22 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number24 index23 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">} </code><code class="php keyword">catch</code> <code class="php plain">(PDOException </code><code class="php variable">$e</code><code class="php plain">) {</code></div>
+<div class="line number25 index24 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">if</code> <code class="php plain">(</code><code class="php variable">$tries</code> <code class="php plain">&lt; 10 </code><code class="php keyword">and</code> <code class="php variable">$e</code><code class="php plain">-&gt;getMessage()==</code><code class="php variable">$timeoutMessage</code><code class="php plain">) {</code></div>
+<div class="line number26 index25 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$retry</code> <code class="php plain">= true;</code></div>
+<div class="line number27 index26 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">} </code><code class="php keyword">else</code> <code class="php plain">{</code></div>
+<div class="line number28 index27 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">throw</code> <code class="php keyword">new</code> <code class="php plain">Zend_Db_Statement_Exception(</code><code class="php variable">$e</code><code class="php plain">-&gt;getMessage());</code></div>
+<div class="line number29 index28 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number30 index29 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$tries</code><code class="php plain">++;</code></div>
+<div class="line number31 index30 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number32 index31 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;</code><code class="php plain">} </code><code class="php keyword">while</code> <code class="php plain">(</code><code class="php variable">$retry</code><code class="php plain">);</code></div>
+<div class="line number33 index32 alt2">
+<code class="php plain">}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>

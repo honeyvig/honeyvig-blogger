@@ -1,0 +1,64 @@
+<p>&nbsp;we have had a second catastrophic outage of our storage array which, 
+once again, has taken Studentnet with it. However, going from my 
+previous blog post has allowed me to get this up and running fairly 
+quickly. In the process, I found some addendums that I would make to the
+ original – but rather than edit it in, I thought it would be better to 
+make a new post to explain the differences. Plus, I found a much quicker
+ way to get it up and running..
+</p><p>&nbsp;</p>
+<h2>Change 1: Install Linux as a LAMP server</h2>
+<p>This is really simple. Lots of things will get installed by default 
+here; the pear, php and mysql modules all get installed with this. 
+Selecting this and OpenSSH is all I did this time around. Straight 
+afterward this, all that needs to be done is the original step of 
+altering <em>/etc/apache2/mods-enabled/dir.conf&nbsp;</em>to push index.php to the start as well as an <em>apt-get</em> <em>update</em> and <em>upgrade</em></p>
+<h2>Change 2: Powerbroker/Likewise installation</h2>
+<p>This time around, I used pbis 8.2, rather than 7.5.&nbsp;<em>apt-get install pbis-open</em>
+ doesn’t work – so we need to get it from Beyondtrust’s download site 
+manually. Over at 
+http://download1.beyondtrust.com/Technical-Support/Downloads/PowerBroker-Identity-Services-Open-Edition/?Pass=True
+ can be found the latest version for a given distribution; for Ubuntu, 
+currently, this is currently located at &nbsp;<em>http://download.beyondtrust.com/PBISO/8.2.1/linux.deb.x64/pbis-open-8.2.1.2979.linux.x86_64.deb.sh&nbsp;</em>which uses the Debian release.</p>
+<p>The following commands are how I got this working:</p>
+<pre class="lang:default highlight:0 decode:true ">cd /tmp
+//Make a temporary directory
+
+wget http://download.beyondtrust.com/PBISO/8.2.1/linux.deb.x64/pbis-open-8.2.1.2979.linux.x86_64.deb.sh
+//Download to this directory
+
+sudo chmod +x pbis-open-8.2.1.2979.linux.x86_64.deb.sh
+//Give execution permission for this file
+
+sudo ./pbis-open-8.2.1.2979.linux.x86_64.deb.sh
+//Run the installer. Dont select legacy links, dont need it, and select yes to install now
+
+sudo domainjoin-cli join --ou "OU=ComputerFolder,DC=company,DC=co,DC=uk" company.co.uk myaccount
+//The account "myaccount" has to be able to join the domain. You'll be prompted to enter a password.
+</pre>
+<p>After this, the server can now accept domain logins. The only other 
+thing to do now is to add in some AD configuration, for things like the 
+prefix for the domain (so users don’t have to type their 
+username@domain.. they only need to type username) as well as where 
+their home directory is located. The following lines add entries to the 
+PBIS configuration:</p>
+<pre class="">sudo /opt/pbis/bin/config UserDomainPrefix MYDOMAIN
+sudo /opt/pbis/bin/config AssumeDefaultDomain true
+sudo /opt/pbis/bin/config LoginShellTemplate /bin/bash 
+sudo /opt/pbis/bin/config HomeDirTemplate %H/%D/%U 
+sudo /opt/pbis/bin/config RequireMembershipOf "MYDOMAIN\\students" "MYDOMAIN\\staff" "UOB\\TechStaff"
+sudo /opt/pbis/bin/config HomeDirUmask 072</pre>
+<p>&nbsp;</p>
+<h2>Change 3: Quick permissions changes</h2>
+<p>The only next thing to do now is to ensure that “TechStaff” are able 
+to act as admins. We can do this by adding the following, somewhere in 
+the sudoers file (nano /etc/sudoers):</p>
+<pre class="">%TechStaff ALL=(ALL:ALL) ALL</pre>
+<p>TechStaff users can now do everything. Now, for the web server part, 
+we set home directories to be only changed by their owners (and read by 
+anyone in the group and executed by anyone else) already, but we need to
+ change one small thing in the apache2 user directory config after 
+making sure we have run&nbsp;<em>a2enmod userdir –&nbsp;</em>Inside&nbsp;<em>/etc/apache2/mods-enabled/userdir.conf&nbsp;</em>, the line&nbsp;<em>/home/*/public_html </em>needs to be changed to <em>/home/<strong>domain</strong>/*/public_html</em> – which is specified in the HomeDirTemplate above (home/domain/user – %H/%D/%D). The next line,&nbsp;AllowOverride, should just say <em>All</em> after it, too.</p>
+<p>After restarting apache2, everything should work alright, as before. 
+PBIS was a lot easier to install and join the domain with this time 
+around and with the LAMP installation automated, everything was just a 
+lot quicker to get running.</p>

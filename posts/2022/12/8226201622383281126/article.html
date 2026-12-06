@@ -1,0 +1,41 @@
+<p>&nbsp;</p><p>I was trying to work out today why some of my snapins weren’t working
+ for FOG. One issue I came across was to do with an MSI file. Although 
+it deploys, the following text from fog.log seems to indicate that the 
+MSI&nbsp;isn’t a valid application.</p>
+<blockquote><p>&nbsp;04/11/2014 14:00 FOG::SnapinClient Snapin Found:<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; ID: 2458<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; RunWith:<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; RunWithArgs:<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; Name: PCCAL<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; Created: 2014-11-04 13:14:10<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; Args:<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp;&nbsp; Reboot: No<br />
+04/11/2014 14:00 FOG::SnapinClient Starting FOG Snapin Download<br />
+04/11/2014 14:00 FOG::SnapinClient Download complete.<br />
+04/11/2014 14:00 FOG::SnapinClient Starting FOG Snapin Installation.<br />
+04/11/2014 14:00 FOG::SnapinClient The specified executable is not a valid Win32 application.<br />
+04/11/2014 14:00 FOG::SnapinClient&nbsp;&nbsp;&nbsp; at System.Diagnostics.Process.StartWithCreateProcess(ProcessStartInfo startInfo)<br />
+at FOG.SnapinClient.startWatching()</p></blockquote>
+<p>Now, snapins have worked fine when using the steps linked to in this 
+post, which use a self-extracting executable file to package the snapin.
+ However, for MSI files, you seem to have to modify your snapin to do 
+the following:</p>
+<p><strong>Snapin run with:</strong> msiexec (you don’t seem to need the full path to its location on your system)<br />
+<strong>Snapin run with arguements:</strong> /i (needed, otherwise things just hang)<br />
+<strong>Snapin arguments:</strong> /qn (or /quiet)</p>
+<p>This runs <em>msiexec</em> as an installation (/i) with no UI (/qn, 
+but /quiet seems to work just as well.). Finally, the MSI&nbsp;now works! So,
+ self-extracting executables don’t need to be run with anything nor do 
+any arguments need to be specified, but MSI installers&nbsp;<em>do</em>!<br />
+Fog Client settings change</p>
+<p>Whilst testing snapins, I was finding the 5 minute delay a bit too 
+much. Its actually 307 seconds, as specified in the config.ini file 
+located in your FOG installation directory on each desktop (e.g. 
+C:\Program Files (x86)\FOG\etc). Find the references to 307 and replace 
+them with something else if you want the checkin time to be less – I 
+changed it to 10 seconds so I could test things much faster. You can 
+also expand the log file size – I changed it to 100KB but you can go 
+much higher as, after that limit is reached, it will just be deleted 
+anyway. Some guides online have suggested a .dll recompile for the 
+relevant services – but it can just be changed in the config. Which is 
+probably better. Safer/</p>

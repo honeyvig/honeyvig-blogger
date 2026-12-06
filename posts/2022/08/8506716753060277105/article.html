@@ -1,0 +1,53 @@
+<p>&nbsp;<span style="color: black; font-weight: 400;">Many store owners 
+choose to insert a delivery date picker in their cart template to help 
+customers choose their delivery date. This is an effective method of 
+increasing the business sales allowing store owners and their customers 
+to monitor orders placed and their delivery dates.&nbsp;</span></p>
+<p><span style="color: black; font-weight: 400;">By choosing a 
+delivery date and enabling tracking orders, customers are kept notified 
+of when their orders are due and when they are fulfilled. On your part 
+as a Shopify store owner, the delivery date can be transferred into CSV 
+format which can be sent to suppliers, delivery services and customers. 
+You can also go on to customize the appearance and options of the 
+delivery date picker.</span></p>
+<p><span style="color: black;"><span style="font-weight: 400;">This article is a step-by-step tutorial on </span><span style="font-weight: 400;">How
+ to insert a delivery date picker to your cart template in Shopify. 
+Follow this guide on how to include a delivery date picker to your 
+Shopify store:</span></span></p><h3><span style="color: black;"><b>Add a Delivery Date Picker to Your Cart Page</b></span></h3>
+<p><span style="color: black;"><b>Add a delivery date picker to your cart</b><span style="font-weight: 400;">&nbsp;&nbsp;</span></span></p>
+<p><span style="color: black; font-weight: 400;">You can include a calendar on your cart page that allows customers to specify a delivery date for their order.</span></p>
+<p><span style="color: black;"><span style="font-weight: 400;">This 
+customization will not work for drawer or pop-up cart styles, and will 
+only work for a cart page (at the URL your-store.com/cart). If you use a
+ cart drawer or pop-up, then you will need to change your cart style to </span><b>Page</b><span style="font-weight: 400;"> in the theme editor. Add a product to the cart in the theme preview, and then click the </span><b>Cart page</b><span style="font-weight: 400;"> tab in the theme editor to view your cart settings.</span></span></p>
+<p><span style="color: black;"><b>Include jQuery in your theme.liquid</b><span style="font-weight: 400;">&nbsp;&nbsp;</span></span></p>
+<p><span style="color: black; font-weight: 400;">For this 
+customization to work, some themes require that a script tag for jQuery 
+is added to the theme.liquid layout file. If you use Boundless, Debut 
+version 17.2.0 or newer, Express, Narrative, or Venture, then you may 
+need to follow the next step:</span></p>
+<ol><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">In the </span><b>Layout</b><span style="font-weight: 400;"> directory, click theme.liquid.</span> </span></li><li style="font-weight: 400;">
+<p><span style="color: black; font-weight: 400;">Find the closing &lt;/head&gt; tag in the code. On a new line above the closing <em style="background-color: white;">&lt;/head&gt; tag, paste the following code:</em></span></p>&nbsp;<div class="code_sec">
+<p><span style="color: black;"><em><span style="font-weight: 400;">{{ '//ajax.googleapis.com/ajax/libs/jquery/2.2.3/jquery.min.js' | script_tag }}</span></em></span></p>
+</div>
+</li><li><span style="color: black;"> <span style="font-weight: 400;"> Click </span><b>Save</b> </span></li></ol>
+<h3><span style="color: black;"> <b>Create a delivery date snippet</b><span style="font-weight: 400;">&nbsp;&nbsp;</span> </span></h3>
+<p><span style="color: black; font-weight: 400;">To create a snippet for your delivery date picker:</span></p>
+<ol><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">From your Shopify admin, go to </span><b>Online Store</b><span style="font-weight: 400;"> &gt; </span><b>Themes</b><span style="font-weight: 400;">.</span> </span></li><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">Find the theme you want to edit, and then click </span><b>Actions</b><span style="font-weight: 400;"> &gt; </span><b>Edit code</b><span style="font-weight: 400;">.</span> </span></li><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">In the </span><b>Snippets</b><span style="font-weight: 400;"> directory, click </span><b>Add a new snippet</b><span style="font-weight: 400;">:</span> </span></li><li style="font-weight: 400;"><span style="color: black; font-weight: 400;">Create the snippet:</span></li><ol><li style="font-weight: 400;"><span style="color: black; font-weight: 400;">Name your snippet delivery-date</span></li><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">Click </span><b>Create snippet</b><span style="font-weight: 400;">. The new snippet file will open in the code editor.</span> </span></li></ol><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">In your new delivery-date.liquid snippet, paste the following code:</span>&nbsp;</span></li></ol>
+<div class="code_sec">
+<span data-doc-id="4423038000000030012" data-doc-type="writer">&nbsp; <em>{{ '//code.jquery.com/ui/1.9.2/themes/base/jquery-ui.css' | stylesheet_tag }}</em></span><br class="zw-br" /><em>&nbsp;&nbsp;&lt;script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js" defer="defer"&gt;&lt;/script&gt;</em><br class="zw-br" /><br class="zw-br" /><em>&nbsp;&nbsp;&lt;div style="width:300px; clear:both;"&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;label for="date"&gt;Pick a delivery date:&lt;/label&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;input id="date" type="text" name="attributes[date]" value="{{ cart.attributes.date }}" /&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span style="display:block" class="instructions"&gt; We do not deliver during the week-end.&lt;/span&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&lt;/p&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&lt;/div&gt;</em><br class="zw-br" /><br class="zw-br" /><em>&nbsp;&nbsp;&lt;script&gt;</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;window.onload = function() {</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (window.jQuery) {</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;let $ = window.jQuery;</em><br class="zw-br" /><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$(function() {</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$("#date").datepicker({</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;minDate: +1, </em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maxDate: '+2M',</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;beforeShowDay: $.datepicker.noWeekends</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</em><br class="zw-br" /><em>&nbsp;&nbsp;&nbsp;&nbsp;}</em><br class="zw-br" /><em>&nbsp;&nbsp;&lt;/script&gt;</em><br />
+
+<div class="shw_all_wrpr"><div class="shw_all_wrpr"><div class="show_lexx">Show Less</div></div></div></div>
+<div class="article__body rte" itemprop="articleBody"><ol start="3"></ol><li><span style="color: black;"> <span style="font-weight: 400;"> Click </span><b>Save</b><span style="font-weight: 400;">.</span> </span></li>
+<h3><span style="color: black;"> <b>Include the snippet in your cart page</b><span style="font-weight: 400;">&nbsp;&nbsp;</span> </span></h3>
+<p><span style="color: black; font-weight: 400;">To include the delivery date snippet in your cart page:</span></p>
+<ol><li style="font-weight: 400;"><span style="color: black;"> <span style="font-weight: 400;">In the </span><b>Sections</b><span style="font-weight: 400;"> directory, click cart-template.liquid. If your theme doesn't have this file, then click cart.liquid in the </span><b>Templates</b><span style="font-weight: 400;"> directory.</span> </span></li><li style="font-weight: 400;"><span style="color: black; font-weight: 400;">Find the closing &lt;/form&gt; tag in the code. On a new line above the closing &lt;/form&gt; tag, paste the following code:</span></li></ol>
+<div class="code_sec">
+<span style="color: black; font-weight: 400;"> {% render 'delivery-date' %} </span>
+</div>
+<ol start="3"><li><span style="color: black;"> <span style="font-weight: 400;"> Click </span><b>Save</b><span style="font-weight: 400;">.</span> </span></li></ol>
+<p><span style="color: black; font-weight: 400;">You now have a delivery date input field on your cart page. When you click inside the text field, a calendar will appear</span></p>
+<h3><span style="color: black; font-weight: 400;">Add a&nbsp;Delivery Date Picker to Your Cart Page</span></h3>
+<p><span style="color: black; font-weight: 400;">Once you have 
+completed all of this steps, you can now start tracking your customers 
+delievry dates, sending updates whe needed.&nbsp;</span></p></div><ol><li style="font-weight: 400;"> <br /></li></ol><p><span style="color: black;"><span style="font-weight: 400;">&nbsp;</span></span></p>

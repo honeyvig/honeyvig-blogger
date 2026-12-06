@@ -1,0 +1,838 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+For years, the Web standards community has talked about the 
+separation of concerns. Separate your CSS from your JavaScript from your
+ HTML. We all do that, right? CSS goes into its own file; JavaScript 
+goes in another; HTML is left by itself, nice and clean.<br />
+
+<a href="http://www.csszengarden.com/">CSS Zen Garden</a> proved that
+ we can alter a design into a myriad of permutations simply by changing 
+the CSS. However, we’ve rarely seen the flip side of this — the side 
+that is more likely to occur in a project: the HTML changes. We modify 
+the HTML and then have to go back and revise any CSS that goes with it.<br />
+
+In this way, we haven’t really separated the two, have we? We have to make our changes in two places.<br />
+<br />
+<h3>
+Exploring Approaches</h3>
+Over the course of my career, I’ve had the pleasure and privilege to 
+work on hundreds of different websites and Web applications. For the 
+vast majority of these projects, I was the sole developer building out 
+the HTML and CSS. I developed a way of coding websites that worked well 
+for me.<br />
+
+Most recently, I spent two years at Yahoo working on Mail, Messenger,
+ Calendar and other projects. Working on a much larger project with a 
+much larger team was a great experience. A small team of prototypers 
+worked with a larger team of designers to build out all of the HTML and 
+CSS for multiple teams of engineers.<br />
+
+It was the largest-scale project I had worked on in many aspects:<br />
+
+<ul>
+<li>Yahoo’s user base is massive. Mail alone has about 300 million users.</li>
+<li>Hundreds of people spread across multiple teams were working with the HTML and CSS.</li>
+<li>We were developing a system of components to work across multiple projects.</li>
+</ul>
+It was during my time at Yahoo that I began to really examine how I 
+and the team at Yahoo build websites. What pain points did we keep 
+running into, and how could we avoid them?<br />
+
+I looked to see what everyone else was doing. I looked at Nicole Sullivan’s <a href="https://github.com/stubbornella/oocss/wiki" title="Object Oriented CSS">Object-Oriented CSS</a>, Jina Bolton’s presentation on “<a href="http://vimeo.com/15982903">CSS Workflow</a>” and Natalie Downe’s&nbsp;“<a href="http://www.slideshare.net/nataliedowne/practical-maintainable-css">Practical, Maintainable CSS</a>,” to name just a few.<br />
+
+I ended up writing my thoughts as a long-form style guide named “<a href="http://smacss.com/">Scalable and Modular Architecture for CSS</a>.”
+ That sounds wordy, so you can just call it SMACSS (pronounced “smacks”)
+ for short. It’s a guide that continues to evolve as I refine and expand
+ on ways to approach CSS development.<br />
+
+As a result of this exploration, I’ve noticed that designers 
+(including me) traditionally write CSS that is deeply tied to the HTML 
+that it is designed to style. How do we begin to decouple the two for 
+more flexible development with less refactoring?<br />
+
+In other words, how do we avoid throwing <code>!important</code> at everything or falling into selector hell?<br />
+
+<h3>
+Reusing Styles</h3>
+In the old days, we wrapped <code>font</code> tags and applied <code>background</code>
+ attributes to every HTML element that needed styling. This was, of 
+course, very impractical, and thus CSS was born. CSS enabled us to reuse
+ styles from one part of the page on another.<br />
+
+For example, a navigation menu has a list of items that all look the 
+same. Repeating inline styles on each item wouldn’t be practical. As a 
+result, we begin to see CSS like this:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_654302">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#nav {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">list-style</code><code class="plain">: </code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#nav li {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#nav li a {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">display</code><code class="plain">: </code><code class="value">block</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">5px</code> <code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">blue</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Sure beats adding <code>float:left</code> to every list item and <code>display:block; padding:5px 10px;</code> to every link. Efficiency, for the win! Just looking at this, you can see the HTML structure that is expected:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_593247">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">ul</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"nav"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/"</code><code class="plain">&gt;Home&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/products"</code><code class="plain">&gt;Products&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/contact"</code><code class="plain">&gt;Contact Us&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Now, the client comes back and says, “I want a drop-down menu to 
+appear when the user clicks on ‘Products.’ Give them easy access to each
+ of the pages!” As a result, our HTML changes.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_179309">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">ul</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"nav"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/"</code><code class="plain">&gt;Home&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/products"</code><code class="plain">&gt;Products&lt;/</code><code class="keyword">a</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/products/shoes"</code><code class="plain">&gt;Shoes&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/products/jackets"</code><code class="plain">&gt;Jackets&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"/contact"</code><code class="plain">&gt;Contact Us&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+We now have a list item within a list item, and links within it. Our 
+menu has a horizontal navigation when the client wants a vertical list, 
+so we add some rules to style the inner list to match what the client 
+wants.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_124621">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#nav ul {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">:</code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">list-style</code><code class="plain">:</code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#nav li li {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#nav li li a {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">2px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">red</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Problem solved! Sort of.<br />
+
+<h3>
+Reducing The Depth Of Applicability</h3>
+Probably the most common problem with CSS is managing specificity. 
+Multiple CSS rules compete in styling a particular element on the page. 
+With our menu, our initial rules were styling the list items and the 
+links in the navigation and the menu. Not good.<br />
+
+By adding more element selectors, we were able to increase 
+specificity and have our menu styles win out over the navigation styles.<br />
+
+However, this can become a game of cat and mouse as a project 
+increases in complexity. Instead, we should be limiting the impact of 
+CSS. Navigation styles should apply to and affect only the elements that
+ pertain to it, and menu styles should apply to and affect only the 
+elements that pertain to it.<br />
+
+I refer to this impact in SMACSS as the “<a href="http://smacss.com/book/applicability">depth of applicability</a>.” It’s the depth at which a particular rule set impacts the elements around it. For example, a style like <code>#nav li a</code>, when given an HTML structure that includes our menus, has a depth of 5: from the <code>ul</code> to the <code>li</code> to the <code>ul</code> to the <code>li</code> to the <code>a</code>.<br />
+
+The deeper the level of applicability, the more impact the styles can
+ have on the HTML and the more tightly coupled the HTML is to the CSS.<br />
+
+The goal of more manageable CSS — especially in larger projects — is 
+to limit the depth of applicability. In other words, write CSS to affect
+ only the elements that we want them to affect.<br />
+
+<h4>
+Child Selectors</h4>
+One tool for limiting the scope of CSS is the child selector (<code>&gt;</code>).
+ If you no longer have to worry about Internet Explorer 6 (and, 
+thankfully, many of us don’t), then the child selector should be a 
+regular part of your CSS diet.<br />
+
+Child selectors limit the scope of selectors. Going back to our 
+navigation example, we can use the child selector to limit the scope of 
+the navigation so that it does not affect the menu.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_618085">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#nav {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">list-style</code><code class="plain">: </code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#nav &gt; li {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">#nav &gt; li &gt; a {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">display</code><code class="plain">: </code><code class="value">block</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">5px</code> <code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">blue</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+For the menu, let’s add a class name to it. This will make it more descriptive and provide a base for the rest of our styles.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_984549">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">.menu {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">list-style</code><code class="plain">: </code><code class="value">none</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">.menu &gt; li &gt; a {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">display</code><code class="plain">: </code><code class="value">block</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">2px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">red</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+What we’ve done is limited the scope of our CSS and isolated two 
+visual patterns into separate blocks of CSS: one for our navigation list
+ and one for our menu list. We’ve taken a small step towards 
+modularizing our code and a step towards decoupling the HTML from the 
+CSS.<br />
+
+<h3>
+Classifying Code</h3>
+Limiting the depth of applicability helps to minimize the impact that
+ a style might have on a set of elements much deeper in the HTML. 
+However, the other problem is that as soon as we use an element selector
+ in our CSS, we are depending on that HTML structure never to change. In
+ the case of our navigation and menu, it’s always a list with a bunch of
+ list items, with a link inside each of those. There’s no flexibility to
+ these modules.<br />
+
+Let’s look at an example of something else we see in many designs: a box with a heading and a block of content after it.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_506672">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"box"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;Sites I Like&lt;/</code><code class="keyword">h2</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://smashingmagazine.com/">http://smashingmagazine.com/</a>"</code><code class="plain">&gt;Smashing Magazine&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code><code class="plain">&gt;&lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://smacss.com/">http://smacss.com/</a>"</code><code class="plain">&gt;SMACSS&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">li</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">ul</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+Let’s give it some styles.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_981280">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">.box {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#333</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">.box h</code><code class="value">2</code> <code class="plain">{</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">padding</code><code class="plain">: </code><code class="value">5px</code> <code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#333</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#CCC</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">.box ul {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The client comes back and says, “That box is great, but can you add another one with a little blurb about the website?”<br />
+
+<div class="syntaxhighlighter  " id="highlighter_432442">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"box"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code><code class="plain">&gt;About the Site&lt;/</code><code class="keyword">h2</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;This is my blog where I talk about only the bestest things in the whole wide world.&lt;/</code><code class="keyword">p</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+In the previous example, a margin was given to the list to make it 
+line up with the heading above it. With the new code example, we need to
+ give it similar styling.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_541004">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.box ul, .box p {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+That’ll do, assuming that the content never changes. However, the 
+point of this exercise is to recognize that websites can and do change. 
+Therefore, we have to be proactive and recognize that there are 
+alternative elements we might want to use.<br />
+
+For greater flexibility, let’s use classes to define the different parts of this module:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_219389">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.box .hd { }&nbsp; </code><code class="comments">/* this is our box heading */</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">.box .bd { }&nbsp; </code><code class="comments">/* this is our box body */</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+When applied to the HTML, it looks like this:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_98443">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"box"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h2</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"hd"</code><code class="plain">&gt;About the Site&lt;/</code><code class="keyword">h2</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"bd"</code><code class="plain">&gt;This is my blog where I talk about only the bestest things in the whole wide world.&lt;/</code><code class="keyword">p</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+<h4>
+Clarifying Intent</h4>
+Different elements on the page could have a heading and a body. They’re “protected” in that they’re a child selector of <code>box</code>. But this isn’t always as evident when we’re looking at the HTML. We should clarify that these particular <code>hd</code> and <code>bd</code> classes are for the <code>box</code> module.<br />
+
+<div class="syntaxhighlighter  " id="highlighter_368705">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.box .box-hd {}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="plain">.box .box-bd {}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+With this improved naming convention, we don’t need to combine the 
+selectors anymore in an attempt to namespace our CSS. Our final CSS 
+looks like this:<br />
+
+<div class="syntaxhighlighter  " id="highlighter_524788">
+<div class="lines">
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">.box {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="keyword">border</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#333</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">.box-hd {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="keyword">margin</code><code class="plain">: </code><code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="keyword">padding</code><code class="plain">: </code><code class="value">5px</code> <code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="keyword">border-bottom</code><code class="plain">: </code><code class="value">1px</code> <code class="value">solid</code> <code class="value">#333</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="keyword">background-color</code><code class="plain">: </code><code class="value">#CCC</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="plain">.box-bd {</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt1">
+<table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">10px</code><code class="plain">;</code></td></tr>
+</tbody></table>
+</div>
+<div class="line alt2">
+<table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+The bonus of this is that each of these rules affects only a single 
+element: the element that the class is applied to. Our CSS is easier to 
+read and easier to debug, and it’s clear what belongs to what and what 
+it does.<br />
+
+<h3>
+It’s All Coming Undone</h3>
+We’ve just seen two ways to decouple HTML from CSS:<br />
+
+<ol>
+<li>Using child selectors,</li>
+<li>Using class selectors.</li>
+</ol>
+In addition, we’ve seen how naming conventions allow for clearer, faster, simpler and more understandable code.<br />
+
+These are just a couple of the concepts that cover in “<a href="http://smacss.com/book/">Scalable and Modular Architecture for CSS</a>,”&nbsp;and I invite you to read more.<br />
+
+<h4>
+Postscript</h4>
+In addition to the resources linked to above, you may wish to look into <a href="http://bem.github.com/bem-method/pages/beginning/beginning.en.html">BEM</a>,
+ an alternative approach to and framework for building maintainable CSS.
+ Mark Otto has also been documenting the development of Twitter 
+Bootstrap, including the recent article “<a href="http://www.markdotto.com/2012/03/02/stop-the-cascade/">Stop the Cascade</a>,” which similarly discusses the need to limit the scope of styles.<br />
+</div>

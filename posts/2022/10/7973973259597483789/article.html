@@ -1,0 +1,172 @@
+<p>&nbsp;</p><ol><li>login.java
+<pre>package com;
+import javax.faces.application.FacesMessage;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.RequestScoped;
+import javax.faces.context.FacesContext;
+@ManagedBean
+@RequestScoped
+public class login {
+    private String user_name;
+    public void setUser_name(String user_name) {
+        this.user_name = user_name;
+    }
+    public String getUser_name() {
+        return user_name;
+    }
+     public String submit_form(){
+         try {
+        String gRecaptchaResponse = FacesContext.getCurrentInstance().
+        getExternalContext().getRequestParameterMap().get("g-recaptcha-response");
+        boolean verify = VerifyRecaptcha.verify(gRecaptchaResponse);
+        if(verify){
+             return "Success";
+        }else{
+             FacesContext context = FacesContext.getCurrentInstance();
+             context.addMessage( null, new FacesMessage( "Select Captcha") );
+             return null;
+          }
+         } catch (Exception e) {
+             System.out.println(e);
+         }
+        return null;
+     }    
+}
+</pre>
+</li><li>VerifyRecaptcha.java
+<pre>package com;
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.net.URL; 
+import javax.json.Json; 
+import javax.json.JsonObject;
+import javax.json.JsonReader;
+import javax.net.ssl.HttpsURLConnection;
+public class VerifyRecaptcha {
+    public static final String url = "https://www.google.com/recaptcha/api/siteverify";
+    public static final String secret = "<strong><span style="color: red;">UPDATE SECRET KEY HERE</span></strong>";
+	private final static String USER_AGENT = "Mozilla/5.0";
+	public static boolean verify(String gRecaptchaResponse) throws IOException {
+		if (gRecaptchaResponse == null || "".equals(gRecaptchaResponse)) {
+			return false;
+		}
+		try{
+		URL obj = new URL(url);
+		HttpsURLConnection con = (HttpsURLConnection) obj.openConnection();
+		// add reuqest header
+		con.setRequestMethod("POST");
+		con.setRequestProperty("User-Agent", USER_AGENT);
+		con.setRequestProperty("Accept-Language", "en-US,en;q=0.5");
+		String postParams = "secret=" + secret + "&amp;response="
+				+ gRecaptchaResponse;
+		// Send post request
+		con.setDoOutput(true);
+		DataOutputStream wr = new DataOutputStream(con.getOutputStream());
+		wr.writeBytes(postParams);
+		wr.flush();
+		wr.close();
+		int responseCode = con.getResponseCode();
+		System.out.println("\nSending 'POST' request to URL : " + url);
+		System.out.println("Post parameters : " + postParams);
+		System.out.println("Response Code : " + responseCode);
+		BufferedReader in = new BufferedReader(new InputStreamReader(
+				con.getInputStream()));
+		String inputLine;
+		StringBuffer response = new StringBuffer();
+		while ((inputLine = in.readLine()) != null) {
+			response.append(inputLine);
+		}
+		in.close();
+		// print result
+		System.out.println(response.toString());
+		//parse JSON response and return 'success' value
+	JsonReader jsonReader = Json.createReader(new StringReader(response.toString()));
+		JsonObject jsonObject = jsonReader.readObject();
+		jsonReader.close();
+		return jsonObject.getBoolean("success");
+		}catch(Exception e){
+			e.printStackTrace();
+			return false;
+		}
+	}
+}
+</pre>
+</li><li>index.xhtml
+<pre>&lt;?xml version='1.0' encoding='UTF-8' ?&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml"
+ xmlns:h="http://xmlns.jcp.org/jsf/html"&gt;
+ &lt;h:head&gt;
+ &lt;title&gt;Facelet Title&lt;/title&gt;
+ &lt;script src="https://www.google.com/recaptcha/api.js"&gt;&lt;/script&gt;
+ &lt;/h:head&gt;
+ &lt;h:body&gt;
+ &lt;h:form&gt; 
+ User Name &lt;h:inputText value="#{login.user_name}" required="true" requiredMessage="Enter Name"&gt;&lt;/h:inputText&gt;
+ &lt;div class="g-recaptcha" data-sitekey="<strong><span style="color: red;">UPDATE SITE KEY HERE</span></strong>"&gt;&lt;/div&gt;
+ &lt;h:commandButton value="Submit" action="#{login.submit_form}"&gt;&lt;/h:commandButton&gt;
+ &lt;/h:form&gt; 
+ &lt;/h:body&gt;
+&lt;/html&gt;</pre>
+</li><li>success.xhtml
+<pre>&lt;?xml version='1.0' encoding='UTF-8' ?&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml"
+xmlns:h="http://xmlns.jcp.org/jsf/html"&gt;
+&lt;h:head&gt;
+     &lt;title&gt;Facelet Title&lt;/title&gt;
+&lt;/h:head&gt;
+     &lt;h:body&gt;
+          Success......!!!!
+          &lt;br&gt;&lt;/br&gt;
+          &lt;h:outputText value="#{login.user_name}"&gt;&lt;/h:outputText&gt;
+     &lt;/h:body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>faces-config.xml
+<pre>&lt;?xml version='1.0' encoding='UTF-8'?&gt;
+&lt;faces-config version="2.2"
+ xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-		
+     facesconfig_2_2.xsd"&gt;
+           &lt;navigation-rule&gt;
+                &lt;from-view-id&gt;index.xhtml&lt;/from-view-id&gt;
+           &lt;navigation-case&gt;
+                &lt;from-action&gt;#{login.submit_form}&lt;/from-action&gt;
+                &lt;from-outcome&gt;Success&lt;/from-outcome&gt;
+                &lt;to-view-id&gt;success.xhtml&lt;/to-view-id&gt;
+           &lt;/navigation-case&gt;
+           &lt;/navigation-rule&gt;
+     &lt;/faces-config&gt;
+</pre>
+</li><li>web.xml
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;web-app version="2.5" xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"&gt;
+ &lt;context-param&gt;
+	 &lt;param-name&gt;javax.faces.PROJECT_STAGE&lt;/param-name&gt;
+ 	&lt;param-value&gt;Development&lt;/param-value&gt;
+ &lt;/context-param&gt;
+ &lt;servlet&gt;
+ 	&lt;servlet-name&gt;Faces Servlet&lt;/servlet-name&gt;
+ 	&lt;servlet-class&gt;javax.faces.webapp.FacesServlet&lt;/servlet-class&gt;
+ 	&lt;load-on-startup&gt;1&lt;/load-on-startup&gt;
+ &lt;/servlet&gt;
+ &lt;servlet-mapping&gt;
+ 	&lt;servlet-name&gt;Faces Servlet&lt;/servlet-name&gt;
+ 	&lt;url-pattern&gt;/faces/*&lt;/url-pattern&gt;
+	 &lt;/servlet-mapping&gt;
+ &lt;session-config&gt;
+ 	&lt;session-timeout&gt;
+ 		30
+ 	&lt;/session-timeout&gt;
+ &lt;/session-config&gt;
+ &lt;welcome-file-list&gt;
+ 	&lt;welcome-file&gt;faces/index.xhtml&lt;/welcome-file&gt;
+ &lt;/welcome-file-list&gt;
+&lt;/web-app&gt;
+</pre>
+</li></ol>

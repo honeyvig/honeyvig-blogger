@@ -1,0 +1,268 @@
+<p>&nbsp;What
+ are absolute units? What are the differences between relative and 
+absolute units, and how do we create accurate sizes on the web? In this 
+article, Elad Shechter explains why CSS absolute units aren’t so 
+absolute.
+                
+              
+            
+
+            
+
+            
+							
+
+
+
+						
+
+            
+
+</p><p>When we start learning CSS, we find that CSS units of measurement are
+ categorized as relative or absolute. Absolute units are rooted in 
+physical units, such as pixels, centimeters, and inches. But over the 
+years, all absolute units in CSS have lost their connection to the 
+physical world and have become different kinds of relative units, at 
+least from the perspective of the web.</p>
+
+<p>It’s important to note that there are still significant <b>differences between relative and absolute units</b>.
+ CSS relative units are sized according to other style definitions 
+defined by parent elements or are affected by the size of a parent 
+container. As for absolute units, we will dive in and see how they are 
+affected by other things, such as the screen and the device’s operating 
+system.</p>
+
+<p>Relative units include units such as <code>%</code>, <code>em</code>, <code>rem</code>, viewport units (<code>vw</code> and <code>vh</code>), and more. The most common absolute unit is the pixel (<code>px</code>). Besides that, we have the centimeter unit (<code>cm</code>) and the inches unit (<code>in</code>).</p>
+
+<p>Now, let’s explore why CSS absolute units aren’t so absolute.</p>
+
+<h2 id="css-pixels">CSS Pixels</h2>
+
+<p>Pixels have been the most common unit of CSS, dating to the beginning
+ of the web. In the old world of desktop screens, before we had any 
+smartphones, the screen’s pixels were always equivalent to CSS pixels.</p>
+
+<p>In 2007, for example, the most common desktop resolution was <code>1024</code>×<code>768</code> pixels. Back then, we would normally give our web pages a fixed width of <code>1000</code> pixels to fit the entire page, and the leftover pixels would be saved for the browser’s scrollbar.</p><h3 id="smartphone-screens">Smartphone Screens</h3>
+
+<p>Smartphones brought another quiet evolution, starting the era of 
+high-density screens. If we consider an iPhone 12 Pro, whose screen is <code>1170</code> pixels wide, we would count every <code>3</code> pixels on the device as <code>1</code> pixel in the CSS.</p><p>&nbsp;</p><p>When we size in mobile, we measure according to CSS pixels, not according to device pixels. To sum up:</p>
+
+<ul><li>CSS pixel are <b>logical pixels</b>.</li><li>Device pixels are real <b>physical pixels</b>.</li></ul><p>Okay, but what about desktop devices? Do they still work with the same old pixel calculation? Let’s talk about that.</p>
+
+<h3 id="desktop-screens-in-2021">Desktop Screens In 2021</h3>
+
+<p>High-density screens came to laptops several years later. The 2014 
+MacBooks got the first “retina” screens (retina being synonymous with 
+high density).</p>
+
+<p>These days, most laptops have a high-density screen.</p>
+
+<p>Let’s consider <b>MacBooks</b>:</p>
+
+<ul><li>The <b>13.3-inch MacBook Pro</b> has a screen that is <code>2560</code> pixels wide but that behaves like <code>1440</code> pixels. This means that every <code>1.778</code> physical pixels act like <code>1</code> logical pixel.</li><li>The <b>16-inch MacBook Pro</b> has a screen that is <code>3072</code> pixels wide but that behaves like <code>1792</code> pixels. This means that every <code>1.714</code> physical pixels act like <code>1</code> logical pixel.</li></ul><p>&nbsp;</p><p>Among <b>PC laptops</b>, I tested two 15.6-inch screens, one with full HD resolution and the other with 4K resolution. The results were interesting:</p>
+
+<ul><li>The <b>15.6-inch full-HD screen</b> is <code>1920</code> pixels wide but behaves like <code>1536</code> pixels. This means that every <code>1.25</code> physical pixels act like <code>1</code> logical pixel.</li><li>The <b>15.6-inch 4K screen</b> is <code>3840</code> pixels wide but behaves, again, like <code>1536</code> pixels. This means that every <code>2.5</code> physical pixels act like <code>1</code> logical pixel.</li></ul><p>As you can see, the connection between the real physical (i.e. 
+device) pixels and the CSS (i.e. logical) pixels has almost vanished.</p>
+
+<h3 id="screens-have-become-denser-over-the-years">Screens Have Become Denser Over The Years</h3>
+
+<p>In the past, if you looked closely at a screen, you could actually 
+see its pixels. When the technology of screens improved, manufacturers 
+started to create higher-density screens.</p><p>&nbsp;</p><h3 id="why-do-we-calculate-logical-pixels-differently">Why Do We Calculate Logical Pixels Differently?</h3>
+
+<p>Over the years, as screens became denser, we couldn’t fit more 
+content in the same screen size merely because the screen has more 
+pixels.</p>
+
+<p>Think about it for a moment. Consider the <b>Samsung Galaxy S21 Ultra</b>. Its narrower dimension is <code>1440</code>
+ physical pixels. We could easily fit it in a regular desktop screen. 
+But if we did, the text would be small to the point of being unreadable.
+ Because of this, we separate physical pixels from logical pixels.</p>
+
+<p>Sizes in CSS (i.e. width and height), then, are calculated according to CSS logical pixels. Of course, we can <b>use physical pixels to load high-density content</b>, such as images and videos, like so:</p>
+
+<div class="code-toolbar"><pre class="language-markup"><code class="language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-size-1200px.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>300<span class="token punctuation">"</span></span> <span class="token punctuation">&gt;</span></span>
+</code></pre></div><p>OK,
+ CSS pixels aren’t equal to a device’s physical pixels. But we have 
+centimeters and inches. Those are physical units connected to the 
+physical world, right? Let’s check them out.</p><h2 id="css-inches-and-css-centimeters">CSS Inches And CSS Centimeters</h2>
+
+<p>Wherever we use physical units like inches and centimeters, we know these are absolute units.</p>
+
+<p>I had a thought that if CSS pixels aren’t equal to device pixels, 
+then maybe it would be a good idea to use physical units such as inches 
+and centimeters on the web. They are absolute units, right?</p>
+
+<p>To be sure, I tested it. I created a box with a width and height of 1
+ centimeter and gave it a background color of red. I grabbed a real tape
+ measure and got a surprise:</p>
+
+<blockquote>A CSS centimeter isn’t equal to a physical centimeter.</blockquote><p>&nbsp;</p><blockquote>A CSS inch isn’t equal to a physical inch.</blockquote>
+
+<p>The same holds true for pica (<code>pc</code>) and millimeter (<code>mm</code>)
+ units. These correspond to a part of either a CSS inch or a CSS 
+centimeter, neither of which is connected to a real inch or a real 
+centimeter.</p>
+
+<h3 id="why-css-inches-and-centimeters-aren-t-real-inches-and-centimeters">Why CSS Inches And Centimeters Aren’t Real Inches And Centimeters</h3>
+
+<p>Since the 1980s, the PC market has determined a CSS inch to be equivalent to <code>96</code>
+ pixels. This calculation of pixels was directly tied to the DPI/PPI 
+(pixels per inch) standard of Microsoft’s Windows operating system for 
+monitors at the time, the most common of which had a standard of <code>96</code> DPI.</p>
+
+<p>This meant that <code>1</code> CSS inch would always be equivalent to <code>96</code> CSS pixels.</p>
+
+<p>As for CSS centimeters, every centimeter is directly calculated from inches, which means that <code>1</code> inch is equivalent to <code>2.54</code> centimeters. This means that every <code>1</code> CSS centimeter will always be equal to <code>37.7952756</code> CSS pixels.</p>
+
+<p>In other words: <code>1cm = 37.7952756px (96px / 2.54)</code>.</p><p>&nbsp;</p><p>That decision, which seemed like a good idea at the beginning of the 
+PC industry (which had kind of one standard), turned out to be a poor 
+decision that would make the CSS inch and centimeter obsolete and 
+useless (at least from the perspective of the web).</p>
+
+<p>Note that in the 1980s, Apple had a different standard of <code>72</code> DPI for screens.</p>
+
+<h3 id="screen-pixels-get-denser">Screen Pixels Get Denser</h3>
+
+<p>As I mentioned, the DPI of screens got denser over the years, and we saw screens of <code>120</code> to <code>160</code> DPI. And because <code>1</code> CSS inch always equals <code>96</code> CSS pixels, it means now that a CSS inch isn’t equal to a real physical inch.</p><p>Because a CSS inch and a CSS centimeter are directly converted from 
+CSS pixels, and because screens have gotten more DPIs over the years, 
+we’ve gotten to the point where <strong>these units don’t represent what they’re supposed to represent on screens</strong>.</p>
+
+<h2 id="css-point-unit">CSS Point Unit</h2>
+
+<p>The point (<code>pt</code>) unit is one of the less-recognized units of CSS. As <a href="https://en.wikipedia.org/wiki/Point_%28typography%29">Wikipedia states</a>:</p>
+
+<blockquote>“In typography, the point is the smallest unit of measure. 
+It is used for measuring font size, leading, and other items on a 
+printed page.”</blockquote><p>Before we get into why this unit isn’t really an absolute unit for 
+the web, let’s go over the basic units of screens and printers.</p>
+
+<h3 id="ppi-and-dpi">PPI And DPI</h3>
+
+<p>We’ve already mentioned DPI, and you might have heard those terms in 
+the past, but if you’ve never understood what exactly they’re all about,
+ here is quick primer:</p>
+
+<ul><li><strong>PPI</strong><br />
+Screens are built from a lot of small light dots, called pixels. To 
+measure the density of pixels, we count the number of pixels that fit 1 
+inch, called pixels per inch (PPI).</li><li><strong>DPI</strong><br />
+Printers print color dots. To represent the density of printer dots, we 
+count the number of dots that fit 1 inch of paper, called dots per inch 
+(DPI).</li></ul><p>&nbsp;</p><p>Here are some examples of real calculations of CSS PPI:</p>
+
+<table class="tablesaw">
+  <thead>
+    <tr>
+      <th>CSS Resolution<br />(Pixels)</th>
+      <th>CSS PPI</th>
+      <th>CSS Inches<br />(width and height)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td data-label="CSS Resolution&lt;br&gt;(Pixels)">96x96</td>
+      <td data-label="CSS PPI">96</td>
+      <td data-label="CSS Inches&lt;br&gt;(width and height)">1×1</td>
+    </tr>
+    <tr>
+      <td data-label="CSS Resolution&lt;br&gt;(Pixels)">141×141</td>
+      <td data-label="CSS PPI">141</td>
+      <td data-label="CSS Inches&lt;br&gt;(width and height)">1×1</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="dpi-for-screens">“DPI” For Screens</h3>
+
+<p>Manufacturers of mobile and desktop devices prefer to express their 
+screen measurements in DPI, not PPI. But don’t let that confuse you: <strong>It is always PPI for screens and DPI for printers</strong>.</p>
+
+<h3 id="dpi-ppi-standards">DPI/PPI Standards</h3>
+
+<p>To represent all those dots and pixels, we have the point (<code>pt</code>) unit.</p>
+
+<p>But the point unit of CSS derives from the default printer DPI, which, again, was decided in the 1980s and is equal to <code>72</code> DPI. This means that <code>1</code> inch of CSS always equals <code>72</code> points.</p>
+
+<ul><li><code>1</code> inch = <code>72</code> points</li><li><code>1</code> point = <code>1/72</code><sup>nd</sup> of <code>1</code> inch</li></ul>
+
+<h3 id="pixels-for-web-dots-for-printers">Pixels For Web, Dots For Printers</h3>
+
+<p>For the web, the DPI unit has no meaning. The web DPI is defined according to a different standard (<code>96</code>
+ DPI), which we already talked about when we calculated a CSS inch and 
+CSS centimeter. Because of this, there is no reason to use the point 
+unit on the web.</p>
+
+<p><strong>Note</strong>: <em><code>1</code> point isn’t equal to (CSS) pixels.</em></p>
+
+<ul><li><code>1</code> point = <code>1.333</code> pixels</li><li><code>72</code> points = <code>1</code> inch</li><li><code>72</code> points = <code>96</code> pixels</li></ul>
+
+
+
+<h2 id="printers">Printers</h2>
+
+<p>In this article, I mainly wanted to demonstrate why there aren’t any 
+absolute units for the web. But what about using them for printers? Is 
+there a reason to use CSS inches or centimeters or point units for 
+printers?</p>
+
+<h3 id="my-printing-test">My Printing Test</h3>
+
+<p>I ran a small test to check whether the 1980s standard of DPI works 
+correctly on printers. I created two boxes: one with a width and height 
+of <code>72</code> points, and the second one with a width and height of <code>1</code> inch.</p><p>Printers are able to print more DPIs, but if we are working at <code>100%</code> zoom on the printer, then <code>72</code> points (or <code>1</code> inch) of CSS will equal a real physical inch.</p>
+
+<p><strong>Reminder</strong>: <em>This article is more about the 
+connection of absolute units to the web rather than to printers. Of 
+course, the results might change on different types of printers.</em></p><h2 id="trying-to-create-accurate-sizes-on-the-web">Trying To Create Accurate Sizes On The Web</h2>
+
+<p>If we look at the 16-inch MacBook Pro, which has a ratio of <code>1.714</code> physical pixels to every <code>1</code> CSS pixel, we can’t accurately predict sizes on the web.</p>
+
+<p>If we try to guess the real device pixel ratio on the 16-inch MacBook Pro using JavaScript’s <code>window.devicePixelRatio</code>, it will return an incorrect ratio of <code>2</code>, instead of <code>1.714</code>. (And this is without taking into account the zoom state of the web browser and operating system.)</p><p><em>&nbsp;</em></p><h2 id="why-we-need-real-absolute-css-units">Why We Need Real Absolute CSS Units</h2>
+
+<p>When we want to define a fixed size for a sidebar element, we would 
+use CSS pixels. But if you think about it, CSS pixels have no meaning 
+these days. As we saw above, on most smartphones and desktops, CSS 
+pixels don’t describe device pixels anymore.</p>
+
+<p>Based on this, I believe <strong>we need actual physical units for CSS</strong> (like a real centimeter or inch unit) because CSS pixels no longer have any true meaning on the web.</p>
+
+<p>It’s worth mentioning that Firefox had implemented an actual physical millimeter unit (<code>mozmm</code>),
+ but removed it in version 59. I don’t know why they removed it. Perhaps
+ it’s because so many things already depend on CSS pixels, such as 
+responsive images and the <code>em</code> and <code>rem</code> units. If we tried to add a new physical measurement, maybe it would cause more problems than it solves.</p>
+
+<p>It seems that web folk have gotten so used to thinking in pixels 
+that, even though the CSS pixel unit has lost its connection to device 
+pixels, we’ll keep using the unit.</p>
+
+<p>And in case you still think that CSS pixels are an excellent unit of 
+measurement, try to explain to a new web developer what this unit is 
+actually measuring.</p>
+
+<p>For now, we don’t have any real way to describe physical sizes in CSS.</p>
+
+<p>So, the <strong>CSS pixel is the worst kind of absolute unit — except for all the others.</strong></p>
+
+
+
+<h2 id="to-summarize">To Summarize</h2>
+
+<p>At the beginning of this article, I said that the absolute CSS units 
+have become like new kinds of relative units. We started with CSS 
+pixels, and we saw the difference between CSS pixels and device pixels.</p>
+
+<p>Then, we found that CSS inches and CSS centimeters are directly 
+converted from CSS pixels and aren’t connected to real inches and 
+centimeters. In the end, we talked about the point unit and, again, 
+about how this unit has no absolute meaning for the web.</p>
+
+<h3 id="final-words">Final Words</h3>
+
+<p>That’s all. I hope you’ve enjoyed this article and learned from my 
+experience. If you like this post, I would appreciate hearing about it 
+and sharing it.</p>
+
+<h3 id="references">References</h3>
+
+<ul><li>“<a href="https://hacks.mozilla.org/2013/09/css-length-explained/">CSS Length Explained</a>”, Tim Chien, Robert Nyman, Mozilla Hacks</li><li>“<a href="https://en.wikipedia.org/wiki/Dots_per_inch">Dots Per Inch</a>”, Wikipedia</li><li>“<a href="https://en.wikipedia.org/wiki/Point_%28typography%29">Point (Typography)</a>”, Wikipedia</li><li>“<a href="https://www.w3.org/TR/css-values-3/">CSS Values and Units</a>”, W3C</li></ul><p>&nbsp;</p>

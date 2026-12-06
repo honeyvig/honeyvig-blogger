@@ -1,0 +1,194 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Recently, I was reading about SOLID principles and how they can help us 
+write better code. SOLID principles help make our code more supple so it
+ can easily change with change in requirements. It helps us in writing 
+our code more towards object oriented design rather than procedural 
+code. It also helps make our code less rigid as well as less fragile and
+ easy to reuse. I will be discussing all these principles one by one 
+continuing in subsequent posts.<br />
+<br />
+In today's blog post, I will be discussing one of the SOLID principles 
+which can help in better design and implementation of the system, i.e. 
+Single Responsibility Principle (SRP). <br />
+<br />
+<br />
+<h2 style="text-align: left;">
+Single Responsibility Principle (SRP)</h2>
+According to this principle, a class should have only one reason to 
+change. If the class is doing too much then there might be multiple 
+reasons for it's changes.<br />
+In other words, each class should do only one thing and do it well. It 
+helps in separations of concerns. Let's look at an example to understand
+ this:<br />
+<br />
+For example you have a method like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class Employee
+
+{
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /*
+
+&nbsp; &nbsp; &nbsp; &nbsp; other properties and methods 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public ActionResult Details(int? id)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("Reading Employee " + employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (id == null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return new 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Employee employee = db.Employees.Find(id);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (employee == null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("Employee not Found" + employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return HttpNotFound();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("Returning Employee " + employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return View(employee);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; //....
+
+}
+
+</pre>
+</div>
+By looking at this code, you can clearly see that this method is doing 
+more than intended. For retrieving the employee, it's doing all the 
+logging as well. If in future, we need to change logging mechanism, then
+ we will have to revisit the code, as well as if we change the way 
+employees are retrieved, then also we need to change this code. So there
+ are multiple reasons for this class to change. <br />
+<br />
+So, one way to solve this problem is to have a separate logger like this:<br />
+<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class EmployeeLogger
+
+&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public void Reading(int id)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("Retrieving Employee " + id);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public void Returning(int id)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("Returning Employee " + id);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public void NotFound(int id)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Log.Debug("No Employee found " + id);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp; }
+
+</pre>
+</div>
+<br />
+Now, the Employee class might look like:<br />
+<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class Employee
+
+{
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; private EmployeeLogger _logger = new EmployeeLogger(); 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /*
+
+&nbsp; &nbsp; &nbsp; &nbsp; other properties and methods 
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */
+
+public ActionResult Details(int? id)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _logger.Reading(employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (id == null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return new 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; HttpStatusCodeResult(HttpStatusCode.BadRequest);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Employee employee = db.Employees.Find(id);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (employee == null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _logger.NotFound(employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return HttpNotFound();
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _logger.Returning(employeeId);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return View(employee);
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }
+
+//... 
+
+}
+
+</pre>
+</div>
+So now the logging responsibility belongs to EmployeeLogger class. If in
+ future, we need to change the way employee logging is supposed to be 
+done, we can change only the EmployeeLogger and don't need to make 
+changes to the Employee Details method. <br />
+Currently, you might think that we have written a lot more code for a 
+very small benefit. But, as the code base grows larger and the 
+requirements change, you will see the benefit of it in the long run. 
+Also, this provides us as a good base for better design and other SOLID 
+principles to apply upon, as we will see in subsequent posts. <br />
+<br />
+<h3 style="text-align: left;">
+Conclusion </h3>
+The SRP is one of the easiest to understand out of the SOLID principles 
+but it's hard to get it right. Following the principle at each and every
+ time might be an overkill but in general we should try to adhere to it 
+as and when needed. The understanding of when to apply the principle and
+ to what extent comes with experience and practice. <br />
+<br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe To Weekly Post" feature at the right.</div>

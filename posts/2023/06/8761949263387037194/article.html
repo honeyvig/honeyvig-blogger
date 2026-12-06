@@ -1,0 +1,285 @@
+<p>&nbsp;how
+ to make regular JavaScript objects behave like primitive values. Now, 
+let’s look closely at the usefulness of primitive objects, exploring how
+ reducing capabilities could be a benefit for your project.</p><p>Writing
+ programs in JavaScript is approachable at the beginning. The language 
+is forgiving, and you get accustomed to its affordances. With time and 
+experience working on complex projects, you start to appreciate things 
+like control and precision in the development flow.</p><p>Another thing 
+you might start to appreciate is predictability, but that’s way less of a
+ guarantee in JavaScript. While primitive values are predictive enough, 
+objects aren’t. When you get an object as an input, you need to check 
+for everything:</p><ul><li>Is it an object?</li><li>Does it have that property you’re looking for?</li><li>When a property holds <code>undefined</code>, is that its value, or is the property itself missing?</li></ul><p>It’s
+ understandable if this level of uncertainty leaves you slightly 
+paranoid in the sense that you start to question all of your choices. 
+Subsequently, your code becomes defensive. You think more about whether 
+you’ve handled all the faulty cases or not (chances are you have not). 
+And in the end, your program is mostly a collection of checks rather 
+than bringing real value to the project.</p><p>By making objects <em>primitive</em>,
+ many of the potential failure points are moved to a single place — the 
+one where objects are initialized. If you can make sure that your 
+objects are initialized with a certain set of properties and those 
+properties hold certain values, you don’t have to check for things like 
+the existence of properties anywhere else in your program. You could 
+guarantee that <code>undefined</code> is a value if you need to.</p><p>Let’s
+ look at one of the ways we can make primitive objects. It’s not the 
+only way or even the most interesting one. Rather, its purpose is to 
+demonstrate that working with read-only objects doesn’t have to be 
+cumbersome or difficult.</p><p><strong>Note</strong>: <em>I also recommend you to check <a href="https://www.smashingmagazine.com/2023/02/discovering-primitive-objects-javascript-part1/">the first part of the series</a>,
+ where I covered some aspects of JavaScript that help bring objects 
+closer to primitive values, which in return allows us to benefit from 
+common language features that aren’t usually associated with an object, 
+like comparisons and arithmetic operators.</em></p><h2 id="making-primitive-objects-in-bulk">Making Primitive Objects In Bulk</h2><p>The most simple, most <em>primitive</em> (pun intended) way to create a primitive object is the following:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> my_object <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ single line results in an object that can represent anything. For 
+instance, you could implement a tabbed interface using an empty object 
+for each tab.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> summary_tab <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> details_tab <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">TabbedContainer</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> summary_children<span class="token punctuation">,</span> details_children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span> active<span class="token punctuation">,</span> setActive <span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span>summary_tab<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabbed-container"</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabs"</span><span class="token operator">&gt;</span>
+                <span class="token operator">&lt;</span>label
+                    className<span class="token operator">=</span><span class="token punctuation">{</span>active <span class="token operator">===</span> summary_tab <span class="token operator">?</span> <span class="token string">"active"</span> <span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">}</span>
+                    onClick<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+                        <span class="token function">setActive</span><span class="token punctuation">(</span>summary_tab<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span><span class="token punctuation">}</span>
+                <span class="token operator">&gt;</span>
+                    Summary
+                <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+                <span class="token operator">&lt;</span>label
+                    className<span class="token operator">=</span><span class="token punctuation">{</span>active <span class="token operator">===</span> details_tab <span class="token operator">?</span> <span class="token string">"active"</span><span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">}</span>
+                    onClick<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+                        <span class="token function">setActive</span><span class="token punctuation">(</span>details_tab<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span><span class="token punctuation">}</span>
+                <span class="token operator">&gt;</span>
+                    Details
+                <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabbed-content"</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>active <span class="token operator">===</span> summary_tab <span class="token operator">&amp;&amp;</span> summary_children<span class="token punctuation">}</span>
+                <span class="token punctuation">{</span>active <span class="token operator">===</span> details_tab <span class="token operator">&amp;&amp;</span> details_children<span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> TabbedContainer<span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>If you’re like me, that <code>tabs</code>
+ element just screams to be reworked. Looking closely, you’ll notice 
+that tab elements are similar and need two things, such as an <strong>object reference</strong> and a <strong>label string</strong>. Let’s include the <code>label</code> property in the <code>tabs</code> objects and move the objects themselves into an array. And since we’re not planning to change <code>tabs</code> in any way, let’s also make that array read-only while we’re at it.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> tab_kinds <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">[</span>
+    Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">{</span> label<span class="token operator">:</span> <span class="token string">"Summary"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span><span class="token punctuation">{</span> label<span class="token operator">:</span> <span class="token string">"Details"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That
+ does what we need, but it is verbose. The approach we’ll look at now is
+ often used to hide repeating operations to reduce the code to just the 
+data. That way, it is more apparent when the data is incorrect. What we 
+also want is to <code>freeze</code> objects (including the array) by 
+default rather than it being something we have to remember to type out. 
+For the same reason, the fact that we have to specify a property name 
+every time leaves room for errors, like typos.</p><p>To easily and consistently initialize arrays of primitive objects, I use a <code>populate</code>
+ function. I don’t actually have a single function that does the job. I 
+usually create one every time based on what I need at the moment. In the
+ particular case of this article, this is one of the simpler ones. 
+Here’s how we’ll do it:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">populate</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>names</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>elements</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span>
+            elements<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">values</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">return</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span>names<span class="token punctuation">.</span><span class="token function">reduce</span><span class="token punctuation">(</span>
+                    <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">result<span class="token punctuation">,</span> name<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                        result<span class="token punctuation">[</span>name<span class="token punctuation">]</span> <span class="token operator">=</span> values<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                        <span class="token keyword">return</span> result<span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+                    Object<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span>
+                <span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If that one feels dense, here’s one that’s more readable:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">populate</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>names</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span>elements</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> objects <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+        elements<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">values</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">const</span> object <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token keyword">null</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            names<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">name<span class="token punctuation">,</span> index</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                object<span class="token punctuation">[</span>name<span class="token punctuation">]</span> <span class="token operator">=</span> values<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            objects<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span>object<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">return</span> Object<span class="token punctuation">.</span><span class="token function">freeze</span><span class="token punctuation">(</span>objects<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With that kind of function at hand, we can create the same array of tabbed objects like so:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> tab_kinds <span class="token operator">=</span> <span class="token function">populate</span><span class="token punctuation">(</span>
+    <span class="token string">"label"</span>
+<span class="token punctuation">)</span><span class="token punctuation">(</span>
+    <span class="token punctuation">[</span> <span class="token string">"Summary"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span> <span class="token string">"Details"</span> <span class="token punctuation">]</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Each
+ array in the second call represents the values of resulting objects. 
+Now let’s say we want to add more properties. We’d need to add a new 
+name to the first call and a value to each array in the second call.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> tab_kinds <span class="token operator">=</span> <span class="token function">populate</span><span class="token punctuation">(</span>
+    <span class="token string">"label"</span><span class="token punctuation">,</span>
+    <span class="token string">"color"</span><span class="token punctuation">,</span>
+    <span class="token string">"icon"</span>
+<span class="token punctuation">)</span><span class="token punctuation">(</span>                                          
+    <span class="token punctuation">[</span> <span class="token string">"Summary"</span><span class="token punctuation">,</span> colors<span class="token punctuation">.</span>midnight_pink<span class="token punctuation">,</span> <span class="token string">"💡"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span> <span class="token string">"Details"</span><span class="token punctuation">,</span> colors<span class="token punctuation">.</span>navi_white<span class="token punctuation">,</span> <span class="token string">"🔬"</span> <span class="token punctuation">]</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Given some whitespace, you could make it look like a table. That way, it’s much easier to spot an error in huge definitions.</p><p>You may have noticed that <code>populate</code>
+ returns another function. There are a couple of reasons to keep it in 
+two function calls. First, I like how two contiguous calls create an 
+empty line that separates keys and values. Secondly, I like to be able 
+to create these sorts of generators for similar objects. For example, 
+say we need to create those label objects for different components and 
+want to store them in different arrays.</p><p>Let’s get back to the example and see what we gained with the <code>populate</code> function:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React<span class="token punctuation">,</span> <span class="token punctuation">{</span> useState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> populate_label <span class="token keyword">from</span> <span class="token string">"./populate_label"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> tabs <span class="token operator">=</span> <span class="token function">populate_label</span><span class="token punctuation">(</span>
+    <span class="token punctuation">[</span> <span class="token string">"Summary"</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">[</span> <span class="token string">"Details"</span> <span class="token punctuation">]</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token punctuation">[</span> summary_tab<span class="token punctuation">,</span> details_tab <span class="token punctuation">]</span> <span class="token operator">=</span> tabs<span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">TabbedContainer</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> summary_children<span class="token punctuation">,</span> details_children <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">[</span> active<span class="token punctuation">,</span> setActive <span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useState</span><span class="token punctuation">(</span>summary_tab<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+        <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabbed-container"</span><span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabs"</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>tabs<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">tab</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+                    <span class="token operator">&lt;</span>label
+                        key<span class="token operator">=</span><span class="token punctuation">{</span>tab<span class="token punctuation">.</span>label<span class="token punctuation">}</span>
+                        className<span class="token operator">=</span><span class="token punctuation">{</span>tab <span class="token operator">===</span> active <span class="token operator">?</span> <span class="token string">"active"</span> <span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">}</span>
+                        onClick<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+                            <span class="token function">setActive</span><span class="token punctuation">(</span>tab<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                        <span class="token punctuation">}</span><span class="token punctuation">}</span>
+                    <span class="token operator">&gt;</span>
+                        <span class="token punctuation">{</span>tab<span class="token punctuation">.</span>label<span class="token punctuation">}</span>
+                    <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">&gt;</span>
+                <span class="token punctuation">)</span><span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token operator">&lt;</span>div className<span class="token operator">=</span><span class="token string">"tabbed-content"</span><span class="token operator">&gt;</span>
+                <span class="token punctuation">{</span>summary_tab <span class="token operator">===</span> active <span class="token operator">&amp;&amp;</span> summary_children<span class="token punctuation">}</span>
+                <span class="token punctuation">{</span>details_tab <span class="token operator">===</span> active <span class="token operator">&amp;&amp;</span> details_children<span class="token punctuation">}</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> TabbedContainer<span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aUsing%20primitive%20objects%20makes%20writing%20UI%20logic%20straightforward.%0a&amp;url=https://smashingmagazine.com%2f2023%2f06%2fprimitive-objects-javascript-part-2%2f">Using primitive objects makes writing UI logic straightforward.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Using functions like <code>populate</code> is less cumbersome for creating these objects and seeing what the data looks like.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Touch Design for Mobile Interfaces</a></strong>, Steven Hoober’s brand-new guide on <strong>designing for mobile</strong> with proven, universal, human-centric guidelines. <strong>400 pages</strong>, jam-packed with in-depth user research and <strong>best practices</strong>.</p><a class="btn btn--green btn--large" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/">Jump to table of contents&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://www.smashingmagazine.com/printed-books/touch-design-for-mobile-interfaces/"><div class="feature-panel-image"><picture></picture></div></a></div></aside></div><h2 id="check-that-radio">Check That Radio</h2><p>One of the alternatives to the approach above that I’ve encountered is to retain the <code>active</code> state — whether the tab is selected or not — stored as a property of the <code>tabs</code> object:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> tabs <span class="token operator">=</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+        label<span class="token operator">:</span> <span class="token string">"Summary"</span><span class="token punctuation">,</span>
+        selected<span class="token operator">:</span> <span class="token boolean">true</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span>
+        label<span class="token operator">:</span> <span class="token string">"Details"</span><span class="token punctuation">,</span>
+        selected<span class="token operator">:</span> <span class="token boolean">false</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This way, we replace <code>tab === active</code> with <code>tab.selected</code>. That might seem like an improvement, but look at how we would have to change the selected tab:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">select_tab</span><span class="token punctuation">(</span><span class="token parameter">tab<span class="token punctuation">,</span> tabs</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    tabs<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">tab</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> tab<span class="token punctuation">.</span>selected <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    tab<span class="token punctuation">.</span>selected <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Because
+ this is logic for a radio button, only a single element can be selected
+ at a time. So, before setting an element to be selected, we first need 
+to make sure that all the other elements are unselected. Yes, it’s silly
+ to do it like that for an array with only two elements, but the real 
+world is full of longer lists than this example.</p><p>With a primitive object, we need <strong>a single variable that represents the selected state</strong>. I suggest setting the variable on one of the elements to make it the currently-selected element or setting it to <code>undefined</code> if your implementation allows for no selection.</p><p>With
+ multi-choice elements like checkboxes, the approach is almost the same.
+ We replace the selection variable with an array. Each time an element 
+is selected, we push it to that array, or in the case of <a href="https://redux.js.org">Redux</a>, we create a new array with that element present. To unselect it, we either splice it or filter out the element.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> selected <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// Nothing is selected.</span>
+
+<span class="token comment">// Select.</span>
+selected <span class="token operator">=</span> selected<span class="token punctuation">.</span><span class="token function">concat</span><span class="token punctuation">(</span><span class="token punctuation">[</span> to_be_selected <span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Unselect.</span>
+selected <span class="token operator">=</span> selected<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> element <span class="token operator">!==</span> to_be_unselected<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Check if an element is selected.</span>
+selected<span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span>element<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Again, this is straightforward and concise. You don’t need to remember if the property is called <code>selected</code> or <code>active</code>;
+ you use the object itself to determine that. When your program becomes 
+more complex, those lines would be the least likely to be refactored.</p><p>In the end, <strong>it is not a list element’s job to decide whether it is selected or not</strong>.
+ It shouldn’t hold this information in its state. For example, what if 
+it’s simultaneously selected and not selected in several lists at a 
+time?</p><h2 id="alternative-to-strings">Alternative To Strings</h2><p>The last thing I’d like to touch on is an example of string usage I often encounter.</p><p>Text
+ is a good trade-off for interoperability. You define something as a 
+string and instantly get a representation of a context. It’s like 
+getting an instant energy rush from eating sugar. As with sugar, the 
+best case is that you get nothing in the long term. That said, it is 
+unfulfilling, and you inevitably get hungry again.</p><p>The problem 
+with strings is that they are for humans. It’s natural for us to 
+distinguish things by giving them a name. But a program doesn’t 
+understand the meaning of those names.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aMost%20code%20editors%20and%20integrated%20development%20environments%20%28IDEs%29%20don%e2%80%99t%20understand%20strings.%20In%20other%20words,%20your%20tools%20won%e2%80%99t%20tell%20you%20whether%20or%20not%20the%20string%20is%20correct.%0a&amp;url=https://smashingmagazine.com%2f2023%2f06%2fprimitive-objects-javascript-part-2%2f">Most
+ code editors and integrated development environments (IDEs) don’t 
+understand strings. In other words, your tools won’t tell you whether or
+ not the string is correct.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Your program only knows whether two strings are <em>equal</em>
+ or not. And even then, telling whether strings are equal or unequal 
+doesn’t necessarily provide an insight into whether or not any of those 
+strings contain a typo.</p><p>Objects provide more ways to see that 
+something is wrong before you run your program. Because you cannot have 
+literals for primitive objects, you would have to get a reference from 
+somewhere. For example, if it’s a variable and you make a typo, you get a
+ <strong>reference error</strong>. There are tools that could catch that sort of thing before the file is saved.</p><p>If
+ you were to get your objects from an array or another object, then 
+JavaScript won’t give you an error when the property or an index does 
+not exist. What you get is <code>undefined</code>, and that’s something 
+you could check for. You have a single thing to check. With strings, you
+ have surprises you might want to avoid, like when they’re empty.</p><p>Another
+ use of strings I try to avoid is checking if we get the object we want.
+ Usually, it’s done by storing a string in a property named <code>id</code>.
+ Like, let’s say we have a variable. In order to check if it holds the 
+object we want, we might need to check if a string in the <code>id</code>
+ property matches the one we expect it to. To do that, we would first 
+check if the variable holds an object. If the variable does hold an 
+object, but the object lacks the <code>id</code> property, then we get <code>undefined</code>,
+ and we’re fine. However, if we have one of the bottom values in that 
+variable, then we are unable to ask for the property directly. Instead, 
+we have to do something to either make sure that only objects arrive at 
+this point or to do both checks in place.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> myID <span class="token operator">=</span> <span class="token string">"Oh, it's so unique"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">magnification</span><span class="token punctuation">(</span><span class="token parameter">value</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>value <span class="token operator">&amp;&amp;</span> <span class="token keyword">typeof</span> value <span class="token operator">===</span> <span class="token string">"object"</span> <span class="token operator">&amp;&amp;</span> value<span class="token punctuation">.</span>id <span class="token operator">===</span> myID<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// do magic</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Here’s how we can do the same with primitive objects:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> data <span class="token keyword">from</span> <span class="token string">"./the file where data is stored"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">magnification</span><span class="token punctuation">(</span><span class="token parameter">value</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>value <span class="token operator">===</span> data<span class="token punctuation">.</span>myObject<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// do magic</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ benefit of strings is that they are a single thing that could be used 
+for internal identification and are immediately recognizable in logs. 
+They sure are easy to use right out of the box, but they are not your 
+friend as the complexity of a project increases.</p><p>I find <strong>there’s little benefit in relying on strings for anything other than output to the user</strong>.
+ The lack of interoperability of strings in primitive objects could be 
+solved gradually and without the need to change how you handle basic 
+operations, like comparisons.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h2 id="wrapping-up">Wrapping Up</h2><p>Working
+ directly with objects frees us from the pitfalls that come with other 
+methods. Our code becomes simpler because we write what your program 
+needs to do. By organizing your code with primitive objects, we are less
+ affected by the dynamic nature of JavaScript and some of its baggage. 
+Primitive objects give us more guarantees and a greater degree of 
+predictability.</p>

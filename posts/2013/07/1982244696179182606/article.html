@@ -1,0 +1,38 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<span style="color: red;">Question:</span><br />
+<br />
+&nbsp;I'm using Exim mail server under CentOS Linux. How do I remove all messages from the Exim mail queue using a shell prompt?<br />
+<br />
+<span style="color: #009900;">Answer:</span><br />
+Exim is a mail 
+transfer agent (MTA) used on Unix-like operating systems. It aims to be a
+ general and flexible mailer with extensive facilities for checking 
+incoming e-mail.<br />
+<br />
+<h2>
+<span style="font-weight: normal;">To print a list of the messages in the queue, enter:</span></h2>
+<blockquote class="tr_bq">
+<code># exim -bp</code></blockquote>
+<h2>
+<span style="font-weight: normal;">To remove a message from the queue, enter:</span></h2>
+<blockquote class="tr_bq">
+<code># exim -Mrm {message-id}</code></blockquote>
+<h2>
+<b><span style="font-weight: normal;">To remove all messages from the queue, enter:</span></b></h2>
+<blockquote class="tr_bq">
+<code># exim -bp | awk '/^ *[0-9]+[mhd]/{print "exim -Mrm " $3}' | bash</code></blockquote>
+<a href="http://www.cyberciti.biz/faq/exim-remove-all-messages-from-the-mail-queue/#comment-39266">Dallas Marlow</a>, suggested following clean command:<br />
+<blockquote class="tr_bq">
+<code># exim -bp | exiqgrep -i | xargs exim -Mrm</code></blockquote>
+<b>DELETE FROZEN MAILS </b><br />
+<blockquote class="tr_bq">
+<pre class="bbcode_code" style="height: 36px;">/usr/sbin/exim -bp | awk '$6~"frozen" { print $3 }' | xargs /usr/sbin/exim -Mrm</pre>
+</blockquote>
+<b>REMOVE MAILS FROM SENDER </b><br />
+<blockquote class="tr_bq">
+<pre class="bbcode_code" style="height: 36px;">/usr/sbin/exiqgrep -i -f (MAIL ADDRESS HERE) | xargs /usr/sbin/exim -Mrm&nbsp;</pre>
+</blockquote>
+OR&nbsp; <br />
+<blockquote class="tr_bq">
+/usr/sbin/exim -bp | awk '$4~"info@domain.com" { print $3 }' | xargs /usr/sbin/exim -Mrm</blockquote>
+</div>

@@ -1,0 +1,454 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Are you fascinated by dynamic data? Do you go green with envy when  you see tweets pulled magically into websites? Trust me, I’ve been  there.<br />
+The goal of today’s tutorial is to create a simple Web app for grabbing movie posters from <a href="http://www.themoviedb.org/">TMDb</a>. We’ll use jQuery and the user’s input to query a JSON-based API and deal with the returned data appropriately.<br />
+I hope to convince you that APIs aren’t scary and that most of the time they can be a developer’s best friend.<br />
+<h3>APIs Are The Future But, More Importantly, The Present</h3>JSON-based APIs are a hot property on the Web right now. I cannot  remember the last time I went onto a blog or portfolio without seeing  the owner’s tweets or Facebook friends staring back at me. This  interactivity makes the Web an exciting place. The only limit seems to  be people’s imagination. As demonstrated by everything from pulled  tweets to a self-aware <a href="http://josscrowcroft.github.com/open-exchange-rates/">exchange-rates API</a>, data is currently king, and websites are swapping it freely.<br />
+Developers are allowing us to get at their data much more openly now;  no longer is everything under lock and key. Websites are proud to have  you access their data and, in fact, encourage it. Websites such as <a href="http://www.themoviedb.org/">TMDb</a> and <a href="http://www.last.fm/">LastFM</a>  allow you to build entirely separate applications based on the data  they’ve spent years accumulating. This openness and receptiveness are  fostering an intertwined network of users and their corresponding  actions.<br />
+<img alt="screenshot" class="size-full wp-image-106952 alignnone" src="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Screen-Shot-2011-09-10-at-01.24.31-copy.png" title="Front Row Home Page" /><br />
+This article is aimed at people who are competent in HTML and CSS and  have basic knowledge of jQuery techniques. We won’t delve deep into  advanced JavaScript techniques, but will rather help the beginner who  wants to create more complex Web tools.<br />
+<h4>APIs in a Nutshell</h4>In basic terms, an API enables you to access a website’s data without  going near its databases. It gives us a user-friendly way to read and  write data to and from a website’s databases.<br />
+<h3>Sure, Great, But What Code Do I Need?</h3>Like many developers, I bounce merrily between back-end and front-end  development, and I am as happy working in PHP as in jQuery. It just  depends on which hat I’m wearing that day.<br />
+Because this article is mainly about jQuery-based JSON API clients, we’ll focus on client-side code (i.e. jQuery).<br />
+When dealing with APIs, and armed with jQuery, one is more likely to encounter JSON.<br />
+<h4>Player 1: JSON</h4><a href="http://www.json.org/">JSON</a> (or JavaScript Object  Notation) is a lightweight, easy and popular way to exchange data.  jQuery is not the only tool for manipulating and interfacing with JSON;  it’s just my and many others’ preferred method.<br />
+A lot of the services we use everyday have JSON-based APIs: Twitter, Facebook and Flickr all send back data in JSON format.<br />
+A JSON response from an API looks like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_915094"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">([{</code><code class="string">"score"</code><code class="plain">:</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="keyword">null</code><code class="plain">,</code><code class="string">"popularity"</code><code class="plain">:</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">3,</code><code class="string">"translated"</code><code class="plain">:</code><code class="keyword">true</code><code class="plain">,</code><code class="string">"adult"</code><code class="plain">:</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="keyword">false</code><code class="plain">,</code><code class="string">"language"</code><code class="plain">:</code><code class="string">"en"</code><code class="plain">,</code><code class="string">"original_name"</code><code class="plain">:</code><code class="string">"The Goonies"</code><code class="plain">,</code><code class="string">"name"</code><code class="plain">:</code><code class="string">"The Goonies"</code><code class="plain">,</code><code class="string">"alternative_name"</code><code class="plain">:</code><code class="string">"I Goonies"</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="string">"movie_type"</code><code class="plain">:</code><code class="string">"movie"</code><code class="plain">,</code><code class="string">"id"</code><code class="plain">:9340,</code><code class="string">"imdb_id"</code><code class="plain">:</code><code class="string">"tt0089218"</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="string">"url"</code><code class="plain">:</code><code class="string">"<a href="http://www.themoviedb.org/movie/9340">http://www.themoviedb.org/movie/9340</a>"</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="string">"votes"</code><code class="plain">:16,</code><code class="string">"rating"</code><code class="plain">:9.2,</code><code class="string">"certification"</code><code class="plain">:</code><code class="string">"PG"</code><code class="plain">,</code><code class="string">"overview"</code><code class="plain">:"A young teenager named Mikey Walsh finds an old treasure map </code><code class="keyword">in</code> <code class="plain">his father's attic.</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">Hoping  to save their homes from demolition, Mikey and his friends Data Wang,  Chunk Cohen, and Mouth Devereaux runs off on a big quest</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="plain">to find the secret stash of the pirate One-Eyed Willie.</code><code class="string">","</code><code class="plain">released</code><code class="string">":"</code><code class="plain">1985-06-07",</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="string">"posters"</code><code class="plain">:[{</code><code class="string">"image"</code><code class="plain">:{</code><code class="string">"type"</code><code class="plain">:</code><code class="string">"poster"</code><code class="plain">,</code><code class="string">"size"</code><code class="plain">:</code><code class="string">"original"</code><code class="plain">,</code><code class="string">"height"</code><code class="plain">:1500,</code><code class="string">"width"</code><code class="plain">:1000,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="string">"url"</code><code class="plain">:</code><code class="string">"<a href="http://cf1.imgobject.com/posters/76b/4d406d767b9aa15bb500276b/the-goonies-original.jpg">http://cf1.imgobject.com/posters/76b/4d406d767b9aa15bb500276b/the-goonies-original.jpg</a>"</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="string">"id"</code><code class="plain">:</code><code class="string">"4d406d767b9aa15bb500276b"</code><code class="plain">}}],</code><code class="string">"backdrops"</code><code class="plain">:[{</code><code class="string">"image"</code><code class="plain">:{</code><code class="string">"type"</code><code class="plain">:</code><code class="string">"backdrop"</code><code class="plain">,</code><code class="string">"size"</code><code class="plain">:</code><code class="string">"original"</code><code class="plain">,</code><code class="string">"height"</code><code class="plain">:1080,</code><code class="string">"width"</code><code class="plain">:1920,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="string">"url"</code><code class="plain">:</code><code class="string">"<a href="http://cf1.imgobject.com/backdrops/242/4d690e167b9aa13631001242/the-goonies-original.jpg">http://cf1.imgobject.com/backdrops/242/4d690e167b9aa13631001242/the-goonies-original.jpg</a>"</code><code class="plain">,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="string">"id"</code><code class="plain">:</code><code class="string">"4d690e167b9aa13631001242"</code><code class="plain">}}],</code><code class="string">"version"</code><code class="plain">:3174,</code><code class="string">"last_modified_at"</code><code class="plain">:</code><code class="string">"2011-09-12 13:19:05"</code><code class="plain">}])</code></td></tr>
+</tbody></table></div></div></div>A bit of a mess, right? Compare this to the same JSON viewed in Google Chrome’s developer console:<br />
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Screen-Shot-2011-09-12-at-22.21.03.png" style="border: medium none;"><img alt="" class="aligncenter size-full wp-image-117657" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/Screen-Shot-2011-12-21-at-12.53.55.png" title="Screen Shot 2011-12-21 at 12.53.55" /></a><br />
+The JSON response is accessible via a jQuery function, allowing us to  manipulate, display and, more importantly, style it however we want.<br />
+<h4>Player 2: jQuery</h4>Personally, I’d pick jQuery over JavaScript any day of the week.  jQuery makes things a lot easier for the beginner Web developer who just  wants stuff to work right off the bat. I use it every day. If I had to  complete the same tasks using native Javascript, my productivity would  grind right down. In my opinion, JavaScript is for people who want a  deeper understanding of the scripting language and the DOM itself. But  for simplicity and ease of use, jQuery is where it’s at.<br />
+In essence, jQuery is a JavaScript library, with handy functions like <code>getJSON</code>. This particular function will be the glue that holds our API client together.<br />
+<h3>The Goal: A jQuery-Based JSON API Client</h3>I recently submitted to <a href="http://10k.aneventapart.com/">An Event Apart</a> the Web app that we’re about to go through now. It’s called <a href="http://10k.aneventapart.com/Entry/Details/550">Front Row</a>.<br />
+The idea of the Web app is to take a movie title inputted by the user, run it through <a href="http://www.themoviedb.org/">TMDb</a>’s API, and return the relevant poster. The user could then share it or save it to their computer.<br />
+The Web app is split into HTML, CSS and jQuery. We’ll focus on the jQuery, because that’s where the magic happens.<br />
+<h4>The HTML</h4>Below is the basic structure of the Web app. Nothing special here.<br />
+<div class="syntaxhighlighter  " id="highlighter_895278"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;!DOCTYPE html&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">html</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">head</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"author"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"Ben Howdle and Dan Matthew"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"description"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"A responsive movie poster grabber"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">title</code><code class="plain">&gt;Front Row by Ben Howdle&lt;/</code><code class="keyword">title</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"viewport"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"width=device-width, minimum-scale=1.0, maximum-scale=1.0"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"<a href="http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.6.2.min.js">http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.6.2.min.js</a>"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">&lt;!--jQuery, linked from a CDN--&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"scripts.js"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/javascript"</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"<a href="http://use.typekit.com/oya4cmx.js">http://use.typekit.com/oya4cmx.js</a>"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/javascript"</code><code class="plain">&gt;try{Typekit.load();}catch(e){}&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"style.css"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">head</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">body</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"container"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">header</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h1</code><code class="plain">&gt;Front Row&lt;/</code><code class="keyword">h1</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">header</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">section</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"fetch"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Enter a movie title"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"term"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">button</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"search"</code><code class="plain">&gt;Find me a poster&lt;/</code><code class="keyword">button</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">section</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">section</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"poster"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">section</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">footer</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Created by &lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://twostepmedia.co.uk/">http://twostepmedia.co.uk</a>"</code><code class="plain">&gt;Ben Howdle&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">p</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">footer</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">body</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">html</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div></div></div>All we’ve got is a bit of Twitter self-indulgence, an input field and a submission button. Done!<br />
+The CSS is a bit off topic for this article, so I’ll leave it to you to inspect the elements of interest on the live website.<br />
+<h4>The jQuery</h4><div class="syntaxhighlighter  " id="highlighter_749495"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">$(document).ready(</code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">//This is to remove the validation message if no poster image is present</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#term'</code><code class="plain">).focus(</code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">full = $(</code><code class="string">"#poster"</code><code class="plain">).has(</code><code class="string">"img"</code><code class="plain">).length ? </code><code class="keyword">true</code> <code class="plain">: </code><code class="keyword">false</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(full == </code><code class="keyword">false</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).empty();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div></div></div>I like validation messages to disappear when the user starts retyping  in an input field. The script below checks whether an image is present  (i.e. a movie poster), and if not, empties the container of the  validation message once the input field gains focus.<br />
+<div class="syntaxhighlighter  " id="highlighter_744658"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="comments">//function definition</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">getPoster = </code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//Grab the movie title and store it in a variable</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">film = $(</code><code class="string">'#term'</code><code class="plain">).val();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//Check if the user has entered anything</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(film == </code><code class="string">''</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//If the input field was empty, display a message</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">"&lt;h2 class='loading'&gt;Ha! We haven't forgotten to validate the form! Please enter something.&lt;/h2&gt;"</code><code class="plain">);</code></td></tr>
+</tbody></table></div></div></div><img alt="" class="size-full wp-image-106961 alignnone" src="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Screen-Shot-2011-09-21-at-20.28.02-e1316803924908.png" title="Front Row Form Validation" /><br />
+The reason why we store the main code that retrieves the data in a function will become clear later on (mainly, it’s for <a href="http://en.wikipedia.org/wiki/Don%27t_repeat_yourself">DRY programming</a>).<br />
+We then store the value of the input in a variable, so that when we  use it again in the code, the jQuery doesn’t have to rescan the DOM.<br />
+Basic validation is performed on the input, checking that something has actually been entered in the field.<br />
+In an attempt at humor on my part, I display a message warning the  user that they haven’t entered anything and asking them to please do so.<br />
+<div class="syntaxhighlighter  " id="highlighter_598723"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//They must have entered a value, carry on with API call, first display a loading message to notify the user of activity</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">"&lt;h2 class='loading'&gt;Your poster is on its way!&lt;/h2&gt;"</code><code class="plain">);</code></td></tr>
+</tbody></table></div></div></div>If the input contains a value, we then process the user’s request.  Another message is displayed, letting the user know that something is  happening.<br />
+<div class="syntaxhighlighter  " id="highlighter_864034"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">$.getJSON(</code><code class="string">"http://api.themoviedb.org/2.1/Movie.search/en/json/23afca60ebf72f8d88cdcae2c4f31866/"</code> <code class="plain">+ film + </code><code class="string">"?callback=?"</code><code class="plain">, </code><code class="keyword">function</code><code class="plain">(json) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//TMDb is nice enough to return a message if nothing was found, so we can base our if statement on this information</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(json != </code><code class="string">"Nothing found."</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">//Display the poster and a message announcing the result</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>9</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">'&lt;h2 class="loading"&gt;Well, gee whiz! We found you a poster, skip!&lt;/h2&gt;&lt;img id="thePoster" src='</code> <code class="plain">+ json[0].posters[0].image.url + </code><code class="string">' /&gt;'</code><code class="plain">);</code></td></tr>
+</tbody></table></div></div></div><img alt="" class="size-full wp-image-106962 alignnone" src="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Screen-Shot-2011-09-21-at-20.29.31-e1316804006251.png" title="Front Row Found Poster" /><br />
+Here we get to the meat of our API client. We use jQuery’s <a href="http://api.jquery.com/jQuery.getJSON/"><code>getJSON</code></a> function, which, by definition, loads “JSON-encoded data from the server using a <code>GET</code> HTTP request.”<br />
+We then use the API’s URL, suppled in this case by TMDb.  As with many other APIs, you have to register your application in order  to receive a key (a 30-second process). We insert the API key (<code>23afca60ebf72f8d88cdcae2c4f31866</code>) into the URL and pass the user’s movie title into the URL as a search parameter.<br />
+One thing to mention is that appending <code>callback=?</code> to the  end of the URL enables us to make cross-domain JSON and AJAX calls.  Don’t forget this, otherwise the data will be limited to your own  domain! This method uses what’s called JSONP (or JSON with padding),  which basically allows a script to fetch data from another server on a  different domain. To do this, we must specify the callback above when  jQuery loads the data. It replaces the <code>?</code> with our custom function’s name, thereby allowing us to make cross-domain calls with ease.<br />
+In the function’s callback, we have put the word <code>json</code> (which holds our retrieved data), but we could have put <code>data</code> or <code>message</code>.<br />
+The next check is to see whether any data was returned. TMDb is kind  enough to supply us with a message of “Nothing found” when it can’t find  anything. So, we’ve based our <code>if</code> statement on this string’s value.<br />
+This check is API-specific. Usually if no results are found, we would expand the object to find a property named <code>length</code>, which would tell us how many results were returned. If this happens, the code might look something like this:<br />
+<div class="syntaxhighlighter  " id="highlighter_967696"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="keyword">if</code> <code class="plain">(json.length != 0){</code></td></tr>
+</tbody></table></div></div></div>As a side note, before writing even a line of code in the callback  function of the JSON call, we should become familiar with the results  returned in Chrome’s console or in Firebug. This would tell us exactly  what to check for in <code>if</code> statements and, more importantly, what path to take to grab the data we want.<br />
+Let’s add <code>console.log(json);</code>, like so:<br />
+<div class="syntaxhighlighter  " id="highlighter_683449"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">$.getJSON(</code><code class="string">"http://api.themoviedb.org/2.1/Movie.search/en/json/23afca60ebf72f8d88cdcae2c4f31866/"</code> <code class="plain">+ film + </code><code class="string">"?callback=?"</code><code class="plain">, </code><code class="keyword">function</code><code class="plain">(json) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">console.log(json);</code></td></tr>
+</tbody></table></div></div></div>This will output something like the following in the console of your favorite browser (click the image to see the full size):<br />
+<a href="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Screen-Shot-2011-09-12-at-22.21.03.png" style="border: medium none;"><img alt="" class="aligncenter size-full wp-image-117657" src="http://media.smashingmagazine.com/wp-content/uploads/2011/12/Screen-Shot-2011-12-21-at-12.53.55.png" title="Screen Shot 2011-12-21 at 12.53.55" /></a><br />
+The last line of this code outputs our poster. We display another  message to the user saying that we’ve found a result, and then proceed  to show the image.<br />
+Let’s spend a moment figuring out how we got to the poster images using the line <code>json[0].posters[0].image.url</code>.<br />
+The reason we use <code>json[0]</code> is that — since we want to  display only one poster, and knowing how relevant TMDb’s results are —  we can gamble on the first result. We then access the <code>posters</code> array like so: <code>json[0].posters[0]</code>. Chrome even tells us that <code>posters</code>  is an array, so we know what we’re dealing with. Again, we access the  first value of the array, having faith that it will be most relevant. It  then tells us that <code>image</code> is an object, so we can access it like so: <code>json[0].posters[0].image</code>. By expanding our object further, we see that <code>image</code> contains a property named <code>url</code>. Jackpot! This contains a direct image link, which we can use in the <code>src</code> attribute of our image element.<br />
+<div class="syntaxhighlighter  " id="highlighter_299744"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">//If nothing is found, I attempt humor by displaying a Goonies poster and confirming that their search returned no results.</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$.getJSON("http:</code><code class="comments">//api.themoviedb.org/2.1/Movie.search/en/json/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">23afca60ebf72f8d88cdcae2c4f31866/goonies?callback=?", </code><code class="keyword">function</code><code class="plain">(json) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">'&lt;h2 class="loading"&gt;We'</code><code class="plain">re afraid nothing was found </code><code class="keyword">for</code> <code class="plain">that search. Perhaps you were looking </code><code class="keyword">for</code> <code class="plain">The Goonies?&lt;/h2&gt;&lt;img id=</code><code class="string">"thePoster"</code> <code class="plain">src=</code><code class="string">' + json[0].posters[0].image.url + '</code> <code class="plain">/&gt;');</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div>Having determined that the API has no results for the user, we could  display an error message. But this being a movie-related Web app, let’s  give the user a preset poster of The Goonies and let them know we  couldn’t find anything. We’ll use the exact same <code>src</code> attribute for the image that we used before, this time with <code>goonies</code> hardcoded into the API call’s URL.<br />
+<div class="syntaxhighlighter  " id="highlighter_895721"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">return</code> <code class="keyword">false</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="comments">//Because  we've wrapped the JSON code in a function, we can call it on mouse  click or on a hit of the Return button while in the input field</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#search'</code><code class="plain">).click(getPoster);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#term'</code><code class="plain">).keyup(</code><code class="keyword">function</code><code class="plain">(event){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(event.keyCode == 13){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">getPoster();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="plain">});</code></td></tr>
+</tbody></table></div></div></div>It is now clear why we wrapped our JSON call in a function: doing so  allows us to run the function when the user hits the submission button  or presses Enter while in the input field.<br />
+<img alt="" class="size-full wp-image-106965 alignnone" src="http://media.smashingmagazine.com/wp-content/uploads/2011/09/Front-Row-by-Ben-Howdle_1316805278242-e1316805570421.png" title="Front Row Top Gun Poster" /><br />
+<h3>The Full Code</h3><h4>The HTML</h4><div class="syntaxhighlighter  " id="highlighter_454352"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">&lt;!DOCTYPE html&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">html</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">head</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"author"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"Ben Howdle and Dan Matthew"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"description"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"A responsive movie poster grabber"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">title</code><code class="plain">&gt;Front Row by Ben Howdle&lt;/</code><code class="keyword">title</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">meta</code> <code class="color1">name</code><code class="plain">=</code><code class="string">"viewport"</code> <code class="color1">content</code><code class="plain">=</code><code class="string">"width=device-width, minimum-scale=1.0, maximum-scale=1.0"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"<a href="http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.6.2.min.js">http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.6.2.min.js</a>"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="comments">&lt;!--jQuery, linked from a CDN--&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"scripts.js"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/javascript"</code> <code class="color1">src</code><code class="plain">=</code><code class="string">"<a href="http://use.typekit.com/oya4cmx.js">http://use.typekit.com/oya4cmx.js</a>"</code><code class="plain">&gt;&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">script</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text/javascript"</code><code class="plain">&gt;try{Typekit.load();}catch(e){}&lt;/</code><code class="keyword">script</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">link</code> <code class="color1">rel</code><code class="plain">=</code><code class="string">"stylesheet"</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"style.css"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">head</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">body</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">div</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"container"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">header</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">h1</code><code class="plain">&gt;Front Row&lt;/</code><code class="keyword">h1</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">header</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">section</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"fetch"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">input</code> <code class="color1">type</code><code class="plain">=</code><code class="string">"text"</code> <code class="color1">placeholder</code><code class="plain">=</code><code class="string">"Enter a movie title"</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"term"</code> <code class="plain">/&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">button</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"search"</code><code class="plain">&gt;Find me a poster&lt;/</code><code class="keyword">button</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">section</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">section</code> <code class="color1">id</code><code class="plain">=</code><code class="string">"poster"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">section</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">footer</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">p</code><code class="plain">&gt;Created by &lt;</code><code class="keyword">a</code> <code class="color1">href</code><code class="plain">=</code><code class="string">"<a href="http://twostepmedia.co.uk/">http://twostepmedia.co.uk</a>"</code><code class="plain">&gt;Ben Howdle&lt;/</code><code class="keyword">a</code><code class="plain">&gt;&lt;/</code><code class="keyword">p</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;/</code><code class="keyword">footer</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">div</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">body</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="plain">&lt;/</code><code class="keyword">html</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div></div></div><h4>The jQuery</h4><div class="syntaxhighlighter  " id="highlighter_27440"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">$(document).ready(</code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#term'</code><code class="plain">).focus(</code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">full = $(</code><code class="string">"#poster"</code><code class="plain">).has(</code><code class="string">"img"</code><code class="plain">).length ? </code><code class="keyword">true</code> <code class="plain">: </code><code class="keyword">false</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(full == </code><code class="keyword">false</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).empty();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">getPoster = </code><code class="keyword">function</code><code class="plain">(){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">var</code> <code class="plain">film = $(</code><code class="string">'#term'</code><code class="plain">).val();</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(film == </code><code class="string">''</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">"&lt;h2 class='loading'&gt;Ha! We haven't forgotten to validate the form! Please enter something.&lt;/h2&gt;"</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">"&lt;h2 class='loading'&gt;Your poster is on its way!&lt;/h2&gt;"</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$.getJSON("http:</code><code class="comments">//api.themoviedb.org/2.1/Movie.search/en/json/</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="plain">23afca60ebf72f8d88cdcae2c4f31866/</code><code class="string">" + film + "</code><code class="plain">?callback=?", </code><code class="keyword">function</code><code class="plain">(json) {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code> <code class="plain">(json != </code><code class="string">"Nothing found."</code><code class="plain">){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">'&lt;h2 class="loading"&gt;Well, gee whiz! We found you a poster, skip!&lt;/h2&gt;&lt;img id="thePoster" src='</code> <code class="plain">+ json[0].posters[0].image.url + </code><code class="string">' /&gt;'</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">} </code><code class="keyword">else</code> <code class="plain">{</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$.getJSON("http:</code><code class="comments">//api.themoviedb.org/2.1/Movie.search/en/json/</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="plain">23afca60ebf72f8d88cdcae2c4f31866/goonies?callback=?", </code><code class="keyword">function</code><code class="plain">(json) {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">console.log(json);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#poster'</code><code class="plain">).html(</code><code class="string">'&lt;h2 class="loading"&gt;We'</code><code class="plain">re afraid nothing was found </code><code class="keyword">for</code> <code class="plain">that search. Perhaps you were looking </code><code class="keyword">for</code> <code class="plain">The Goonies?&lt;/h2&gt;&lt;img id=</code><code class="string">"thePoster"</code> <code class="plain">src=</code><code class="string">' + json[0].posters[0].image.url + '</code> <code class="plain">/&gt;');</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">return</code> <code class="keyword">false</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#search'</code><code class="plain">).click(getPoster);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">$(</code><code class="string">'#term'</code><code class="plain">).keyup(</code><code class="keyword">function</code><code class="plain">(event){</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>42</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">if</code><code class="plain">(event.keyCode == 13){</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>43</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">getPoster();</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>44</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>45</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;</code><code class="plain">});</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>46</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>47</code></td><td class="content"><code class="plain">});</code></td></tr>
+</tbody></table></div></div></div><h3>Conclusion</h3>That’s it: a handy method of reading data from a remote API with jQuery, and manipulating the JSON output to fit our needs.<br />
+Every API is different, and every one returns different results in a  different structure — it’s all part of the fun! So, get used to using <code>console.log()</code>, and familiarize yourself with the results set before trying to access it with code or using it in your application.<br />
+Start with something practical and entertaining: build a check-in  checker with Gowalla’s API; visualize trends with Twitter’s API; or make  a face-recognition app with Face.com’s API.<br />
+APIs are fun. By definition, the data they bring to the page is dynamic, not static.<br />
+If you have any problems with the API we’ve used here or you have any  success stories with other APIs, please do leave a comment.<br />
+<h4>Further Resources</h4><ul><li>“<a href="http://www.gethifi.com/blog/how-to-use-json-apis-with-jquery">How to Use JSON APIs With jQuery</a>,” Joel Sutherland, HiFi</li>
+<li>“<a href="http://richardshepherd.com/how-to-use-jquery-with-a-json-flickr-feed-to-display-photos/">How to Use jQuery With a JSON Flickr Feed to Display Photos</a>,” Richard Shepherd</li>
+<li>“<a href="http://www.9lessons.info/2011/02/bing-instant-search-with-jquery-and.html">Bing Instant Search With jQuery and Ajax</a>,” Srinivas Tamada, 9Lessons</li>
+</ul><h3>&nbsp;</h3></div>

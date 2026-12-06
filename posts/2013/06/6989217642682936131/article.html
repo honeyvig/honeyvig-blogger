@@ -1,0 +1,73 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When you delete the Magento products, the gallery images of product 
+are still in the folder /media/catalog/product/. It causes your server 
+getting more disk space because there will have many unused images. To 
+remove all gallery images of a product. Please follow the below code<br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_952378">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$product</code> <code class="php plain">= Mage::getModel(</code><code class="php string">'catalog/product'</code><code class="php plain">)-&gt;load(</code><code class="php variable">$productId</code><code class="php plain">);</code></div>
+<div class="line number2 index1 alt1">
+&nbsp;</div>
+<div class="line number3 index2 alt2">
+<code class="php variable">$mediaGalleryAttribute</code> <code class="php plain">= Mage::getModel(</code><code class="php string">'catalog/resource_eav_attribute'</code><code class="php plain">)-&gt;loadByCode(</code><code class="php variable">$product</code><code class="php plain">-&gt;getEntityTypeId(), </code><code class="php string">'media_gallery'</code><code class="php plain">);</code></div>
+<div class="line number4 index3 alt1">
+&nbsp;</div>
+<div class="line number5 index4 alt2">
+<code class="php variable">$gallery</code> <code class="php plain">= </code><code class="php variable">$product</code><code class="php plain">-&gt;getMediaGalleryImages();</code></div>
+<div class="line number6 index5 alt1">
+<code class="php functions">echo</code> <code class="php functions">count</code><code class="php plain">(</code><code class="php variable">$gallery</code><code class="php plain">);</code></div>
+<div class="line number7 index6 alt2">
+<code class="php keyword">foreach</code> <code class="php plain">(</code><code class="php variable">$gallery</code> <code class="php keyword">as</code> <code class="php variable">$image</code><code class="php plain">) {</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$removeFile</code> <code class="php plain">= Mage::getBaseDir(</code><code class="php string">'media'</code><code class="php plain">).DS.</code><code class="php string">'catalog'</code><code class="php plain">.DS.</code><code class="php string">'product'</code><code class="php plain">.DS.</code><code class="php variable">$image</code><code class="php plain">-&gt;getFile();</code></div>
+<div class="line number9 index8 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">@unlink(</code><code class="php variable">$removeFile</code><code class="php plain">);</code></div>
+<div class="line number10 index9 alt1">
+<code class="php plain">}</code></div>
+<div class="line number11 index10 alt2">
+&nbsp;</div>
+<div class="line number12 index11 alt1">
+<code class="php comments">//$product-&gt;save();</code></div>
+<div class="line number13 index12 alt2">
+<code class="php variable">$product</code><code class="php plain">-&gt;</code><code class="php functions">delete</code><code class="php plain">();</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<strong>Checked at</strong><br />
+
+<ul>
+<li>Magento 1.7.0</li>
+</ul>
+</div>

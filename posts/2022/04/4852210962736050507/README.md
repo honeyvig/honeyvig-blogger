@@ -1,0 +1,204 @@
+# C# Edit Registry Keys or Values
+
+- **Blog:** Honey Vig Web Developer Ajax,Jquery, ASP, PHP, dotNET
+- **Published:** 2022-04-17T02:06:00.002-07:00
+- **Last updated:** 2022-04-17T02:06:30.947-07:00
+- **Labels:** c-sharp, registry
+- **Original article:** [https://honeyvig.blogspot.com/2022/04/c-edit-registry-keys-or-values.html](https://honeyvig.blogspot.com/2022/04/c-edit-registry-keys-or-values.html)
+- **Blogger post ID:** `4852210962736050507`
+
+---
+
+## First
+
+Before starting to edit registry values/keys, include in your project’s source this namespace **Microsoft.Win32**. It will give you access to the required **Registry** functions.
+
+So, make sure you add this:
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+using Microsoft.Win32;
+
+```
+
+`
+```
+
+In order to edit anything, you must:
+
+- open the key where you want to edit (set a path)
+
+- add/delete/edit what you want
+
+- close the key
+
+**Note**: in this tutorial I used Windows’ startup Key (path), but you can use anything you want.
+
+So your snippet will look like this:
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+//this is how your key will look like
+//the 2nd argument (true) is indicating that the key is writable
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
+
+//here you put the code to edit/delete values or subkeys
+//which are found in: 'Software\Microsoft\Windows\CurrentVersion\Run'
+
+//and finally, you close the key
+key.Close();
+
+```
+
+`
+```
+
+## Creating a Key
+
+A key is a **subfolder**, in which you can add multiple **values**.
+
+To create a **key**:
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
+
+//create a new key
+key.CreateSubKey("someKey");
+
+key.Close();
+
+```
+
+`
+```
+
+## Deleting a Key
+
+In order to delete a key, you have to do the same thing: set the path then simply delete it.
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
+
+//deleting 'someKey'
+key.DeleteSubKey("someKey");
+
+key.Close();
+
+```
+
+`
+```
+
+## Adding/Editing a value
+
+Before doing this, you have to set the path to the **key** where you want to add that **value**. You can use the code below for adding or editing values.
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run\someKey", true);
+
+//adding/editing a value
+key.SetValue("someValue", "someData"); //sets 'someData' in 'someValue'
+
+key.Close();
+
+```
+
+`
+```
+
+## Reading a value
+
+You can get a value from a key by knowing its name:
+
+```text
+`
+
+`
+```
+
+```text
+`
+
+```text
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run\someKey", true);
+
+//getting the value
+string data = key.GetValue("someValue").ToString();  //returns the text found in 'someValue'
+
+key.Close();
+
+```
+
+`
+```
+
+## Deleting a value
+
+And finally, when we got bored of values, we can delete them:
+
+```text
+`
+
+`
+```
+
+```text
+`
+```text
+RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
+
+//deleting the value
+key.DeleteValue("someValue");
+
+key.Close();
+
+```
+`
+```
+
+---
+
+_Archived from the public Blogger feed. The original Blogger article remains the canonical source._

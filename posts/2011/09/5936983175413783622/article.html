@@ -1,0 +1,50 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><br />
+<br />
+Ok, this is not new. The thing is that removing whitespace is a very tricky discipline that is different from site to site. At least that was what I thought until very recently. <br />
+<br />
+For some unexplained reason I started working on a little simple method to remove whitespace in a way so it works on all websites without breaking any HTML. Maybe not unexplained since I’ve written about it so many times that it would seem I got a secret obsession. <br />
+<br />
+Obsession or not, here is the code I ended up with after a few hours of hacking. Just copy the code onto your base page or master page and watch the magic. <br />
+<br />
+<div class="code"><span class="kwrd">private</span> <span class="kwrd">static</span> <span class="kwrd">readonly</span> Regex REGEX_BETWEEN_TAGS = <span class="kwrd">new</span> Regex(@"&gt;\s+&lt;", RegexOptions.Compiled);<br />
+<br />
+<span class="kwrd">private</span> <span class="kwrd">static</span> <span class="kwrd">readonly</span> Regex REGEX_LINE_BREAKS = <span class="kwrd">new</span> Regex(@"\n\s+", RegexOptions.Compiled);<br />
+<br />
+<br />
+<br />
+<span class="rem">/// &lt;summary&gt;</span><br />
+<span class="rem">/// Initializes the &lt;see cref="T:System.Web.UI.HtmlTextWriter"&gt;&lt;/see&gt; object and calls on the child </span><br />
+<span class="rem">/// controls of the &lt;see cref="T:System.Web.UI.Page"&gt;&lt;/see&gt; to render.</span><br />
+<span class="rem">/// &lt;/summary&gt;</span><br />
+<span class="rem">/// &lt;param name="writer"&gt;The &lt;see cref="T:System.Web.UI.HtmlTextWriter"&gt;&lt;/see&gt; that receives the page content.&lt;/param&gt;</span><br />
+<span class="kwrd">protected</span> <span class="kwrd">override</span> <span class="kwrd">void</span> Render(HtmlTextWriter writer)<br />
+<br />
+{<br />
+<br />
+&nbsp; <span class="kwrd">using</span> (HtmlTextWriter htmlwriter = <span class="kwrd">new</span> HtmlTextWriter(<span class="kwrd">new</span> System.IO.StringWriter()))<br />
+<br />
+&nbsp; {<br />
+<br />
+&nbsp;&nbsp;&nbsp; <span class="kwrd">base</span>.Render(htmlwriter);<br />
+<br />
+&nbsp;&nbsp;&nbsp; <span class="kwrd">string</span> html = htmlwriter.InnerWriter.ToString();<br />
+<br />
+<br />
+<br />
+&nbsp;&nbsp;&nbsp; html = REGEX_BETWEEN_TAGS.Replace(html, "&gt; &lt;");<br />
+<br />
+&nbsp;&nbsp;&nbsp; html = REGEX_LINE_BREAKS.Replace(html, <span class="kwrd">string</span>.Empty);<br />
+<br />
+<br />
+<br />
+&nbsp;&nbsp;&nbsp; writer.Write(html.Trim());<br />
+<br />
+&nbsp; }<br />
+<br />
+} <br />
+</div>Remember that whitespace removal speeds up rendering in especially IE and reduces the overall weight of your page. <br />
+<br />
+<br />
+<br />
+<br />
+</div>

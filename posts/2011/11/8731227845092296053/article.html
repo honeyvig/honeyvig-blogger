@@ -1,0 +1,204 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">In 2002, Mark Newhouse published the article "<a href="http://www.alistapart.com/articles/taminglists/">Taming Lists</a>",  a very interesting piece in which he explained  how to create custom  list markers using pseudo-elements. Almost a decade later, Nicolas  Gallagher came up with the technique <a href="http://nicolasgallagher.com/css-background-image-hacks/demo/crop.html" title="Emulating background-crop">pseudo background-crop</a> which uses pseudo-elements with a sprite.<br />
+Today, on the shoulders of giants, we’ll try to push the envelope.  We’ll discuss how you can style elements with no extra markup and using a  bidi-friendly <a href="http://www.paciellogroup.com/blog/2010/01/high-contrast-proof-css-sprites/" title="high contrast proof CSS sprites">high-contrast proof CSS sprite</a> technique. The technique will work in Internet Explorer 6/7 as well.<br />
+<img alt="Displaying icons in links and as custom list markers " height="235" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/figure-1.png" width="500" /><br />
+<div id="textadtarget"><div id="textad">[<strong>Editor's note</strong>: A must-have for professional Web designers and developers: <em>The Printed Smashing Books Bundle</em> is full of practical insight for your daily work.  <a href="http://auslieferung.commindo-media-ressourcen.de/www/delivery/ck.php?oaparams=2__bannerid=2863__zoneid=68__OXLCA=1__cb=f62577e0eb__oadest=https%3A%2F%2Fshop.smashingmagazine.com%2Fprinted-book-bundle.html%3Fpk_campaign%3Dsmashing_books-bundle%26pk_kwd%3Dsm-ta-02" target="_self">Get the bundle right away</a>!]<div id="beacon_f62577e0eb" style="left: 0px; position: absolute; top: 0px; visibility: hidden;"><img alt="" height="0" src="http://auslieferung.commindo-media-ressourcen.de/www/delivery/lg.php?bannerid=2863&amp;campaignid=1018&amp;zoneid=68&amp;loc=1&amp;referer=http%3A%2F%2Fcoding.smashingmagazine.com%2F2011%2F03%2F19%2Fstyling-elements-with-glyphs-sprites-and-pseudo-elements%2F&amp;cb=f62577e0eb" style="height: 0px; width: 0px;" width="0" /></div></div></div><h3>Starting with special characters</h3>There is a <a href="http://inamidst.com/stuff/unidata/">plethora of glyphs</a> out there that we could use instead of images to create custom markers. This should improve:<br />
+<ul class="glyphs" style="list-style-type: none; padding-left: 20px;"><li class="one">performance (there is no HTTP request)</li>
+<li class="two">usability (these characters will grow or shrink according to user’s settings)</li>
+<li class="three red">maintenance (no sprite to create, no asset to deal with)</li>
+<li class="four red">accessibility (see further below).</li>
+</ul><h4>Example:</h4>The markers (♠, ♣, ♥, ♦) in the list above are created via the following rules:<br />
+<strong>HTML:</strong><br />
+<div class="syntaxhighlighter  " id="highlighter_227389"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">&lt;</code><code class="keyword">ul</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"glyphs"</code><code class="plain">&gt;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"one"</code><code class="plain">&gt;performance<!--</code--><code class="keyword">li</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"two"</code><code class="plain">&gt;usability<!--</code--><code class="keyword">li</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"three red"</code><code class="plain">&gt;maintenance <!--</code--><code class="keyword">li</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="plain">&lt;</code><code class="keyword">li</code> <code class="color1">class</code><code class="plain">=</code><code class="string">"four red"</code><code class="plain">&gt;accessibility<!--</code--><code class="keyword">li</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="plain"><!--</code--><code class="keyword">ul</code><code class="plain">&gt;</code></code></td></tr>
+</tbody></table></div></div></div><strong>CSS:</strong><br />
+<div class="syntaxhighlighter  " id="highlighter_990878"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">.glyphs {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">list-style-type</code><code class="plain">: </code><code class="value">none</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">.glyphs li:before,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content"><code class="plain">.glyphs b {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">display</code><code class="plain">: inline-</code><code class="value">block</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">1.5em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">font-size</code><code class="plain">: </code><code class="value">1.5em</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">text-align</code><code class="plain">: </code><code class="value">center</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="plain">.one {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = </code><code class="string">'<b>♠</b>'</code><code class="plain">+this.innerHTML);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>16</code></td><td class="content"><code class="plain">.one:before {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>17</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"\2660"</code><code class="plain">; </code><code class="comments">/* ♠ */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>18</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>19</code></td><td class="content"><code class="plain">.two {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>20</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = </code><code class="string">'<b>♣</b>'</code><code class="plain">+this.innerHTML);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>21</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>22</code></td><td class="content"><code class="plain">.two:before {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>23</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"\2663"</code><code class="plain">; </code><code class="comments">/* ♣ */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>24</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>25</code></td><td class="content"><code class="plain">.three {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>26</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = </code><code class="string">'<b>♥</b>'</code><code class="plain">+this.innerHTML);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>27</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>28</code></td><td class="content"><code class="plain">.three:before {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>29</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"\2665"</code><code class="plain">; </code><code class="comments">/* ♥ */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>30</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>31</code></td><td class="content"><code class="plain">.four {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>32</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = </code><code class="string">'<b>♦</b>'</code><code class="plain">+this.innerHTML);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>33</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>34</code></td><td class="content"><code class="plain">.four:before {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>35</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">"\2666"</code><code class="plain">; </code><code class="comments">/* ♦ */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>36</code></td><td class="content"><code class="plain">} </code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>37</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>38</code></td><td class="content"><code class="plain">.</code><code class="value">red</code> <code class="plain">b,</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>39</code></td><td class="content"><code class="plain">.red:before {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>40</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">color</code><code class="plain">: </code><code class="value">red</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>41</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><h4>How does this work?</h4><ul><li>The value of the content property must be an escaped reference to the hexadecimal <a href="http://www.fileformat.info/info/unicode/char/2666/index.htm" title="Unicode Character 'BLACK DIAMOND SUIT' (U+2666)">Unicode character</a> value (for IE, we use <a href="http://www.w3.org/TR/html40/sgml/entities.html" title="Character entity references in HTML 4">HTML entities</a>).</li>
+<li>Internet Explorer 6/7 do not support <code>::before</code> nor <code>:before</code>, so the characters are plugged via CSS expressions.</li>
+<li>IE8 does not support <code>::before</code>, but does support the single colon notation</li>
+<li>Please notice that putting aside browser support, “<a href="http://www.impressivewebs.com/before-after-css3/">there’s no difference</a> between <code>:before</code> and <code>::before</code>, or between <code>:after</code> and <code>::after</code>. The single colon syntax (e.g. <code>:before</code> or <code>:first-child</code>)  is the syntax used for both pseudo-classes and pseudo-selectors in all  versions of CSS prior to CSS3. With the introduction of CSS3, in order  to make a differentiation between pseudo-classes and pseudo-elements, in  CSS3 all pseudo-elements must use the double-colon syntax, and all  pseudo-classes must use the single-colon syntax.”</li>
+<li>In IE,  characters are wrapped in <code><b></b></code><b> elements, so we have a means to target and style them (you may rather want to rely on a class name for that).</b></li>
+</ul><b> Note that the CSS expressions we use here are not as bad as <a href="http://robertnyman.com/2007/11/13/stop-using-poor-performance-css-expressions-use-javascript-instead/">the ones generally used to mimic min-width</a> and the like. These are only evaluated once, which should result in a <em>small</em> performance hit. <br />
+<h3>Displaying Images Via Pseudo-Elements</h3>The main advantage of using a pseudo-element for the sole purpose of  displaying an image is that it allows designers to crop a sprite.  Actually, this is nothing new, and many websites are already using extra  (aka "junk") markup to achieve this. For example, Yahoo! Search uses  empty <code><s></s></code><s> and Facebook uses empty <code><i></i></code><i>  tags for this purpose. Going this route allows for the creation of  compact CSS sprites, without empty space between the images within the  sprite.</i></s><br />
+<s><i> The two examples below do not use extra markup and they both share the same sprite:<br />
+<img alt="sprite" height="15" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/sprite.png" style="vertical-align: text-bottom;" width="60" /><br />
+The two images  below — which are the second icon in the sprite — are generated using each technique, respectively.<br />
+<h4>Nicolas Gallagher’s method</h4><dl><dt id="first">Styling the pseudo-element with a background image:</dt>
+<dd> <div class="syntaxhighlighter  " id="highlighter_889094"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">#first:before {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">""</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">float</code><code class="plain">: </code><code class="value">left</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">width</code><code class="plain">: </code><code class="value">15px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">height</code><code class="plain">: </code><code class="value">15px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">margin</code><code class="plain">: </code><code class="value">4px</code> <code class="value">5px</code> <code class="value">0</code> <code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background</code><code class="plain">: </code><code class="value">url</code><code class="plain">(sprite.png) </code><code class="value">-15px</code> <code class="value">0</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div></dd><h4>The new url() / clip method</h4><dt id="second">Using the <code>content</code> property to insert the sprite which is then cropped with <code>clip</code>:</dt>
+<dd> <div class="syntaxhighlighter  " id="highlighter_417498"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>01</code></td><td class="content"><code class="plain">#second {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>02</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">relative</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>03</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">padding-left</code><code class="plain">: </code><code class="value">20px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>04</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = </code><code class="string">'<img alt="" src="sprite.png" />'</code><code class="plain">+this.innerHTML);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>05</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>06</code></td><td class="content">&nbsp;</td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>07</code></td><td class="content"><code class="plain">#second:before,</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>08</code></td><td class="content"><code class="plain">#second img {</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>09</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="value">url</code><code class="plain">(sprite.png);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>10</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">position</code><code class="plain">: </code><code class="value">absolute</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>11</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">top</code><code class="plain">: </code><code class="value">3px</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>12</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">clip</code><code class="plain">: rect(</code><code class="value">0</code> <code class="value">30px</code> <code class="value">15px</code> <code class="value">15px</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>13</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">left</code><code class="plain">: </code><code class="value">-15px</code><code class="plain">; </code><code class="comments">/* to offset the clip value */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>14</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;</code><code class="keyword">_left</code><code class="plain">: </code><code class="value">-35px</code><code class="plain">; </code><code class="comments">/* some massaging for IE 6 */</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>15</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div></dd></dl>In case you wonder why I use <code>position: absolute</code> in the above rule, it is because the <code>clip</code> property only applies to <em>absolutely positioned</em> elements.<br />
+<h4>The New Technique: How Does It Work?</h4><ul><li>Instead of styling the pseudo-element with a background, we use it to insert an image (via <code>content</code>).</li>
+<li>Using the <code>clip</code> property, we crop this image to only  display the part we want to show. It means that there is no need to add  empty space in the image to avoid other parts to show as well (usually  used as background image of larger elements).</li>
+<li>We offset <code>clip</code> values by using the <code>left</code> and/or <code>top</code> properties.</li>
+</ul>With a non-cropping technique, images in sprites would have to start  from the right hand side or left hand side to accommodate RTL/LTR  contexts (<code>background-position: [left]|[right] [vertical value]</code>).  Another limitation is creating sprites with images showing next to each  other (because other images could be displayed as well). But when <strong>cropping</strong> sprites, these issues are not in play, so all images can be tucked together.<br />
+For an example, see figure below:<br />
+<img alt="Two sprites for different contexts versus one sprite for both LTR and RTL interfaces" height="235" src="http://coding.smashingmagazine.com/wp-content/uploads/2011/03/figure-2.png" width="500" /><br />
+<h4>Advantages of this method over existing techniques</h4><strong>Styled to print</strong><br />
+Unlike background images, these images are printed with the document (they are sent to the printer).<br />
+<strong>Styled to be accessible</strong><br />
+Unlike background images, these images will not disappear in <a href="http://www.artzstudio.com/2010/04/img-sprites-high-contrast/">MS Windows’ high contrast mode</a> or with <a href="http://www.paciellogroup.com/blog/2010/01/high-contrast-proof-css-sprites/">high-contrast styles sheets</a>.<br />
+<strong>Styled to work in IE <abbr title="Less Than">lt</abbr> 8</strong><br />
+This method works in Internet Explorer 6 and 7 as well.<br />
+Note that <a href="http://en.wikipedia.org/wiki/Data_URI_scheme">data URI scheme</a> could be used to avoid the HTTP request. IE6/7 do not support data URI scheme, but we can use <a href="http://www.phpied.com/mhtml-when-you-need-data-uris-in-ie7-and-under/" title="MHTML – when you need data: URIs in IE7 and under">MHTML for IE6/7</a> to make IE7 and older browsers understand it as well.<br />
+<h3>Styling links with pseudo-elements</h3>Nicolas Gallager shows <a href="http://nicolasgallagher.com/css-background-image-hacks/">plenty of cool stuff</a> one can do with pseudo-elements. The only thing I’d add here is the use of <code>::after</code> to style links à la "read more" and the like, for example:<br />
+<a class="more" href="http://coding.smashingmagazine.com/2011/03/19/styling-elements-with-glyphs-sprites-and-pseudo-elements/#">Read more</a><br />
+<strong>CSS:</strong><br />
+<div class="syntaxhighlighter  " id="highlighter_717349"><div class="lines"><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>1</code></td><td class="content"><code class="plain">.more:after {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>2</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">white-space</code><code class="plain">:</code><code class="value">nowrap</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>3</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">content</code><code class="plain">: </code><code class="string">" \00BB"</code><code class="plain">; </code><code class="comments">/* » */</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>4</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>5</code></td><td class="content"><code class="plain">.more {</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>6</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">white-space</code><code class="plain">:</code><code class="value">nowrap</code><code class="plain">;</code></td></tr>
+</tbody></table></div><div class="line alt1"><table><tbody>
+<tr><td class="number"><code>7</code></td><td class="content"><code class="spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="keyword">background-image</code><code class="plain">: expression(this.runtimeStyle.backgroundImage=</code><code class="string">"none"</code><code class="plain">,this.innerHTML = this.innerHTML+</code><code class="string">' »'</code><code class="plain">);</code></td></tr>
+</tbody></table></div><div class="line alt2"><table><tbody>
+<tr><td class="number"><code>8</code></td><td class="content"><code class="plain">}</code></td></tr>
+</tbody></table></div></div></div><h3>A word about accessibility</h3>You should assume that <a href="http://lists.w3.org/Archives/Public/www-style/2010Nov/0437.html">generated content is read by screen-readers</a>, and since there is no mechanism to offer alternative text for images plugged via the <code>content</code>  property, we should make sure those images are purely decorative  because screen-reader users would not have access to that information.<br />
+<h3>Further reading</h3>You might want to take a look at the following related resources:<br />
+<ul><li><a href="http://www.w3.org/TR/2002/WD-css3-lists-20021107/#markers">CSS3 module: Lists – The ::marker pseudo-element</a></li>
+<li><a href="http://www.w3.org/TR/CSS2/generate.html">Generated content, automatic numbering, and lists</a></li>
+<li><a href="http://www.w3.org/TR/CSS21/visufx.html#clipping">The clip property</a></li>
+<li><a href="http://juicystudio.com/article/colour-contrast-css-sprite-maps.php">Colour Contrast and CSS Sprite Maps</a></li>
+<li><a href="http://www.paciellogroup.com/blog/2010/01/high-contrast-proof-css-sprites/">High Contrast Proof CSS Sprites</a></li>
+</ul></i></s></b></div>

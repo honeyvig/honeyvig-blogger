@@ -1,0 +1,214 @@
+<p>&nbsp;Many companies have been a victim of security breaches. To name just a
+ few prominent ones: Dropbox, Linkedin, MySpace, Adobe, Sony, Forbes, 
+and many others were on the receiving end of malicious attacks. Many 
+accounts were compromised and the chances are, at least one of those was
+ yours 🙂</p>
+<p>You can actually check that on <a href="https://haveibeenpwned.com" rel="nofollow noopener noreferrer" target="_blank">Have I Been Pwned.</a></p>
+<p>My email address was found on 4 different websites that were victims of a security breach.</p>
+<p>There are many aspects of Web application security, too much to cover
+ in one article, but let’s start right from the beginning. Let’s learn 
+how to secure our HTTP communication first.</p><p>There is a lot to cover, so let’s go right into it.</p>
+<h2><a id="doyouneedhttps"></a>Do You Really Need HTTPS?</h2>
+<p>You might be thinking: “Surely not all websites need to be protected 
+and secured”. If a website doesn’t serve sensitive data or doesn’t have 
+any form submissions, it would be overkill to buy certificates and slow 
+the website down, just to get the little green mark at the URL bar that 
+says “Secured”.</p>
+<p>If you own a website, you know it is crucial that it loads as fast as
+ possible, so you try not to burden it with unnecessary stuff.</p><div class="code-block code-block-3" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COOYjovz3PkCFRUj1QoddU8IUw" id="codemaze_leaderboard_mid_2" name="codemaze_leaderboard_mid_2">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_leaderboard_mid_2_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Why would you willingly go through the painful process of migration 
+to the HTTPS just to secure the website that doesn’t need to be 
+protected in the first place? And on top of that, you even need to pay 
+for that privilege.</p>
+<p>Let’s see if it’s worth the trouble.</p>
+<h3>HTTPS Encrypts Your Messages and Solves the MITM Problem</h3><h3>&nbsp;The problem that both Basic and Digest authentication <strong>cannot solve is the Man in the middle attack.</strong>
+ Man in the middle represents any malicious party that inserts itself 
+between you and the website you are communicating with. Its goal is to 
+intercept the original messages both ways and hide their presence by 
+forwarding the modified messages.</h3><p>Original participants of the communication might not be aware that their messages are being listened to.</p><p>HTTPS solves the MITM attacks problem by encrypting the 
+communication. Now, that doesn’t mean that your&nbsp;traffic cannot be 
+listened to anymore. It does mean that anyone that listens and 
+intercepts your messages, won’t be able to see its content. To decrypt 
+the message you need the key. We will learn how that works exactly a bit
+ later on.</p>
+<p>Let’s move on.</p>
+<h3>HTTPS as a Ranking Signal</h3>
+<p>Not that recently, <a href="https://webmasters.googleblog.com/2014/08/https-as-ranking-signal.html" rel="noopener noreferrer" target="_blank">Google made HTTPS a ranking signal</a>.</p>
+<p>What does that mean?</p>
+<p>It means that if you are a webmaster, and you care about your Google 
+ranking, you should definitely implement the HTTPS on your website. 
+Although it’s not as potent as some others signals like quality content 
+and backlinks, it definitely counts.</p>
+<p>By doing this, Google gives incentives to webmasters to move to HTTPS
+ as soon as possible and improve the overall security of the internet.</p>
+<h3>It’s Completely Free</h3>
+<p>To enable HTTPS (SSL/TLS) for a website you need a certificate issued
+ by a Certificate Authority. Until recently, certificates were costly 
+and had to be renewed every year.</p>
+<p>Thanks to the folks at <a href="https://letsencrypt.org/" rel="nofollow noopener noreferrer" target="_blank">Let’s encrypt</a> you can get very affordable certificates now (<strong>$0!</strong>). Seriously, they are completely free.</p><div class="code-block code-block-5" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COWYjovz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_1" name="codemaze_incontent_1">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_1_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Let’s Encrypt certificates that are easily installed, have major 
+companies support, and a great community of people. Take a look at the 
+Major sponsors and see for yourself the list of companies that support 
+them. You might recognize a few 🙂</p>
+<p>Let’s encrypt issues DV (domain validation) certificates only and 
+have no plan of issuing organizational (OV) or extended validation (EV) 
+certificates. The certificate lasts for 90 days and is easily renewed.</p>
+<p>Like any other great technology, it has a downside too. Since certificates are easily available now, they are <a href="https://www.bleepingcomputer.com/news/security/14-766-lets-encrypt-ssl-certificates-issued-to-paypal-phishing-sites/" rel="nofollow noopener noreferrer" target="_blank">being abused by Phishing websites</a>.</p>
+<h3>It’s All About the Speed</h3>
+<p>Many people associate HTTPS with additional speed overhead. Take a quick look at the <a href="http://httpvshttps.com" rel="nofollow noopener noreferrer" target="_blank">httpvshttps.com</a>.</p><p>So what happened there? Why is HTTPS so much faster? How is that possible?</p>
+<p>HTTPS is the requirement for using the HTTP 2.0 protocol.</p><p>If we look at the network tab, we will see that in the HTTPS case, 
+the images were loaded over h2 protocol. And the waterfall looks very 
+different too.</p>
+<p>The HTTP 2.0 is the successor of the currently prevalent HTTP/1.1.</p>
+<p>It has many advantages over HTTP/1.1:</p>
+<ul><li>It’s binary, instead of textual</li><li>It’s fully multiplexed, which means it can send multiple requests in parallel over a single TCP connection</li><li>Reduces overhead by using HPACK compression</li><li>It uses the new&nbsp;<a href="https://www.keycdn.com/support/alpn/" rel="noopener noreferrer" target="_blank">ALPN</a>&nbsp;extension which allows for faster-encrypted connections</li><li>It reduces additional round trip times (RTT), making your website load faster</li><li>Many others</li></ul>
+<h3>You Will Be Frowned Upon by Browsers</h3>
+<p>If you are not convinced by now, you should probably know, that some browsers started waging war against unencrypted content.</p><p>Are you convinced yet? 😀</p>
+<h3>Moving to HTTPS Is Complicated</h3>
+<p>This is also the relic of past times. While moving to HTTPS might be 
+harder for the websites that exist for a long time because of the sheer 
+amount of resources uploaded to over HTTP, the hosting providers are 
+generally trying to make this process easier.</p>
+<p>Many hosting providers offer automatic migration to HTTPS. It can be as easy as clicking one button in the options panel.</p>
+<p>If you plan to set up your website over HTTPS, check if the hosting 
+provider offers HTTPS migration first. Or if it has shell access, so you
+ can do it yourself easily with let’s encrypt and a bit of server 
+configuration.</p>
+<p>So, these are the reasons to move to HTTPS. Any reason not to?</p>
+<p>Hopefully, by now, I convinced you of the HTTPS value and you 
+passionately want to move your website to HTTPS and understand how it 
+works.</p>
+<h2><a id="httpsfundamentials"></a>HTTPS Fundamental Concepts</h2>
+<p>HTTPS stands for Hypertext Transfer Protocol Secure. This effectively
+ means that the client and server communicate through HTTP but over the 
+secure SSL/TLS connection.</p>
+<p>In the <a href="https://code-maze.com/http-series/" rel="noopener noreferrer" target="_blank">previous parts</a>
+ of the series, we’ve learned how HTTP communication works, but what 
+does the SSL/TLS part stand for and why do I use both SSL and TLS?</p><div class="code-block code-block-8" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="CMTlh4vz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_4" name="codemaze_incontent_4">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_4_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Let’s start with that.</p>
+<h3><strong><a id="sslvstls"></a>SSL vs TLS</strong></h3>
+<p>Terms SSL (Secure Socket Layer) and TLS (Transport Layer Security) are used interchangeably, but in fact, today, <strong>when someone mentions SSL they probably mean TLS</strong>.</p>
+<p>SSL was originally developed by Netscape but version 1.0 never saw 
+the light of the day. Version 2.0 was introduced in 1995 and version 3.0
+ in 1996, and they were used for a long time after that (at least what 
+is considered long in IT), even though their successor TLS already 
+started taking traction. Up until 2014. fallback from TLS to SSL was 
+supported by servers, and that was the main reason the <a href="https://en.wikipedia.org/wiki/POODLE" rel="nofollow noopener noreferrer" target="_blank">POODLE attack</a> was so successful.</p>
+<p>After that, <strong>the fallback to SSL was completely disabled</strong>.</p>
+<p>If you check yours or any other website with <a href="https://www.ssllabs.com/ssltest/" rel="nofollow noopener noreferrer" target="_blank">Qualys SSL Labs tool</a>, you will probably see something like this:</p>
+
+<p>As you can see, <strong>SSL 2 and 3 are not supported at all</strong>, and TLS 1.3 hasn’t still taken off.</p>
+<p>But, because SSL was so prevalent for so long, it became a term that 
+most people are familiar with and now it’s used for pretty much 
+anything. So when you hear someone using SSL instead of TLS it is just 
+for historical reasons, not because they really mean SSL.</p><div class="code-block code-block-9" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COmYjovz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_5" name="codemaze_incontent_5">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_5_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Now that we got that out of the way, I will use TLS from now on since it’s more appropriate.</p>
+<p>So, how do the client and the server establish a secure connection?</p>
+<h3><strong><a id="tlshandshake"></a>TLS Handshake</strong></h3>
+<p>Before the real, encrypted communication between the client and server starts, they perform what is called the “TLS handshake”.</p>
+<p>Here is how TLS handshake works (very simplified, additional links below).</p>
+
+<p>The encrypted communication starts after the connection is established.</p>
+<p>The actual mechanism is much complicated than this, but to implement 
+the HTTPS, you don’t need to know all the actual details of the TLS 
+handshake implementation.</p>
+<p>What you need to know is that there is an initial handshake between 
+the client and the server, in which they exchange keys and certificates.
+ After that handshake, encrypted communication is ready to start.</p><div class="code-block code-block-10" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COqYjovz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_6" name="codemaze_incontent_6">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_6_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>If you want to know exactly how TLS Handshake works, you can look it up in the <a href="https://www.ietf.org/rfc/rfc2246.txt" rel="nofollow noopener noreferrer" target="_blank">RFC 2246</a>.</p>
+<p>In the TLS handshake image, certificates are being sent, so let’s see what a certificate represents and how it’s being issued.</p>
+<h3><strong><a id="certificates"></a>Certificate and Certification Authorities (CAs)</strong></h3>
+<p>Certificates are the crucial part of the secure communication over 
+HTTPS. They are issued by one of the trusted Certification Authorities.</p>
+<p>A digital certificate allows the users of the website to communicate in the secure fashion when using a website.</p>
+<p>For example, the certificate you are using when browsing through my blog looks like this:</p>
+
+<p>If you are using Chrome, for example, you can inspect certificates 
+yourself by going to the Security tab in Developer Tools (F12).</p>
+<p>I would like to point out two things. In the first red box, you can 
+see what the real&nbsp;purpose of the certificate is. It just ensures that 
+you are talking to the right website. If someone was to for example 
+impersonate the website you think you are communicating with, you would 
+certainly get notified by your browser.</p><div class="code-block code-block-11" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COuYjovz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_7" name="codemaze_incontent_7">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_7_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>That would not prevent malicious attackers to steal your credentials 
+if they have a legitimate domain with a legitimate certificate. So be 
+careful. Green “Secure” in the top left <strong>just means that you are communicating with the right website.&nbsp;</strong>It doesn’t say anything about the honesty of that website’s owner 🙂</p>
+<p>Extended validation certificates, on the other hand, prove that 
+the&nbsp;legal entity is controlling the website. There is an ongoing debate 
+whether EV certs are all that useful to the typical user of the 
+internet. You can recognize them by the custom text left of your URL 
+bar. For example, when you browse twitter.com you can see:</p>
+
+<p>That means they are using EV certificate to prove that their company stands behind that website.</p>
+<h3><strong><a id="chains"></a>Certificate Chains</strong></h3>
+<p>So why would your browser trust the certificate that server sends 
+back? Any server can send a piece of digital documentation and claim it 
+is what you want it to be.</p>
+<p>That’s where root certificates come in. Typically certificates are 
+chained and the root certificate is one your machine implicitly trusts.</p>
+<p>For my blog it looks like this:</p>
+<div class="code-block code-block-12" style="clear: both; margin: 8px 0;">
+
+<div align="center" data-freestar-ad="__336x280 __336x280" data-google-query-id="COyYjovz3PkCFRUj1QoddU8IUw" id="codemaze_incontent_8" name="codemaze_incontent_8">
+  
+<div id="google_ads_iframe_/15184186,22603433763/codemaze_incontent_8_0__container__" style="border: 0pt none;"></div></div></div>
+
+<p>Lowest one is my domain certificate, which is signed by the 
+certificate above it and so on… Until the root certificate is reached.</p>
+<p>But who signs the root certificate you might wonder?</p>
+<p>Well, it signs itself 😀</p>
+
+<p>Issued to: AddTrust External CA Root, Issued by: AddTrust External CA Root.</p>
+<p>And your machine and your browsers have a list of trusted root 
+certificates which they rely upon to ensure the domain you are browsing 
+is trusted. If the certificate chain is broken for some reason (happened
+ to me because I enabled CDN for my blog), your site will be displayed 
+as insecure on some machines.</p>
+<p>You can check the list of trusted root certificates on Windows by 
+running the certificate manager by pressing the windows button + R and 
+typing certmgr.msc. You can then find machine trusted certificates in 
+the &nbsp;Trusted Root Certification Authorities section. This list is used 
+by Windows, IE, and Chrome. Firefox, on the other hand, manages its own 
+list.</p>
+<p>By exchanging certificate, client and server know that they are 
+talking to the right party and can begin encrypted message transfer.</p>
+<h2>HTTPS Weaknesses</h2>
+<p>HTTPS can provide a false sense of security if the site <strong>backend is not properly implemented</strong>.
+ There are a plethora of different ways to extract customer information,
+ and many sites are leaking data even if they are using HTTPS. There are
+ many other mechanisms besides MITM to get sensitive information from 
+the website.</p>
+<p>Another potential problem that the <strong>websites can have HTTP links even though they run over HTTPS</strong>. This can be a chance for a MITM attack. While migrating websites to HTTPS, this might get by unnoticed.</p>
+<p>And here is another one as a bonus: <strong>login forms accessed through an insecure page</strong>
+ could potentially be at risk even though they are loaded on a secure 
+page. So it’s best to keep the entire website secure to avoid this one.</p>

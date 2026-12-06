@@ -1,0 +1,153 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<div class="content">
+     If you need to add additional fields to <a class="external-link-icon" href="http://www.magentocommerce.com/" rel="nofollow" target="_blank" title="Magento">Magento's</a>
+ default contact form, read on! First open the form.phtml file located 
+in your 
+/magento_root/app/design/frontend/YOUR_INTERFACE/YOUR_THEME/template/contacts/form.phtml.
+ So, we are going to add a subject field to this contact form so that 
+customers tell us the subject of their email. Open the file for editing 
+in your favorite editor.<br />
+
+Find this section in the file below (this should be around line 39):<br />
+
+<pre><div>
+<div class="syntaxhighlighter  php" id="highlighter_811255">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+</div>
+<div class="line number2 index1 alt1">
+</div>
+<div class="line number3 index2 alt2">
+</div>
+<div class="line number4 index3 alt1">
+</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"input-box"</code><code class="php plain">&gt;</code></div>
+<div class="line number2 index1 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;label </code><code class="php keyword">for</code><code class="php plain">=</code><code class="php string">"name"</code><code class="php plain">&gt;&lt;?php </code><code class="php functions">echo</code> <code class="php plain">Mage::helper(</code><code class="php string">'contacts'</code><code class="php plain">)-&gt;__(</code><code class="php string">'Name'</code><code class="php plain">) ?&gt; &lt;span </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"required"</code><code class="php plain">&gt;*&lt;/span&gt;&lt;/label&gt;&lt;br /&gt;</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;input name=</code><code class="php string">"name"</code> <code class="php plain">id=</code><code class="php string">"name"</code> <code class="php plain">title=</code><code class="php string">"&lt;?php echo Mage::helper('contacts')-&gt;__('Name') ?&gt;"</code> <code class="php plain">value=</code><code class="php string">"&lt;?php echo $this-&gt;htmlEscape($this-&gt;helper('contacts')-&gt;getUserName()) ?&gt;"</code> <code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"required-entry input-text"</code> <code class="php plain">type=</code><code class="php string">"text"</code><code class="php plain">/&gt;</code></div>
+<div class="line number4 index3 alt1">
+<code class="php plain">&lt;/div&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</pre>
+We are going to add another field above this one for the 
+subject of the email. Copy and paste this code above the block of code 
+(name field) referenced above.<br />
+
+<pre><div>
+<div class="syntaxhighlighter  php" id="highlighter_736737">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+</div>
+<div class="line number2 index1 alt1">
+</div>
+<div class="line number3 index2 alt2">
+</div>
+<div class="line number4 index3 alt1">
+</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php plain">&lt;div </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"input-box"</code><code class="php plain">&gt;</code></div>
+<div class="line number2 index1 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;label </code><code class="php keyword">for</code><code class="php plain">=</code><code class="php string">"subject"</code><code class="php plain">&gt;&lt;?php </code><code class="php functions">echo</code> <code class="php plain">Mage::helper(</code><code class="php string">'contacts'</code><code class="php plain">)-&gt;__(</code><code class="php string">'Subject'</code><code class="php plain">) ?&gt; &lt;span </code><code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"required"</code><code class="php plain">&gt;*&lt;/span&gt;&lt;/label&gt;&lt;br /&gt;</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">&lt;input name=</code><code class="php string">"subject"</code> <code class="php plain">id=</code><code class="php string">"subject"</code> <code class="php plain">title=</code><code class="php string">"&lt;?php echo Mage::helper('contacts')-&gt;__('Subject') ?&gt;"</code> <code class="php plain">value=</code><code class="php string">""</code> <code class="php keyword">class</code><code class="php plain">=</code><code class="php string">"required-entry input-text"</code> <code class="php plain">type=</code><code class="php string">"text"</code><code class="php plain">/&gt;</code></div>
+<div class="line number4 index3 alt1">
+<code class="php plain">&lt;/div&gt;</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</pre>
+As far as Magento is concerned, it doesn't care what fields we 
+add to this form. It is written in such a way that it accepts all of the
+ field posted for processing and send that out to the transactional 
+e-mail form that you create. Now, go to System-&gt;Transactional E-mails
+ in the Magento Admin section. Click "Add New Template" and from the 
+"Template" dropdown box select "Contact Form" then "Load Template". 
+Under template content you will see:<br />
+
+<pre><div>
+<div class="syntaxhighlighter  text" id="highlighter_99774">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+</div>
+<div class="line number2 index1 alt1">
+</div>
+<div class="line number3 index2 alt2">
+</div>
+<div class="line number4 index3 alt1">
+</div>
+<div class="line number5 index4 alt2">
+</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="text plain">Name: {{var data.name}}</code></div>
+<div class="line number2 index1 alt1">
+<code class="text plain">E-mail: {{var data.email}}</code></div>
+<div class="line number3 index2 alt2">
+<code class="text plain">Telephone: {{var data.telephone}}</code></div>
+<div class="line number4 index3 alt1">
+&nbsp;</div>
+<div class="line number5 index4 alt2">
+<code class="text plain">Comment: {{var data.comment}}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</pre>
+Add your new field before Name: {{var data.name}} so that now it should looks like this:<br />
+
+<pre><div>
+<div class="syntaxhighlighter  text" id="highlighter_192574">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+</div>
+<div class="line number2 index1 alt1">
+</div>
+<div class="line number3 index2 alt2">
+</div>
+<div class="line number4 index3 alt1">
+</div>
+<div class="line number5 index4 alt2">
+</div>
+<div class="line number6 index5 alt1">
+</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="text plain">Subject: {{var data.subject}}</code></div>
+<div class="line number2 index1 alt1">
+<code class="text plain">Name: {{var data.name}}</code></div>
+<div class="line number3 index2 alt2">
+<code class="text plain">E-mail: {{var data.email}}</code></div>
+<div class="line number4 index3 alt1">
+<code class="text plain">Telephone: {{var data.telephone}}</code></div>
+<div class="line number5 index4 alt2">
+&nbsp;</div>
+<div class="line number6 index5 alt1">
+<code class="text plain">Comment: {{var data.comment}}</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+</pre>
+Enter a new name under "Template Name" to save your new 
+Template and click on "Save Template". Now we need to tell Magento to 
+use this new template for the Contact form. Go to 
+System-&gt;Configuration and select "Contacts". Under "Email Options", 
+select your new template under the "Email Template" dropdown box. Click 
+on "Save Config".<br />
+
+That's it! <img alt="Wink" class="smiley-content" src="http://www.richardcastera.com/sites/all/modules/smileys/packs/Roving/wink.png" title="Wink" /><br />
+
+   </div>
+</div>

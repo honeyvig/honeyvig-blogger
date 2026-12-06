@@ -1,0 +1,220 @@
+<p>&nbsp;</p><p>Around six months ago, Remix became open source. It brings a lovely 
+developer experience and approximates web development to the web 
+platform in a refreshing way. It’s a known tale that naming is the 
+hardest thing in programming, but the team nailed this one. Remix drinks
+ from the community experience, puts the platform and browser behavior 
+in a front seat; sprinkles the learning the authors got from <a href="https://reactrouter.com/">React-Router</a>, <a href="https://unpkg.com/">Unpkg</a>,
+ and from teaching React. Like a remixed record, its content mixes the 
+old needs to novel solutions in order to deliver a flawless experience.</p><p>Writing
+ a Remix app is fun, it gets developers scratching their heads about, 
+“How did Forms actually work before?”, “Can Cache really do that?”, and 
+(my personal favorite), “The docs just pointed me to <a href="https://mdn.io">Mozilla Dev Network</a>!”</p><p>In
+ this article, we will dig deeper and look beyond the hype, though. 
+Let’s pick inside (one of) Remix’s secret sauces and see one of the 
+features that powers most of its features and fuels many of its <a href="https://remix.run/docs/en/v1/api/conventions#file-name-conventions">conventions</a>: routes. Buckle up!</p><h2 id="anatomy-of-a-remix-repository">Anatomy Of A Remix Repository</h2><p>If pasting <code>npx create-remix@latest</code>,
+ following the prompt, and opening the scanning the bare bones project 
+file-tree, a developer will be faced with a structure similar to the one
+ bellow:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">├───/.cache
+├───/public
+├───/app
+│   ├───/routes
+│   ├───entry.client.jsx
+│   ├───entry.server.jsx
+│   └───root.tsx
+├───remix.config.js
+└───package.json</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><ul><li><code>.cache</code> will show up, once there’s a build output;</li><li><code>public</code> is for static assets;</li><li><code>app</code> is where the fun will happen, think of it as a <code>/src</code> for now;</li><li>the files on the root are the configuration ones, for Remix, and for NPM.</li></ul><p>Remix
+ can be deployed to any JavaScript environment (even without Node.js). 
+Depending on which platform you choose, the starter may output more 
+files to make sure it all works as intended.</p><p>We have all seen similar repositories on other apps. But things already don’t feel the same with those <code>entry.server.jsx</code> and <code>entry.client.jsx</code>:
+ every route has a client and a server runtime. Remix embraces the 
+server-side from the very beginning, making it a truly isomorphic app.</p><p>While <code>entry.client.jsx</code> is pretty much a regular DOM renderer with Remix built-in sauce, <code>entry.server.jsx</code>
+ already shows a powerful strategy of Remix routing. It is possible and 
+clear to determine an app-wide configuration for headers, response, and 
+metadata straight from there. The foundation for a multi-page app is set
+ from the very beginning.</p><h2 id="routes-directory">Routes Directory</h2><p>Out of the 3 folders inside <code>/app</code> on the snippet above, <strong>routes</strong>
+ is definitely the most important. Remix brings a few conventions (one 
+can opt-out with some configuration tweaks) that power the Developer 
+Experience within the framework. The first convention, which has 
+somewhat raised to a standard among such frameworks, is <strong>File System based routing</strong>. Within the <code>/routes</code> directory, a regular file will create a new route from the root of your app. If one wants <code>myapp.com</code> and <code>myapp.com/about</code>, for example, the following structure can achieve it:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">├───/apps
+│   ├───/routes
+│   │   ├───index.jsx
+│   │   └───about.jsx</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Inside those files, there are regular React components as the <strong>default export</strong>, while special Remix methods can be <strong>named exports</strong> to provide additional functionalities like data-fetching with the <code>loader</code> and <code>action</code> methods or route configuration like the <code>headers</code> and <code>meta</code> methods.</p><p>And
+ here is where things start to get interesting: Remix doesn’t separate 
+your data by runtime. There’s no “server data”, or “build-time data”. It
+ has a <a href="https://remix.run/docs/en/v1/api/conventions#loader">loader</a> for <em>loading</em> data, it has an <a href="https://remix.run/docs/en/v1/api/conventions#action">action</a> for mutations, <a href="https://remix.run/docs/en/v1/api/conventions#headers">headers</a> and <a href="https://remix.run/docs/en/v1/api/conventions#meta">meta</a> for extending/overriding response headers and metatags on a per-route basis.</p><h2 id="route-matching-and-layouts">Route Matching And Layouts</h2><p>Composability
+ is an order of business within the React ecosystem. A componentized 
+program excels when we allow it to wrap one component on another, 
+decorating them and empowering them with each other. With that in mind, 
+the <strong>Layout Pattern</strong> has surfaced, it consists of 
+creating a component to wrap a route (a.k.a another component) and 
+decorate it in order to enforce UI consistency or make important data 
+available.</p><p>Remix puts the <strong>Layout Pattern</strong> front and center it’s possible to determine a Layout to render all routes which match its name.</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">├───/apps
+│   ├───/routes
+│   │   ├───/posts    // actual posts inside
+│   │   └───posts.jsx // this is the layout</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The <code>posts.jsx</code> component uses a built-in Remix component (<code>&lt;Outlet /&gt;</code>) which will work in a similar way that React developers are used to have <code>{children}</code> for. This component will use the content within a <code>/posts/my-post.jsx</code> and render it within the layout. For example:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Outlet <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function-variable function">PostsLayout</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+  <span class="token operator">&lt;</span>main<span class="token operator">&gt;</span>
+     <span class="token operator">&lt;</span>Navigation <span class="token operator">/</span><span class="token operator">&gt;</span>
+     <span class="token operator">&lt;</span>article<span class="token operator">&gt;</span>
+       <span class="token operator">&lt;</span>Outlet <span class="token operator">/</span><span class="token operator">&gt;</span>
+     <span class="token operator">&lt;</span><span class="token operator">/</span>article<span class="token operator">&gt;</span>
+     <span class="token operator">&lt;</span>Footer <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>main<span class="token operator">&gt;</span>
+<span class="token punctuation">)</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>But
+ not always the UI will walk in sync with the URL structure. There is a 
+chance that developers will need to create layouts without nesting 
+routes. Take for example the <code>/about</code> page and the <code>/</code>,
+ they are often completely different, and this convention ties down the 
+URL structure with UI look and feel. Unless there is an escape hatch.</p><h3 id="skipping-inheritance">Skipping Inheritance</h3><p>When
+ nesting route components like above, they become child components of 
+another component with the same name as their directory, like <code>posts.jsx</code> is the parent component to everything inside <code>/posts</code> through <code>&lt;Outlet /&gt;</code>. But eventually, it may be necessary to skip such inheritance while still having the URL segment. For example:</p><div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash">├───/apps
+│   ├───/routes
+│   │   ├───/posts                       // post
+│   │   ├───posts.different-layout.jsx   // post
+│   │   └───posts.jsx                    // posts layout</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>In the example above, <code>posts.different-layout.tsx</code> will be served in <code>/posts/different-layout</code>, but it won’t be a child component of <code>posts.jsx</code> layout.</p><h2 id="dynamic-routes">Dynamic Routes</h2><p>Creating
+ routes for a complex multi-page app is almost impossible without some 
+Dynamic Routing shenanigans. Of course, Remix has its covered. It is 
+possible to declare the parameters by prefixing them with a <code>$</code> in the file name, for example:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">├───<span class="token operator">/</span>apps
+│   ├───<span class="token operator">/</span>routes
+│   <span class="token operator">|</span>   └───<span class="token operator">/</span>users
+│   │         └───$userId<span class="token punctuation">.</span>jsx</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now, your page component for <code>$userId.jsx</code> can look something like:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> useParams <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">PostRoute</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> userId <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">useParams</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token operator">&lt;</span>li<span class="token operator">&gt;</span>user<span class="token operator">:</span> <span class="token punctuation">{</span>userId<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Also there’s an additional twist: we can combine this with the <strong>Dot Limiters</strong> mentioned a few sections prior, and we can easily have:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">├───<span class="token operator">/</span>apps
+│   ├───<span class="token operator">/</span>routes
+│   <span class="token operator">|</span>   └───<span class="token operator">/</span>users
+│   <span class="token operator">|</span>         ├───$userId<span class="token punctuation">.</span>edit<span class="token punctuation">.</span>jsx
+│   │         └───$userId<span class="token punctuation">.</span>jsx</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now the following path segment will not only be matched, but also carry out the parameter: <code>/users/{{user-id}}/edit</code>. Needless to say, the same structure can be combined to also carry additional parameters, for example: <code>$appRegion.$userId.jsx</code> will carry out the 2 parameters to your functions and page component: <code>const { appRegion, userId } = useParams()</code>.</p><h3 id="catch-all-with-splats">Catch-all With Splats</h3><p>Eventually,
+ developers may find themselves in situations where the number of 
+parameters, or keys for each, a route is receiving is unclear. For these
+ edge-cases Remix offers a way of catching everything. <a href="https://remix.run/docs/en/v1/api/conventions#splat-routes">Splats</a> will match everything which was not matched before by any of its siblings. For example, take this route structure:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">├───<span class="token operator">/</span>apps
+│   ├───<span class="token operator">/</span>routes
+│   │   ├───about<span class="token punctuation">.</span>jsx
+│   │   ├───index<span class="token punctuation">.</span>jsx
+│   │   └───$<span class="token punctuation">.</span>jsx      <span class="token comment">// Splat Route</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><ul><li><code>mydomain.com/about</code> will render <code>about.jsx</code>;</li><li><code>mydomain.com</code> will render <code>index.jsx</code>;</li><li>anything that’s not the root nor <code>/about</code> will render <code>$.jsx</code>.</li></ul><p>And Remix will pass a <code>params</code> object to both of its data handling methods (<code>loader</code> and <code>action</code>), and it has a <code>useParams</code> hook (exactly the same from React-Router) to use such parameters straight on the client-side. So, our <code>$.jsx</code> could look something like:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> useParams <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+<span class="token keyword">import</span> type <span class="token punctuation">{</span> LoaderFunction<span class="token punctuation">,</span> ActionFunction <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> loader<span class="token operator">:</span> <span class="token function-variable function">LoaderFunction</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>
+  params
+<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>params<span class="token punctuation">[</span><span class="token string">'*'</span><span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">split</span><span class="token punctuation">(</span><span class="token string">'/'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> action<span class="token operator">:</span> <span class="token function-variable function">ActionFunction</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span>
+  params
+<span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>params<span class="token punctuation">[</span><span class="token string">'*'</span><span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">split</span><span class="token punctuation">(</span><span class="token string">'/'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">SplatRoute</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> params <span class="token operator">=</span> <span class="token function">useParams</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token keyword">return</span> <span class="token punctuation">(</span>params<span class="token punctuation">[</span><span class="token string">'*'</span><span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">split</span><span class="token punctuation">(</span><span class="token string">'/'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>Wow<span class="token punctuation">.</span> Much dynamic<span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Check the <strong>Load data</strong> and the <strong>Mutating data</strong> sections for an in-depth explanation of <code>loader</code> and <code>action</code> methods respectively.</p><p>The <code>params['']</code> will be a <code>string</code> with the all params. For example: <code>mydomain.com/this/is/my/route</code> will yield “this/is/my/route”. So, in this case we can just use <code>.split('/')</code> to turn into an array like <code>['this', 'is', 'my', 'route']</code>.</p><h2 id="load-data">Load Data</h2><p>Each
+ route is able to specify a method that will provide and handle its data
+ on the server right before rendering. This method is the <a href="https://remix.run/docs/en/v1/api/conventions#loader"><code>loader</code></a> function, it must return a serializable piece of data which can then be accessed on the main component via the special <a href="https://remix.run/docs/en/v1/api/remix#useloaderdata"><code>useLoaderData</code></a> hook from Remix.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> type <span class="token punctuation">{</span> LoaderFunction <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+<span class="token keyword">import</span> type <span class="token punctuation">{</span> ProjectProps <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'~/types'</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> useLoaderData <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> loader<span class="token operator">:</span> <span class="token function-variable function">LoaderFunction</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> repositoriesResp <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span>
+    <span class="token string">'https://api.github.com/users/atilafassina/repos'</span>
+  <span class="token punctuation">)</span>
+  <span class="token keyword">return</span> repositoriesResp<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Projects</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> repositoryList<span class="token operator">:</span> ProjectProps<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token function">useLoaderData</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token operator">&lt;</span>div<span class="token operator">&gt;</span><span class="token punctuation">{</span>repositoryList<span class="token punctuation">.</span>length<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>It’s important to point out, that the loader will <strong>always</strong>
+ run on the server. Every logic there will not arrive in the client-side
+ bundle, which means that any dependency used only there will not be 
+sent to the user either. The loader function can run in 2 different 
+scenarios:</p><ol><li><strong>Hard navigation:</strong><br />When the user navigates via the browser window (arrives directly to that page).</li><li><strong>Client-side navigation:</strong><br />When the user was in another page in your Remix app and navigates via a <code>&lt;Link /&gt;</code> component to this route.</li></ol><p>When
+ hard navigation happens, the loader method runs, provides the renderer 
+with data, and the route is Server-Side Rendered to finally be sent to 
+the user. On the client-side navigation, Remix fires a <code>fetch</code> request by itself and uses the loader function as an API endpoint to fuel fresh data to this route.</p><h2 id="mutating-data">Mutating Data</h2><p>Remix carries multiple ways of firing a data mutation from the client-side: HTML <code>form</code> tag, and extremely configurable <a href="https://remix.run/docs/en/v1/api/remix#form"><code>&lt;Form /&gt;</code></a> component, and the <a href="https://remix.run/docs/en/v1/api/remix#usefetcher"><code>useFetcher</code></a> and <a href="https://remix.run/docs/en/v1/api/remix#usefetchers"><code>useFetchers</code></a> hooks. Each of them has its own intended use-cases, and they are there to power the whole concept of an <a href="https://remix.run/docs/en/v1.2.3/guides/optimistic-ui">Optimistic UI</a>
+ that made Remix famous. We will park those concepts for now and address
+ them in a future article because all these methods unfailingly 
+communicate with a single server-side method: the <strong>action</strong> function.</p><p><code>Action</code> and <code>Loader</code> are fundamentally the same method, the only thing which differentiates them is the trigger. <code>Actions</code> will be triggered on any non-GET request and will run <strong>before</strong> the <code>loader</code> is called by the re-rendering of the route. So, post a user interaction, the following cascade will happen on Remix’s side:</p><ol><li>Client-side triggers <code>Action</code> function,</li><li><code>Action</code> function connects to the data source (database, API, …),</li><li>Re-render is triggered, calls Loader function,</li><li><code>Loader</code> function fetches data and feeds Remix rendering,</li><li>Response is sent back to the client.</li></ol><h2 id="headers-and-meta">Headers And Meta</h2><p>As
+ previously mentioned, there are other specific methods for each route 
+that aren’t necessarily involved with fetching and handling data. They 
+are responsible for your document <strong>headers</strong> and <strong>metatags</strong>.</p><p>Exporting <code>meta</code> function allows the developer to override the metatag values defined in the <code>root.jsx</code> and tailor it to that specific route. If a value isn’t changed, it will seamlessly inherit. The same logic will apply to the <code>headers</code> function, but with a twist.</p><p>Data
+ usually is what determines how long a page can be cached, so, 
+naturally, the document inherits the headers from its data. If <code>headers</code> function doesn’t explicitly declare otherwise, the <code>loader</code> function headers will dictate the headers of your whole document, not only data. And once declared, the <code>headers</code> function will receive both: the parent headers <strong>and</strong> the loader headers as parameters.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> type <span class="token punctuation">{</span> HeadersFunction <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> headers<span class="token operator">:</span> <span class="token function-variable function">HeadersFunction</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> loaderHeaders<span class="token punctuation">,</span> parentHeaders <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token operator">...</span>parentHeaders<span class="token punctuation">,</span>
+  <span class="token operator">...</span>loaderHeaders<span class="token punctuation">,</span>
+  <span class="token string">"x-magazine"</span><span class="token operator">:</span> <span class="token string">"smashing"</span><span class="token punctuation">,</span>
+  <span class="token string">"Cache-Control"</span><span class="token operator">:</span> <span class="token string">"max-age: 60, stale-while-revalidate=3600"</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="resource-routes">Resource Routes</h2><p>These routes are essentially one which doesn’t exist naturally in the website’s navigation pattern. Usually, a <a href="https://remix.run/docs/en/v1/guides/resource-routes">resource route</a> does not return a React component. Besides this, they behave exactly the same as others: for <code>GET</code> requests, the <code>loader</code> function will run, for any other request method, the <code>action</code> function will return the response.</p><p>Resource routes can be used in a number of use cases when you need to return a different file type: a <code>pdf</code> or <code>csv</code> document, a sitemap, or other. For example, here we are creating a PDF file and returning it as a resource to the user.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">export</span> <span class="token keyword">const</span> loader<span class="token operator">:</span> <span class="token function-variable function">LoaderFunction</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> pdf <span class="token operator">=</span> <span class="token function">somethingToPdf</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">return</span> <span class="token keyword">new</span> <span class="token class-name">Response</span><span class="token punctuation">(</span>pdf<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    headers<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string">'Content-Disposition'</span><span class="token operator">:</span> <span class="token string">'attachment;'</span><span class="token punctuation">,</span>
+      <span class="token string">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/pdf'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Remix makes it straightforward to adjust the response headers, so we can even use <code>Content-Disposition</code>
+ to instruct the browser that this specific resource should be saved to 
+the file system instead of displaying inline to the browser.</p><h2 id="remix-secret-sauce-nested-routes">Remix Secret Sauce: Nested Routes</h2><p>Here is where a multi-page app meets single-page apps. Since Remix’s routing is powered by React-Router, it brings its <a href="https://remix.run/docs/en/v1/guides/routing#what-are-nested-routes">partial routing</a>
+ capabilities to the architecture. Each route is responsible for its own
+ piece of logic and presentation, and this all can be declared used by 
+the File-System heuristics again. Check this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">├───<span class="token operator">/</span>apps
+│   ├───<span class="token operator">/</span>routes
+│   │   ├───<span class="token operator">/</span>dashboard
+│   │   <span class="token operator">|</span>    ├───profile<span class="token punctuation">.</span>jsx
+│   │   <span class="token operator">|</span>    ├───settings<span class="token punctuation">.</span>jsx
+│   │   <span class="token operator">|</span>    └───posts<span class="token punctuation">.</span>jsx
+│   │   └───dashboard<span class="token punctuation">.</span>jsx      <span class="token comment">// Parent route</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And just like we did implicitly on our Layout paradigm before, and how Remix handles the <code>root</code>/<code>/routes</code> relationship, we will determine a parent route which will render all its <strong>children</strong> routes inside the <code>&lt;Outlet /&gt;</code> component. So, our <code>dashboard.jsx</code> looks something like this:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span> Outlet <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'remix'</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Dashboard</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+   <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+     some content that will show at every route
+     <span class="token operator">&lt;</span>Outlet <span class="token operator">/</span><span class="token operator">&gt;</span>
+   <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ way, Remix can infer which resources to pre-fetch before the user asks 
+for the page. because it allows the framework to identify relationships 
+between each route and more intelligently infer what will be needed. 
+Fetching all of your page’s data dependencies in parallel drastically 
+boosts the performance of your app by eliminating those render and fetch
+ waterfalls we dread so much seeing in (too) many web apps today.</p><p>So, thanks to <a href="https://remix.run/docs/en/v1/guides/routing#what-are-nested-routes">Nested Routes</a>,
+ Remix is able to preload data for each URL segment, it knows what the 
+app needs before it renders. On top of that, the only things that 
+actually need re-rendering are the components inside the specific URL 
+segment.</p><p>For example, take our above app , once users navigate to <code>/dashboard/activity</code> and then to <code>/dashboard/friends</code> the components it will render and data it will fetch are only the ones inside <code>/friends</code> route. The components and resources matching the <code>/dashboard</code> segment are already there.</p><p>So
+ now Remix is preventing the browser from re-rendering the entire UI and
+ only doing it for the sections that actually changed. It can also 
+prefetch resources for the next page so once actual navigation occurs 
+the transition is instant because data will be waiting at the browser 
+cache. Remix is able to optimize it all out of the box with fine-grained
+ precision, thanks to <a href="https://remix.run/docs/en/v1/guides/routing#what-are-nested-routes">Nested Routes</a> and powered by partial routing.</p><h2 id="wrapping-up">Wrapping Up</h2><p>Routing
+ is arguably the most important structure of a web app because it 
+dictates the foundation where every component will relate to each other,
+ and how the whole app will be able to scale going forward. Looking 
+closely through Remix’s decisions for handling routes was a fun and 
+refreshing ride, and this is only the scratch on the surface of what 
+this framework has under its hood. If you want to dig deeper into more 
+resources, be sure to check this amazing interactive guide for <a href="http://remix-routing-demo.netlify.app">Remix routes</a> by <a href="https://twitter.com/DilumSanjaya">Dilum Sanjaya</a>.</p><p>Though
+ an extremely powerful feature and a backbone of Remix, we have just 
+scratched the surface with routes and these examples. Remix shows its 
+true potential on highly interactive apps, and it’s a very powerful set 
+of features: data mutation with forms and special hooks, authentication 
+and cookie management, and more.</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>

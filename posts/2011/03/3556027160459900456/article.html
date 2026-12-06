@@ -1,0 +1,107 @@
+In this article I will install and configure both FastCGI and PHP 5.2.9 on IIS7. You can configure PHP to use an ISAPI filter or CGI, on my old 2003 server I had it running as an ISAPI filter and it worked just fine. On my new 2008 server I am going to attempt to run the requests through Fast-CGI.exe, which should be faster than a filter.<br />
+<br />
+Configuration Information<br />
+<br />
+Platform: Hyper V Host (http://www.microsoft.com/windowsserver2008/en/us/hyperv.aspx)<br />
+OS: Windows Server 2008<br />
+Installation Media: PHP 5.2.9 was downloaded from http://www.php.net/downloads.php<br />
+CPU: 2 dedicated 2.0Ghz<br />
+RAM: 1024mb<br />
+Disk: 40GB<br />
+Notes: a base installation of IIS 7 has already been installed, that installation is covered here.<br />
+<br />
+Installing CGI on IIS 7<br />
+<br />
+You will first need to install CGI on IIS 7 before you install PHP. Installing CGI also installs FastCGI which we need for PHP to work correctly.<br />
+<br />
+Open Server Manager, you can open this several different ways in Windows Server 2008. Probably the quickest way to open Server Manager is to right click "My Computer" and choose "Manage", another way is open "Control Panel" go to "Program and Features" and select "Turn Windows features on or off". A third way to open it is "Server Manager" option under Administrative Tools.<br />
+<br />
+Under Roles, select "Add Roles"<br />
+<br />
+Select "CGI" and press "Next"<br />
+<br />
+Press "Install" to install CGI<br />
+<br />
+CGI will begin its installation<br />
+<br />
+After the installation succeeds, press "Close"<br />
+<br />
+Under "Roles" you should now see CGI installed. Now it’s time to install PHP<br />
+<br />
+Installing PHP 5.2.9<br />
+<br />
+Launch "php-5.2.9-win32-installer.msi". Press "Next" to continue<br />
+<br />
+Accept the terms of the license agreement by checking the checkbox, press "Next" to continue<br />
+<br />
+Install PHP under C:\PHP\. You can install it under whichever directory you choose, what I have learned is C:\PHP works the best. Press "Next" to continue<br />
+<br />
+Select "IIS FastCGI". Press "Next" to continue<br />
+<br />
+Right click PHP and choose "Entire feature will be installed on local hard drive". It’s OK to install ALL of the extensions, we will only enable the ones we need in PHP.ini when we are done.<br />
+<br />
+Press "Next" to continue<br />
+<br />
+PHP is ready to install, press "Install" to begin installation<br />
+<br />
+Set up will copy all the files and do what it needs to do<br />
+<br />
+Do not worry about this error, IIS does not have httpd.conf file Apache does.<br />
+"Error trying access httpd.conf file. You need to manually configure the server"<br />
+<br />
+<br />
+Press "Finish"<br />
+<br />
+-------------------------<br />
+<br />
+<br />
+Configuring PHP 5.2.9 on IIS 7<br />
+<br />
+Open PHP.ini, which is located in C:\PHP or wherever you installed PHP. You can open it with Notepad<br />
+<br />
+Change "open_basedir" value to the following:<br />
+<br />
+open_basedir = C:\inetpub<br />
+<br />
+Go down to the extensions section, which should be at the bottom I commented out EVERY extension by adding a ; (semi-colon) in front of the extensions name. I did this for ALL of the extensions except for the following:<br />
+<br />
+extension=php_curl.dll<br />
+extension=php_gd2.dll<br />
+extension=php_interbase.dll<br />
+extension=php_mbstring.dll<br />
+extension=php_mcrypt.dll<br />
+extension=php_mysql.dll<br />
+<br />
+I needed to use php_mysql.dll because I am using MySQL for the database. If you are using a different DB you will need to load the appropriate DLL<br />
+<br />
+Please keep in mind: IF YOU GET ERRORS (i.e. an IIS 500 error) most likely you have an extension enabled that your server does not like!<br />
+<br />
+Save your PHP.ini file now<br />
+<br />
+Testing PHP at the command prompt<br />
+<br />
+Open a command prompt. Navigate to the directory you installed PHP to.<br />
+<br />
+Type in: PHP –info and you should see a lot of scrolling and information. This means PHP is good to go.<br />
+<br />
+Below is the start of the command and output, then the second picture is the last thing that will be shown.<br />
+<br />
+Configuring IIS 7.0<br />
+<br />
+Open IIS and click on "Handler Mappings"<br />
+<br />
+Verify there is a handler mapping for *.php. 5.2.9 includes this in the installation package, before this you had to create one manually.<br />
+<br />
+If you go to the properties you can see it maps *.php files to use C:\PHP\php-cgi.exe. Cool!<br />
+<br />
+Testing PHP in a Browser<br />
+<br />
+Navigate to the default site directory at C:\inetpub\wwwroot. Create a file called "info.php" and place the following in the file:<br />
+<br />
+<div class=code><br />
+<?php phpinfo(); ?><br />
+<br />
+</div><br />
+Open your browser and point it at http://localhost/info.php and you should see a PHP information page similar to this:<br />
+<br />
+Again, If you receive a 500 error it might be because of one of the extensions you have enabled.

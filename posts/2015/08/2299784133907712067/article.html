@@ -1,0 +1,91 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2 style="text-align: left;">
+Model</h2>
+Model usually represent the business domain entities. These entities are
+ used to interact with the database and in a simple system, they usually
+ have one to one relationship with database tables.<br />
+<h3 style="text-align: left;">
+Battle of Business Logic</h3>
+This is something that I see most people get wrong in their interviews. 
+When I ask them where to put the business logic, I usually get the 
+answer as Controller. The best practices say that all business logic 
+should be in Model. However, I will not lie, I do some times put 
+business logic in controller itself if it is something small. I don't 
+want to do it the hard way for smaller code, especially if I know that 
+this won't be needed again or if its a test project. However, if its a 
+substantial code I would recommend putting it in Model only.<br />
+The major advantage of keeping the business logic in Model is less 
+duplicated code. I won't be writing the same thing again and again in 
+Views or Controller. Secondly, it helps us in isolating the code for 
+testing. Finally, it also helps in making the view and controller easier
+ to read and understand.<br />
+<br />
+<h2 style="text-align: left;">
+ViewModel</h2>
+ViewModels are classes that are used for interaction with Views. Views 
+which use such viewModels are called strongly typed views. Let's take an
+ example of Student class.<br />
+<br />
+Suppose the Model looks like:<br />
+<div style="background-color: #fbedbb;">
+<pre class="brush: csharp">public class Student
+{
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; int Student Id { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; string FirstName { get; set; }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; string LastName { get; set; }
+
+}
+
+</pre>
+</div>
+<br />
+In Add.cshtml we can use this<br />
+<div style="background-color: #fbedbb;">
+<pre class="brush: csharp">public class StudentViewModel
+{
+
+&nbsp; &nbsp;&nbsp; [Required] 
+&nbsp; &nbsp;&nbsp; string FirstName;
+
+&nbsp; &nbsp;&nbsp; [Required] 
+&nbsp;&nbsp;&nbsp;&nbsp; string LastName; 
+
+}
+
+</pre>
+</div>
+<br />
+Ideally, ViewModel should only have the fields that are required by the 
+specific View. This not only helps to keep the code clean and easy to 
+understand but also prevents attacks like OverPosting which I will 
+explain in a later post.<br />
+<br />
+ViewModels are also useful in the scenario where a single view needs to 
+show data from multiple models. For example, Student Details page might 
+have Student detail as well as Department Detail. <br />
+<div style="background-color: #fbedbb;">
+<pre class="brush: csharp">public class StudentDetailViewModel
+{
+&nbsp; &nbsp;&nbsp; [Required] 
+&nbsp; &nbsp;&nbsp; string FirstName;
+
+&nbsp; &nbsp;&nbsp; [Required] 
+&nbsp;&nbsp;&nbsp;&nbsp; string LastName;
+
+&nbsp;&nbsp;&nbsp;&nbsp; [Required] 
+&nbsp;&nbsp;&nbsp;&nbsp; string DepartmentName; 
+}</pre>
+</div>
+<br />
+So when we are filling the ViewModel, we can map the properties which we
+ need to read explicitly from Student and Department model and have 
+complete control on the system. The fields which are supposed to be 
+hidden should be excluded (or encrypted atleast) from the viewModel so 
+that user cannot get access to them by any chance.<br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+Understanding Model and ViewModel is crucial to have a clean code base 
+esp in an MVC application. Separating them not only helps us to make our
+ code easy to understand but also makes it less prone to bugs.</div>

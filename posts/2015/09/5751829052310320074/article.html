@@ -1,0 +1,59 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Last week I discussed what cross site scripting attack is. In today's 
+blog post I am going to discuss some measures which can help prevent 
+cross site scripting attack in MVC applications.<br />
+<br />
+<h2 style="text-align: left;">
+How to Prevent</h2>
+Encoding the content is the best way to prevent XSS attack. We need to 
+encode both HTML and Javascript content. Let's discuss each of these one
+ by one.<br />
+<br />
+<h3 style="text-align: left;">
+Encode HTML</h3>
+The output on the pages should be HTML encoded or HTML attribute encoded. In Web Forms, we could use Html.Encode like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&lt;% Html.Encode(Model.DataToEncode) %&gt;</pre>
+</div>
+<br />
+&nbsp;Or shorthand like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&lt;%: Model.DataToEncode %&gt;</pre>
+</div>
+<br />
+The Razor View Engine HTML encodes output by default. So a Model property on the View like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@Model.LastName</pre>
+</div>
+<br />
+will be automatically encoded.<br />
+If we want to access raw data with no encoding then we need to use Html.Raw like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@Html.Raw(Model.LastName)</pre>
+</div>
+<br />
+One should be extremely careful while using Html.Raw() as it opens doors for many security vulnerabilities. <br />
+<br />
+<h3 style="text-align: left;">
+Encode Javascript</h3>
+Similarly, if we need to display user input in Javascript, we should do Javascript encoding like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">@Ajax.JavaScriptStringEncode(ViewBag.UserName)</pre>
+</div>
+<br />
+In the example, that I gave in my previous blog post, if the attacker tries to provide malicious input like this:<br />
+<br />
+<span style="-webkit-text-stroke-width: 0px; background-color: white; color: #333333; display: inline !important; float: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: normal; line-height: 20px; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px;">\x3cscript\x3e%20alert(\x27EVIL\x27)%20\x3c/script\x3e</span><br />
+<span style="-webkit-text-stroke-width: 0px; background-color: white; color: #333333; display: inline !important; float: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: normal; line-height: 20px; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px;">&nbsp; </span><br />
+<span style="-webkit-text-stroke-width: 0px; background-color: white; color: #333333; display: inline !important; float: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: normal; line-height: 20px; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px;">&nbsp;and the input is Javascript encoded then it will be rendered.</span><br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+In order to prevent cross site scripting attack, we should not trust 
+user input. We should always HTML encode/ Javascript encode the data. <br />
+For future updates to my weekly blog, please subscribe to the blog.</div>

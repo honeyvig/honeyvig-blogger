@@ -1,0 +1,164 @@
+<p>&nbsp;</p><ol><li>First login to google and go to the link <a href="https://www.google.com/recaptcha/admin#list">https://www.google.com/recaptcha/admin#list</a> You can see the Register a new site form as below.<br /><br /></li><li>2.1 Fill any Label<br />
+2.1 Enter your host name, Now I am giving domain name as localhost. You 
+can enter your website name if you want to host this in your website.</li><li>After Registering new site, You will get a Site key and Secret key as Shown</li><li>Project Structure in Eclipse IDE,</li><li>LoginServlet.java
+<pre>package com.chillyfacts.com;
+import java.io.IOException;
+import java.io.PrintWriter;
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import com.chillyfacts.com.utils.VerifyRecaptcha;
+/**
+ * Servlet implementation class LoginServlet
+ */
+public class LoginServlet extends HttpServlet {
+	private static final long serialVersionUID = -6506682026701304964L;
+	protected void doPost(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		//hardcoded user name and password
+		String userID = "jinu" ;
+		String password = "jawad";
+		// get request parameters for userID and password
+		String user = request.getParameter("user");
+		String pwd = request.getParameter("pwd");
+		// get reCAPTCHA request param
+		String gRecaptchaResponse = request
+				.getParameter("g-recaptcha-response");
+		System.out.println(gRecaptchaResponse);
+		boolean verify = VerifyRecaptcha.verify(gRecaptchaResponse);
+		// get servlet config init params
+		// logging example
+		System.out.println("User=" + user + "::password=" + pwd + "::Captcha Verify"+verify);
+		if (userID.equals(user) &amp;&amp; password.equals(pwd) &amp;&amp; verify) {
+			response.sendRedirect("LoginSuccess.jsp");
+		} else {
+			RequestDispatcher rd = getServletContext().getRequestDispatcher(
+					"/login.html");
+			PrintWriter out = response.getWriter();
+			if (verify) {
+				out.println("&lt;font color=red&gt;Either user name or password is wrong.&lt;/font&gt;");
+			} else {
+				out.println("&lt;font color=red&gt;You missed the Captcha.&lt;/font&gt;");
+			}
+			rd.include(request, response);
+		}
+	}
+}
+</pre>
+</li><li>VerifyRecaptcha.java
+<pre>package com.chillyfacts.com.utils;
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.net.URL; 
+import javax.json.Json; 
+import javax.json.JsonObject;
+import javax.json.JsonReader;
+import javax.net.ssl.HttpsURLConnection;
+public class VerifyRecaptcha {
+	public static final String url = "https://www.google.com/recaptcha/api/siteverify";
+	public static final String secret = "<span style="color: red;"><strong>Update your Secret key here</strong></span>";
+	private final static String USER_AGENT = "Mozilla/5.0";
+	public static boolean verify(String gRecaptchaResponse) throws IOException {
+		if (gRecaptchaResponse == null || "".equals(gRecaptchaResponse)) {
+			return false;
+		}
+		try{
+		URL obj = new URL(url);
+		HttpsURLConnection con = (HttpsURLConnection) obj.openConnection();
+		// add reuqest header
+		con.setRequestMethod("POST");
+		con.setRequestProperty("User-Agent", USER_AGENT);
+		con.setRequestProperty("Accept-Language", "en-US,en;q=0.5");
+		String postParams = "secret=" + secret + "&amp;response="
+				+ gRecaptchaResponse;
+		// Send post request
+		con.setDoOutput(true);
+		DataOutputStream wr = new DataOutputStream(con.getOutputStream());
+		wr.writeBytes(postParams);
+		wr.flush();
+		wr.close();
+		int responseCode = con.getResponseCode();
+		System.out.println("\nSending 'POST' request to URL : " + url);
+		System.out.println("Post parameters : " + postParams);
+		System.out.println("Response Code : " + responseCode);
+		BufferedReader in = new BufferedReader(new InputStreamReader(
+				con.getInputStream()));
+		String inputLine;
+		StringBuffer response = new StringBuffer();
+		while ((inputLine = in.readLine()) != null) {
+			response.append(inputLine);
+		}
+		in.close();
+		// print result
+		System.out.println(response.toString());
+		//parse JSON response and return 'success' value
+		JsonReader jsonReader = Json.createReader(new StringReader(response.toString()));
+		JsonObject jsonObject = jsonReader.readObject();
+		jsonReader.close();
+		return jsonObject.getBoolean("success");
+		}catch(Exception e){
+			e.printStackTrace();
+			return false;
+		}
+	}
+}</pre></li><p></p><li>web.xml
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ 	xmlns="http://java.sun.com/xml/ns/javaee"
+ 	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+ 	id="WebApp_ID" version="3.0"&gt;
+ 	&lt;display-name&gt;LoginExample&lt;/display-name&gt;
+ 	&lt;welcome-file-list&gt;
+ 		&lt;welcome-file&gt;login.html&lt;/welcome-file&gt;
+	 &lt;/welcome-file-list&gt;
+ 	&lt;servlet&gt;
+ 		&lt;servlet-name&gt;LoginServlet&lt;/servlet-name&gt;
+ 		&lt;servlet-class&gt;com.chillyfacts.com.LoginServlet&lt;/servlet-class&gt;
+ 	&lt;/servlet&gt;
+ 	&lt;servlet-mapping&gt;
+ 		&lt;servlet-name&gt;LoginServlet&lt;/servlet-name&gt;
+ 		&lt;url-pattern&gt;/LoginServlet/*&lt;/url-pattern&gt;
+ 	&lt;/servlet-mapping&gt;
+&lt;/web-app&gt;
+</pre>
+</li><li>login.html
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset="US-ASCII"&gt;
+&lt;title&gt;Login Page&lt;/title&gt;
+&lt;script src="https://www.google.com/recaptcha/api.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+     &lt;form action="LoginServlet" method="post"&gt;
+      Username: &lt;input type="text" name="user"&gt; &lt;br&gt;
+      Password:&lt;input type="password" name="pwd"&gt; &lt;br&gt;
+      &lt;div class="g-recaptcha"
+            data-sitekey="<span style="color: red;"><strong>Update your Site key here</strong></span>"&gt;&lt;/div&gt;
+      &lt;br&gt; &lt;input type="submit" value="Login"&gt;
+      &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+</li><li>
+LoginSuccess.jsp<p></p>
+<pre>&lt;%@ page language="java" contentType="text/html; charset=US-ASCII"
+pageEncoding="US-ASCII"%&gt;
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;
+&lt;html&gt;
+ &lt;head&gt;
+ &lt;meta http-equiv="Content-Type" content="text/html; charset=US-ASCII"&gt;
+ &lt;title&gt;Login Success Page&lt;/title&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+ &lt;h3&gt;Login successful.&lt;/h3&gt;
+ &lt;a href="login.html"&gt;Login Page&lt;/a&gt;
+ &lt;/body&gt;
+ &lt;/html&gt;
+</pre>
+</li></ol>

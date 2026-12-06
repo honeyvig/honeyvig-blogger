@@ -1,0 +1,96 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<h2>
+Form validation post and retain form data laravel :-</h2>
+There is a basic thing to make a form, form validation (validate a 
+form), post form data, and retain posted form data (get form data on 
+controller) and save in database.<br />
+Below we will see all steps for Form validation, post and retain form data in laravel :-<br />
+
+<h3>
+1. Create forms in laravel</h3>
+<h3>
+2. From validation in laravel</h3>
+<h3>
+3. Post form data in laravel</h3>
+<h3>
+4. Retain post data in controller laravel</h3>
+first we need to create a form using blade templating then we need to
+ call controller method to submit data and add validation and make 
+routes for both get and post data.<br />
+
+<strong>View : Creating forms</strong> :-<br />
+Create a <code>login.blade.php</code> under <code>view/pages/login.blade.php</code><br />
+
+<pre class="prettyprint"><code class="language-php">
+@extends('layout.default')
+@section('content')
+     &lt;div class="text-content"&gt;
+        &lt;div class="span7 offset1"&gt;
+          &lt;h1&gt;&lt;/h1&gt;
+           &lt;div class="secure"&gt;Secure Login form&lt;/div&gt;
+           {{ Form::open(array('url'=&gt;'account/login','method'=&gt;'POST')) }}
+           &lt;div class="control-group"&gt;
+            &lt;div class="controls"&gt;
+              {{ Form::text('email','',array('id'=&gt;'','class'=&gt;'form-control span6','placeholder' =&gt; 'Email or Customer Reference')) }}
+	      &lt;p class="errors"&gt;{{$errors-&gt;first('email')}}&lt;/p&gt;
+            &lt;/div&gt;
+           &lt;/div&gt;
+           &lt;div class="control-group"&gt;
+             &lt;div class="controls"&gt;
+             {{ Form::password('password',array('class'=&gt;'form-control span6', 'placeholder' =&gt; 'Please Enter your Password')) }}
+		&lt;p class="errors"&gt;{{$errors-&gt;first('password')}}&lt;/p&gt;
+             &lt;/div&gt;
+	   &lt;/div&gt;
+           &lt;div id="success"&gt; &lt;/div&gt;
+           {{ Form::submit('Login', array('class'=&gt;'send-btn')) }}
+           {{ Form::close() }}
+      &lt;/div&gt;
+@stop
+</code></pre>
+<strong>Controller : Form validation, get post data</strong>:-<br />
+
+Create a <code>AccountController.php</code> under <code>controller/AccountController.php</code><br />
+
+<pre class="prettyprint"><code class="language-php">
+class AccountController extends BaseController {
+	public function login()
+	{
+	      // Getting posted data.
+              $data = Input::all();
+              
+              // Adding custom messages for validation
+	      $messages = array(
+			'email.required' =&gt; 'please enter email address',
+			'password.required' =&gt; 'please enter password',
+			);
+              // apply validation rules to fields
+	      $rules = array(
+			'email' =&gt; 'required|email',
+			'password' =&gt; 'required',
+		       );
+              // for default messages no need to pass $messages.
+	      $validator = Validator::make($data, $rules, $messages);
+	      if ($validator-&gt;fails()){
+                // validation fails redirect back to page.
+		return Redirect::to('/account/login')-&gt;withInput()-&gt;withErrors($validator);
+	      }
+	      else{
+                // do your insertion stuff/ db stuff and then redirect.
+		return Redirect::to('/account/login');
+	      }
+	}
+}
+</code></pre>
+<strong>Routes </strong>:- setting up routes<br />
+
+Add below code to <code>app/routes.php</code><br />
+
+<pre class="prettyprint"><code class="language-php">
+Route::get('account/login', function()
+{
+   return View::make('pages.login');
+});
+Route::post('account/login', 'AccountController@login');
+</code></pre>
+For more information about validation rules follow <a href="http://laravel.com/docs/validation" target="_blank">Validation</a><br />
+Now we have all set form data submission in laravel, retrieve post data of form validation and routing in laravel.</div>

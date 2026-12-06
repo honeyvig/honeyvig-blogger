@@ -1,0 +1,545 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<div class="c-garfield-summary">
+<section aria-label="quick summary" class="article__summary">In
+ this tutorial, we are going to learn about higher-order components, the
+ syntax of higher-order components, as well as use cases for them. In 
+the process, we will build a higher-order component from an existing 
+React component. By the end of this tutorial, you will understand the 
+basics of higher-order components and how to build them.</section></div>
+Higher-order
+ components (HOCs) in React were inspired by higher-order functions in 
+JavaScript. A HOC is an advanced technique for reusing logic in React 
+components. It is a pattern created out of React’s compositional nature.<br />
+HOCs
+ basically incorporate the don’t-repeat-yourself (DRY) principle of 
+programming, which you’ve most likely come across at some point in your 
+career as a software developer. It is one of the best-known principles 
+of software development, and observing it is very important when 
+building an application or writing code in general.<br />
+In this tutorial, we will learn what a HOC is, its basic structure, some use cases, and finally an example.<br />
+<strong>Note:</strong> <em>Basic knowledge of React and JavaScript will come in handy as you work through this tutorial.</em><br />
+<br />
+<h3 id="higher-order-functions-in-javascript">
+Higher-Order Functions In JavaScript</h3>
+Before
+ jumping into HOCs in React, let’s briefly discuss higher-order 
+functions in JavaScript. Understanding them is critical to understanding
+ our topic of focus.<br />
+Higher-order functions in JavaScript take 
+some functions as arguments and return another function. They enable us 
+to abstract over <strong>actions</strong>, not just values, They come in several forms, and they help us to write less code when operating on functions and even arrays.<br />
+The
+ most interesting part of using higher-order functions is composition. 
+We can write small functions that handle one piece of logic. Then, we 
+can compose complex functions by using the different small functions we 
+have created. This reduces bugs in our code base and makes our code much
+ easier to read and understand.<br />
+JavaScript has some of these functions already built in. Some examples of higher-order functions are the following:<br />
+<ul>
+<li><code>.forEach()</code><br />This
+ iterates over every element in an array with the same code, but does 
+not change or mutate the array, and it returns undefined.</li>
+<li><code>.map()</code><br />This
+ method transforms an array by applying a function to all of its 
+elements, and then building a new array from the returned values.</li>
+<li><code>.reduce()</code><br />This method executes a provided function for each value of the array (from left to right).</li>
+<li><code>.filter()</code><br />This checks every single element in an array to see whether it meets certain criteria as specified in the <code>filter</code> method, and then it returns a new array with the elements that match the criteria.</li>
+</ul>
+So many higher-order functions are built into JavaScript, and you can make your own custom ones.<br />
+<h4 id="an-example-of-custom-higher-order-function">
+An Example Of Custom Higher-Order Function</h4>
+Suppose
+ we are asked to write a function that formats integers as currencies, 
+including some customization of specifying the currency symbol and 
+adding a decimal separator for the currency amount. We can write a 
+higher-other function that takes the currency symbol and also the 
+decimal separator. This same function would then format the value passed
+ to it with the currency symbol and decimal operators. We would name our
+ higher-order function <code>formatCurrency</code>.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">formatCurrency</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span> 
+    <span class="token parameter">currencySymbol<span class="token punctuation">,</span>
+    decimalSeparator</span>  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token keyword">function</span><span class="token punctuation">(</span> <span class="token parameter">value</span> <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> wholePart <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">trunc</span><span class="token punctuation">(</span> value <span class="token operator">/</span> <span class="token number">100</span> <span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">let</span> fractionalPart <span class="token operator">=</span> value <span class="token operator">%</span> <span class="token number">100</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span> fractionalPart <span class="token operator">&lt;</span> <span class="token number">10</span> <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            fractionalPart <span class="token operator">=</span> <span class="token string">'0'</span> <span class="token operator">+</span> fractionalPart<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>currencySymbol<span class="token interpolation-punctuation punctuation">}</span></span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>wholePart<span class="token interpolation-punctuation punctuation">}</span></span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>decimalSeparator<span class="token interpolation-punctuation punctuation">}</span></span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>fractionalPart<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+<code>formatCurrency</code> returns a function with a fixed currency symbol and decimal separator.<br />
+We
+ then pass the formatter a value, and format this value with the 
+function by extracting its whole part and the fractional part. The 
+returned value of this function is constructed by a template literal, 
+concatenating the currency symbol, the whole part, the decimal 
+separator, and the fractional part.<br />
+Let’s use this higher-order function by assigning a value to it and seeing the result.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&gt;</span> getLabel <span class="token operator">=</span> <span class="token function">formatCurrency</span><span class="token punctuation">(</span> <span class="token string">'$'</span><span class="token punctuation">,</span> <span class="token string">'.'</span> <span class="token punctuation">)</span><span class="token punctuation">;</span>
+ 
+<span class="token operator">&gt;</span> <span class="token function">getLabel</span><span class="token punctuation">(</span> <span class="token number">1999</span> <span class="token punctuation">)</span>
+<span class="token string">"$19.99"</span> <span class="token comment">//formatted value</span>
+ 
+<span class="token operator">&gt;</span> <span class="token function">getLabel</span><span class="token punctuation">(</span> <span class="token number">2499</span> <span class="token punctuation">)</span>
+<span class="token string">"$24.99"</span> <span class="token comment">//formatted value</span>
+</code></pre>
+</div>
+You might have noticed that we created a variable named <code>getLabel</code>, then assigned our <code>formatCurrency</code>
+ higher-order function, and then passed the currency formatters to the 
+function, which is the currency symbol and a decimal separator. To make 
+use of the function, we call <code>getLabel</code>, which is now a 
+function, and we pass in the value that needs to be formatted. That’s 
+all! We have created a custom higher order of our choice.<br />
+<h3 id="what-is-a-higher-order-component">
+What Is A Higher-Order Component?</h3>
+A
+ higher-order component (HOC) is an advanced element for reusing logic 
+in React components. Components take one or more components as 
+arguments, and return a new upgraded component. Sounds familiar, right? 
+They are similar to higher-order functions, which take some functions as
+ an argument and produce a new function.<br />
+HOCs are commonly used to
+ design components with certain shared behavior in a way that makes them
+ connected differently than normal state-to-props pattern.<br />
+<h4 id="facts-about-hocs">
+Facts About HOCs</h4>
+<ol>
+<li>We don’t modify or mutate components. We create new ones.</li>
+<li>A HOC is used to compose components for code reuse.</li>
+<li>A HOC is a pure function. It has no side effects, returning only a new component.</li>
+</ol>
+Here are some examples of real-world HOCs you might have come across:<br />
+<table class="tablesaw table--no-stripe table-saw tablesaw-fix-persist" data-tablesaw-minimap="" data-tablesaw-mode="stack" data-tablesaw-swipe-media="(max-width: 800px)" style="min-width: auto;"><tbody>
+<tr><td>react-redux</td><td><code>connect(mapStateToProps, mapDispatchToProps)(UserPage)</code></td></tr>
+<tr><td>react-router</td><td><code>withRouter(UserPage)</code></td></tr>
+<tr><td>material-ui</td><td><code>withStyles(styles)(UserPage)</code></td></tr>
+</tbody></table>
+<h3 id="structure-of-a-higher-order-component">
+Structure Of A Higher-Order Component</h3>
+A HOC is structured like a higher-order function:<br />
+<ul>
+<li>It is a component.</li>
+<li>It takes another component as an argument.</li>
+<li>Then, it returns a new component.</li>
+<li>The component it returns can render the original component that was passed to it.</li>
+</ul>
+The snippet below shows how a HOC is structured in React:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript">
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token comment">// Take in a component as argument WrappedComponent</span>
+<span class="token keyword">const</span> <span class="token function-variable function">higherOrderComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">WrappedComponent</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+<span class="token comment">// And return another component</span>
+  <span class="token keyword">class</span> <span class="token class-name">HOC</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+    <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token operator">&lt;</span>WrappedComponent <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> <span class="token constant">HOC</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+We can see that <code>higherOrderComponent</code> takes a component (<code>WrappedComponent</code>)
+ and returns another component inside of it. With this technique, 
+whenever we need to reuse a particular component’s logic for something, 
+we can create a HOC out of that component and use it wherever we like.<br />
+<h3 id="use-cases">
+Use Cases</h3>
+In my experience as a front-end engineer who has been writing React for a while now, here are some use cases for HOCs.<br />
+<strong>Show a loader while a component waits for data</strong><br />
+Most
+ of the time, when building a web application, we would need to use a 
+loader of some sort that is displayed while a component is waiting for 
+data to be passed to its props. We could easily use an in-component 
+solution to render the loader, which would work, but it wouldn’t be the 
+most elegant solution. Better would be to write a common HOC that can 
+track those props; and while those props haven’t been injected or are in
+ an empty state, it can show a loading state.<br />
+To explain this 
+properly, let’s build a list of categories of public APIs, using its 
+open API. We tend to handle list-loading, so that our clients don’t 
+panic when the API we are getting data from takes so much time to 
+respond.<br />
+Let’s generate a React app:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">npx create-react-app repos-list
+</code></pre>
+</div>
+A basic list component can be written as follows:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">//List.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">List</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> repos <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>repos<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>repos<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>No repos<span class="token punctuation">,</span> sorry<span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>repos<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repo</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>id<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>full_name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> List<span class="token punctuation">;</span>
+</code></pre>
+</div>
+The code above is a list component. Let’s break down the code into tiny bits so that we can understand what is happening.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">List</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Above, we initialize our functional component, named <code>List</code>, and pass props to it.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token punctuation">{</span> repos <span class="token punctuation">}</span> <span class="token operator">=</span> props<span class="token punctuation">;</span>
+</code></pre>
+</div>
+Then, we create a constant, named <code>repos</code>, and pass it to our component props, so that it can be used to modify our component.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>repos<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>repos<span class="token punctuation">.</span>length<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>No repos<span class="token punctuation">,</span> sorry<span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Above, we are basically saying that, if after fetching has completed and the <code>repos</code> prop is still empty, then it should return <code>null</code>. We are also carrying out a conditional render here: If the length of the <code>repos</code> prop is still empty, then it should render “No repos, sorry” in our browser.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">return</span> <span class="token punctuation">(</span>
+    <span class="token operator">&lt;</span>ul<span class="token operator">&gt;</span>
+      <span class="token punctuation">{</span>repos<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repo</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token operator">&lt;</span>li key<span class="token operator">=</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>id<span class="token punctuation">}</span><span class="token operator">&gt;</span><span class="token punctuation">{</span>repo<span class="token punctuation">.</span>full_name<span class="token punctuation">}</span><span class="token operator">&lt;</span><span class="token operator">/</span>li<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>ul<span class="token operator">&gt;</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we are basically mapping through the <code>repos</code> array and returning a list of repos according to their full names, with a unique key for each entry.<br />
+Now, let’s write a HOC that handles loading, to make our users happy.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">//withdLoading.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">function</span> <span class="token function">WithLoading</span><span class="token punctuation">(</span><span class="token parameter">Component</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token keyword">function</span> <span class="token function">WihLoadingComponent</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> isLoading<span class="token punctuation">,</span> <span class="token operator">...</span>props <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>isLoading<span class="token punctuation">)</span> <span class="token keyword">return</span> <span class="token operator">&lt;</span>Component <span class="token punctuation">{</span><span class="token operator">...</span>props<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token operator">&lt;</span>p<span class="token operator">&gt;</span>Hold on<span class="token punctuation">,</span> fetching data might take some time<span class="token punctuation">.</span><span class="token operator">&lt;</span><span class="token operator">/</span>p<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> WithLoading<span class="token punctuation">;</span>
+</code></pre>
+</div>
+This
+ would display the text “Hold on, fetching data might take some time” 
+when the app is still fetching data and the props are being injected 
+into state. We make use of <code>isLoading</code> to determine whether the component should be rendered.<br />
+Now, in your <code>App.js</code> file, you could pass the <code>loading</code> logic to <code>WithLoading</code>, without worrying about it in your <code>List</code> .<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> List <span class="token keyword">from</span> <span class="token string">'./components/List.js'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> WithLoading <span class="token keyword">from</span> <span class="token string">'./components/withLoading.js'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> ListWithLoading <span class="token operator">=</span> <span class="token function">WithLoading</span><span class="token punctuation">(</span>List<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+  state <span class="token operator">=</span> <span class="token punctuation">{</span>
+<span class="token punctuation">{</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token function">componentDidMount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://api.github.com/users/hacktivist123/repos</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">json</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> json<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> repos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>ListWithLoading
+        isLoading<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>loading<span class="token punctuation">}</span>
+        repos<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>repos<span class="token punctuation">}</span>
+      <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> App<span class="token punctuation">;</span>
+</code></pre>
+</div>
+The code above is our entire app. Let’s break it down to see what is happening.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">class</span> <span class="token class-name">App</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+  state <span class="token operator">=</span> <span class="token punctuation">{</span>
+    loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+    repos<span class="token operator">:</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token function">componentDidMount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://api.github.com/users/hacktivist123/repos</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">json</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> json<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">repos</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> loading<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span> repos<span class="token operator">:</span> repos <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+</code></pre>
+</div>
+All we are doing here is creating a class component named <code>App()</code>, then initializing state with two properties, <code>loading: false,</code> and <code>repos: null,</code>. The initial state of <code>loading</code> is <code>false</code>, while the initial state of repos is also <code>null</code>.<br />
+Then, when our component is mounting, we set the state of the <code>loading</code> property to <code>true</code>, and immediately make a fetch request to the API URL that holds the data we need to populate our <code>List</code> component. Once the request is complete, we set the <code>loading</code> state to <code>false</code> and populate the <code>repos</code> state with the data we have pulled from the API request.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> ListWithLoading <span class="token operator">=</span> <span class="token function">WithLoading</span><span class="token punctuation">(</span>List<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we create a new component named <code>ListWithLoading</code> and pass the <code>WithLoading</code> HOC that we created and also the <code>List</code> component in it.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>
+      <span class="token operator">&lt;</span>ListWithLoading
+        isLoading<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>loading<span class="token punctuation">}</span>
+        repos<span class="token operator">=</span><span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">.</span>repos<span class="token punctuation">}</span>
+      <span class="token operator">/</span><span class="token operator">&gt;</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+</code></pre>
+</div>
+Above, we render the <code>ListWithLoading</code> component, which has been supercharged by the <code>WithLoading</code> HOC that we created and also the <code>List</code> component in it. Also, we pass the <code>loading</code> state’s value and the <code>repos</code> state’s value as props to the component.<br />
+<br />
+<h4 id="conditionally-render-components">
+Conditionally Render Components</h4>
+Suppose
+ we have a component that needs to be rendered only when a user is 
+authenticated — it is a protected component. We can create a HOC named <code>WithAuth()</code>
+ to wrap that protected component, and then do a check in the HOC that 
+will render only that particular component if the user has been 
+authenticated.<br />
+A basic <code>withAuth()</code> HOC, according to the example above, can be written as follows:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// withAuth.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">withAuth</span><span class="token punctuation">(</span><span class="token parameter">Component</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token keyword">class</span> <span class="token class-name">AuthenticatedComponent</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+        <span class="token function">isAuthenticated</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>props<span class="token punctuation">.</span>isAuthenticated<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment">/**
+         * Render
+         */</span>
+        <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">const</span> loginErrorMessage <span class="token operator">=</span> <span class="token punctuation">(</span>
+                <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                    Please <span class="token operator">&lt;</span>a href<span class="token operator">=</span><span class="token string">"/login"</span><span class="token operator">&gt;</span>login<span class="token operator">&lt;</span><span class="token operator">/</span>a<span class="token operator">&gt;</span> <span class="token keyword">in</span> order to view <span class="token keyword">this</span> part <span class="token keyword">of</span> the application<span class="token punctuation">.</span>
+                <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">return</span> <span class="token punctuation">(</span>
+                <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                    <span class="token punctuation">{</span> <span class="token keyword">this</span><span class="token punctuation">.</span>isAuthenticated <span class="token operator">===</span> <span class="token boolean">true</span> <span class="token operator">?</span> <span class="token operator">&lt;</span>Component <span class="token punctuation">{</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>props<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span> <span class="token operator">:</span> loginErrorMessage <span class="token punctuation">}</span>
+                <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+            <span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> withAuth<span class="token punctuation">;</span>
+</code></pre>
+</div>
+The code above is a HOC named <code>withAuth</code>. It basically takes a component and returns a new component, named <code>AuthenticatedComponent</code>, that checks whether the user is authenticated. If the user is not authenticated, it returns the <code>loginErrorMessage</code> component; if the user is authenticated, it returns the wrapped component.<br />
+<strong>Note:</strong> <code>this.props.isAuthenticated</code> has to be set from your application’s logic. (Or else use react-redux to retrieve it from the global state.)<br />
+To make use of our HOC in a protected component, we’d use it like so:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// MyProtectedComponent.js</span>
+<span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">"react"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span>withAuth<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./withAuth.js"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">MyProectedComponent</span> <span class="token keyword">extends</span> <span class="token class-name">React<span class="token punctuation">.</span>Component</span> <span class="token punctuation">{</span>
+    <span class="token comment">/**
+     * Render
+     */</span>
+    <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>
+            <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+                This is only viewable  by authenticated users<span class="token punctuation">.</span>
+            <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Now wrap MyPrivateComponent with the requireAuthentication function </span>
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token function">withAuth</span><span class="token punctuation">(</span>MyPrivateComponent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we create a component that is viewable only by users who are authenticated. We wrap that component in our <code>withAuth</code> HOC to protect the component from users who are not authenticated.<br />
+<h4 id="provide-components-with-specific-styling">
+Provide Components With Specific Styling</h4>
+Continuing
+ the use case above, based on whatever UI state you get from the HOC, 
+you can render specific styles for specific UI states. For example, if 
+the need arises in multiple places for styles like <code>backgroundColor</code>, <code>fontSize</code> and so on, they can be provided via a HOC by wrapping the component with one that just injects props with the specific <code>className</code>.<br />
+Take a very simple component that renders “hello” and the name of a person. It takes a <code>name</code> prop and some other prop that can affect the rendered JavaScript XML (JSX).<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// A simple component </span>
+<span class="token keyword">const</span> <span class="token function-variable function">HelloComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> name<span class="token punctuation">,</span> <span class="token operator">...</span>otherProps <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+ <span class="token operator">&lt;</span>div <span class="token punctuation">{</span><span class="token operator">...</span>otherProps<span class="token punctuation">}</span><span class="token operator">&gt;</span>Hello <span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">!</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Let’s create a HOC named <code>withStyling</code> that adds some styling to the “hello” text.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">withStyling</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">BaseComponent</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+  <span class="token operator">&lt;</span>BaseComponent <span class="token punctuation">{</span><span class="token operator">...</span>props<span class="token punctuation">}</span> style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> fontWeight<span class="token operator">:</span> <span class="token number">700</span><span class="token punctuation">,</span> color<span class="token operator">:</span> <span class="token string">'green'</span> <span class="token punctuation">}</span><span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+In order to make use of the HOC on our <code>HelloComponent</code>, we wrap the HOC around the component. We create a pure component, named <code>EnhancedHello</code>, and assign the HOC and our <code>HelloComponent</code>, like so :<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> EnhancedHello <span class="token operator">=</span> <span class="token function">withStyling</span><span class="token punctuation">(</span>HelloComponent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+To make a change to our <code>HelloComponent</code>, we render the <code>EnhancedHello</code> component:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>EnhancedHello name<span class="token operator">=</span><span class="token string">'World'</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+</code></pre>
+</div>
+Now, the text in our <code>HelloComponent</code> becomes this:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>div style<span class="token operator">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>fontWeight<span class="token operator">:</span> <span class="token number">700</span><span class="token punctuation">,</span> color<span class="token operator">:</span> <span class="token string">'green'</span> <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token operator">&gt;</span>Hello World<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+</code></pre>
+</div>
+<h4 id="provide-a-component-with-any-prop-you-want">
+Provide A Component With Any Prop You Want</h4>
+This
+ is a popular use case for HOCs. We can study our code base and note 
+what reusable prop is needed across components. Then, we can have a 
+wrapper HOC to provide those components with the reusable prop.<br />
+Let’s use the example above:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// A simple component </span>
+<span class="token keyword">const</span> <span class="token function-variable function">HelloComponent</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> name<span class="token punctuation">,</span> <span class="token operator">...</span>otherProps <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+ <span class="token operator">&lt;</span>div <span class="token punctuation">{</span><span class="token operator">...</span>otherProps<span class="token punctuation">}</span><span class="token operator">&gt;</span>Hello <span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">!</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Let’s create a HOC named <code>withNameChange</code> that sets a <code>name</code> prop on a base component to “New Name”.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">withNameChange</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter">BaseComponent</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span><span class="token parameter">props</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">(</span>
+  <span class="token operator">&lt;</span>BaseComponent <span class="token punctuation">{</span><span class="token operator">...</span>props<span class="token punctuation">}</span> name<span class="token operator">=</span><span class="token string">'New Name'</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+In order to use the HOC on our <code>HelloComponent</code>, we wrap the HOC around the component, create a pure component named <code>EnhancedHello2</code>, and assign the HOC and our <code>HelloComponent</code> like so:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> EnhancedHello2 <span class="token operator">=</span> <span class="token function">withNameChange</span><span class="token punctuation">(</span>HelloComponent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+To make a change to our <code>HelloComponent</code>, we can render the <code>EnhancedHello</code> component like so:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>EnhancedHello <span class="token operator">/</span><span class="token operator">&gt;</span>
+</code></pre>
+</div>
+Now, the text in our <code>HelloComponent</code> becomes this:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>Hello New World<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+</code></pre>
+</div>
+To change the <code>name</code> prop, all we have to do is this:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>EnhancedHello name<span class="token operator">=</span><span class="token string">'Shedrack'</span> <span class="token operator">/</span><span class="token operator">&gt;</span>
+</code></pre>
+</div>
+The text in our <code>HelloComponent</code> becomes this:<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>Hello Shedrack<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+</code></pre>
+</div>
+<h3 id="let-s-build-a-higher-order-component">
+Let’s Build A Higher-Order Component</h3>
+In this section, we will build a HOC that takes a component that has a <code>name</code> prop, and then we will make use of the <code>name</code> prop in our HOC.<br />
+So, generate a new React app with <code>create-react-app</code>, like so:<br />
+<div class="code-toolbar">
+<pre class="  language-bash"><code class="  language-bash">npx create-react-app my-app
+</code></pre>
+</div>
+After it is generated, replace the code in your <code>index.js</code> file with the following snippet.<br />
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> React <span class="token keyword">from</span> <span class="token string">'react'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> render <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'react-dom'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">Hello</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> name <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>
+    Hello <span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">!</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">withName</span><span class="token punctuation">(</span><span class="token parameter">WrappedComponent</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token keyword">class</span> <span class="token class-name">extends</span> React<span class="token punctuation">.</span>Component <span class="token punctuation">{</span>
+    <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token operator">&lt;</span>WrappedComponent name<span class="token operator">=</span><span class="token string">"Smashing Magazine"</span> <span class="token punctuation">{</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>props<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">const</span> NewComponent <span class="token operator">=</span> <span class="token function">withName</span><span class="token punctuation">(</span>Hello<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">App</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>NewComponent <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token function">render</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">,</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">'root'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>&nbsp;</code></pre>
+<pre class=" language-javascript"><code class=" language-javascript">&nbsp;</code></pre>
+<pre class=" language-javascript"><code class=" language-javascript">&nbsp;</code></pre>
+Let’s go through the snippet bit by bit.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">Hello</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> name <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token operator">&lt;</span>h1<span class="token operator">&gt;</span>
+    Hello <span class="token punctuation">{</span>name<span class="token punctuation">}</span><span class="token operator">!</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>h1<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we create a functional component that has a prop called <code>name</code>. In this functional component, we render the “Hello” and the value of the <code>name</code> prop in an <code>h1</code> tag.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">withName</span><span class="token punctuation">(</span><span class="token parameter">WrappedComponent</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token keyword">class</span> <span class="token class-name">extends</span> React<span class="token punctuation">.</span>Component <span class="token punctuation">{</span>
+    <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> <span class="token operator">&lt;</span>WrappedComponent name<span class="token operator">=</span><span class="token string">"Smashing Magazine"</span> <span class="token punctuation">{</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>props<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+Above, we create a higher-order functional component named <code>withName()</code>.
+ Then, we return an anonymous class component inside that renders the 
+component wrapped in the HOC. And we assign a value to the prop of the 
+wrapped component.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> NewComponent <span class="token operator">=</span> <span class="token function">withName</span><span class="token punctuation">(</span>Hello<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+Here, we create a new component named <code>NewComponent</code>.
+ We use the HOC that we created, and assign to it the functional 
+component that we created at the start of the code base, named <code>hello</code>.<br />
+<div class="code-toolbar">
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> <span class="token function-variable function">App</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span>
+  <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+    <span class="token operator">&lt;</span>NewComponent <span class="token operator">/</span><span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token function">render</span><span class="token punctuation">(</span><span class="token operator">&lt;</span>App <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">,</span> document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">'root'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
+All we are doing above is creating another functional component, named <code>App</code>. It renders the <code>NewComponent</code> that we upgraded with our HOC in a <code>div</code>. Then, we use the react-dom function <code>render</code> to display the component in the browser.<br />
+That’s all we need to do! Our <code>withName</code>
+ function takes a component as an argument and returns a HOC. A few 
+months from now, if we decide to change things around, we only have to 
+edit our HOC.<br />
+<h3 id="conclusion">
+Conclusion</h3>
+I hope you’ve 
+enjoyed working through this tutorial. You can read more about 
+higher-order components in the references listed below. If you have any 
+questions, leave them in the comments section below. I’ll be happy to 
+answer every one.<br />
+<h4 id="resources-and-references">
+Resources And References</h4>
+<ul>
+<li>“<a href="https://eloquentjavascript.net/05_higher_order.html">Higher-Order Functions</a>”, Eloquent JavaScript, Marijn Haverbeke</li>
+<li>“<a href="https://dev.to/ogwurujohnson/introduction-to-higher-order-components-hocs-in-react-273f">Introduction to Higher-Order Components (HOCs) in React</a>”, Johnson Ogwuru</li>
+<li>“<a href="https://tylermcginnis.com/react-higher-order-components/">React Higher-Order Components</a>”, Tyler McGinnis</li>
+<li>“<a href="https://blog.jakoblind.no/simple-explanation-of-higher-order-components-hoc/">Simple Explanation of Higher-Order Components (HOCs)</a>”, Jakob Lind</li>
+<li>“<a href="https://alligator.io/react/higher-order-components/">A Quick Intro to React’s Higher-Order Components</a>”, Patrick Moriarty, Alligator.io</li>
+<li>“<a href="http://www.zsoltnagy.eu/higher-order-functions-in-javascript/">Higher-Order Functions in JavaScript</a>”, Zslot Nagy</li>
+</ul>
+<pre class=" language-javascript"><code class=" language-javascript">&nbsp;</code></pre>
+<br />
+</div>

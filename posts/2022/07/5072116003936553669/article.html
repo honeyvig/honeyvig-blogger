@@ -1,0 +1,379 @@
+<p>&nbsp;When deploying websites, there’s rarely a one-size-fits-all solution. 
+Some websites benefit from server-rendered pages, some prefer statically
+ generating content upfront. In this article, Stefan explains how a CMS 
+such as <a href="https://www.storyblok.com/">Storyblok</a> can help you make your site more resilient without losing the flexibility to deliver time-relevant content.</p><p>&nbsp;</p><p>In the last couple of years, our industry has figured out how to make
+ use of cloud infrastructure and flexible deployments in the best way 
+possible. We use services that give us continuous integration without 
+headaches and serve static files without us managing anything. And 
+adding the right framework to the mix, those services blur the line 
+between static files, dynamic updates, and serverless APIs.</p><p>In all of this, one fundamental piece is often left out: <strong>storing data</strong>.
+ This raises the question, “Where does our content come from?” Well, a 
+headless content management system might just be what you need.</p><h2 id="the-mighty-monolith-and-opinions">The Mighty Monolith And Opinions</h2><p>In
+ order to understand why we get so many benefits out of architectures 
+that involve headless systems, we need to understand how things worked 
+with a more traditional approach: <strong>monolithic architectures</strong>.</p><p>Not
+ so long ago, monolithic content management systems were the 
+jack-of-all-trades for your web content delivery concerns. They came 
+along with:</p><ul><li>a database (or required a very specific one),</li><li>the logic to read, change, and store data,</li><li>user interfaces for content administration,</li><li>logic to render all your content in deliverable formats such as HTML or JSON,</li><li>the ability to upload, store, and deliver assets like images and static files,</li><li>sometimes even an editor for design,</li><li>a routing logic to map readable URLs to actual data in your system.</li></ul><p>That’s
+ a lot of tasks! Furthermore, a monolithic CMS more often than not was 
+very opinionated in its choice of tools and flavors. For example, if you
+ were lucky, you got a template engine to define the markup you wanted 
+to produce and had absolute control over it. It might not have been as 
+featureful as you wanted it to be, but it at least was better than 
+mixing PHP code with HTML tags.</p><p>Being this opinionated left you as a developer with two choices:</p><ol><li><strong>Submit to the system.</strong><br />Learn
+ all its intricacies inside out, become an expert, and don’t deviate 
+from the standard. Treat a CMS as a framework with all the benefits and 
+downsides that come with them. Be super productive if you follow the 
+rules. Avoid anything that doesn’t play well with the opinions of your 
+tool of choice. This can go well for a long time. But you become very 
+inflexible if there are changes in requirements. Not only if you need a 
+different front-end to deploy that is to be designed differently than 
+your tool allows, but also if you end up needing to scale out your 
+servers because of increased traffic, or you need to establish stricter 
+security because of new attack vectors you can’t mitigate. Don’t get me 
+wrong, people who produce and develop monolithic CMS know about those 
+challenges and work on them. It’s still not your choice if you want 
+change.</li><li><strong>Work around the system.</strong><br />This is 
+arguably worse than following a framework blindly. If you work around a 
+system, try to integrate functionality via plug-ins, shift 
+responsibility to attached systems on the side, try to hack something in
+ the core to get things done your way (yes, this happens as well), you 
+end up frankensteining your solution until it’s unrecognizable anymore. 
+While this gives you flexibility when your product managers want to 
+crank out features, it will fall back on you sometime in the future. 
+Don’t do this.</li></ol><p>None of these choices is something we want to
+ have. And it all happens because we mix responsibilities in one single 
+solution: How we define, maintain, and store content is mixed with the 
+creation of views.</p><p>The following chart shows what happens if we want to see content produced by a traditional, server-side rendered system.</p><ol><li>A client, maybe a browser, requests a website from a server via a URL;</li><li>A router resolves the URL and maps it to some input parameters that the system can understand;</li><li>It asks a rendering component to render content based on said input parameters;</li><li>Then, in return, it needs to ask the data storage if this content is available;</li><li>One pierce through the layer cake, and you get your content back;</li><li>The renderer renders it into HTML;</li><li>The routing layer can send a response to the client.</li></ol><p>Every
+ communication between the components of this layered architecture is 
+subject to the opinions of its creator. In monolithic architectures, 
+these are the content management system’s opinions. If you want to 
+change them, you have to go the extra mile.</p><h2 id="the-promise-of-headless-architectures">The Promise Of Headless Architectures</h2><p>And
+ this is exactly where headless content management systems come in. A 
+headless CMS gives you easy reading access to the data. Everything else 
+can be designed according to your opinions.</p><p>You decide how to 
+resolve routing. On the client? On a web proxy? In a Node.js server? 
+Your choice. You decide how and where to render content. Again, on the 
+client? With blade templates in PHP on the server? A serverless function
+ on AWS Lambda written in Go that spits out JSON? Your choice.</p><p>Chopping
+ of the head gives you as a developer the freedom to decide what is the 
+right technology for your situation. From a single page application to a
+ traditional server-side rendered website or pre-built sites in 
+continuous integration.</p><p>Suddenly you also get the freedom to 
+update “the head” as many times as you like and as often as you need. 
+You can deploy it to different servers with different scaling 
+possibilities. Remix, Nuxt, Laravel, 11ty… They couldn’t be more 
+different in how they work, and how they’re supposed to be deployed. 
+Your CMS stays the same.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0a%20Headless%20CMS%20not%20only%20solve%20the%20technology%20lock-in%20problem,%20but%20they%20are%20also%20a%20chance%20to%20raise%20the%20availability%20and%20stability%20of%20your%20website.%20With%20a%20traditional,%20monolithic%20architecture,%20everything%20is%20tightly%20coupled.%0a&amp;url=https://smashingmagazine.com%2f2022%2f05%2fresilience-flexibility-immediacy-headless-systems%2f">Headless
+ CMS not only solve the technology lock-in problem, but they are also a 
+chance to raise the availability and stability of your website. With a 
+traditional, monolithic architecture, everything is tightly coupled.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>An
+ unknown error in your render logic might cause the same kind of 
+problems as if your database has no room to write anymore. By attaching a
+ headless content management system moves a potential source of problems
+ away from others. Suddenly, the boundary becomes clearer — and we can 
+even go further.</p><p>What if we cannot only define the error boundary 
+much better? What if we can react to potential errors much better 
+because of all the ways we are able to consume data?</p><h2 id="jamstack-and-static-sites">Jamstack And Static Sites&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2022/05/resilience-flexibility-immediacy-headless-systems/#jamstack-and-static-sites">#</a></h2><p>Jamstack
+ means publishing static sites. It’s the opposite of a pull 
+architecture, where each request means fresh content from the database, 
+instead, we push out all our content at once, pre-rendered, in static 
+files, ready to be served.</p><p>This comes with <strong>a ton of benefits</strong>.
+ Jamstack sites are easy to deploy. All your web server needs to be able
+ to do is serve static files. Web servers are really good at serving 
+static sites! Security-wise, Jamstack pages are a fortress. You actively
+ cut all ties to systems that require authentication or handle sensitive
+ data. <strong>Web servers serve in read-only mode</strong>. Some setups from popular providers even create an immutable copy of your site. No possibility to change anything on this disk.</p><p>All
+ you need is a static site generator, and if you want to scale, a build 
+server. Services like Netlify and Vercel build static sites for you. 
+Content updates happen at build time. The static site generator pulls 
+the entire necessary content from a headless CMS once.</p><p>See this example with Storyblok and Next.js:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>
+  useStoryblokApi<span class="token punctuation">,</span>
+  StoryblokComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@storyblok/react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Home</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> story <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Let's show what we got.</span>
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>StoryblokComponent blok<span class="token operator">=</span><span class="token punctuation">{</span>story<span class="token punctuation">.</span>content<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getStaticProps</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> preview <span class="token operator">=</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Here, we are loading all data for static generation.</span>
+  <span class="token keyword">const</span> storyblokApi <span class="token operator">=</span> <span class="token function">useStoryblokApi</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> storyblokApi<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/react</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      story<span class="token operator">:</span> data <span class="token operator">?</span> data<span class="token punctuation">.</span>story <span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      preview<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Once
+ the website is done building, all ties are cut. Your website runs 
+without any connection to a content management system. From an 
+operations point of view, this is fantastic. Not only did we introduce 
+an error boundary and reduced channels to other systems, but we also cut
+ off communication entirely because we don’t need it anymore.</p><p><strong>Updates to your content require a rebuild</strong>.
+ A CMS like Storyblok offers you to call a webhook once the publish 
+button has been pressed. Thankfully, hosts like Vercel offer to create 
+webhooks that rebuild your site.</p>It’s
+ not all hunky-dory, though. While Jamstack sites have undeniable 
+benefits, they also come with some problems. The bigger your site is, 
+the slower your builds can be. If you have to have mission-critical 
+updates, and some companies do, it might be unacceptable to wait a 
+couple of minutes until you see an update.<h2 id="deployment-free-updates">Deployment Free Updates&nbsp;</h2><p>If
+ we think back to how monolithic content management systems dealt with 
+retrieving content, we see that there was just one spot where the 
+content was actually queried. Thanks to a headless CMS that gives you 
+APIs to fetch data, we can now <strong>fetch content from multiple places</strong>.</p><p>We
+ can use this to maneuver around some limitations we get when using 
+Jamstack when we need to wait for a build to get an update. We can see 
+the deployed static files as a robust, available baseline to serve our 
+content from. For critical parts of our website, where real-time updates
+ are of essence, we fetch data dynamically from our CMS.</p><p>This can 
+be parts of your website, but also the entire content of an entire page.
+ The following example shows how this can be done using Storyblok and 
+Next.js:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>
+  useStoryblok<span class="token punctuation">,</span>
+  useStoryblokApi<span class="token punctuation">,</span>
+  StoryblokComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@storyblok/react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Home</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> story<span class="token operator">:</span> initialStory <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// We are fetching new data from our CMS.</span>
+  <span class="token keyword">let</span> story <span class="token operator">=</span> <span class="token function">useStoryblok</span><span class="token punctuation">(</span><span class="token string">"react"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> version<span class="token operator">:</span> <span class="token string">"draft"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// If data isn't available, yet, we show the original static data.</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>story<span class="token punctuation">.</span>content<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    story <span class="token operator">=</span> initialStory<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>StoryblokComponent blok<span class="token operator">=</span><span class="token punctuation">{</span>story<span class="token punctuation">.</span>content<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getStaticProps</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> preview <span class="token operator">=</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Here, we are loading all data for static generation.</span>
+  <span class="token keyword">const</span> storyblokApi <span class="token operator">=</span> <span class="token function">useStoryblokApi</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> storyblokApi<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/react</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      story<span class="token operator">:</span> data <span class="token operator">?</span> data<span class="token punctuation">.</span>story <span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      preview<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Next.js
+ ergonomic APIs allow us to pinpoint the exact locations where we want 
+to have data dynamically with a static fallback. And we increase our 
+data accessing points.</p>Press
+ releases, news articles, and everything that needs to be published 
+within a certain time frame can be done dynamically on the client-side —
+ <strong>without losing the benefits of static site generation</strong>.
+ You still can redeploy your website, but publishing at an exact point 
+in time becomes an afterthought. Let the build run as long as it needs.<p>Not
+ only do you get fast updates. If the connection to your CMS breaks for 
+whatever reason, users are still able to see the old content. There’s no
+ arguing that this is definitely better than seeing no content at all.</p><p>There
+ are many more use cases for a model like this. Updates on time-critical
+ pages are one thing but think of different modes for your site. You 
+publish statically generated pages fetching all recent data at once at 
+build time. You have a preview mode for your content creators and 
+editors to see what they’re currently working on hosted someplace else.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>
+  useStoryblok<span class="token punctuation">,</span>
+  useStoryblokApi<span class="token punctuation">,</span>
+  StoryblokComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@storyblok/react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Home</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> story<span class="token operator">:</span> initialStory<span class="token punctuation">,</span> preview <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>preview<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Load draft articles in preview mode.</span>
+    <span class="token keyword">let</span> story <span class="token operator">=</span> <span class="token function">useStoryblok</span><span class="token punctuation">(</span><span class="token string">"react"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> version<span class="token operator">:</span> <span class="token string">"draft"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token operator">&lt;</span>StoryblokComponent blok<span class="token operator">=</span><span class="token punctuation">{</span>story<span class="token punctuation">.</span>content<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>StoryblokComponent blok<span class="token operator">=</span><span class="token punctuation">{</span>initialStory<span class="token punctuation">.</span>content<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getStaticProps</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> preview <span class="token operator">=</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Load published data in build mode.</span>
+  <span class="token keyword">const</span> storyblokApi <span class="token operator">=</span> <span class="token function">useStoryblokApi</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> storyblokApi<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/react</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'published'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      story<span class="token operator">:</span> data <span class="token operator">?</span> data<span class="token punctuation">.</span>story <span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      preview<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Nice! Give your editors some taste of what they’re actually working on!</p><h2 id="incremental-static-updates">Incremental Static Updates</h2><p>Fetching
+ time-sensitive data on the client-side is one idea to update your page 
+without a full rebuild. It’s great if you want to have fast updates, but
+ you might see a huge switch between the pre-built. If your hosting 
+solution allows it, tools like Next.js allow you to incrementally update
+ content after a certain retention period.</p><p>Incremental static regeneration in full detail. <strong>The story in a nutshell</strong>:
+ The web server serves statically generated content. You define how long
+ this content is supposed to be valid. If at the time of serving this 
+period has elapsed, Next.js triggers a serverless function that renders 
+the desired page new and overwrites the original page with the newly 
+generated HTML. Quite a task, for you it’s just one line of code you 
+need to add.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> <span class="token punctuation">{</span>
+  useStoryblok<span class="token punctuation">,</span>
+  useStoryblokApi<span class="token punctuation">,</span>
+  StoryblokComponent<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'@storyblok/react'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token keyword">function</span> <span class="token function">Home</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> story<span class="token operator">:</span> initialStory <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// We are fetching new data from our CMS.</span>
+  <span class="token keyword">let</span> story <span class="token operator">=</span> <span class="token function">useStoryblok</span><span class="token punctuation">(</span><span class="token string">"react"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> version<span class="token operator">:</span> <span class="token string">"draft"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// If data isn't available, yet, we show the original static data.</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>story<span class="token punctuation">.</span>content<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    story <span class="token operator">=</span> initialStory<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token operator">&lt;</span>StoryblokComponent blok<span class="token operator">=</span><span class="token punctuation">{</span>story<span class="token punctuation">.</span>content<span class="token punctuation">}</span> <span class="token operator">/</span><span class="token operator">&gt;</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">getStaticProps</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> preview <span class="token operator">=</span> <span class="token boolean">false</span> <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Here, we are loading all data for static generation.</span>
+  <span class="token keyword">const</span> storyblokApi <span class="token operator">=</span> <span class="token function">useStoryblokApi</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> <span class="token punctuation">{</span> data <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> storyblokApi<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories/react</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    props<span class="token operator">:</span> <span class="token punctuation">{</span>
+      story<span class="token operator">:</span> data <span class="token operator">?</span> data<span class="token punctuation">.</span>story <span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      preview<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    revalidate<span class="token operator">:</span> <span class="token number">3600</span> <span class="token comment">// Check back after 1 hour if there's new content.</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now we have three points where we access our headless CMS from:</p><ol><li>Once a build for all available content.</li><li>For time-sensitive data on the client-side. Fallback to the original content.</li><li>In a serverless function for every page we want to update incrementally.</li></ol><h2 id="soft-coupling">Soft Coupling</h2><p>All three connection points work for different time frames.</p><ol><li><strong>Real-time client-side data fetching</strong> has the shortest life span and gives you the most recent content.</li><li><strong>Incrementally generated static pages</strong> have a longer life span and give you content that is of a certain age.</li><li><strong>Build-time generated static pages</strong>
+ have the longest life span and are as recent as you configure them. 
+Their life span is significantly shorter if you rebuild on every content
+ update, it’s longer if you only rebuild at code changes.</li></ol><p>But
+ by adding all the connection points to our CMS, something else has 
+changed. We coupled ourselves more often to an external system than 
+before, but every connection is allowed to fail.</p><p>If a real-time 
+update on the client-side fails for whatever reason, we still see the 
+content of the incrementally generated page. If this connection didn’t 
+work, we see what we generated on build time.</p><p><strong>Note</strong>: <em>The
+ examples above use Next.js mostly because Next.js allows us to get all 
+that benefit with very little to do for us developers. Especially with 
+the hooks from Storyblok data fetching becomes a single line of code. 
+The same principles of soft coupling can be applied to other sites and 
+frameworks as well.</em></p><p>Let’s say you generate all your content 
+on the server-side using Express.js. The following route would fetch 
+content with every request to the server:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">app<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'/*'</span><span class="token punctuation">,</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> path <span class="token operator">=</span> url<span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>req<span class="token punctuation">.</span>url<span class="token punctuation">)</span><span class="token punctuation">.</span>pathname<span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>path<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  path <span class="token operator">=</span> path <span class="token operator">==</span> <span class="token string">'/'</span> <span class="token operator">?</span> <span class="token string">'home'</span> <span class="token operator">:</span> path<span class="token punctuation">;</span>
+
+  Storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token comment">// Render content to HTML.</span>
+      res<span class="token punctuation">.</span><span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        story<span class="token operator">:</span> response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>story<span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If
+ the bridge to our CMS fails, so does delivering our content. Adding 
+another connection point serves cached content first and does updates in
+ the background.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">app<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'/*'</span><span class="token punctuation">,</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> path <span class="token operator">=</span> url<span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>req<span class="token punctuation">.</span>url<span class="token punctuation">)</span><span class="token punctuation">.</span>pathname<span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>path<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  path <span class="token operator">=</span> path <span class="token operator">==</span> <span class="token string">'/'</span> <span class="token operator">?</span> <span class="token string">'home'</span> <span class="token operator">:</span> path<span class="token punctuation">;</span>
+
+  <span class="token comment">// Loading the cached content.</span>
+  <span class="token keyword">let</span> content <span class="token operator">=</span> contentMap<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>path<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>content<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    Storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+      version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token comment">// Update in the background.</span>
+      contentMap<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>path<span class="token punctuation">,</span> response<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>content<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// Fetching the real content.</span>
+  Storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      contentMap<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>path<span class="token punctuation">,</span> response<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        story<span class="token operator">:</span> response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>story<span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And with some added metadata on revalidation, we can even check for updates after a certain period of time:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">app<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">'/*'</span><span class="token punctuation">,</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">req<span class="token punctuation">,</span> res</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> path <span class="token operator">=</span> url<span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>req<span class="token punctuation">.</span>url<span class="token punctuation">)</span><span class="token punctuation">.</span>pathname<span class="token punctuation">;</span>
+  console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span>path<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  path <span class="token operator">=</span> path <span class="token operator">==</span> <span class="token string">'/'</span> <span class="token operator">?</span> <span class="token string">'home'</span> <span class="token operator">:</span> path<span class="token punctuation">;</span>
+
+  <span class="token comment">// Loading the cached content.</span>
+  <span class="token keyword">let</span> content <span class="token operator">=</span> contentMap<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>path<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>content<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Check if the revalidation window has elapsed.</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>content<span class="token punctuation">.</span>fetchedDate <span class="token operator">+</span> content<span class="token punctuation">.</span>revalidate <span class="token operator">&lt;</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      Storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+        version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+        contentMap<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>path<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+          response<span class="token punctuation">,</span>
+          fetchedDate<span class="token operator">:</span> content<span class="token punctuation">.</span>fetchedDate<span class="token punctuation">,</span>
+          revalidate<span class="token operator">:</span> content<span class="token punctuation">.</span>revalidate<span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>content<span class="token punctuation">.</span>response<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token comment">// Fetching the real content.</span>
+  Storyblok<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">cdn/stories</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>path<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    version<span class="token operator">:</span> <span class="token string">'draft'</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">then</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">response</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      <span class="token comment">// Store with some metadata for revalidation.</span>
+      contentMap<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>path<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+        response<span class="token punctuation">,</span>
+        fetchedDate<span class="token operator">:</span> Date<span class="token punctuation">.</span><span class="token function">now</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        revalidate<span class="token operator">:</span> <span class="token number">3600000</span><span class="token punctuation">,</span> <span class="token comment">//in ms</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        story<span class="token operator">:</span> response<span class="token punctuation">.</span>data<span class="token punctuation">.</span>story<span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">error</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+      res<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>error<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Add this with some client-side caching using <a href="https://web.dev/stale-while-revalidate/"><code>stale-while-revalidate</code></a> to add an extra fallback for your revisiting users.</p><h2 id="bottom-line">Bottom Line</h2><p>Headless
+ content management systems allow you to add a clear boundary between 
+the content you deliver and the content that is being maintained by 
+others. This clear separation lets a CMS focus on content <em>management</em> again, instead of blurring the line between content and its design.</p><p>But
+ it’s not only that. When deploying websites, there’s rarely a 
+one-size-fits-all solution. Some websites benefit from server-rendered 
+pages, some prefer statically generating content upfront. <strong>A headless CMS works with all approaches</strong>, allowing you to mix and match depending on your needs.</p><p>We
+ just played through one possibility of adding a headless CMS to our 
+stack and connecting it from various sources to make our site more 
+resilient without losing the flexibility to deliver time-relevant 
+content. And that’s just one of many.</p>

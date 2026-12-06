@@ -1,0 +1,71 @@
+<p>&nbsp;we will explain how to <strong>make HTTP Requests in Golang</strong>.
+</p><p>There are <code>net/http</code> package is available to make HTTP requests. We just need tp import the package in our script and can use <code>GET</code>, <code>POST</code>, <code>PostForm</code> HTTP functions to make requests. </p><p>
+So here in this tutorial we will explain how to make <code>GET</code>, <code>POST</code>, <code>PostForm</code> HTTP requests in Golang.</p><p>&nbsp;</p><h2 id="http_get_golang">1. HTTP GET Request</h2>
+<p>We can make the simple <strong>HTTP GET</strong> request using <code>http.Get</code> function. We will import the <code>net/http</code> package and use <code>http.Get</code> function to make request. </p>
+<p>Here in this example, we will make the <strong>HTTP GET</strong> request and get response. We will read the response and display response output.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"io/ioutil"</span><span class="pln">
+    </span><span class="str">"net/http"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+    response</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> http</span><span class="pun">.</span><span class="typ">Get</span><span class="pun">(</span><span class="str">"https://api.github.com/users/mojombo"</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">print</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">  
+	
+    defer response</span><span class="pun">.</span><span class="typ">Body</span><span class="pun">.</span><span class="typ">Close</span><span class="pun">()</span><span class="pln">
+	
+    body</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> ioutil</span><span class="pun">.</span><span class="typ">ReadAll</span><span class="pun">(</span><span class="pln">response</span><span class="pun">.</span><span class="typ">Body</span><span class="pun">)</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">print</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    
+    fmt</span><span class="pun">.</span><span class="typ">Print</span><span class="pun">(</span><span class="kwd">string</span><span class="pun">(</span><span class="pln">body</span><span class="pun">))</span><span class="pln">
+	
+</span><span class="pun">}</span></pre>
+<p>Output:</p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="pln">
+	</span><span class="str">"login"</span><span class="pun">:</span><span class="str">"mojombo"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"id"</span><span class="pun">:</span><span class="lit">1</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"node_id"</span><span class="pun">:</span><span class="str">"MDQ6VXNlcjE="</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"avatar_url"</span><span class="pun">:</span><span class="str">"https://avatars0.githubusercontent.com/u/1?v=4"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"gravatar_id"</span><span class="pun">:</span><span class="str">""</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"html_url"</span><span class="pun">:</span><span class="str">"https://github.com/mojombo"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"followers_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/followers"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"following_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/following{/other_user}"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"gists_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/gists{/gist_id}"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"starred_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/starred{/owner}{/repo}"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"subscriptions_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/subscriptions"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"organizations_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/orgs"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"repos_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/repos"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"events_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/events{/privacy}"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"received_events_url"</span><span class="pun">:</span><span class="str">"https://api.github.com/users/mojombo/received_events"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"type"</span><span class="pun">:</span><span class="str">"User"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"site_admin"</span><span class="pun">:</span><span class="kwd">false</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"name"</span><span class="pun">:</span><span class="str">"Tom Preston-Werner"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"company"</span><span class="pun">:</span><span class="kwd">null</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"blog"</span><span class="pun">:</span><span class="str">"http://tom.preston-werner.com"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"location"</span><span class="pun">:</span><span class="str">"San Francisco"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"email"</span><span class="pun">:</span><span class="kwd">null</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"hireable"</span><span class="pun">:</span><span class="kwd">null</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"bio"</span><span class="pun">:</span><span class="kwd">null</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"twitter_username"</span><span class="pun">:</span><span class="kwd">null</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"public_repos"</span><span class="pun">:</span><span class="lit">61</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"public_gists"</span><span class="pun">:</span><span class="lit">62</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"followers"</span><span class="pun">:</span><span class="lit">22047</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"following"</span><span class="pun">:</span><span class="lit">11</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"created_at"</span><span class="pun">:</span><span class="str">"2007-10-20T05:24:19Z"</span><span class="pun">,</span><span class="pln">
+	</span><span class="str">"updated_at"</span><span class="pun">:</span><span class="str">"2020-07-07T16:50:36Z"</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h2 id="http_post_golang">2. HTTP POST Request</h2>
+<p>We need to import the <code>net/http</code> package for making HTTP request. Then we can use the <code>http.Post</code> function to make HTTP POST requests.</p>
+<p>Here in this example, we will make HTTP POST request to <code>https://httpbin.org/post</code>
+ website and send the JSON payload. We will marsh marshaling a map and 
+will get the []byte if successful request. We will handle the error and 
+then make POST request using <code>http.Post</code>. Then we will read the response and display.</p>

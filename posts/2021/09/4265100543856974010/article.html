@@ -1,0 +1,498 @@
+<p>&nbsp;Dialogs are everywhere in modern interface design (for good or for bad),
+ and yet many of them are not accessible to assistive technologies. In 
+this article, we will dig into how to create a short script to create 
+accessible dialogs.&nbsp;</p><p>&nbsp;</p><p>First of all, don’t do this at home. Do not write your own dialogs or
+ a library to do so. There are plenty of them out there already that 
+have been tested, audited, used and reused and you should prefer these 
+ones over your own. <a href="https://a11y-dialog.netlify.app/">a11y-dialog</a> is one of them, but there are more (listed at the end of this article).</p>
+
+<p>Let me take this post as an opportunity to remind you all to <strong>be cautious when using dialogs</strong>.
+ It is tentalizing to address all design problems with them, especially 
+on mobile, but there often are other ways to overcome design issues. We 
+tend to quickly fall into using dialogs not because they are necessarily
+ the right choice but because they are easy. They set aside screen 
+estate problems by trading them for context switching, which is not 
+always the right trade-off. The point is: consider whether a dialog is 
+the right design pattern before using it.</p>
+
+<p>In this post, we’re going to write <strong>a small JavaScript library for authoring accessible dialogs</strong>
+ from the very beginning (essentially recreating a11y-dialog). The goal 
+is to understand what goes into it. We’re not going to deal with styling
+ too much, just the JavaScript part. We will use modern JavaScript for 
+sake of simplicity (such as classes and arrow functions), but keep in 
+mind that this code might not work in legacy browsers.</p>
+
+
+
+<h2 id="defining-the-api">Defining The API</h2>
+
+<p>First, we want to define how we’re going to use our dialog script. We
+ are going to keep it as simple as possible to begin with. We give it 
+the root HTML element for our dialog, and the instance we get has a <code>.show(..)</code> and a <code>.hide(..)</code> method.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">class</span> <span class="token class-name">Dialog</span> <span class="token punctuation">{</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+  <span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+  <span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="instantiating-the-dialog">Instantiating The Dialog</h2>
+
+<p>Let’s say we have the following HTML:</p>
+
+<div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>This will be a dialog.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre></div><p>And we instantiate our dialog like this:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> element <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">'#my-dialog'</span><span class="token punctuation">)</span>
+<span class="token keyword">const</span> dialog <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Dialog</span><span class="token punctuation">(</span>element<span class="token punctuation">)</span>
+</code></pre></div><p>There are a few things we need to do under the hood when instantiating it:</p>
+
+<ul><li>Hide it so it’s hidden by default (<code>hidden</code>).</li><li>Mark it as a dialog for assistive technologies (<code>role="dialog"</code>).</li><li>Make the rest of the page inert when open (<code>aria-modal="true"</code>).</li></ul>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">constructor</span> <span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Store a reference to the HTML element on the instance so it can be used</span>
+  <span class="token comment">// across methods.</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element <span class="token operator">=</span> element
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'role'</span><span class="token punctuation">,</span> <span class="token string">'dialog'</span><span class="token punctuation">)</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'aria-modal'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>Note
+ that we could have added these 3 attributes in our initial HTML not to 
+have to add them with JavaScript, but this way it’s out of sight, out of
+ mind. Our script can make sure things will work as they should, 
+regardless of whether we’ve thought about adding all our attributes or 
+not.</p>
+
+<h2 id="showing-and-hiding">Showing And Hiding</h2>
+
+<p>We have two methods: one to show the dialog and one to hide it. These methods won’t do much (for now) besides toggling the <code>hidden</code>
+ attribute on the root element. We’re also going to maintain a boolean 
+on the instance to quickly be able to assess if the dialog is shown or 
+not. This will come in handy later.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>isShown <span class="token operator">=</span> <span class="token boolean">true</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">removeAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>isShown <span class="token operator">=</span> <span class="token boolean">false</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>To
+ avoid the dialog being visible before JavaScript kicks in and hides it 
+by adding the attribute, it might be interesting to add <code>hidden</code> to the dialog directly in the HTML from the get go.</p>
+
+<div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog<span class="token punctuation">"</span></span> <span class="token attr-name">hidden</span><span class="token punctuation">&gt;</span></span>This will be a dialog.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre></div><h2 id="closing-with-overlay">Closing With Overlay</h2>
+
+<p>Clicking outside of the dialog should close it. There are several 
+ways to do so. One way could be to listen to all click events on the 
+page and filter out those happening within the dialog, but that’s 
+relatively complex to do.</p>
+
+<p>Another approach would be to listen to click events on the overlay 
+(sometimes called “backdrop”). The overlay itself can be as simple as a <code>&lt;div&gt;</code> with some styles.</p>
+
+<p>So when opening the dialog, we need to bind click events on the 
+overlay. We could give it an ID or a certain class to be able to query 
+it, or we could give it a data attribute. I tend to favor these for 
+behavior hooks. Let’s modify our HTML accordingly:</p>
+
+<div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog<span class="token punctuation">"</span></span> <span class="token attr-name">hidden</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">data-dialog-hide</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>This will be a dialog.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre></div><p>Now, we can query the elements with the <code>data-dialog-hide</code> attribute within the dialog and give them a click listener that hides the dialog.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">constructor</span> <span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token comment">// Bind our methods so they can be used in event listeners without losing the</span>
+  <span class="token comment">// reference to the dialog instance</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>_show <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>_hide <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">hide</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">const</span> closers <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'[data-dialog-hide]'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+  closers<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">closer</span> <span class="token operator">=&gt;</span> closer<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_hide<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>The
+ nice thing about having something quite generic like this is that we 
+can use the same thing for the close button of the dialog as well.</p>
+
+<pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&lt;</span>div id<span class="token operator">=</span><span class="token string">"my-dialog"</span> hidden<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div data<span class="token operator">-</span>dialog<span class="token operator">-</span>hide<span class="token operator">&gt;</span><span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span>div<span class="token operator">&gt;</span>
+    This will be a dialog<span class="token punctuation">.</span>
+    <span class="token operator">&lt;</span>button type<span class="token operator">=</span><span class="token string">"button"</span> data<span class="token operator">-</span>dialog<span class="token operator">-</span>hide<span class="token operator">&gt;</span>Close<span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">&gt;</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>div<span class="token operator">&gt;</span></code></pre><h2 id="closing-with-escape">Closing With Escape</h2>
+
+<p>Not only should the dialog be hidden when clicking outside of it, but it also should be hidden when pressing <kbd>Esc</kbd>.
+ When opening the dialog, we can bind a keyboard listener to the 
+document, and remove it when closing it. This way, it only listens to 
+key presses while the dialog is open instead of all the time.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token comment">// Note: `_handleKeyDown` is the bound method, like we did for `_show`/`_hide`</span>
+  document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'keydown'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_handleKeyDown<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token comment">// Note: `_handleKeyDown` is the bound method, like we did for `_show`/`_hide`</span>
+  document<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'keydown'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_handleKeyDown<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">handleKeyDown</span><span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>key <span class="token operator">===</span> <span class="token string">'Escape'</span><span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div>
+
+<h2 id="trapping-focus">Trapping Focus</h2>
+
+<p>Now that’s the good stuff. Trapping the focus within the dialog is 
+kind of at the essence of the whole thing, and has to be the most 
+complicated part (although probably not as complicated as you might 
+think).</p>
+
+<p>The idea is pretty simple: when the dialog is open, we listen for <kbd>Tab</kbd> presses. If pressing <kbd>Tab</kbd> on the last focusable element of the dialog, we programmatically move the focus to the first. If pressing <kbd>Shift</kbd> + <kbd>Tab</kbd> on the first focusable element of the dialog, we move it to the last one.</p>
+
+<p>The function might look like this:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">trapTabKey</span><span class="token punctuation">(</span><span class="token parameter">node<span class="token punctuation">,</span> event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> focusableChildren <span class="token operator">=</span> <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> focusedItemIndex <span class="token operator">=</span> focusableChildren<span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>document<span class="token punctuation">.</span>activeElement<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> lastIndex <span class="token operator">=</span> focusableChildren<span class="token punctuation">.</span>length <span class="token operator">-</span> <span class="token number">1</span>
+  <span class="token keyword">const</span> withShift <span class="token operator">=</span> event<span class="token punctuation">.</span>shiftKey
+
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>withShift <span class="token operator">&amp;&amp;</span> focusedItemIndex <span class="token operator">===</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    focusableChildren<span class="token punctuation">[</span>lastIndex<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>withShift <span class="token operator">&amp;&amp;</span> focusedItemIndex <span class="token operator">===</span> lastIndex<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    focusableChildren<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>The next thing we need to figure out is how to get all the focusable elements of the dialog (<code>getFocusableChildren</code>). We need to query all the elements that can theoretically be focusable, and then we need to make sure they effectively are.</p>
+
+<p>The first part can be done with <a href="https://github.com/KittyGiraudel/focusable-selectors">focusable-selectors</a>. It’s a teeny tiny package I wrote which provides this array of selectors:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">module<span class="token punctuation">.</span>exports <span class="token operator">=</span> <span class="token punctuation">[</span>
+  <span class="token string">'a[href]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'area[href]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'input:not([type="hidden"]):not([type="radio"]):not([disabled]):not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'input[type="radio"]:not([disabled]):not([tabindex^="-"]):checked'</span><span class="token punctuation">,</span>
+  <span class="token string">'select:not([disabled]):not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'textarea:not([disabled]):not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'button:not([disabled]):not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'iframe:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'audio[controls]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'video[controls]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'[contenteditable]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+  <span class="token string">'[tabindex]:not([tabindex^="-"])'</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span>
+</code></pre></div><p>And
+ this is enough to get you 99% there. We can use these selectors to find
+ all focusable elements, and then we can check every one of them to make
+ sure it is actually visible on screen (and not hidden or something).</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> focusableSelectors <span class="token keyword">from</span> <span class="token string">'focusable-selectors'</span>
+
+<span class="token keyword">function</span> <span class="token function">isVisible</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token parameter">element</span> <span class="token operator">=&gt;</span>
+    element<span class="token punctuation">.</span>offsetWidth <span class="token operator">||</span>
+    element<span class="token punctuation">.</span>offsetHeight <span class="token operator">||</span>
+    element<span class="token punctuation">.</span><span class="token function">getClientRects</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span><span class="token parameter">root</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> elements <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span>root<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span>focusableSelectors<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">','</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+
+  <span class="token keyword">return</span> elements<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span>isVisible<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>We can now update our <code>handleKeyDown</code> method:</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">handleKeyDown</span><span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>key <span class="token operator">===</span> <span class="token string">'Escape'</span><span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>key <span class="token operator">===</span> <span class="token string">'Tab'</span><span class="token punctuation">)</span> <span class="token function">trapTabKey</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">,</span> event<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="maintaining-focus">Maintaining Focus&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/accessible-dialog-from-scratch/#maintaining-focus">#</a></h2>
+
+<p>One thing that’s often overlooked when creating accessible dialogs is making sure the focus remains within the dialog even <em>after</em> the page has lost focus. Think of it this way: <strong>what happens if once the dialog is open?</strong>
+ We focus the URL bar of the browser, and then start tabbing again. Our 
+focus trap is not going to work, since it only preserves the focus 
+within the dialog when it’s inside the dialog to begin with.</p>
+
+<p>To fix that problem, we can bind a focus listener to the <code>&lt;body&gt;</code> element when the dialog is shown, and move the focus to the first focusable element within the dialog.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">show</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token comment">// Note: `_maintainFocus` is the bound method, like we did for `_show`/`_hide`</span>
+  document<span class="token punctuation">.</span>body<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'focus'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_maintainFocus<span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">hide</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token comment">// Note: `_maintainFocus` is the bound method, like we did for `_show`/`_hide`</span>
+  document<span class="token punctuation">.</span>body<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'focus'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_maintainFocus<span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">maintainFocus</span><span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> isInDialog <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">closest</span><span class="token punctuation">(</span><span class="token string">'[aria-modal="true"]'</span><span class="token punctuation">)</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>isInDialog<span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">moveFocusIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token function">moveFocusIn</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> target <span class="token operator">=</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">'[autofocus]'</span><span class="token punctuation">)</span> <span class="token operator">||</span>
+    <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>target<span class="token punctuation">)</span> target<span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>Which
+ element to focus when opening the dialog is not enforced, and it could 
+depend on which type of content the dialog displays. Generally speaking,
+ there are a couple of options:</p>
+
+<ul><li><strong>Focus the first element.</strong><br />
+This is what we do here, since it is made easier by the fact that we already have a <code>getFocusableChildren</code> function.</li><li><strong>Focus the close button.</strong><br />
+This is also a good solution, especially if the button is absolutely 
+positioned relatively to the dialog. We can conveniently make this 
+happen by placing our close button as the first element of our dialog. 
+If the close button lives in the flow of the dialog content, at the very
+ end, it could be a problem if the dialog has a lot of content (and 
+therefore is scrollable), as it would scroll the content to the end on 
+open.</li><li><strong>Focus the dialog itself</strong>.<br />
+This is not very common among dialog libraries, but it should also work (although it would require adding <code>tabindex="-1"</code> to it so that’s possible since a <code>&lt;div&gt;</code> element is not focusable by default).</li></ul>
+
+<p>Note that we check whether there is an element with the <code>autofocus</code> HTML attribute within the dialog, in which case we would move the focus to it instead of the first item.</p>
+
+<h2 id="restoring-focus">Restoring Focus</h2>
+
+<p>We’ve managed to successfully trap the focus within the dialog, but 
+we forgot to move the focus inside the dialog once it opens. Similarly, 
+we need to restore the focus back to the element that had it before the 
+dialog was open.</p>
+
+<p>When showing the dialog, we can start by keeping a reference to the element that has the focus (<code>document.activeElement</code>).
+ Most of the time, this will be the button that was interacted with to 
+open the dialog, but in rare cases where a dialog is opened 
+programmatically, it could be something else.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused <span class="token operator">=</span> document<span class="token punctuation">.</span>activeElement
+  <span class="token comment">// … rest of the code</span>
+  <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">moveFocusIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>When
+ hiding the dialog, we can move the focus back to that element. We guard
+ it with a condition to avoid a JavaScript error if the element somehow 
+no longer exists (or <a href="https://github.com/KittyGiraudel/a11y-dialog/issues/108">if it was a SVG</a>):</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// … rest of the code</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused <span class="token operator">&amp;&amp;</span> <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused<span class="token punctuation">.</span>focus<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused<span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="giving-an-accessible-name">Giving An Accessible Name</h2>
+
+<p>It is important our dialog has an accessible name, which is how it 
+will be listed in the accessibility tree. There are a couple of ways to 
+address it, one of which is to define a name in the <code>aria-label</code> attribute, but <a href="https://heydonworks.com/article/aria-label-is-a-xenophobe/"><code>aria-label</code> has issues</a>.</p>
+
+<p>Another way is to have a title within our dialog (whether hidden or not), and to associate our dialog to it with the <code>aria-labelledby</code> attribute. It might look like this:</p>
+
+<div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog<span class="token punctuation">"</span></span> <span class="token attr-name">hidden</span> <span class="token attr-name">aria-labelledby</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog-title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">data-dialog-hide</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>my-dialog-title<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>My dialog title<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+    This will be a dialog.
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span> <span class="token attr-name">data-dialog-hide</span><span class="token punctuation">&gt;</span></span>Close<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre></div><p>I
+ guess we could make our script apply this attribute dynamically based 
+on the presence of the title and whatnot, but I’d say this is just as 
+easily solved by authoring proper HTML, to begin with. No need to add 
+JavaScript for that.</p>
+
+
+
+<h2 id="handling-custom-events">Handling Custom Events</h2>
+
+<p>What if we want to react to the dialog being open? Or closed? There 
+is currently no way to do it, but adding a small event system should not
+ be too difficult. We need a function to register events (let’s call it <code>.on(..)</code>), and a function to unregister them (<code>.off(..)</code>).</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">class</span> <span class="token class-name">Dialog</span> <span class="token punctuation">{</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events <span class="token operator">=</span> <span class="token punctuation">{</span> show<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span> hide<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">on</span><span class="token punctuation">(</span><span class="token parameter">type<span class="token punctuation">,</span> fn</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>fn<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  <span class="token function">off</span><span class="token punctuation">(</span><span class="token parameter">type<span class="token punctuation">,</span> fn</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> index <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>fn<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>index <span class="token operator">&gt;</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">splice</span><span class="token punctuation">(</span>index<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><p>Then when showing and hiding the method, we’ll call all functions that have been registered for that particular event.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">class</span> <span class="token class-name">Dialog</span> <span class="token punctuation">{</span>
+  <span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// … rest of the code</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>show<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token function">event</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// … rest of the code</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>hide<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token function">event</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="cleaning-up">Cleaning Up</h2>
+
+<p>We might want to provide a method to clean up a dialog in case we’re 
+done using it. It would be responsible for unregistering event listeners
+ so they don’t last more than they should.</p>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">class</span> <span class="token class-name">Dialog</span> <span class="token punctuation">{</span>
+  <span class="token function">destroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> closers <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'[data-dialog-hide]'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+    closers<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">closer</span> <span class="token operator">=&gt;</span> closer<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_hide<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>show<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">off</span><span class="token punctuation">(</span><span class="token string">'show'</span><span class="token punctuation">,</span> event<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>hide<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">off</span><span class="token punctuation">(</span><span class="token string">'hide'</span><span class="token punctuation">,</span> event<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="bringing-it-all-together">Bringing It All Together</h2>
+
+<div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">import</span> focusableSelectors <span class="token keyword">from</span> <span class="token string">'focusable-selectors'</span>
+
+<span class="token keyword">class</span> <span class="token class-name">Dialog</span> <span class="token punctuation">{</span>
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>element <span class="token operator">=</span> element
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events <span class="token operator">=</span> <span class="token punctuation">{</span> show<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span> hide<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">}</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>_show <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>_hide <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">hide</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>_maintainFocus <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">maintainFocus</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>_handleKeyDown <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">handleKeyDown</span><span class="token punctuation">.</span><span class="token function">bind</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span>
+
+    element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+    element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'role'</span><span class="token punctuation">,</span> <span class="token string">'dialog'</span><span class="token punctuation">)</span>
+    element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'aria-modal'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">const</span> closers <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span>element<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'[data-dialog-hide]'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+    closers<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">closer</span> <span class="token operator">=&gt;</span> closer<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_hide<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>isShown <span class="token operator">=</span> <span class="token boolean">true</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused <span class="token operator">=</span> document<span class="token punctuation">.</span>activeElement
+    <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">removeAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">moveFocusIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+    document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'keydown'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_handleKeyDown<span class="token punctuation">)</span>
+    document<span class="token punctuation">.</span>body<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'focus'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_maintainFocus<span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>show<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token function">event</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused <span class="token operator">&amp;&amp;</span> <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused<span class="token punctuation">.</span>focus<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>previouslyFocused<span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>isShown <span class="token operator">=</span> <span class="token boolean">false</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">'hidden'</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+
+    document<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'keydown'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_handleKeyDown<span class="token punctuation">)</span>
+    document<span class="token punctuation">.</span>body<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'focus'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_maintainFocus<span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>hide<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token function">event</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">destroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> closers <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'[data-dialog-hide]'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+    closers<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">closer</span> <span class="token operator">=&gt;</span> closer<span class="token punctuation">.</span><span class="token function">removeEventListener</span><span class="token punctuation">(</span><span class="token string">'click'</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>_hide<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>show<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">off</span><span class="token punctuation">(</span><span class="token string">'show'</span><span class="token punctuation">,</span> event<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">.</span>hide<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">event</span> <span class="token operator">=&gt;</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">off</span><span class="token punctuation">(</span><span class="token string">'hide'</span><span class="token punctuation">,</span> event<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">on</span><span class="token punctuation">(</span><span class="token parameter">type<span class="token punctuation">,</span> fn</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>fn<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">off</span><span class="token punctuation">(</span><span class="token parameter">type<span class="token punctuation">,</span> fn</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> index <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>fn<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>index <span class="token operator">&gt;</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span>events<span class="token punctuation">[</span>type<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">splice</span><span class="token punctuation">(</span>index<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">handleKeyDown</span><span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>key <span class="token operator">===</span> <span class="token string">'Escape'</span><span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">hide</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>event<span class="token punctuation">.</span>key <span class="token operator">===</span> <span class="token string">'Tab'</span><span class="token punctuation">)</span> <span class="token function">trapTabKey</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">,</span> event<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">moveFocusIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> target <span class="token operator">=</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">'[autofocus]'</span><span class="token punctuation">)</span> <span class="token operator">||</span>
+      <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>element<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>target<span class="token punctuation">)</span> target<span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">maintainFocus</span><span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> isInDialog <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">closest</span><span class="token punctuation">(</span><span class="token string">'[aria-modal="true"]'</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>isInDialog<span class="token punctuation">)</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">moveFocusIn</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">trapTabKey</span><span class="token punctuation">(</span><span class="token parameter">node<span class="token punctuation">,</span> event</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> focusableChildren <span class="token operator">=</span> <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> focusedItemIndex <span class="token operator">=</span> focusableChildren<span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>document<span class="token punctuation">.</span>activeElement<span class="token punctuation">)</span>
+  <span class="token keyword">const</span> lastIndex <span class="token operator">=</span> focusableChildren<span class="token punctuation">.</span>length <span class="token operator">-</span> <span class="token number">1</span>
+  <span class="token keyword">const</span> withShift <span class="token operator">=</span> event<span class="token punctuation">.</span>shiftKey
+
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>withShift <span class="token operator">&amp;&amp;</span> focusedItemIndex <span class="token operator">===</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    focusableChildren<span class="token punctuation">[</span>lastIndex<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>withShift <span class="token operator">&amp;&amp;</span> focusedItemIndex <span class="token operator">===</span> lastIndex<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    focusableChildren<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">isVisible</span><span class="token punctuation">(</span><span class="token parameter">element</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token parameter">element</span> <span class="token operator">=&gt;</span>
+    element<span class="token punctuation">.</span>offsetWidth <span class="token operator">||</span>
+    element<span class="token punctuation">.</span>offsetHeight <span class="token operator">||</span>
+    element<span class="token punctuation">.</span><span class="token function">getClientRects</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">getFocusableChildren</span><span class="token punctuation">(</span><span class="token parameter">root</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> elements <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">...</span>root<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span>focusableSelectors<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">','</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+
+  <span class="token keyword">return</span> elements<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span>isVisible<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h2 id="wrapping-up">Wrapping Up</h2>
+
+<p>That was quite something, but we eventually got there! Once again, I 
+would advise against rolling out your own dialog library since it’s not 
+the most straightforward and errors could be highly problematic for 
+assistive technology users. But at least now you know how it works under
+ the hood!</p>
+
+<p>If you need to use dialogs in your project, consider using one of the following solutions (kind reminder that we have our <a href="https://www.smashingmagazine.com/2021/03/complete-guide-accessible-front-end-components/#accessible-modals">comprehensive list of accessible components</a> as well):</p>
+
+<ul><li>Vanilla JavaScript implementations: <a href="https://a11y-dialog.netlify.app">a11y-dialog</a> by yours truly or <a href="https://github.com/scottaohara/accessible_modal_window">aria-modal-dialog</a> by Scott O’Hara.</li><li>React implementations: <a href="https://github.com/KittyGiraudel/react-a11y-dialog">react-a11y-dialog</a> by yours truly again, <a href="https://reach.tech/dialog/">reach/dialog</a> from the Reach framework, or <a href="https://react-spectrum.adobe.com/react-aria/useDialog.html">@react-aria/dialog</a> from Adobe. You might be interested in <a href="https://github.com/KittyGiraudel/react-a11y-dialog/issues/58">this comparison of the 3 libraries</a>.</li><li>Vue implementations: <a href="https://github.com/morkro/vue-a11y-dialog">vue-a11y-dialog</a> by Moritz Kröger, <a href="https://github.com/renatodeleao/a11y-vue-dialog">a11y-vue-dialog</a> by Renato de Leão.</li></ul>
+
+<p>Here are more things that could be added but were not for sake of simplicity:</p>
+
+<ul><li>Support for alert-dialogs via the <code>alertdialog</code> role. Refer to the a11y-dialog <a href="https://a11y-dialog.netlify.app/advanced/alert-dialog">documentation on alert dialogs</a>.</li><li>Locking the ability to scroll while the dialog is open. Refer to the a11y-dialog <a href="https://a11y-dialog.netlify.app/advanced/scroll-lock">documentation on scroll lock</a>.</li><li>Support for the native HTML <code>&lt;dialog&gt;</code> element because it’s sub-par and inconsistent. Refer to the a11y-dialog <a href="https://a11y-dialog.netlify.app/advanced/dialog-element">documentation on the dialog element</a> and <a href="https://www.scottohara.me/blog/2019/03/05/open-dialog.html">this piece by Scott O’hara</a> for more information about why it’s not worth the trouble.</li><li>Support for nested dialogs because it’s questionable. Refer to the a11y-dialog <a href="https://a11y-dialog.netlify.app/advanced/nested-dialogs">documentation on nested dialogs</a>.</li><li>Consideration for closing the dialog on browser navigation. In some 
+cases, it might make sense to close the dialog when pressing the back 
+button of the browser.</li></ul><pre class=" language-javascript"><code class=" language-javascript"><span class="token operator">&nbsp;</span>
+</code></pre>

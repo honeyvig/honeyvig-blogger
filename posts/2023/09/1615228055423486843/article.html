@@ -1,0 +1,154 @@
+<p>&nbsp;Gradients
+ are a powerful CSS feature. We use them for texture, depth, and even to
+ hide parts of elements with CSS masking. This article covers another 
+interesting way to use gradients — as a hover effect that affects the 
+appearance of other elements around the hovered element. In other words,
+ we will look at a hover effect where hovering one item triggers visual 
+changes to other items using CSS gradients.</p><p>Do you know how <code>box-shadow</code>
+ is sometimes used as a hover effect? It adds depth to something, like a
+ button, and can create the impression that it is being pressed into the
+ page.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/eYbmovv">Untitled [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>Gradients are also capable of adding depth. They are often used to make something appear as if it’s popping off the page.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLGyrvg">Untitled [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>I
+ wanted to see if a gradient could make for an interesting hover effect.
+ Not exactly like a button with a box shadow, but maybe it can be done 
+in a way that changes an element’s state in addition to other elements 
+around it.</p><p>Here’s what I’m thinking:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/JjwoVpZ">Gradient Hover [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>See
+ that? The hover state is on one of the items, but all items are 
+affected by the change. The hovered element has the darkest, boldest 
+background, while a gradient covers the rest of the items and 
+de-emphasizes them with lighter shades of the same color.</p><p>Now, I’ll immediately point out that hover states <a href="https://www.w3.org/TR/WCAG21/#use-of-color">should rely on more than changing colors to indicate a change</a>.
+ That demo is purely meant to showcase the effect, but I would consider 
+additional visual cues if I were using this in production.</p><p>But let’s break this apart to see how it works. I think it’s interesting because we will get into <code>:nth-of-type()</code> recipes and sibling selectors to pull this off.</p><p>Here’s the HTML:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>section</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  &lt;div<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">&gt;</span></span><span class="token comment">&lt;!-- backdrop --&gt;</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>section</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We have six divs in a <code>&lt;section&gt;</code>
+ container. The first five divs are the interactive elements, and the 
+last one will hold the gradient that covers them. I’m going to start by 
+setting up the container:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">section</span> <span class="token punctuation">{</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> <span class="token function">min</span><span class="token punctuation">(</span>90vw<span class="token punctuation">,</span> 400px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>I
+ know I will have to use absolute positioning on the gradient later, so 
+I’m preemptively setting the container to relative positioning. Hence, 
+the gradient stays scoped to the section’s boundaries. Otherwise, the 
+gradient would be entirely out of the document flow and wind up in some 
+unexpected place. The width? Purely subjective.</p><p>Those first five 
+divs share the same general appearance. We can select and style all of 
+them at once without selecting the last div using the <code>:not()</code> pseudo-selector:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div:not(:last-of-type)</span> <span class="token punctuation">{</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>   
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">rgb</span><span class="token punctuation">(</span>0 128 0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-block</span><span class="token punctuation">:</span> 5px #fff solid<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>There are a couple of things to note here. One is that we can make this a little more maintainable by <strong>storing some of the values as CSS variables</strong>:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">section</span> <span class="token punctuation">{</span>
+  <span class="token property">--c1</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0 0% 0%<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Black base color */</span>
+  <span class="token property">--bg-color</span><span class="token punctuation">:</span> <span class="token function">rgb</span><span class="token punctuation">(</span>0 128 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Green */</span>
+  <span class="token property">--height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+  <span class="token property">--border</span><span class="token punctuation">:</span> 5px white solid<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Style all divs but the last one */</span>
+<span class="token selector">div:not(:last-of-type)</span> <span class="token punctuation">{</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--height<span class="token punctuation">)</span><span class="token punctuation">;</span>   
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--bg-color<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-block</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--border<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">mix-blend-mode</span><span class="token punctuation">:</span> screen<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The other is that I’ve added <strong>white top and bottom borders</strong>
+ to the divs. That’s how I’m faking space between them, which is 
+essential for how the background color blends with the gradient later 
+(which is what <a href="https://css-tricks.com/almanac/properties/m/mix-blend-mode/"><code>mix-blend-mode</code></a>
+ handles). I really only need those white borders on the middle three 
+divs since the first and fifth divs are sort of like borders that start 
+and end the container.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div:nth-of-type(1)</span> <span class="token punctuation">{</span>
+  <span class="token property">border-block-start</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">div:nth-of-type(5)</span> <span class="token punctuation">{</span>
+  <span class="token property">border-block-end</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Now we can turn to the last div with the gradient:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div:last-of-type</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> lightgrey<span class="token punctuation">;</span>
+  <span class="token property">inset-block-start</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> inherit<span class="token punctuation">;</span>
+  <span class="token property">z-index</span><span class="token punctuation">:</span> -1<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Wait,
+ what? There’s the absolute positioning I mentioned earlier, but you’re 
+probably wondering why there’s no gradient. We’ll get there. Initially, 
+we want a solid background color because the gradient only comes into 
+play when a hover occurs. And when it does, it will be a linear gradient
+ that goes from black to near-white that will blend with the background 
+color of the first five divs.</p><p>Here’s what we have so far:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/JjwoqBP">–i-m-Gradient Hover [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><div aria-hidden="true" class="c-promotion-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_angular" href="https://bit.ly/kendo_ui_angular">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://files.smashing.media/partners/progress/kendoui-angular.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">It has never been more accessible to have a Data Grid ready in a day.</div>
+            </div>
+            <span class="sponsors--cta">Try Our Grid</span>
+          </a>
+          
+        </li></ul></div><p>The arrangement of the colors and the gradient 
+height will be based on the height and spacing between the divs and the 
+location of the hovered div. Since there will be some repeating values, 
+we’ll use more CSS variables to store them.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">section</span> <span class="token punctuation">{</span>
+  <span class="token property">--c1</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0 0% 0%<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Black base color */</span>
+  <span class="token property">--c2</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0deg 0% 20%<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* This and the rest are grays */</span>
+  <span class="token property">--c3</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0deg 0% 40%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--c4</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0deg 0% 60%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--c5</span><span class="token punctuation">:</span> <span class="token function">hsl</span><span class="token punctuation">(</span>0deg 0% 80%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--bars</span><span class="token punctuation">:</span> 5<span class="token punctuation">;</span>
+  <span class="token property">--color-stop</span><span class="token punctuation">:</span> <span class="token function">calc</span><span class="token punctuation">(</span>100% / <span class="token function">var</span><span class="token punctuation">(</span>--bars<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--bg-color</span><span class="token punctuation">:</span> <span class="token function">rgb</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 128<span class="token punctuation">,</span> 0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Green */</span>
+  <span class="token property">--height</span><span class="token punctuation">:</span> 40px<span class="token punctuation">;</span>
+  <span class="token property">--border</span><span class="token punctuation">:</span> 5px white solid<span class="token punctuation">;</span>
+
+  <span class="token comment">/* etc. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Those are the colors we want to apply to the gradient. You don’t <em>have</em> to have all of these same colors. You could, for example, use the same black variable we set up earlier for all the colors, <a href="https://css-tricks.com/color-alpha-anywhere/">then apply a different alpha transparency to each instance</a>. But notice how I’ve also created two other variables:</p><ul><li><strong><code>--bars</code></strong><br />This is the number of divs in the container minus the last one.</li><li><strong><code>--color-stop</code></strong><br />This divides the full height of the gradient by the number of <code>--bars</code>. I plan on multiplying this calculation by the order of each color stop (e.g., <code>2</code>
+ for the second color stop). This way, there’s no need for hardcoded 
+magic numbers because the calculation is based on the number of divs in 
+the container.</li></ul><p>Here’s where the rubber meets the road. We 
+need to define the gradient, then apply it when a particular div is 
+hovered. Here’s how it looks when the first div is in a hovered state:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div:nth-of-type(1):hover ~ div:last-of-type</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+    <span class="token function">var</span><span class="token punctuation">(</span>--c1<span class="token punctuation">)</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 2<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c3<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 2<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c3<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 3<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c4<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 3<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c4<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 4<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c4<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 4<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>That selector might look slightly confusing initially, but it’s essentially saying: <em>“Hey, when the first div is hovered, apply these styles to the last div.”</em></p><p>Go ahead and hover the first div to see how this plays out:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/qBLEGJB">Gradient Hover: First Div [forked]</a> by <a href="https://codepen.io/geoffgraham">Geoff Graham</a>.</figcaption></figure><p>All that’s left is to <strong>wash, rinse, and repeat</strong>.
+ We need to do the same thing for the next four divs in the container. 
+The tricky part is that we need to adjust the color stops so that the 
+darkest shades of the gradient overlay the hovered div. Let’s look at 
+the second div for an example:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">div:nth-of-type(2):hover ~ div:last-of-type</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c1<span class="token punctuation">)</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c1<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 2<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 2<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c2<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 3<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c3<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 3<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c3<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 4<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+    <span class="token function">var</span><span class="token punctuation">(</span>--c4<span class="token punctuation">)</span> <span class="token function">calc</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-stop<span class="token punctuation">)</span> * 4<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>All we’re really doing is <strong>changing the order of color variables</strong>! The <code>--c1</code> color variable merely shifts down a level, allowing the lighter shades of the gradient to surround it.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/gradients-blend-modes-hover-effect/gradient-hover-illustration.png"><img alt="Showing two different color stop positions side-by-side" height="290" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/gradients-blend-modes-hover-effect/gradient-hover-illustration.png" width="800" /></a><figcaption class="op-vertical-bottom">Showing two different color stop positions side-by-side. (<a href="https://files.smashing.media/articles/gradients-blend-modes-hover-effect/gradient-hover-illustration.png">Large preview</a>)</figcaption></figure><p>Let’s pull it all together:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/JjwoVpZ">Gradient Hover [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>Have
+ fun with this! Try different colors and different gradations. Here’s 
+another example where the gradient is applied to text elements:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/abPzrQe">Gradient Hover 2 [forked]</a> by <a href="https://codepen.io/rpsthecoder">Preethi Sam</a>.</figcaption></figure><p>Aesthetics
+ aside, remember to use designs, layouts, and colors that make it clear 
+to users that they are interacting with the element and what that 
+interaction does.</p>

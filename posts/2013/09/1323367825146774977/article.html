@@ -1,0 +1,22 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<div dir="ltr" style="text-align: left;">
+<strong>Issue : </strong><br />
+
+How to block emails from a specific address on a cPanel/WHM server using Exim ?<br />
+
+<strong>Solution : </strong><br />
+
+This is fairly easy to achieve with Exim.<br />
+First you’ll need to find the system filter file for Exim. This can be 
+found out through WHM &gt;&gt; Main &gt;&gt; Service Configuration 
+&gt;&gt; Exim Configuration Editor.<br />
+Towards the middle of the page, under the section ‘Filters’ , you ‘ll find the path to the file.<br />
+Open that file via SSH using your favorite editor and add the following to it :<br />
+<blockquote class="tr_bq">
+if first_delivery<br />
+and ( (“$h_from:” contains “emailtoblock@domainname.com”)<br />
+)<br />
+then fail<br />
+endif</blockquote>
+</div>
+</div>

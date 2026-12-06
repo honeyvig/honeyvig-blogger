@@ -1,0 +1,167 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">Progressive
+ Web Apps (PWAs) are a great way to make apps built for the web feel 
+native, but in moving away from a browser environment, we can introduce 
+usability issues. Declan covers how we can modify our app depending on 
+what display mode is applied to mitigate these issues.</section></div><p><a href="https://www.smashingmagazine.com/2020/12/progressive-web-apps/">Progressive web apps</a>
+ (PWA) are a fantastic way to turn web applications into native-like, 
+standalone experiences. They bridge the gap between websites and native 
+apps, but this transformation can be prone to introducing design 
+challenges that require thoughtful consideration.</p><p>We define our PWAs <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest">with a manifest file</a>.
+ In our PWA’s manifest, we can select from a collection of display 
+modes, each offering different levels of browser interface visibility:</p><ul><li><code>fullscreen</code>: Hides all browser UI, using the entire display.</li><li><code>standalone</code>: Looks like a native app, hiding browser controls but keeping system UI.</li><li><code>minimal-ui</code>: Shows minimal browser UI elements.</li><li><code>browser</code>: Standard web browser experience with full browser interface.</li></ul><p>Oftentimes,
+ we want our PWAs to feel like apps rather than a website in a browser, 
+so we set the display manifest member to one of the options that hides 
+the browser’s interface, such as <code>fullscreen</code> or <code>standalone</code>.
+ This is fantastic for helping make our applications feel more at home, 
+but it can introduce some issues we wouldn’t usually consider when 
+building for the web.</p><p>It’s easy to forget just how much 
+functionality the browser provides to us. Things like forward/back 
+buttons, the ability to refresh a page, search within pages, or even 
+manipulate, share, or copy a page’s URL are all browser-provided 
+features that users can lose access to when the browser’s UI is hidden. 
+There is also the case of things that we display on websites that don’t 
+necessarily translate to app experiences.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/optimizing-pwas-different-display-modes/progressive-web-app-examples.png"><img alt="The different PWA display modes as seen on an Android phone running Chrome 138." height="407" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/optimizing-pwas-different-display-modes/progressive-web-app-examples.png" width="800" /></a><figcaption class="op-vertical-bottom">The different PWA display modes as seen on an Android phone running Chrome 138</figcaption></figure><p>Imagine
+ a user deep into a form with no back button, trying to share a product 
+page without the ability to copy a URL, or hitting a bug with no refresh
+ button to bail them out!</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aMuch%20like%20how%20we%20make%20different%20considerations%20when%20designing%20for%20the%20web%20versus%20designing%20for%20print,%20we%20need%20to%20make%20considerations%20when%20designing%20for%20independent%20experiences%20rather%20than%20browser-based%20experiences%20by%20tailoring%20the%20content%20and%20user%20experience%20to%20the%20medium.%0a&amp;url=https://smashingmagazine.com%2f2025%2f08%2foptimizing-pwas-different-display-modes%2f">Much
+ like how we make different considerations when designing for the web 
+versus designing for print, we need to make considerations when 
+designing for independent experiences rather than browser-based 
+experiences by tailoring the content and user experience to the medium.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>Thankfully, we’re provided with plenty of ways to customise the web</p><h2 id="using-media-queries-to-target-display-modes">Using Media Queries To Target Display Modes</h2><p>We
+ use media queries all the time when writing CSS. Whether it’s switching
+ up styles for print or setting breakpoints for responsive design, 
+they’re commonplace in the web developer’s toolkit. Each of the display 
+modes discussed previously can be used as a media query to alter the 
+appearance of documents depending.</p><p>Media queries such as <code>@media (min-width: 1000px)</code>
+ tend to get the most use for setting breakpoints based on the viewport 
+size, but they’re capable of so much more. They can handle <a href="https://www.smashingmagazine.com/2018/05/print-stylesheets-in-2018/">print styles</a>, device orientation, contrast preferences, and a whole ton more. In our case, we’re interested in the <code>display-mode</code> media feature.</p><p>Display mode media queries correspond to the current display mode.</p><p><strong>Note</strong>: <em>While we may set display modes in our manifest, the actual display mode may differ depending on browser support.</em></p><p>These media queries directly reference the current mode:</p><ul><li><code>@media (display-mode: standalone)</code> will only apply to pages set to standalone mode.</li><li><code>@media (display-mode: fullscreen)</code> applies to fullscreen mode. It is worth noting that this also applies when using the Fullscreen API.</li><li><code>@media (display-mode: minimal-ui)</code> applies to minimal UI mode.</li><li><code>@media (display-mode: browser)</code> applies to standard browser mode.</li></ul><p>It is also worth keeping an eye out for the <code>window-controls-overlay</code> and <code>tabbed</code> display modes. At the time of writing, these two display modes are experimental and can be used with <code>display_override</code>. <code>display-override</code> is a member of our PWA’s manifest, like <code>display</code>, but provides some extra options and power.</p><p><code>display</code> has a predetermined fallback chain (<code>fullscreen</code> -&gt; <code>standalone</code> -&gt; <code>minimal-ui</code> -&gt; <code>browser</code>) that we can’t change, but <code>display-override</code> allows setting a fallback order of our choosing, like the following:</p><div class="code-toolbar"><pre class="  language-json"><code class="  language-json"><span class="token property">"display_override"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"fullscreen"</span><span class="token punctuation">,</span> <span class="token string">"minimal-ui"</span><span class="token punctuation">]</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window_Controls_Overlay_API"><code>window-controls-overlay</code></a>
+ can only apply to PWAs running on a desktop operating system. It makes 
+the PWA take up the entire window, with window control buttons appearing
+ as an overlay. Meanwhile, <code>tabbed</code> is relevant when there are multiple applications within a single window.</p><p>In addition to these, there is also the <code>picture-in-picture</code> display mode that applies to (you guessed it) picture-in-picture modes.</p><p>We use these media queries exactly as we would any other media query. To show an element with the class <code>.pwa-only</code> when the display mode is standalone, we could do this:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.pwa-only</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> standalone<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.pwa-only</span> <span class="token punctuation">{</span>
+        <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If we wanted to show the element when the display mode is standalone <em>or</em> <code>minimal-ui</code>, we could do this:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> standalone<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> minimal-ui<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+    <span class="token selector">.pwa-only</span> <span class="token punctuation">{</span>
+        <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>As
+ great as it is, sometimes CSS isn’t enough. In those cases, we can also
+ reference the display mode and make necessary adjustments with 
+JavaScript:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">const</span> isStandalone <span class="token operator">=</span> window<span class="token punctuation">.</span><span class="token function">matchMedia</span><span class="token punctuation">(</span><span class="token string">"(display-mode: standalone)"</span><span class="token punctuation">)</span><span class="token punctuation">.</span>matches<span class="token punctuation">;</span>
+<span class="token comment">// Listen for display mode changes</span>
+window<span class="token punctuation">.</span><span class="token function">matchMedia</span><span class="token punctuation">(</span><span class="token string">"(display-mode: standalone)"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"change"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>e<span class="token punctuation">.</span>matches<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// App is now in standalone mode</span>
+    console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">"Running as PWA"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h2 id="practical-applications">Practical Applications</h2><p>Now
+ that we know how to make display modifications depending on whether 
+users are using our web app as a PWA or in a browser, we can have a look
+ at how we might put these newly learnt skills to use.</p><h3 id="tailoring-content-for-pwa-users">Tailoring Content For PWA Users</h3><p>Users
+ who have an app installed as a PWA are already converted, so you can 
+tweak your app to tone down the marketing speak and focus on the user 
+experience. Since these users have demonstrated commitment by installing
+ your app, they likely don’t need promotional content or installation 
+prompts.</p><h3 id="display-more-options-and-features">Display More Options And Features</h3><p>You
+ might need to directly expose more things in PWA mode, as people won’t 
+be able to access the browser’s settings as easily when the browser UI 
+is hidden. Features like changing font sizing, switching between light 
+and dark mode, bookmarks, sharing, tabs, etc., might need an in-app 
+alternative.</p><h3 id="platform-appropriate-features">Platform-Appropriate Features</h3><p>There
+ are features you might not want on your web app because they feel out 
+of place, but that you might want on your PWA. A good example is the 
+bottom navigation bar, which is common in native mobile apps thanks to 
+the easier reachability it provides, but uncommon on websites.</p><p>People
+ sometimes print websites, but they very rarely print apps. Consider 
+whether features like print buttons should be hidden in PWA mode.</p><h3 id="install-prompts">Install Prompts</h3><p>A
+ common annoyance is a prompt to install a site as a PWA appearing when 
+the user has already installed the site. Ideally, the browser will 
+provide an install prompt of its own if our PWA is configured correctly,
+ but not all browsers do, and it can be finicky. MDN has a fantastic 
+guide on <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Trigger_install_prompt">creating a custom button to trigger the installation of a PWA</a>, but it might not fit our needs.</p><p>We
+ can improve things by hiding install prompts with our media query or 
+detecting the current display mode with JavaScript and forgoing 
+triggering popups in the first place.</p><p>We could even set this up as
+ a reusable utility class so that anything we don’t want to be displayed
+ when the app is installed as a PWA can be hidden with ease.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* Utility class to hide elements in PWA mode */</span>
+<span class="token selector">.hide-in-pwa</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> standalone<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> minimal-ui<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token selector">.hide-in-pwa</span> <span class="token punctuation">{</span>
+    <span class="token property">display</span><span class="token punctuation">:</span> none <span class="token important">!important</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Then in your HTML:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>install-prompt hide-in-pwa<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">&gt;</span></span>Install Our App<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>browser-notice hide-in-pwa<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>For the best experience, install this as an app!<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We could also do the opposite and create a utility class to make elements only show when in a PWA, as we discussed earlier.</p><h3 id="strategic-use-of-scope-and-start-url">Strategic Use Of Scope And Start URL</h3><p>Another way to hide content from your site is to set the <code>scope</code> and <code>start_url</code>
+ properties. These aren’t using media queries as we’ve discussed, but 
+should be considered as ways to present different content depending on 
+whether a site is installed as a PWA.</p><p>Here is an example of a manifest using these properties:</p><div class="code-toolbar"><pre class="  language-css"><code class=" language-css"><span class="token punctuation">{</span>
+    <span class="token string">"name"</span><span class="token punctuation">:</span> <span class="token string">"Example PWA"</span><span class="token punctuation">,</span></code>
+    <code style="font-weight: 700;">"scope": "/dashboard/",</code>
+    <code style="font-weight: 700;">"start_url": "/dashboard/index.html",</code>
+    <code class=" language-css"><span class="token string">"display"</span><span class="token selector">: "standalone",
+    "icons": [</span>
+        <span class="token punctuation">{</span>
+            <span class="token string">"src"</span><span class="token punctuation">:</span> <span class="token string">"icon.png"</span><span class="token punctuation">,</span>
+            <span class="token string">"sizes"</span><span class="token punctuation">:</span> <span class="token string">"192x192"</span><span class="token punctuation">,</span>
+            <span class="token string">"type"</span><span class="token punctuation">:</span> <span class="token string">"image/png"</span>
+        <span class="token punctuation">}</span>
+    ]
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p><code>scope</code>
+ here defines the top level of the PWA. When users leave the scope of 
+your PWA, they’ll still have an app-like interface but gain access to 
+browser UI elements. This can be useful if you’ve got certain parts of 
+your app that you still want to be part of the PWA but which aren’t 
+necessarily optimised or making the necessary considerations.</p><p><code>start_url</code>
+ defines the URL a user will be presented with when they open the 
+application. This is useful if, for example, your app has marketing 
+content at <code>example.com</code> and a dashboard at <code>example.com/dashboard/index.html</code>. It is likely that people who have installed the app as a PWA don’t need the marketing content, so you can set the <code>start_url</code> to <code>/dashboard/index.html</code> so the app starts on that page when they open the PWA.</p><h3 id="enhanced-transitions">Enhanced Transitions</h3><p><a href="https://www.smashingmagazine.com/2023/12/view-transitions-api-ui-animations-part1/">View transitions</a>
+ can feel unfamiliar, out of place, and a tad gaudy on the web, but are a
+ common feature of native applications. We can set up PWA-only view 
+transitions by wrapping the relevant CSS appropriately:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@media</span> <span class="token punctuation">(</span><span class="token property">display-mode</span><span class="token punctuation">:</span> standalone<span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token atrule"><span class="token rule">@view-transition</span></span> <span class="token punctuation">{</span>
+    <span class="token property">navigation</span><span class="token punctuation">:</span> auto<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>If you’re <em>really</em>
+ ambitious, you could also tweak the design of a site entirely to fit 
+more closely with native design systems when running as a PWA by pairing
+ a check for the display mode with a check for the device and/or browser
+ in use as needed.</p><h2 id="browser-support-and-testing">Browser Support And Testing</h2><p>Browser support for display mode media queries is <a href="https://caniuse.com/mdn-css_at-rules_media_display-mode">good and extensive</a>. However, it’s worth noting that <strong>Firefox doesn’t have PWA support</strong>, and Firefox for Android only displays PWAs in <code>browser</code> mode, so you should make the necessary considerations. Thankfully, <a href="https://www.smashingmagazine.com/2013/09/progressive-enhancement-is-faster/">progressive enhancement</a> is on our side. If we’re dealing with a browser lacking support for PWAs or these media queries, we’ll be treated to <strong>graceful degradation</strong>.</p><p>Testing
+ PWAs can be challenging because every device and browser handles them 
+differently. Each display mode behaves slightly differently in every 
+browser and OS combination.</p><p>Unfortunately, I don’t have a silver 
+bullet to offer you with regard to this. Browsers don’t have a 
+convenient way to simulate display modes for testing, so you’ll have to 
+test out your PWA on different devices, browsers, and operating systems 
+to be sure everything works everywhere it should, as it should.</p><h2 id="recap">Recap</h2><p>Using a PWA is a fundamentally different experience from using a web app in the browser, so considerations should be made. <code>display-mode</code>
+ media queries provide a powerful way to create truly adaptive 
+Progressive Web Apps that respond intelligently to their installation 
+and display context. By leveraging these queries, we can do the 
+following:</p><ul><li><strong>Hide redundant installation prompts</strong> for users who have already installed the app,</li><li><strong>Provide appropriate navigation aids</strong> when making browser controls unavailable,</li><li><strong>Tailor content and functionality</strong> to match user expectations in different contexts,</li><li><strong>Create more native-feeling experiences</strong> that respect platform conventions, and</li><li><strong>Progressively enhance the experience</strong> for committed users.</li></ul><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aThe%20key%20is%20remembering%20that%20PWA%20users%20in%20standalone%20mode%20have%20different%20needs%20and%20expectations%20than%20standard%20website%20visitors.%20By%20detecting%20and%20responding%20to%20display%20modes,%20we%20can%20create%20experiences%20that%20feel%20more%20polished,%20purposeful,%20and%20genuinely%20app-like.%0a&amp;url=https://smashingmagazine.com%2f2025%2f08%2foptimizing-pwas-different-display-modes%2f">The
+ key is remembering that PWA users in standalone mode have different 
+needs and expectations than standard website visitors. By detecting and 
+responding to display modes, we can create experiences that feel more 
+polished, purposeful, and genuinely app-like.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>As
+ PWAs continue to mature, thoughtful implementations and tailoring will 
+become increasingly important for creating truly compelling app 
+experiences on the web. If you’re itching for even more information and 
+PWA tips and tricks, check out</p>

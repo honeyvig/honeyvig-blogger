@@ -1,0 +1,61 @@
+<p>&nbsp;n our previous tutorial, we have explained how to achieve <a href="https://webdamn.com/goroutines-in-golang/">Concurrency with Goroutines in Golang</a>. In this tutorial we will explain about <strong>Channels in Golang</strong> and how Goroutines communicate with Channels.
+Channels are the pipes that used with Goroutines for sending and 
+receiving values. We can send the values with Channels from one 
+Goroutines and can receive those values in another Goroutines.</p><p>&nbsp;</p><h2 id="what_is_channels_golang">1. What is Channels in Golang</h2>
+<p>Channels in Golang is a data transfer object to pass and receive 
+data. In technical sense, the Channels is a pipe which is used to 
+communicate with Goroutines to transfer data from one end to other end. 
+It’s just like a real water pipe where water flows from one end to 
+another end, the same way data sent from one end and received other end 
+with Channels.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_3_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<h2 id="declare_channels_golang">2. How to declare Channels in Golang</h2>
+<p>Channels can be created with <code>make</code> keyword. Each channel 
+needs data type in which data needs to transfer. There are only one data
+ type allowed to be transferred from a channel.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">values </span><span class="pun">:=</span><span class="pln"> make</span><span class="pun">(</span><span class="pln">chan </span><span class="kwd">int</span><span class="pun">)</span></pre>
+<h2 id="channels_goroutines_golang">3. How to use Channels with Goroutines in Golang</h2>
+<p>Now we will create a function <code>getValue()</code> that computes random value and passes to channel <code>values</code> variable.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func getValue</span><span class="pun">(</span><span class="pln">values chan </span><span class="kwd">int</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">value</span><span class="pln"> </span><span class="pun">:=</span><span class="pln"> rand</span><span class="pun">.</span><span class="typ">Intn</span><span class="pun">(</span><span class="lit">20</span><span class="pun">)</span><span class="pln">
+    values </span><span class="pun">&lt;-</span><span class="pln"> </span><span class="kwd">value</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>In our <code>main()</code> function, we will create a channel <code>values := make(chan int)</code> and then use this channel in function <code>getValue()</code> Goroutines. We will pass newly created channel values in <code>getValue()</code> Goroutines. The function <code>getValue()</code> send the new value to our channel and assign to <code>value</code> through <code>&lt;-values</code>. We finally get the new channel value through <code>value := &lt;-values</code> and display the value.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	values </span><span class="pun">:=</span><span class="pln"> make</span><span class="pun">(</span><span class="pln">chan </span><span class="kwd">int</span><span class="pun">)</span><span class="pln">	
+	go getValue</span><span class="pun">(</span><span class="pln">values</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">value</span><span class="pln"> </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">&lt;-</span><span class="pln">values
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="kwd">value</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Here is the complete example file <code>main.go</code> about channel communication with Goroutines.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"math/rand"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func getValue</span><span class="pun">(</span><span class="pln">values chan </span><span class="kwd">int</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">value</span><span class="pln"> </span><span class="pun">:=</span><span class="pln"> rand</span><span class="pun">.</span><span class="typ">Intn</span><span class="pun">(</span><span class="lit">20</span><span class="pun">)</span><span class="pln">
+    values </span><span class="pun">&lt;-</span><span class="pln"> </span><span class="kwd">value</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	values </span><span class="pun">:=</span><span class="pln"> make</span><span class="pun">(</span><span class="pln">chan </span><span class="kwd">int</span><span class="pun">)</span><span class="pln">	
+	go getValue</span><span class="pun">(</span><span class="pln">values</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">value</span><span class="pln"> </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">&lt;-</span><span class="pln">values
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Channel value: "</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">value</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Output:</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="pln">$ go run main</span><span class="pun">.</span><span class="pln">go
+</span><span class="typ">Channel</span><span class="pln"> </span><span class="kwd">value</span><span class="pun">:</span><span class="pln"> </span><span class="lit">1</span></pre>
+<h2>Conclusion</h2>
+<p>In this tutorial we have explained to learn about channels in Go. We 
+have also explained how to use Channels with Goroutines in Golang. If 
+you have any queries regarding this tutorial, then please feel free to 
+let me know in the comments section below. </p>

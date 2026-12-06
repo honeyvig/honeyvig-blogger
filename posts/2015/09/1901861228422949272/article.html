@@ -1,0 +1,183 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+In today's blog post, I will be discussing some of the new features of 
+C# 6 which I am pretty excited about and will be using in my code soon.<br />
+<br />
+<br />
+<h3 style="text-align: left;">
+nameof Expression</h3>
+So many times, we have to use magic strings within our code which 
+essentially map to program elements. For such cases, nameof expression 
+can be pretty useful to access the name of program element.<br />
+<br />
+For example,<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public ActionResult Details(int? id)
+
+{
+ /* some code*/
+
+ Employee employee = db.Employees.Find(id);
+
+ System.Diagnostics.Trace.WriteLine(String.Format("The value 
+
+&nbsp;&nbsp;&nbsp;of variable {0} = {1} is not valid", 
+
+&nbsp;&nbsp;&nbsp;nameof(id), id));
+
+ /* some code*/
+
+return View(employee);
+
+}
+</pre>
+</div>
+So by using nameof expression, we don't have to hard code the string id 
+in our trace statement. We can simply use nameof(id). So in future, if 
+we decide to change the name of this variable to something else (right 
+click, Refactor -&gt; Rename), we don't have to worry about updating all
+ our trace statements throughout our code. The nameof expression will 
+use the variable name by itself. This will certainly save us time during
+ refactoring :)<br />
+<br />
+<br />
+<h3 style="text-align: left;">
+Auto Property Initializers</h3>
+&nbsp;Earlier, in order to make a field read-only and set some value to the 
+field, we had to use explicit implementation. We used to set the value 
+of read-only defined backing field and initialize it from within the 
+constructor. Now with C# 6.0 we can assign the value of the property 
+from within their declaration. For example,<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">public class Employee
+
+&nbsp;&nbsp;&nbsp; {
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public int EmployeeId { get; set; }
+
+
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; public string Department { get; } = "Development";
+
+
+
+&nbsp;&nbsp;&nbsp; }
+
+</pre>
+</div>
+As only get method is exposed, the field becomes read-only. As a result, the underlying backing field automatically becomes read-only. So this makes it more convenient to set the value using auto property initializers.<br />
+<br />
+<br />
+<h3 style="text-align: left;">
+Null Conditional Operator</h3>
+This is my favorite one and I think I will be using this the most. So many times, we have lots of null checks throughout our code to avoid null reference exceptions. For example,<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; int? myInteger;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; if (myInteger == null)
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return null;
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; else
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return myInteger.ToString();
+
+
+
+</pre>
+</div>
+These null checks just pollute our code base and make it look bulky. Now, with the new null conditional operator, we can simply do this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">return myInteger?.ToString();
+
+</pre>
+</div>
+<br />
+This will essentially do the same thing as the code above but now it's simply written in 1 line instead of 4 lines. So if myInteger is null, it will return null without throwing any null reference exception. How cool is that?<br />
+<br />
+<div style="text-align: left;">
+</div>
+<h3 style="text-align: left;">
+String Interpolation</h3>
+I prefer using String.Format for string formatting instead of combining multiple strings using + operator. However, with String.Format() using indexed formatters was somewhat of a pain as my eyes had to go back and forth to see what's the element at zeroth index and first index and so on. As I showed in an example above, String.Format looks like this:<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">String.Format("The value of variable {0} = {1} is not valid",
+ nameof(id), id)
+
+</pre>
+</div>
+<br />
+With the new string interpolation feature in C# 6, we can create string expressions that look like a template string containing expressions. The expressions are replaced by their ToString() representations of the expression's result. By using the $ escape character we can simply embed the string name inside curly braces.<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">System.Diagnostics.Trace.WriteLine($"The value of variable 
+{nameof(id)} = {id} is not valid");
+
+</pre>
+</div>
+In my opinion, it's easier to read and follow an interpolated string. <br />
+<br />
+<br />
+<h3 style="text-align: left;">
+Exception Filters</h3>
+With this new feature, you can specify condition along with the catch block. So the exception will be caught only when the condition is met, otherwise it will be skipped.<br />
+For example,<br />
+<div style="background-color: #fbedbb;">
+<br />
+<pre class="brush: csharp">string ErrorCode = "1234";
+
+ try
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; throw new Exception("User Error");
+
+ }
+
+ catch (Exception ex) when (ErrorCode == "5678")
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; System.Diagnostics.Trace.WriteLine("Error 5678");
+
+ }
+
+ catch (Exception ex) when (ErrorCode == "1234")
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; System.Diagnostics.Trace.WriteLine("Error 1234");
+
+ }
+
+catch (Exception ex)
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; System.Diagnostics.Trace.WriteLine("Error Unknown");
+
+}
+
+ finally
+
+ {
+
+&nbsp;&nbsp;&nbsp;&nbsp; System.Diagnostics.Trace.WriteLine("Finally Block");
+
+}
+
+</pre>
+</div>
+<br />
+So as you can see, there are multiple catch blocks here. Since Error Code = 1234 is true, only that catch block gets executed. And finally block gets executed as expected.&nbsp; <br />
+<br />
+<br />
+<h3 style="text-align: left;">
+Conclusion</h3>
+C# is now sharper than ever ;) (This time its not a bad joke...). These new features will certainly make the language easier to use and make developers more efficient. <br />
+For future updates to my weekly blog, please subscribe to my blog via
+ the "Subscribe To Weekly Post" feature at the right.</div>

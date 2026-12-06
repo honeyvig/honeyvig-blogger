@@ -1,0 +1,127 @@
+From my Windows Server 2008 machine, I will be running DCPROMO to turn it into a domain controller for my new domain.<br />
+<br />
+Prerequisites<br />
+<br />
+Networking<br />
+<br />
+Before we run DCPROMO, we need to make sure we have a Static IP Address set. If this is your first Domain Controller on your network set the DNS server to the same IP address you set for the server itself. This is because we will be installing DNS with this Domain Controller. For clients in an Active Directory domain they must point to a DNS server located on a Domain Controller.<br />
+<br />
+If you are connecting to an existing AD domain then point the Preferred DNS server to another AD Domain Controller. After AD is installed you can point the Preferred DNS server to itself and point the Alternate DNS server to another AD Domain Controller.<br />
+<br />
+Password<br />
+<br />
+If this is a new AD installation, change the administrator password to a complex password or you will get this error during installation<br />
+<br />
+DCPROMO<br />
+<br />
+Press the Start button then enter “DCPROMO” and press “ENTER”<br />
+<br />
+Press “Continue”<br />
+<br />
+The setup will detect if the binaries are installed and if they are not it will install them<br />
+<br />
+Using Advanced Mode Installation<br />
+<br />
+The improvements to the Active Directory Domain Services Installation Wizard are all available by default. However, some wizard pages appear only if you select the Use advanced mode installation check box on the Welcome to the Active Directory Domain Services Installation Wizard page of the wizard.<br />
+<br />
+Advanced mode installation provides experienced users with more control over the installation process, without confusing newer users with configuration options that may not be familiar. For users who do not select the Use advanced mode installation check box, the wizard uses default options that apply to most configurations.<br />
+<br />
+The new option on the Welcome page of the wizard enables advanced mode installation as an alternative to running dcpromo at a command prompt with the /adv switch (dcpromo /adv).<br />
+<br />
+The following table lists the additional wizard pages that appear for each deployment configuration when you select the Use advanced mode installation check box.<br />
+Deployment configuration  Advanced mode installation wizard pages<br />
+New forest  Domain NetBIOS name<br />
+New domain in an existing forest  On the Choose a Deployment Configuration page, the option to create a new domain tree appears only in advanced mode installation.<br />
+<br />
+Domain NetBIOS name<br />
+<br />
+Source Domain Controller<br />
+Additional domain controller in an existing domain  Install from Media<br />
+<br />
+Source Domain Controller<br />
+<br />
+Specify Password Replication Policy (for RODC installation only)<br />
+Create an account for a read-only domain controller (RODC) installation  Specify Password Replication Policy<br />
+Attach a server to an account for an RODC installation  Install from Media<br />
+<br />
+Source Domain Controller<br />
+<br />
+Check “Use advanced mode installation”<br />
+<br />
+Press “Next”<br />
+<br />
+Microsoft’s message letting you know NT 4.0 clients might have issues with Windows Server 2008 Domain Controllers<br />
+<br />
+Press “Next”<br />
+<br />
+We will be creating a nee domain in a new forest.<br />
+<br />
+Select “Create a new domain in new forest”<br />
+<br />
+Press “Next”<br />
+<br />
+Enter the name of the new forest root.<br />
+<br />
+Press “Next”<br />
+<br />
+At this point it will check to see if the forest name is in use, since we set the DNS server to itself – it will not get very far.<br />
+<br />
+Enter the NetBIOS name of the domain. This is for clients who use NetBIOS, you want to keep this under 8 charaters for true NetBIOS clients. I don’t have any of those so my domain is 9 charaters<br />
+<br />
+Press “Next”<br />
+<br />
+Domain and Forest Functional Levels<br />
+<br />
+2008: This forest functional level does not provide any new features over the Windows 2003 forest functional level. However, it ensures that any new domains created in this forest will automatically operate at the Windows Server 2008 domain functional level, which does provide unique features.<br />
+<br />
+2003:<br />
+The Windows Server 2003 forest functional level provides all features that are available in Windows 2000 forest functional level, and the following additional features:<br />
+<br />
+-    Linked-value replication, which improves the replication of<br />
+<br />
+changes to group memberships.<br />
+<br />
+-    More efficient generation of complex replication topologies<br />
+<br />
+by the KCC.<br />
+<br />
+-    Forest trust, which allows organizations to easily share<br />
+<br />
+internal resources across multiple forests.<br />
+<br />
+Any new domains that are created in this forest will automatically operate at the Windows Server 2003 domain functional level.<br />
+<br />
+2000:<br />
+The Windows 2000 forest functional level provides all Active Directory Domain Services features that are available in Windows 2000 Server. If you have domain controllers running later versions of Windows Server, some advanced features will not be available on those domain controllers while this forest is at the Windows 2000 functional level.<br />
+<br />
+Choose “Windows Server 2008″<br />
+<br />
+Press “Next”<br />
+<br />
+Setup will check our DNS configuration<br />
+<br />
+Select “DNS sever” to make this server a DNS Server<br />
+<br />
+Press “Next”<br />
+<br />
+Press “Yes”<br />
+<br />
+You can change these locations but why would you. If you are running low on space on your C drive then why even make the box a domain controller?<br />
+<br />
+Press “Next”<br />
+<br />
+Enter a password for the “Directory Services Restore Mode Administrator”<br />
+<br />
+Confirm the password<br />
+<br />
+Press “Next”<br />
+<br />
+Press “Next”<br />
+<br />
+Active Directory will install<br />
+<br />
+Press “Finish”<br />
+<br />
+Press “Restart”<br />
+<br />
+After the reboot you should have several Active Directory related tools under “Administrative Tools”

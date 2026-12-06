@@ -1,0 +1,661 @@
+<p>&nbsp;<span class="summary__heading"></span>
+                
+                  In this article, we will look at when it makes sense 
+to migrate from a monolithic project to a headless setup and the 
+benefits that come with it. In addition to a step-by-step guide on how 
+to migrate WordPress to Storyblok Headless CMS, the problems that will 
+arise during the process and how to deal with them.&nbsp;</p><p>&nbsp;</p><p>WordPress is the most used website builder in the world; almost half 
+of the web has used WordPress to create their website. It makes sense, 
+because it allows you to quickly create websites and has a rich plugin’s
+ ecosystem to help you scale your site.</p>
+
+<p>But technology is evolving, and there are more and more options that 
+make it easier to create websites. Moreover, they give us the 
+possibility to improve the website’s performance and to have more 
+control and security over the application.</p>
+
+<p>The initial <strong>WordPress architecture is monolithic</strong>, so the user interface and data access are combined on the same platform.</p><p>Since the introduction of the <a href="https://developer.wordpress.org/rest-api/">REST API</a>
+ on WordPress, it can be used in a headless way, allowing developers to 
+use it as a backend and having the front-end in a different project.</p>
+
+<p>In this decoupled way, <strong>models and controllers are bundled on the WordPress side</strong>, handling data manipulation and database interaction. Meanwhile, the front-end only interacts with the <a href="https://www.smashingmagazine.com/2018/01/understanding-using-rest-api/">REST API</a> via an HTTP client.</p>
+
+<p>But this also has some disadvantages, you still need to configure and
+ update WordPress, make it secure and are dependent on their technology 
+for the development of new functionalities.</p><h2 id="but-why-migrate-to-a-headless-cms">But Why Migrate To A Headless CMS?</h2>
+
+<p>Taking into account that this article will showcase how to migrate from <a href="https://wordpress.com/">WordPress</a> to a Headless CMS, WordPress is probably your current setup.</p>
+
+<p>A Headless CMS will give us the freedom to <strong>focus only on the front-end project</strong>,
+ being able to choose the technology we are familiar with, and on the 
+structure of our data. In the end, it takes care of the content 
+management and the content delivery, so that we can take care of the 
+rendering part.</p>
+
+<blockquote>“A Headless CMS is a system that provides the same features 
+as a Content Management System (CMS) and more, all exposed through an 
+API.”</blockquote><p>&nbsp;</p><p>This type of setup is especially useful for <strong>companies that have multiple sites</strong> and want to reduce costs or simplify processes. A headless architecture allows these companies to <strong>centralize content management in a single administration interface</strong>, providing the APIs that will be consumed by the company’s different web pages.</p>
+
+<p>Another common use of a headless architecture is to create a 
+front-end project that represents the company brand. In this way, all 
+the products that the company launches will have the same look and feel,
+ but each one will have its own content, managed in the same 
+administration panel.</p>
+
+<p><strong>Note</strong>: <em>This example can be easily seen on conference websites such as <a href="https://frontenddeveloperlove.com/">JSWorld Conference</a> and <a href="https://vuejs.amsterdam/">VueJS Amsterdam</a> which, being from the same creators, the front-end project is the same, only the content changes.</em></p>
+
+<p>Different to a CMS like WordPress, in a Headless CMS you have an <strong>administration panel already configured and maintained</strong>,
+ and sometimes also hosted, for you. To start creating content, you just
+ need to create an account, log in, and you will be able to create, 
+edit, duplicate and delete your content, manage users, translate content
+ and work with publication workflows, among other things.</p>
+
+<p>A headless CMS will make it easier for the people in your team to 
+understand the workflow, whether they are content creators or marketers,
+ something to keep in mind if you aren’t the only one who will edit the 
+content.</p><p>It is worth noting that some Headless CMS, not only focuses on 
+offering you the services already offered by a CMS like WordPress. It 
+also provides services such as <strong>image CDNs to resize or reformat your images</strong> on the fly, or additional security through S3 backups.</p>
+
+<p>Having this setup will not only give you freedom, security and 
+comfort, but will also improve the performance of your application 
+without third-party services. Just by connecting your front-end project 
+via an HTTP client and getting the components and data, you will be up 
+and running.</p>
+
+<h2 id="the-benefits-of-going-headless-and-when-it-makes-sense">The Benefits Of Going Headless And When It Makes Sense&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#the-benefits-of-going-headless-and-when-it-makes-sense">#</a></h2>
+
+<p>WordPress’ architecture often does not offer the possibilities we 
+sometimes need when working on a website, especially when it comes to <strong>optimizing performance</strong>, one of the most important points when ranking our site in a search engine like Google and especially now that <a href="https://web.dev/vitals/">Web Vitals</a> is up and running.</p>
+
+<p>But it is clear that if we have a personal site that only we 
+ourselves work on, then it’s not necessary to migrate it to a headless 
+setup. However, if more people are involved in that project (not just 
+developers but content creators or marketing teams), then we should 
+consider adopting Headless CMS.</p>
+
+<h3 id="how-can-a-headless-cms-help-us-improve-the-performance-of-our-website-and-the-quality-of-our-front-end-project">How Can A Headless CMS Help Us Improve The Performance Of Our Website And The Quality Of Our Front-End Project?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#how-can-a-headless-cms-help-us-improve-the-performance-of-our-website-and-the-quality-of-our-front-end-project">#</a></h3>
+
+<ul><li><p>By allowing you to develop the <strong>front-end</strong> in a way that is completely <strong>independent</strong> of the platform where you edit your content.</p>
+
+<p>The <strong>technology</strong> you choose is your <strong>own choice</strong>,
+ if you wanted to upgrade your project to the latest front-end 
+framework, you would not be dependent on a back-end and could do so 
+without having to rethink migrations.</p></li><li><p>Allowing you to create <strong>multiplatform</strong> projects without having to depend on different administration panels.</p>
+
+<p>In the end, if for an app you need a shorter description than the 
+main website, you can always make use of a new “short_description” field
+ and just represent it on the front-end of that specific app.</p></li><li><p>It is intended to make <strong>development easier</strong> and simplify the process of creating a site, as well as scaling it.</p>
+
+<p>By having the front-end completely isolated we can <strong>change the visual appearance</strong> of our entire application without modifying the structure of our content.</p></li><li><p>Always offering services that will allow us to <strong>optimize our assets</strong> and the <strong>speed of response</strong> with which they are served to us.
+Ultimately all our data will be delivered through CDN networks.</p></li></ul>
+
+<blockquote class="pull-quote">
+  <p>
+    <a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%20A%20content%20delivery%20network%20%28CDN%29,%20is%20a%20geographically%20distributed%20network%20of%20proxy%20servers%20and%20their%20data%20centers.%20The%20goal%20is%20to%20provide%20high%20availability%20and%20performance%20by%20distributing%20the%20service%20spatially%20relative%20to%20end-users.%20&amp;url=https://smashingmagazine.com%2f2021%2f07%2fwordpress-headless-cms-storyblok%2f">
+       A content delivery network (CDN), is a geographically distributed
+ network of proxy servers and their data centers. The goal is to provide
+ high availability and performance by distributing the service spatially
+ relative to end-users. 
+    </a>
+  </p>
+  <div class="pull-quote__quotation">
+    <div class="pull-quote__bg">
+      <span class="pull-quote__symbol">“</span></div>
+  </div>
+</blockquote>
+
+<h3 id="what-if-we-are-concerned-about-how-it-will-work-with-our-brand-s-or-company-s-structure">What If We Are Concerned About How It Will Work With Our Brand’s Or Company’s Structure?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#what-if-we-are-concerned-about-how-it-will-work-with-our-brand-s-or-company-s-structure">#</a></h3>
+
+<ul><li><p>As well as supporting cross-platform applications, it also allows us to maintain <strong>brand consistency</strong>.</p>
+
+<p>Having the front-end as a base project and having multiples spaces in
+ a Headless CMS, allows you to have consistency between your products 
+and makes the scalability easier because we have less code to maintain.</p></li><li><p>Although not all headless CMS have this benefit, the headless CMS we are migrating to, <a href="https://www.storyblok.com/">Storyblok</a>, has a Visual Editor, which allows creating <strong>independence among teams</strong>.
+The editors or content creators can access the panel to edit existing 
+content or create new content, being able to see a preview of how it 
+will look before publishing. So they won’t have to involve the 
+development team in this process and can do their work more efficiently.</p></li><li><p>It also streamlines content management by allowing you to set up your own <strong>content workflow</strong>.
+You can define the stages that a piece of content must go through before
+ being published and, only when it passes the process successfully, it 
+will be published.</p></li></ul>
+
+<h3 id="how-can-a-headless-cms-save-time-compared-to-a-traditional-cms">How Can A Headless CMS Save Time Compared To A Traditional CMS?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#how-can-a-headless-cms-save-time-compared-to-a-traditional-cms">#</a></h3>
+
+<ul><li>Taking care of maintaining the security of the platform and updating
+ it on your behalf.
+Whenever there is a bug or users require a new feature, the team behind 
+your Headless CMS will develop it for you, you just have to start using 
+it!</li><li>Constantly improving the user experience (UX) and design (UI) for 
+you, so that content creators and developers feel comfortable creating 
+new fields, components or pages.
+But not only on the visual aspect, but they will also be looking to 
+improve the performance of the database, so you get your content 
+instantly and forget about all the work that is involved.</li></ul>
+
+<h4 id="monolithic-vs-headless">Monolithic vs Headless&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#monolithic-vs-headless">#</a></h4>
+
+<table class="tablesaw break-out">
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Monolithic</th>
+      <th>Headless</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td data-label="Feature">Architecture</td>
+      <td data-label="Monolithic">Coupled: linked back-end front-end</td>
+      <td data-label="Headless">Decoupled: independent front-end project</td>
+    </tr>
+    <tr>
+      <td data-label="Feature">Technology</td>
+      <td data-label="Monolithic">You will have to use the one in which the project is developed</td>
+      <td data-label="Headless">Freedom to choose your front-end technology</td>
+    </tr>
+    <tr>
+      <td data-label="Feature">Cross-platform</td>
+      <td data-label="Monolithic">Limited to one front-end at a time</td>
+      <td data-label="Headless">Connects to any front-end projects</td>
+    </tr>
+    <tr>
+      <td data-label="Feature">Content workflow</td>
+      <td data-label="Monolithic">Restrictive</td>
+      <td data-label="Headless">Custom</td>
+    </tr>
+    <tr>
+      <td data-label="Feature">Security and updates</td>
+      <td data-label="Monolithic">You take care</td>
+      <td data-label="Headless">It takes care for you</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Having seen the advantages that a headless setup can bring to our 
+project and the people who work on it, I think it is time to look at the
+ steps we need to migrate our project.</p>
+
+<h2 id="what-you-need-to-keep-in-mind-when-going-headless">What You Need To Keep In Mind When Going Headless&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#what-you-need-to-keep-in-mind-when-going-headless">#</a></h2>
+
+<p>As we have already mentioned, Headless CMS allow for a clean 
+separation of concerns between content creators and developers. In this 
+way (in a Headless CMS), the developer focuses on creating the content 
+structure, which will be represented in the front-end project, and the 
+editor will be in charge of using the components and filling them with 
+content in the admin panel.</p>
+
+<h3 id="type-of-content-we-can-create-in-a-headless-cms">Type Of Content We Can Create In A Headless CMS&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#type-of-content-we-can-create-in-a-headless-cms">#</a></h3>
+
+<h4 id="1-types-of-entry-or-template">1. Types of entry or template&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#1-types-of-entry-or-template">#</a></h4>
+
+<p>Similar to <a href="https://www.wpbeginner.com/wp-tutorials/how-to-create-custom-post-types-in-wordpress/">Custom Post Types</a> in WordPress but with more freedom and extensibility when it comes to data types and editors.</p>
+
+<p>When you go to create a new content entry in your dashboard, you 
+expect to be able to choose what type it depends on the situation. For 
+example, if you have a website with a blog you will want to have several
+ types of templates, one for pages with listings or dynamic content 
+called “<em>page</em>” and one for each blog entry “<em>post</em>”.</p>
+
+<p>Depending on the headless CMS you have chosen, the name will vary but
+ the concept is the same. In Storyblok these types of entities are 
+called <em>Content Type</em>. “Content Types” define the type of content
+ entry and can hold the basic fields for your content entries. By 
+default, we have a “Page” content type.</p>
+
+<h4 id="2-reusable-components">2. Reusable components&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#2-reusable-components">#</a></h4>
+
+<p>In a Headless CMS, you can create, in addition to Content Types, 
+nested components and reuse them between content types and other 
+components. In Storyblok, this type of component — as you may have 
+noticed from its name — is called <strong>Blok</strong>.</p>
+
+<p>To use them in a <em>Content Type</em> such as a page, you will need 
+to create a field in the schema of type blocks. This field allows you to
+ add nested components to your page while adding content.</p>
+
+<p>But, in principle, we will not need such components during the migration. It simply gives you the flexibility to <strong>create robust and dynamic applications</strong> without having to involve the developer.</p>
+
+<p>For example, when a member of the marketing team wants to add a new 
+Hero to the About us page, if the Hero component was created as nested 
+and the page had a Blocks field, the marketing person could add the Hero
+ without having to involve the developer.</p>
+
+<h3 id="rendering-the-data-coming-from-the-headless-cms">Rendering The Data Coming From The Headless CMS&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#rendering-the-data-coming-from-the-headless-cms">#</a></h3>
+
+<p>As we are defining the structure of our content in the Headless CMS panel, we have to <strong>consider which framework we want</strong> to create our front-end project with and which HTTP client we will use.</p>
+
+<p>When choosing a framework we have to take several factors into account:</p>
+
+<blockquote>Are my team and I am familiar with this technology?<br /><br />Does it allow me to render my content in the type of rendering my project needs?<br /><br />Does it have plugins or modules that facilitate integration with the Headless CMS I’m using?</blockquote>
+
+<p>In most cases, a static site will be sufficient and will always be 
+the most economical and high-performance answer. So, you just have to <a href="https://jamstack.org/generators/">look for a static site generator</a> for the technology you are familiar with, for example, <em>Nuxt</em> for Vue or <em>Next</em> for the React library.</p>
+
+<p>Connecting these two things, a <strong>Headless CMS and a static site builder</strong>
+ are considered as a set of web development best practices focused on 
+providing the highest performance, security and lowest cost. This 
+architecture is also known as <a href="https://jamstack.org/">Jamstack</a>.
+ It’s an architecture designed to make the web faster, more secure and 
+easier to scale. It builds on many of the tools and workflows which 
+developers love, and which bring maximum productivity.</p>
+
+<p>By making use of the trendy frameworks, you will be assured of an 
+integration guide with the Headless CMS you are going to work with, and 
+most of them have already a module or package that allows you to obtain 
+information from the API and in many cases extend it.</p>
+
+<p>The only thing left for you to do is to <strong>define the structure of your components</strong>
+ concerning how you have structured the data in your Headless CMS and 
+automate the content publishing process. For example, using the <a href="https://www.storyblok.com/docs/guide/in-depth/webhooks">Webhooks</a> that the Headless CMS provides you with, you will be able to start a build process in your favourite <a href="https://docs.netlify.com/configure-builds/build-hooks/">hosting by its build hooks</a> once the content has been published.</p>
+
+<h2 id="amount-of-time-you-ll-need">Amount Of Time You’ll Need&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#amount-of-time-you-ll-need">#</a></h2>
+
+<p>As with any migration, the time required will always <strong>depend proportionally on the complexity</strong>
+ of your project. If we are talking about a common WordPress site you 
+will only need to migrate the Post types that you have defined or that 
+comes by default in it, such as Pages, Posts and Categories, and their 
+content.</p>
+
+<p>If, on the other hand, you have customized your project with multiple
+ plugins, you will have to develop them through the front-end project or
+ using the ones provided by your Headless CMS. For example, if we are 
+SEO conscious and therefore make use of <a href="https://wordpress.org/plugins/wordpress-seo/">Yoast SEO</a> on WordPress, we will have the <a href="https://www.storyblok.com/apps/seo">Field-Type SEO</a> plugin in Storyblok to help us in the transition, but we will still have to develop our sitemap in the front-end with a <a href="https://www.storyblok.com/tp/how-to-generate-sitemap-headless-cms">guide to help us</a>.</p>
+
+<p>In the end, all the burden of development will fall on the front-end 
+project, as setting up the Headless CMS will not take that much time.</p>
+
+<p>But let’s stop talking and let’s take a look at it!</p>
+
+<h2 id="steps-to-migrate-our-content-from-wordpress-to-storyblok">Steps To Migrate Our Content From WordPress To Storyblok&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#steps-to-migrate-our-content-from-wordpress-to-storyblok">#</a></h2>
+
+<p>The migration will consist of four steps, from the creation of a 
+space in our new Headless CMS Storyblok to the representation of the 
+migrated content in our front-end project, which we will see in detail 
+below and in which I will leave you resources to make the migration 
+easier for you.</p>
+
+<p>Let’s get started!</p>
+
+<h3 id="1-creating-a-space-in-storyblok">1. Creating A Space In Storyblok&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#1-creating-a-space-in-storyblok">#</a></h3>
+
+<p>In order to create a space in Storyblok, you first need to have an 
+account. To do this, you will need to select the plan that suits you 
+best.</p>
+
+<p>Go to the <a href="https://www.storyblok.com/pricing">Pricing page</a> and start with the plan that best suits your needs or try the free plan for testing.</p>
+
+<p>Create your account, and you will be able to access the panel.</p><p>Choose ‘Create a new space’ and let’s get started!</p><p>Space is a content repository. Think of it as a place to keep all the
+ content related to one project. Each space has its own components, data
+ sources, assets, environments, domains, collaborators and permissions.</p>
+
+<p>Take some time to explore the sections on the left sidebar. Start by browsing the following:</p>
+
+<ul><li><strong>Content</strong>, this will be the folder where the content will be stored, where the marketing team will spend most of their time.</li><li><strong>Assets</strong>, where all the images will be stored, which you can then get through the CDN service, optimized and of any size.</li><li><strong>Components</strong>, where you will create the <em>Content types</em> and <em>Nested components</em>.</li><li><strong>Settings</strong>, the section where you will be able to 
+configure the data of your space as well as the languages of your 
+application, the workflows you want your content to follow before being 
+published, user permissions, etc. Let’s say that this area will be the 
+one related to the IT team of the project.</li></ul><p>If you still want to explore every option on the dashboard before diving into the migration, I recommend taking a look at <a href="https://www.storyblok.com/docs/guide/essentials/ui">Understanding the UI</a> by Storyblok.</p>
+
+<p>Now that you know a bit about the Storyblok ecosystem, it’s time to define what the content of our application will look like.</p>
+
+<h3 id="2-defining-models">2. Defining Models</h3>
+
+<p>To migrate WordPress content to Storyblok, the next step is to create
+ the schemas that define the WP data structure by creating Post Types in
+ the Storyblok space.</p>
+
+<p>Let’s start with <em>pages</em> and <em>posts</em> (the main Post Types in any WP site), which we’ll call <code>page</code> and <code>post</code> in Storyblok.</p>
+
+<p>The schema of <em>pages</em> in WP contains the fields: <em>title</em>, <em>slug</em>, <em>featured</em> <em>image</em>, <em>date,</em> and <em>content</em>.</p><p>&nbsp;</p><p><strong>Note</strong>: <em>To see all the fields contained in a Post Type go to the schema at <a href="https://developer.wordpress.org/rest-api/reference/pages/#schema">WP REST API schema references</a>.</em></p>
+
+<p>What you need to know is that, by default, any <a href="https://www.storyblok.com/docs/guide/essentials/content-structures#component">Content Type in Storyblok</a> will have some fields already defined for you, such as <em>Name</em>, <em>Slug</em>, <em>Tags</em>, First published <em>date</em>, and so on.</p><p>Those fields could be used to migrate the content from WP. You will only need to extend it by adding <em>featured_image</em> and <em>content</em> in the Page Content Type.</p>
+
+<p>Go to the <strong>Components</strong> section in your space, click on the <code>page</code> created by default, remove the <em>body</em> field and add <em>featured_image</em> as type <code>Assets &gt; Images</code> and <em>content</em> as <code>Rich-text</code>.</p><p>Once the <code>page</code> schema is ready, let’s move on to the <code>post</code>. For the Post Content Type, it is necessary to include more information, such as <em>featured_image</em>, <em>excerpt</em>, <em>content,</em> and <strong>relationships to other types</strong> such as <em>Authors</em> or <em>Categories</em>.</p><p>&nbsp;<br /></p><p>Since <em>Authors</em> and <em>Categories</em> will also have their own content, go to the <strong>Content</strong> section in the sidebar and create a couple of folders called <em>authors</em> and <em>categories</em>.</p>
+
+<p>Each of the folders must have a default Content Type associated. To do this, in the <strong>Components</strong> section, create <em>Author</em> and <em>Category</em>
+ as new Content Types, and then associate the Content Type relative to 
+each folder by clicking on the three dots on the right of the folder and
+ selecting Settings.</p><p>In this way, in the Post Content Type you can add a <em>Single-Option</em> or <em>Multi-Options</em> field with source <strong>Stories</strong> and point to the folder created for each field:</p>
+
+<ul><li><strong>Authors</strong><br />
+This specifies the folder where they are located <code>authors/</code>.</li><li><strong>Categories</strong><br />
+This specifies the folder where they are located <code>categories/</code>.</li></ul><p><strong>Note</strong>: <em>If you want to know more about this relationship, have a look at the article <a href="https://www.storyblok.com/tp/setting-up-blog-content-structure#authors-and-articles-relationship">Authors and Articles Relationship</a>.</em></p>
+
+<p>Now that you have seen how to create a couple of Content Types and 
+how to create relationships between them, you will have to define the 
+rest of the models following the same steps.</p>
+
+<h4 id="adding-a-content-type-global">Adding A Content Type: Global&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#adding-a-content-type-global">#</a></h4>
+
+<p>And you ask yourself, what about the content that all my pages will 
+share? Like the navigation menu, footer, and other common elements?</p>
+
+<p>Don’t worry, Storyblok has already thought about that and offers us a <a href="https://www.storyblok.com/tp/cms-website-header-menu-navigation">simple guide to define our global elements</a> dynamically. It shows us how to create a <em>global</em> Content Type and how to use it in the <strong>Content</strong> section.</p>
+
+<h3 id="3-migrating-the-content">3. Migrating The Content</h3>
+
+<p>Now it’s time to start migrating the content you have stored. To 
+access WP content you need to access the REST JSON API. Access the path <code>/wp-json</code>, if the project is deployed, or <code>?rest_route=/</code> if local.</p>
+
+<p>In case neither of the two routes works, inspect the HTML of your page for a link in the head with <code>rel="https://api.w.org/"</code>, as indicated in the <a href="https://developer.wordpress.org/rest-api/using-the-rest-api/discovery/">WP discovery guide</a>, and get the correct one.</p>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://api.w.org/<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://localhost/your-site/index.php?rest_route=/<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token plain-text">
+</span></code></pre></div></div><div class="break-out">
+</div>
+
+<p>To help us during the migration, the Storyblok developers have 
+provided us with a plugin that will save us a lot of work. This plugin 
+is called <a href="https://github.com/storyblok/wordpress-importer">wordpress-importer</a>,
+ on it, it is possible to define the equivalent Content Type in 
+Storyblok for the WP Post type to be migrated, and it will push it to 
+our space and migrate the images to our <strong>Assets</strong> section for us.</p>
+
+<p><strong>Note</strong>: <em>Using this script requires node ≥14.0.0 because it’s using <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining#browser_compatibility">optional chaining</a>.</em></p>
+
+<h4 id="creating-the-migration-script">Creating The Migration Script&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#creating-the-migration-script">#</a></h4>
+
+<p>The first thing to do is to clone the repository. Then, install the NPM packages, using <code>npm install</code> or <code>yarn</code>, and create a file in the root of the project as <em>migrateWPtoStoryblok.js</em>. In order to run the script you need a script in package.json to run it, add:</p>
+
+<div class="code-toolbar"><pre class="  language-bash"><code class="  language-bash"><span class="token string">"migrate"</span><span class="token builtin class-name">:</span> <span class="token string">"node ./migrateWPtoStoryblok.js"</span>
+</code></pre></div><p>Once
+ everything is ready, it’s time to start defining the script following 
+the README specifications. And, as you can see, the next thing that will
+ be needed is to find the <code>Space_id</code> and the <code>OAuth</code> token to connect to the Storyblok space.</p>
+
+<ul><li>The <code>Space_id</code> is in the <em>Settings</em> section of the sidebar, as soon as you click on it, you will see it on the right side.</li><li>To generate the <code>OAuth</code> token, you need to go to the top of the sidebar, click on the little arrow right next to the Storyblok logo, and go to <em>My Account</em>. If we scroll down we will see the <em>Personal access tokens</em> section, generate one, and copy it.</li></ul>
+
+<p>When you have obtained both secrets, you can add them to the 
+beginning of the script along with the URL of the JSON API of your 
+project:</p>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> Wp2Storyblok <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./index.js'</span>
+
+<span class="token keyword">const</span> wp2storyblok <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Wp2Storyblok</span><span class="token punctuation">(</span><span class="token string">'https://your-domain.com/wp-json'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  token<span class="token operator">:</span> <span class="token string">'storyblok-oauth-token'</span><span class="token punctuation">,</span> <span class="token comment">// My Account &gt; Personal access tokens</span>
+  space_id<span class="token operator">:</span> <span class="token string">'space-id'</span><span class="token punctuation">,</span> <span class="token comment">// Settings</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p>As described in previous sections, the Page Content Type in Storyblok is the equivalent of the Post Type in WP <em>pages</em>. In the code block below, you’ll see where you’ll need to specify each.</p>
+
+<p>And, once the Post Type and Content Type are defined, it is time to 
+specify the name of the fields used in this entity type in WP and the 
+equivalent name in Storyblok, in the <code>schema_mapping</code> option.</p>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> Wp2Storyblok <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./index.js'</span>
+
+<span class="token keyword">const</span> wp2storyblok <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Wp2Storyblok</span><span class="token punctuation">(</span><span class="token string">'https://your-domain.com/wp-json'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  <span class="token comment">// ... Secrets</span>
+  content_types<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      name<span class="token operator">:</span> <span class="token string">'pages'</span><span class="token punctuation">,</span> <span class="token comment">// Post type in WP</span>
+      new_content_type<span class="token operator">:</span> <span class="token string">'page'</span><span class="token punctuation">,</span> <span class="token comment">// Equivalent Content type in Storyblok</span>
+      folder<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span> <span class="token comment">// OPTIONAL: To save all the content of the same type in a specific folder</span>
+      schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span> <span class="token comment">// "Field in WP": "Field in Storyblok"</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<p><strong>Note</strong>: <em>For the migration to work correctly, make 
+sure that the permalinks are selected by the name of the entry and not 
+as simple. Otherwise, the script will not create the parent-child 
+relationship between pages.</em></p>
+
+<p>Within the <code>schema_mapping</code> you can define several types of fields, these can be:</p>
+
+<ul><li>A <strong>simple</strong> field, such as <code>title</code>.</li><li>A <strong>sub-property</strong> of a field, like in this case the URL of the feature image.<br />
+<strong>Note</strong>: <em>The plugin itself takes care of migrating the images to the Storyblok space via the associated URL in <code>links.wp:featuredmedia.0</code>.</em></li><li><p>A field migrated to a <strong>nested block</strong> in Storyblok.</p>
+
+<p>Imagine you want to create a component in Storyblok to define your 
+site’s rich text so that all post types using it have the same style and
+ options.</p>
+
+<p>For that, you can use the <strong>object format</strong> and specify the name of the field in the Storyblok model under the <em>field</em> property, the name of the <em>component</em> you want to store inside that field, and the name of the <em>field inside the component</em> where the content will be migrated.</p></li></ul>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> Wp2Storyblok <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./index.js'</span>
+
+<span class="token keyword">const</span> wp2storyblok <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Wp2Storyblok</span><span class="token punctuation">(</span><span class="token string">'https://your-domain.com/wp-json'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  <span class="token comment">// ... Secrets</span>
+  content_types<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      <span class="token comment">// ... Post type WP:Storyblok</span>
+      schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span> <span class="token comment">// "Field in WP": "Field in Storyblok"</span>
+        <span class="token string">"_links.wp:featuredmedia.0"</span><span class="token operator">:</span> <span class="token string">"content.preview_image"</span><span class="token punctuation">,</span> <span class="token comment">// Using the dot notation you can define subproperties.</span>
+        <span class="token comment">// Using nested blocks in Storyblok</span>
+        <span class="token string">"content"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+          field<span class="token operator">:</span> <span class="token string">'content.body_items'</span><span class="token punctuation">,</span> <span class="token comment">// Field name in Storyblok</span>
+          component<span class="token operator">:</span> <span class="token string">"rich-text"</span><span class="token punctuation">,</span> <span class="token comment">// Component name inside the above field</span>
+          component_field<span class="token operator">:</span> <span class="token string">"content"</span> <span class="token comment">// Field name inside the component where you want to migrate the content</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+wp2storyblok<span class="token punctuation">.</span><span class="token function">migrate</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<h4 id="entry-type-page">Entry Type Page</h4>
+
+<p>Now that you know how to define the field types, for the page schema, it would look like in the code block below.</p>
+
+<p>The plugin will take care of the <strong>parent-child relationship</strong> between pages by creating a folder in Storyblok under the parent’s slug and associating the parent as the home of that folder.</p>
+
+<p>Furthermore, if the <strong>content field contains</strong> <strong>images</strong>, the plugin will also migrate it for you!</p>
+
+<div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">'pages'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the post type in WP</span>
+  new_content_type<span class="token operator">:</span> <span class="token string">'page'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the Content Type in Storyblok</span>
+  schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"first_published_at"</span><span class="token punctuation">,</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+    <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+    <span class="token string">"_links.wp:featuredmedia.0"</span><span class="token operator">:</span> <span class="token string">"content.featured_image"</span><span class="token punctuation">,</span>
+    <span class="token string">"content"</span><span class="token operator">:</span> <span class="token string">"content.content"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h3 id="entry-type-post">Entry Type Post</h3>
+
+<p>Posts have a schema similar to pages but, in this case, to store them
+ in a folder you must define the name of the folder below the entry 
+type:</p>
+
+<div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">'posts'</span><span class="token punctuation">,</span> <span class="token comment">// Post type name in WP</span>
+  new_content_type<span class="token operator">:</span> <span class="token string">'post'</span><span class="token punctuation">,</span> <span class="token comment">// Content Type name in Storyblok</span>
+  folder<span class="token operator">:</span> <span class="token string">'articles'</span><span class="token punctuation">,</span> <span class="token comment">// Destination folder name in Storyblok</span>
+  schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"first_published_at"</span><span class="token punctuation">,</span>
+    <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+    <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+    <span class="token string">"_links.wp:featuredmedia.0"</span><span class="token operator">:</span> <span class="token string">"content.featured_image"</span><span class="token punctuation">,</span>
+    <span class="token string">"excerpt"</span><span class="token operator">:</span> <span class="token string">"content.excerpt"</span><span class="token punctuation">,</span>
+    <span class="token string">"content"</span><span class="token operator">:</span> <span class="token string">"content.content"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div><h4 id="entry-type-category">Entry Type Category</h4>
+
+<p>And once the schema for posts has been defined, it makes sense to 
+define the schema for the categories so that they can be associated as 
+described in the previous section.</p>
+
+<p>In order to define the <strong>folder</strong> that contains them as <strong>categories</strong> and not as category, their default name, you must go to the <strong>Permalinks</strong> option in the WordPress admin and change the <strong>Categories base</strong> option to <code>categories</code>. Then the multi-option field of the Post entries will be the one that has the relationship with the corresponding categories.</p>
+
+<p><strong>Note</strong>: <em>These steps are the same as those to be followed for migrating authors and linking them to articles.</em></p>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">'categories'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the post type in WP</span>
+  new_content_type<span class="token operator">:</span> <span class="token string">'category'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the Content Type in Storyblok</span>
+  <span class="token comment">// By default will be contained by a folder called Category (change it in the Permalinks option in WP)</span>
+  schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+    <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+    <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"content.description"</span><span class="token punctuation">,</span>
+    <span class="token string">"parent"</span><span class="token operator">:</span> <span class="token string">"content.parent"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<h4 id="full-final-script">Full Final Script</h4>
+
+<p>The code below will be the resulting migration script from a WP 
+project with the basic types to the Storyblok space we had created.</p>
+
+<div class="break-out">
+ <div class="code-toolbar"><pre class="  language-jsx"><code class="  language-jsx"><span class="token keyword">import</span> <span class="token punctuation">{</span> Wp2Storyblok <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">'./index.js'</span>
+
+<span class="token keyword">const</span> wp2storyblok <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Wp2Storyblok</span><span class="token punctuation">(</span><span class="token string">'https://your-domain.com/wp-json'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  token<span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">,</span>
+  space_id<span class="token operator">:</span> <span class="token number">34234</span><span class="token punctuation">,</span>
+  content_types<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span>
+      name<span class="token operator">:</span> <span class="token string">'pages'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the post type in WP</span>
+      new_content_type<span class="token operator">:</span> <span class="token string">'page'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the Content Type in Storyblok</span>
+      schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"first_published_at"</span><span class="token punctuation">,</span>
+        <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+        <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+        <span class="token string">"_links.wp:featuredmedia.0"</span><span class="token operator">:</span> <span class="token string">"content.featured_image"</span><span class="token punctuation">,</span>
+        <span class="token string">"content"</span><span class="token operator">:</span> <span class="token string">"content.content"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span>
+      name<span class="token operator">:</span> <span class="token string">'categories'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the post type in WP</span>
+      new_content_type<span class="token operator">:</span> <span class="token string">'category'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the Content Type in Storyblok</span>
+      <span class="token comment">// By default will be contained by a folder called Category (change it in the Permalinks option in WP)</span>
+      schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"name"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+        <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+        <span class="token string">"description"</span><span class="token operator">:</span> <span class="token string">"content.description"</span><span class="token punctuation">,</span>
+        <span class="token string">"parent"</span><span class="token operator">:</span> <span class="token string">"content.parent"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token comment">// Add authors as categories.</span>
+    <span class="token punctuation">{</span>
+      name<span class="token operator">:</span> <span class="token string">'posts'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the post type in WP</span>
+      new_content_type<span class="token operator">:</span> <span class="token string">'post'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the Content Type in Storyblok</span>
+      folder<span class="token operator">:</span> <span class="token string">'articles'</span><span class="token punctuation">,</span> <span class="token comment">// Name of the destination folder in Storyblok</span>
+      schema_mapping<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token string">"date"</span><span class="token operator">:</span> <span class="token string">"first_published_at"</span><span class="token punctuation">,</span>
+        <span class="token string">"title"</span><span class="token operator">:</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+        <span class="token string">"slug"</span><span class="token operator">:</span> <span class="token string">"slug"</span><span class="token punctuation">,</span>
+        <span class="token string">"_links.wp:featuredmedia.0"</span><span class="token operator">:</span> <span class="token string">"content.featured_image"</span><span class="token punctuation">,</span>
+        <span class="token string">"excerpt"</span><span class="token operator">:</span> <span class="token string">"content.excerpt"</span><span class="token punctuation">,</span>
+        <span class="token string">"content"</span><span class="token operator">:</span> <span class="token string">"content.content"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    <span class="token comment">// More schemas...</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+wp2storyblok<span class="token punctuation">.</span><span class="token function">migrate</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre></div></div><div class="break-out">
+</div>
+
+<h3 id="4-create-a-front-end-project">4. Create A Front-End Project</h3>
+
+<p>Now that the content is already stored in the Storyblok dashboard, it’s time to connect the Front-end project to Storyblok.</p>
+
+<p>Whatever your framework or JS library, Storyblok provides the <a href="https://github.com/storyblok/storyblok-js-client">JavaScript client</a>
+ that will help you with the integration. In addition, in case you are 
+using a specific framework, you will find other packages that will ease 
+the way, like in Nuxt the <code>storyblok-nuxt</code> module.</p>
+
+<p>This JavaScript API will also include a <a href="https://www.storyblok.com/docs/Guides/storyblok-latest-js">bridge between Storyblok and your Front-end</a>
+ application. The bridge is responsible for communicating via iframe 
+with Storyblok to tell the editing interface which component to open 
+when the user clicks on it.</p>
+
+<p>Here is a list of tutorials you can find on Storyblok to connect your Front-end project.</p>
+
+<p><strong>Note</strong>: <em>If you don’t find your technology among them, don’t worry there are many other tutorials on the <a href="https://www.storyblok.com/">Storyblok website</a>,
+ search for yours in the search engine, and if you don’t find one I 
+encourage you to contact them, and you will help many more people!</em></p>
+
+<ul><li><a href="https://www.storyblok.com/tp/add-a-headless-cms-to-next-js-in-5-minutes">Next</a></li><li><a href="https://www.storyblok.com/tp/gatsby-multilanguage-website-tutorial">Gatsby</a></li><li><a href="https://www.storyblok.com/tp/add-a-headless-CMS-to-vuejs-in-5-minutes">Vue</a></li><li><a href="https://www.storyblok.com/tp/nuxt-js-multilanguage-website-tutorial">Nuxt</a></li><li><a href="https://www.storyblok.com/tp/add-a-headless-cms-to-angular-in-5-minutes">Angular</a></li><li><a href="https://www.storyblok.com/tp/add-a-headless-cms-to-svelte-in-5-minutes">Svelte</a></li><li><a href="https://www.storyblok.com/tp/headless-cms-ember">Ember</a></li><li><a href="https://www.storyblok.com/tp/tailwindcss-express-js-amp-sites">AMP</a></li></ul>
+
+<h3 id="5-host-your-front-end-project-and-automate-deploy">5. Host Your Front-End Project And Automate Deploy</h3>
+
+<p>Once your project is ready to go into production, you choose a 
+hosting provider and link your repository for easy deployment, then you 
+ask yourself:</p>
+
+<blockquote>How do I redeploy my static site if I publish an entry on Storyblok?</blockquote>
+
+<p>The answer is very simple: by using the <a href="https://www.storyblok.com/docs/Guides/using-storyblok-webhooks">webhooks offered by Storyblok</a> and the build hooks of your hosting.</p>
+
+<p>To give you a real example, <a href="https://docs.netlify.com/configure-builds/build-hooks/">you can create build hooks URLs in Netlify</a> within the deployment section; the URL created for Storyblok in the build hooks will go in the <em>Settings</em>&nbsp;→ <em>Webhooks</em>&nbsp;→ <em>Story published &amp; unpublished</em> field in the Storyblok space.</p><p>&nbsp;</p><h2 id="guides-and-tools-we-have-used-during-migration">Guides And Tools We Have Used During Migration</h2>
+
+<p>Let’s recap the links that have helped in the migration of the 
+content and those that helped to understand the functioning of the REST 
+API and the headless CMS to which you are migrating.</p>
+
+<h3 id="wp-rest-api-documentation-needed">WP REST API Documentation Needed</h3>
+
+<h4 id="rest-api">REST API</h4>
+
+<ul><li><a href="https://developer.wordpress.org/rest-api/reference/">REST API Developer Endpoint Reference</a></li><li><a href="https://developer.wordpress.org/rest-api/using-the-rest-api/">Using the REST API</a></li><li><a href="https://developer.wordpress.org/rest-api/using-the-rest-api/discovery/">Discovering the API and its route</a></li></ul>
+
+<h4 id="schemas">Schemas</h4>
+
+<ul><li><a href="https://developer.wordpress.org/rest-api/reference/pages/#schema">Page schema reference</a></li><li><a href="https://developer.wordpress.org/rest-api/reference/posts/">Post schema reference</a></li><li><a href="https://developer.wordpress.org/rest-api/reference/categories/">Categories schema reference</a></li></ul>
+
+<h3 id="migrating-to-storyblok">Migrating To Storyblok</h3>
+
+<h4 id="general-info">General Info</h4>
+
+<ul><li><a href="https://www.storyblok.com/">The Storyblok official website</a></li><li><a href="https://www.storyblok.com/pricing">Storyblok Pricing &amp; Plans</a></li></ul>
+
+<h4 id="documentation">Documentation</h4>
+
+<ul><li><a href="https://www.storyblok.com/docs/guide/essentials/ui">Understanding the UI</a></li><li><a href="https://www.storyblok.com/docs/guide/essentials/content-structures">Structures of Content</a></li><li><a href="https://www.storyblok.com/tp/setting-up-blog-content-structure">Setting Up the Blog Content Structure in Storyblok</a></li></ul>
+
+<h4 id="global-components">Global Components</h4>
+
+<ul><li><a href="https://www.storyblok.com/tp/cms-website-header-menu-navigation">How to build a website header menu navigation with Storyblok</a></li><li><a href="https://www.storyblok.com/docs/Guides/storyblok-latest-js">The Storyblok Bridge V2</a></li></ul>
+
+<h4 id="seo-related">SEO Related</h4>
+
+<ul><li><a href="https://www.storyblok.com/tp/how-to-generate-sitemap-headless-cms">How to generate a445r Sitemap with a headless CMS?</a></li><li><a href="https://www.storyblok.com/apps/seo">https://www.storyblok.com/apps/seo</a></li></ul>
+
+<h4 id="webhooks-and-build-hooks">Webhooks And Build Hooks</h4>
+
+<ul><li><a href="https://www.storyblok.com/docs/guide/in-depth/webhooks">Everything about Webhooks</a></li><li><a href="https://www.storyblok.com/docs/Guides/using-storyblok-webhooks">How to use Storyblok webhooks</a></li><li><a href="https://docs.netlify.com/configure-builds/build-hooks/">Hosting build hooks - Netlify example</a></li></ul>
+
+<h4 id="scripts-and-packages">Scripts And Packages&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#scripts-and-packages">#</a></h4>
+
+<ul><li>Universal JavaScript SDK for Storyblok’s API: <a href="https://github.com/storyblok/storyblok-js-client">https://github.com/storyblok/storyblok-js-client</a></li><li>Migration WP to Storyblok helper: <a href="https://github.com/storyblok/wordpress-importer">https://github.com/storyblok/wordpress-importer</a></li></ul>
+
+<h3 id="jamstack">Jamstack&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/wordpress-headless-cms-storyblok/#jamstack">#</a></h3>
+
+<ul><li><a href="https://jamstack.org/">The Jamstack website</a></li><li><a href="https://jamstack.org/generators/">A List of Static Site Generators for Jamstack Sites</a></li></ul>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>After reading this article you will have what you need to understand 
+why a headless setup will improve your project, how to migrate from your
+ WordPress project to a headless CMS like Storyblok and how to keep 
+improving and extending your project.</p>
+
+<p>As you have seen, <strong>the possibilities of a headless setup are endless</strong>.
+ After the migration, you will have enormous flexibility to scale your 
+project, improve its performance and SEO, increase the productivity of 
+the development team and stay on top of the latest trends.</p>
+
+<p>Everyone is starting to migrate and there is more and more content 
+and scripts that make it easier. What are you waiting for to migrate 
+your WordPress?</p>

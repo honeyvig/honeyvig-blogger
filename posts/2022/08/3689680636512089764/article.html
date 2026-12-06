@@ -1,0 +1,86 @@
+<p>&nbsp;</p><p><span style="font-weight: 400;">Online shopping has become even more 
+popular and e-commerce stores have begun to expand their reach across 
+borders. As a Shopify store owner looking to expand into international 
+markets you must know that to increase your revenue your store needs to 
+have a multiple currency selector.&nbsp;</span></p>
+<p><span style="font-weight: 400;">By adding a multiple currency 
+selector to your store, customers can now purchase and checkout their 
+products easily without having to bother about doing manual conversions.
+ Showing customers prices in their local currency which they are used to
+ makes them comfortable enough to immediately make payment.&nbsp;</span></p>
+<p><span style="font-weight: 400;"></span><span style="font-weight: 400;">To
+ add a multiple currency selector to your Shopify store, you only need 
+to input a few lines of code and we’ll walk you through doing this.</span></p><p><b>Offering customers multiple currency options</b></p>
+<br />
+<p><span style="font-weight: 400;">After you enable selling in multiple 
+currencies with Shopify Payments, your customers can browse your store 
+and check out in their preferred currency. You can set the currency 
+customers see in your store in different places:</span></p>
+<br />
+<ul><li style="font-weight: 400;">
+<b>A currency selector</b><span style="font-weight: 400;"> - If you want your customers to choose their local currency, then your theme needs a currency selector.</span>
+</li><li style="font-weight: 400;">
+<b>A link</b><span style="font-weight: 400;"> - You can send your customers a link that opens your store in a specific currency.</span>
+</li><li style="font-weight: 400;">
+<b>Your store</b><span style="font-weight: 400;"> - When a customer 
+visits your store, your store chooses the currency to display based on 
+the geolocation of your customer. Geolocation is available on the 
+Shopify Plus plan only.</span>
+</li></ul>
+<br />
+<p><b>How to Add A Multiple Currency Selector to Your Shopify Store</b></p>
+<br />
+<p><span style="font-weight: 400;">Follow</span> <span style="font-weight: 400;">this step-by-step guide to add a multiple currency selector to your Shopify store on your own:&nbsp;</span></p>
+<br />
+<ol><li style="font-weight: 400;">
+<span style="font-weight: 400;">From your Shopify admin, go to </span><b>Online Store</b><span style="font-weight: 400;"> &gt; </span><b>Themes</b><span style="font-weight: 400;">.</span>
+</li><li style="font-weight: 400;">
+<span style="font-weight: 400;">Beside the name of the theme that you want to edit, click </span><b>Actions</b><span style="font-weight: 400;"> &gt; </span><b>Edit code</b><span style="font-weight: 400;">.</span>
+</li><li style="font-weight: 400;">
+<span style="font-weight: 400;">If you're using the Debut theme, then click </span><b>header.liquid</b><span style="font-weight: 400;"> in the </span><b>Sections</b><span style="font-weight: 400;"> directory. If you’re using a third-party theme that doesn’t have a header.liquid file, then click </span><b>theme.liquid</b><span style="font-weight: 400;"> instead.</span>
+</li><li style="font-weight: 400;"><span style="font-weight: 400;">Find the 
+&lt;header&gt; section in the file, and then add the currency selector 
+code in a place that doesn't compete with the cart icon. We added 3 
+different currency switchers, so choose whichever works best for you</span></li></ol>
+<br />
+<p><span style="font-weight: 400;">1. The following example creates a currency selector that sorts and displays the currencies by their </span><a aria-describedby="a11y-external-message" href="https://en.wikipedia.org/wiki/ISO_4217"><span style="font-weight: 400;">ISO code</span></a><span style="font-weight: 400;"> and currency symbol:</span></p>
+<p>&nbsp;</p>
+<div class="code_sec">
+<br />{% form 'currency' %}<span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; {{ form | currency_selector }}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &lt;button type="submit"&gt;Update&lt;/button&gt;</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">{% endform %}<br /></span>
+</div>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">2. The following example also creates a currency selector that sorts and displays the currencies by their </span><a aria-describedby="a11y-external-message" href="https://en.wikipedia.org/wiki/ISO_4217"><span style="font-weight: 400;">ISO code</span></a><span style="font-weight: 400;"> and currency symbol. This example uses JavaScript to trigger the currency change rather than a button:</span></p>
+<p>&nbsp;</p>
+<div class="code_sec">
+<p><span style="font-weight: 400;">&nbsp;&nbsp;{% form 'currency' %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; {{ form | currency_selector }}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; {% endform %}<br /></span></p>
+</div>
+<p>&nbsp;</p>
+<p><span style="font-weight: 400;">3. The following example contains a customized currency selector:</span></p>
+<p>&nbsp;</p><p>
+
+<span style="font-weight: 400;">&nbsp;&nbsp;{% form 'currency' %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &lt;select name="currency"&gt;</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; {% for currency in shop.enabled_currencies %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; &nbsp; {% if currency == cart.currency %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option selected="true"&gt;{{currency.iso_code}} {{currency.symbol}}&lt;/option&gt;</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {% else %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option&gt;{{currency.iso_code}}&lt;/option&gt;</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; &nbsp; {% endif %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &nbsp; {% endfor %}</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; &lt;/select&gt;</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; {% endform %}</span></p><p><strong>To make the currency change occur when a selection is made 
+from the dropdown, you need to add the following JavaScript code to the 
+bottom of your theme.js:<br /></strong></p>
+<div class="code_sec">
+<p><span style="font-weight: 400;">&nbsp;&nbsp;function currencyFormSubmit(event) {</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; event.target.form.submit();</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; }</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; document.querySelectorAll('.shopify-currency-form select').forEach(function(element) {</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; &nbsp; element.addEventListener('change', currencyFormSubmit);</span><span style="font-weight: 400;"><br /></span><span style="font-weight: 400;">&nbsp; });</span></p>
+</div>
+<strong>&nbsp;</strong>
+<p>&nbsp;</p>
+<p>&nbsp;<b>Note</b></p>
+<p><span style="font-weight: 400;">Some themes might require you to wrap
+ the {% form 'currency' %} tag in an HTML element. For example, in 
+Shopify’s Pop theme, you need to use a &lt;li&gt; element.</span></p>
+<br />
+<ol><li style="font-weight: 400;"><span style="font-weight: 400;">Optional: 
+If your theme has separate styling for the mobile drawer, then you might
+ want to add separate CSS classes so that the currency selector matches 
+the design on mobile.</span></li><li style="font-weight: 400;">
+<span style="font-weight: 400;">Click </span><b>Save</b><span style="font-weight: 400;">.</span>
+</li></ol>
+<br />
+<p><span style="font-weight: 400;">Your currency selector should now appear in your store.</span></p>
+<p><span style="font-weight: 400;">Creating a multiple currency selector
+ has never been easier and EcomExperts has got you covered every step of
+ the way. This way, you can increase your sales by making sure your 
+customers have a convenient payment currency skipping the extra bank 
+fees and conversion calculations.</span></p><p><span style="font-weight: 400;">&nbsp;</span></p><p><span style="font-weight: 400;">&nbsp;</span></p>

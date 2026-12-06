@@ -1,0 +1,99 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">Working as a web developer often requires compromise and trying out  new systems. Some of your code will turn out to be a flunk, and other  codes will become staples in your development process. I have learned a  lot about useful code snippets and how greatly these can affect your  development process.<span id="more-17607"></span><br />
+<a href="http://www.flickr.com/photos/shemp65/5958370460/"><img alt="Featured Image - coding HTML5 CSS3 iOS Android apps on MacBook Laptop" src="http://webdesignledger.com/wp-content/uploads/2012/10/coding-html5-css3-macbook-photo.jpg" /></a><br />
+In this article I’d like to share 8 bits of code which any web  developer can use. These code blocks include typical HTML5 and some more  intermediate-level CSS3 solutions for various website layouts. You  could store these snippets in a txt file or in development software like  Coda or Adobe Dreamweaver. But either way these blocks of code should  prove useful in nearly any development project.<br />
+<h3>1. Basic HTML5 Page Template</h3>To get us started I have included my very basic HTML5 webpage  template. This code snippet has the obvious doctype tag along with some  additional header scripts. The template makes reference to an external  page <strong>styles.css</strong> for your stylesheet designs, which can be updated to anything.<br />
+Also I have included references to 2 Google-hosted scripts. The first  is jQuery 1.8.2 which is the most recent version as of this  publication. Then second I’m including the <a href="http://code.google.com/p/html5shiv/">HTML5shiv document</a> so that older versions of Internet Explorer can recognize newer HTML5 elements.<br />
+<pre>&lt;!doctype html&gt;
+&lt;html lang="en-US"&gt;
+&lt;head&gt;
+  &lt;meta http-equiv="Content-Type" content="text/html; charset=utf-8"&gt;
+  &lt;title&gt;Default Page Title&lt;/title&gt;
+  &lt;link rel="shortcut icon" href="favicon.ico"&gt;
+  &lt;link rel="icon" href="favicon.ico"&gt;
+  &lt;link rel="stylesheet" type="text/css" href="styles.css"&gt;
+  &lt;script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.1/jquery.min.js"&gt;&lt;/script&gt;
+&lt;!--[if lt IE 9]&gt;
+  &lt;script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"&gt;&lt;/script&gt;
+&lt;![endif]--&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre><h3>2. Clearfix for CSS Floats</h3>I learned about the <a href="http://www.webtoolkit.info/css-clearfix.html">CSS clearfix</a>  method years ago when just first getting into coding. Most web  developers understand how floats work, but clearing floats brings in  some additional rules.<br />
+You should copy my code below into any CSS document you’re using with floats in a layout. Then you should append the <strong>.clearfix</strong>  class onto any container elements with internal floats. This is useful,  for example, if you have 1 or 2 sidebars floating alongside your main  content and need to clear the lower footer content down to the bottom of  the page.<br />
+<pre>.clearfix:before, .container:after { content: ""; display: table; }
+.clearfix:after { clear: both; }
+
+/* IE 6/7 */
+.clearfix { zoom: 1; }</pre><h3>3. CSS Browser Resets</h3>Each web browser comes packaged with its own set of standard rules  for styling documents. By default if you include no other CSS rules  you’ll be given a set of standard fonts, margins, and padding for your  website.<br />
+Typically web developers want to remove these preset values so that  each browser will render the webpage exactly the same. Margins and  padding is one big area, but there are other topics as well. I’ve worked  out this snippet through <a href="http://meyerweb.com/eric/tools/css/reset/">Eric Meyer’s CSS resets</a> while adding a few additional lines of, in my opinion, important code.<br />
+<pre style="white-space: pre-wrap;">html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary, time, mark, audio, video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+  outline: none;
+}
+html { height: 101%; } /* always display scrollbars */
+body { font-size: 62.5%; line-height: 1; font-family: Arial, Tahoma, Verdana, sans-serif; }
+
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section { display: block; }
+ol, ul { list-style: none; }
+
+blockquote, q { quotes: none; }
+blockquote:before, blockquote:after, q:before, q:after { content: ''; content: none; }
+strong { font-weight: bold; } 
+
+input { outline: none; }
+
+table { border-collapse: collapse; border-spacing: 0; }
+img { border: 0; max-width: 100%; }
+
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }</pre><h3>4. Full CSS3 Gradients</h3>The code below should create CSS3 gradients for nearly all web  browsers on the current market. It can be tough when you are working  with these new properties since there are so many rules to keep in mind.  Also you have to conform to CSS prefixes for alternate rendering  engines, and they’re tough to memorize!<br />
+<pre>background-color: #000;
+filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#bbb', endColorstr='#000');
+background-image: -webkit-gradient(linear, left top, left bottom, from(#bbb), to(#000));
+background-image: -webkit-linear-gradient(top, #bbb, #000);
+background-image: -moz-linear-gradient(top, #bbb, #000);
+background-image: -ms-linear-gradient(top, #bbb, #000);
+background-image: -o-linear-gradient(top, #bbb, #000);
+background-image: linear-gradient(top, #bbb, #000);</pre>Just copy and paste these properties into any CSS selector which  needs a gradient background. Then you can modify the color values to  anything you like, including <strong>rgba()</strong> syntax for  transparency. Internet Explorer has a lot of proprietary settings for  generating gradients inside the browser. But since many of these are  unsupported elsewhere you may choose to remove them from production  code.<br />
+<h3>5. CSS3 Transforms</h3>This is a lesser-used property by developers because of the lack in  support from older browsers. But CSS transforms have changed the way  developers create user interfaces on websites. Thanks to browser  transforms you can generate <a href="http://cssnerd.com/2012/04/10/pure-css3-animated-tooltip/">custom tooltips</a> and custom shapes with just a few lines of code.<br />
+<pre>-webkit-transform: perspective(250) rotateX(45deg);
+-moz-transform: perspective(250) rotateX(45deg);
+-ms-transform: perspective(250) rotateX(45deg);
+-o-transform: perspective(250) rotateX(45deg);
+transform: perspective(250) rotateX(45deg);</pre>You will have to be careful about using the transform properties on  too many elements. These may sometimes cause ugly bugs with Internet  Explorer and some older versions of Firefox. Your designs will look best  if you can tack on other properties as well, such as box shadows or  rounded borders. Or alternatively offer a background image as a fallback  method.<br />
+<h3>6. Custom @font-face Typography</h3>There have been plenty of tutorials explaining how to include your  own custom fonts using CSS3. The process isn’t as easy as designing text  in Photoshop, but you do get some neat effects in the browser. Use this  code snippet if you want to include copies of your own fonts and load a  unique <em>font-family</em> value into your CSS.<br />
+<pre>@font-face{ 
+  font-family: 'MyFont';
+  src: url('myfont.eot');
+  src: url('myfont.eot?#iefix') format('embedded-opentype'),
+    url('myfont.woff') format('woff'),
+    url('myfont.ttf') format('truetype'),
+    url('myfont.svg#webfont') format('svg');
+}
+
+h1 { font-family: 'MyFont', sans-serif; }</pre>Note that you will still need to setup the font-family property on  any elements you need using this font. Also you’ll want to provide at  least a <strong>.woff</strong> file which is heavily supported by all  CSS3-based browsers. Ideally you should include copies of the fonts  which are OTF, TTF, EOT, WOFF, and SVG.<br />
+There is a fantastic tool online named <a href="http://www.font2web.com/">Font2Web</a>  which can actually do this conversion for you. They are limited to a  select number of requests per day, but it is one of the best free  solutions to generate copies of your fonts.<br />
+<h3>7. HTML Meta Tags for Responsive Layouts</h3>Mobile responsive web designs have become extremely popular in the  past few years. As such it’s common to see more code snippets thrown  around and used for this purpose. To make things a bit simpler I have  included just a few meta tags which you can add into your document <strong>&lt;head&gt;</strong> section.<br />
+<pre>&lt;meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"&gt;
+&lt;meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"&gt;
+&lt;meta name="HandheldFriendly" content="true"&gt;</pre>The meta viewport tag is the only one which should be required for  responsive layouts. This will set the view on all screens at a 1×1  aspect ratio. This will remove the default functionality from smartphone  browsers which render websites at full-view and allow users to zoom  into the layout by pinching. The other two tags are supported in Mobile  IE and older smartphone browsers, but aren’t necessary for mobile  effects in your layout.<br />
+<h3>8. HTML5 Embedded Media</h3>The new <strong>&lt;video&gt;</strong> and <strong>&lt;audio&gt;</strong>  tags are such a relief to developers who frequently work with digital  media. Images have always been supported on the web, but audio and  especially video files have been struggling for decent support going on a  long time now. Up until recently there were very few file types which  could stream video on all major Operating Systems.<br />
+<pre>&lt;video poster="images/preview.png" width="1280" height="720" controls="controls" preload="none"&gt; 
+  &lt;source src="media/video.mp4" type="video/mp4"&gt;&lt;/source&gt; 
+  &lt;source src="media/video.webm" type="video/webm"&gt;&lt;/source&gt; 
+  &lt;source src="media/video.ogg" type="video/ogg"&gt;&lt;/source&gt;
+&lt;/video&gt;
+
+&lt;audio controls="controls" preload="none"&gt;
+  &lt;source src="music.ogg" type="audio/ogg"&gt;
+  &lt;source src="music.mp3" type="audio/mpeg"&gt;
+&lt;/audio&gt;</pre>Thankfully the audio and video tags share a similar syntax. We can use the <strong>preload</strong>  attribute to start downloading data before the user even clicks play. I  tend to veer away from this method since we don’t always know if the  user is going to stream, and thus could be wasting bandwidth. But you  can feel free to customize these options as they best suit your needs.<br />
+<h3>Conclusion</h3>I am sure there are some other awesome code snippets which have not  been covered in this article. I want to present this collection as a  very basic starter kit for web developers to build off. These are some  amazing solutions for creating killer HTML5/CSS3 websites.<br />
+Feel free to copy and share this article anywhere on the web.  Additionally you may back up these code snippets to a local file or  template on your computer. If there are any related codes or questions  you can think of, feel free to share with us in the discussion area  below.</div>

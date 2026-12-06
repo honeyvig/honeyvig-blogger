@@ -1,0 +1,454 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<img alt="Create a page flip effect with HTML5 canvas" class="imagecache imagecache-featured_main" height="325" src="http://media.netmagazine.com/files/imagecache/featured_main/articles/tutorials/2011/08/20thingflip.jpg" title="Create a page flip effect with HTML5 canvas" width="595" /><br />
+<h2 class="strapline">
+ This article shows us a new take on the ‘Flash page flip’ we 
+all love to hate, using HTML5’s canvas and JavaScript. It explains how someone built 20thingsilearned.com      </h2>
+For a long time, web developers leaned on plug-ins to bring truly 
+immersive and rich interactive experiences to their users. HTML5 has 
+begun to change all this by bringing some of the most crucial building 
+blocks of these web augmentations to the open web.<br />
+&nbsp;<a href="http://f-i.com/" rel="nofollow">F-i.com</a> collaborated with the Google Chrome team on an HTML5-based educational&nbsp; web app called <a href="http://20thingsilearned.com/" rel="nofollow">20 Things I Learned About Browsers and the Web</a>.
+ One of the key ideas&nbsp; behind this project was that it would be best 
+presented in the context of a book. Since the&nbsp; contents of the book is 
+very much about open web technologies we felt it was important to stay 
+true to that by making the container itself an example of what these 
+technologies enable us to&nbsp; accomplish today.<br />
+<figure class="captioned-image" style="width: 635px;"><a href="http://www.20thingsilearned.com/" rel="nofollow"><img alt="" src="http://media.netmagazine.com/files/images/2011/08/Picture%202_615x436.jpg" style="height: 436px; width: 615px;" /></a></figure>We
+ decided that the best way to achieve the feeling of a real-world book 
+would be to simulate&nbsp; the good parts of the analogue reading experience 
+while leveraging the benefits of the digital&nbsp; realm in areas such as 
+navigation. A lot of effort went into the graphical and interactive&nbsp; 
+treatment of the reading flow – especially how the pages of the books 
+flip from one page to another.<br />
+This tutorial will take you through
+ the process of creating your own page flip effect using the canvas 
+element and plenty of JavaScript. Some of the rudimentary code, such as 
+variable&nbsp; declarations and event listener subscription, has been left 
+out of the snippets in this article, so remember to reference the 
+tutorials files for the complete code.<br />
+<h2>
+The markup</h2>
+It’s
+ always important to remember that what we draw on canvas can’t be 
+indexed by search engines, selected by a visitor or found by in-browser 
+searches. For that reason, the content we will be working with is put 
+directly in the DOM and then manipulated by JavaScript if it is 
+available. The markup required for this is minimal:<br />
+
+<div class="geshifilter">
+<div class="html4strict geshifilter-html4strict">
+<ol>
+<li class="li1"><div class="de1">
+<span class="sc2">&lt;<a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a> <span class="kw3">id</span><span class="sy0">=</span><span class="st0">"book"</span>&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="sc2">&lt;canvas <span class="kw3">id</span><span class="sy0">=</span><span class="st0">"pageflip-canvas"</span>&gt;&lt;<span class="sy0">/</span>canvas&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="sc2">&lt;<a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a> <span class="kw3">id</span><span class="sy0">=</span><span class="st0">"pages"</span>&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="sc2">&lt;section&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="sc2">&lt;<a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a>&gt;</span> <span class="sc-1">&lt;!-- Any type of contents here --&gt;</span> <span class="sc2">&lt;<span class="sy0">/</span><a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a>&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="sc2">&lt;<span class="sy0">/</span>section&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; ...</div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="sc2">&lt;<span class="sy0">/</span><a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a>&gt;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="sc2">&lt;<span class="sy0">/</span><a href="http://december.com/html/4/element/div.html"><span class="kw2">div</span></a>&gt;</span></div>
+</li>
+</ol>
+</div>
+</div>
+We have one main container element for the book, which in turn 
+contains the different pages of our book and the canvas element that we 
+will be drawing the flipping pages on. Inside of the section element 
+there is a div wrapper for the content – we need this to be able to 
+change the width of the page without affecting the layout of its 
+contents.<br />
+The div has a fixed width and the section is set to hide
+ its overflow. This results in the width of the section acting as a 
+horizontal mask for the div.<br />
+<h2>
+The script</h2>
+The code required 
+to power the page flip is not very complex, but it is quite extensive 
+since it&nbsp; involves a lot of procedurally generated graphics.<br />
+Let’s start by looking at the description of the constant values we’ll be using throughout the code.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> BOOK_WIDTH <span class="sy0">=</span> <span class="nu0">830</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> BOOK_HEIGHT <span class="sy0">=</span> <span class="nu0">260</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> PAGE_WIDTH <span class="sy0">=</span> <span class="nu0">400</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> PAGE_HEIGHT <span class="sy0">=</span> <span class="nu0">250</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> PAGE_Y <span class="sy0">=</span> <span class="br0">(</span> BOOK_HEIGHT <span class="sy0">-</span> PAGE_HEIGHT <span class="br0">)</span> <span class="sy0">/</span> <span class="nu0">2</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> CANVAS_PADDING <span class="sy0">=</span> <span class="nu0">60</span><span class="sy0">;</span></div>
+</li>
+</ol>
+</div>
+</div>
+The <strong>CANVAS_PADDING</strong> is added around the canvas so 
+that we can have the paper extend outside of the book when flipping. 
+Note that some of the constants defined here are also set in CSS, so if 
+you want to change the size of the book you will also need to update the
+ values there.<br />
+<figure class="captioned-image" style="width: 635px;"><img alt="The constant values used throughout the code to track interaction and draw the page flip" src="http://media.netmagazine.com/files/images/2011/08/NET211_tut_canvas_constants.jpg" style="height: 212px; width: 615px;" /><figcaption>The constant values used throughout the code to track interaction and draw the page flip</figcaption></figure>Next
+ we need to define a flip object for each page. These will constantly be
+ updated as we interact with the book to reflect the current level of 
+progress in the flip.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> book <span class="sy0">=</span> document.<span class="me1">getElementById</span><span class="br0">(</span> <span class="st0">"book"</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> pages <span class="sy0">=</span> book.<span class="me1">getElementsByTagName</span><span class="br0">(</span> <span class="st0">"section"</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw1">for</span><span class="br0">(</span> <span class="kw2">var</span> i <span class="sy0">=</span> <span class="nu0">0</span><span class="sy0">,</span> len <span class="sy0">=</span> pages.<span class="me1">length</span><span class="sy0">;</span> i <span class="sy0">&lt;</span> len<span class="sy0">;</span> i<span class="sy0">++</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;pages<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">style</span>.<span class="me1">zIndex</span> <span class="sy0">=</span> len <span class="sy0">-</span> i<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;flips.<span class="me1">push</span><span class="br0">(</span><span class="br0">{</span> progress<span class="sy0">:</span> <span class="nu0">1</span><span class="sy0">,</span> target<span class="sy0">:</span> <span class="nu0">1</span><span class="sy0">,</span> page<span class="sy0">:</span> pages<span class="br0">[</span>i<span class="br0">]</span><span class="sy0">,</span> dragging<span class="sy0">:</span> <span class="kw2">false</span> <span class="br0">}</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+</ol>
+</div>
+</div>
+First we need to make sure the pages are layered correctly by 
+organising the z-indexes of the&nbsp; section elements so that the first page
+ is on top and the last page is on the bottom. The most important 
+properties of the flip objects are the progress and target values. These
+ are used to determine how far the page should currently be folded: -1 
+means all the way to the left, 0 means the dead centre of the book and 
++1 means the right-most edge of the book.<br />
+<figure class="captioned-image" style="width: 635px;"><img alt="The progress and target values of the flips are used to determine where the folding page should be drawn on a -1 to +1 scale" src="http://media.netmagazine.com/files/images/2011/08/NET211_tut_canvas_progress.jpg" style="height: 212px; width: 615px;" /><figcaption>The progress and target values of the flips are used to determine where the folding page should be drawn on a -1 to +1 scale</figcaption></figure>Now
+ that we have a flip object defined for each page we need to start 
+capturing and using the user’s input to update the state of the flip.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="kw2">function</span> mouseMoveHandler<span class="br0">(</span> event <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="co1">// Offset mouse position so that the top of the spine is 0,0</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;mouse.<span class="me1">x</span> <span class="sy0">=</span> event.<span class="me1">clientX</span> <span class="sy0">-</span> book.<span class="me1">offsetLeft</span> <span class="sy0">-</span> <span class="br0">(</span> BOOK_WIDTH <span class="sy0">/</span> <span class="nu0">2</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;mouse.<span class="me1">y</span> <span class="sy0">=</span> event.<span class="me1">clientY</span> <span class="sy0">-</span> book.<span class="me1">offsetTop</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">function</span> mouseDownHandler<span class="br0">(</span> event <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="kw1">if</span> <span class="br0">(</span>Math.<span class="me1">abs</span><span class="br0">(</span>mouse.<span class="me1">x</span><span class="br0">)</span> <span class="sy0">&lt;</span> PAGE_WIDTH<span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="kw1">if</span> <span class="br0">(</span>mouse.<span class="me1">x</span> <span class="sy0">&lt;</span> <span class="nu0">0</span> <span class="sy0">&amp;&amp;</span> page <span class="sy0">-</span> <span class="nu0">1</span> <span class="sy0">&gt;=</span> <span class="nu0">0</span><span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;flips<span class="br0">[</span>page <span class="sy0">-</span> <span class="nu0">1</span><span class="br0">]</span>.<span class="me1">dragging</span> <span class="sy0">=</span> <span class="kw2">true</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="br0">}</span> <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span>mouse.<span class="me1">x</span> <span class="sy0">&gt;</span> <span class="nu0">0</span> <span class="sy0">&amp;&amp;</span> page <span class="sy0">+</span> <span class="nu0">1</span> <span class="sy0">&lt;</span> flips.<span class="me1">length</span><span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;flips<span class="br0">[</span>page<span class="br0">]</span>.<span class="me1">dragging</span> <span class="sy0">=</span> <span class="kw2">true</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="co1">// Prevents the text selection cursor from appearing when dragging</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;event.<span class="me1">preventDefault</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">function</span> mouseUpHandler<span class="br0">(</span> event <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="kw1">for</span><span class="br0">(</span> <span class="kw2">var</span> i <span class="sy0">=</span> <span class="nu0">0</span><span class="sy0">;</span> i <span class="sy0">&lt;</span> flips.<span class="me1">length</span><span class="sy0">;</span> i<span class="sy0">++</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="kw1">if</span><span class="br0">(</span> flips<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">dragging</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;flips<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">target</span> <span class="sy0">=</span> mouse.<span class="me1">x</span> <span class="sy0">&lt;</span> <span class="nu0">0</span> <span class="sy0">?</span> <span class="sy0">-</span><span class="nu0">1</span> <span class="sy0">:</span> <span class="nu0">1</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="kw1">if</span><span class="br0">(</span> flips<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">target</span> <span class="sy0">===</span> <span class="nu0">1</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; page <span class="sy0">=</span> page <span class="sy0">-</span> <span class="nu0">1</span> <span class="sy0">&gt;=</span> <span class="nu0">0</span> <span class="sy0">?</span> page <span class="sy0">-</span> <span class="nu0">1</span> <span class="sy0">:</span> page<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="br0">}</span> <span class="kw1">else</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; page <span class="sy0">=</span> page <span class="sy0">+</span> <span class="nu0">1</span> <span class="sy0">&lt;</span> flips.<span class="me1">length</span> <span class="sy0">?</span> page <span class="sy0">+</span> <span class="nu0">1</span> <span class="sy0">:</span> page<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; <span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp; &nbsp; flips<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">dragging</span> <span class="sy0">=</span> <span class="kw2">false</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+</ol>
+</div>
+</div>
+The <strong>mouseMoveHandler</strong> function updates the mouse object so that we are always working towards the most recent cursor location.<br />
+In <strong>mouseDownHandler</strong>
+ we start by checking if the mouse was pressed down on either the left&nbsp; 
+or the right page so that we know which direction we want to start 
+flipping towards. We also ensure that another page exists in that 
+direction since we might be on the first or last page. If a valid flip 
+option is available after these checks, we set the dragging flag of the 
+corresponding flip object to <strong>true</strong>.<br />
+Once we reach the <strong>mouseUpHandler</strong>
+ we go through all of the flips and check if any of them were flagged as
+ dragging and should now be released. When a flip is released we set its
+ target value to match the side it should flip to depending on the 
+current mouse position. The page number is also updated to reflect this 
+navigation.<br />
+The next block of code we are going to cover is inside
+ of the render function, which is called 60 times per second to update 
+and draw the current state of all active flips.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="kw1">if</span><span class="br0">(</span> flip.<span class="me1">dragging</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;flip.<span class="me1">target</span> <span class="sy0">=</span> Math.<span class="me1">max</span><span class="br0">(</span> Math.<span class="me1">min</span><span class="br0">(</span> mouse.<span class="me1">x</span> <span class="sy0">/</span> PAGE_WIDTH<span class="sy0">,</span> <span class="nu0">1</span> <span class="br0">)</span><span class="sy0">,</span> <span class="sy0">-</span><span class="nu0">1</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+<li class="li1"><div class="de1">
+flip.<span class="me1">progress</span> <span class="sy0">+=</span> <span class="br0">(</span> flip.<span class="me1">target</span> <span class="sy0">-</span> flip.<span class="me1">progress</span> <span class="br0">)</span> <span class="sy0">*</span> <span class="nu0">0.2</span><span class="sy0">;</span></div>
+</li>
+</ol>
+</div>
+</div>
+If the flip is being dragged we update its target to match the mouse 
+position but on a -1 to 1 scale rather than actual pixels. We also 
+increment the progress by a fraction of the distance to the target. This
+ will result in a smooth and animated progression of the flip since it 
+updates on every frame.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="kw1">if</span><span class="br0">(</span> flip.<span class="me1">dragging</span> <span class="sy0">||</span> Math.<span class="me1">abs</span><span class="br0">(</span> flip.<span class="me1">progress</span> <span class="br0">)</span> <span class="sy0">&lt;</span> <span class="nu0">0.997</span> <span class="br0">)</span> <span class="br0">{</span></div>
+</li>
+<li class="li1"><div class="de1">
+&nbsp; &nbsp;drawFlip<span class="br0">(</span> flip <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="br0">}</span></div>
+</li>
+</ol>
+</div>
+</div>
+Since we are going over all of the flips on every frame, we need to make sure we only redraw the ones that are active.<br />
+If a flip is not in very close range of the book edge, or if it is flagged as dragging, it will be rendered.<br />
+Now
+ that all of the logic is in place, we need to draw the graphical 
+representation of a flip depending on its current state. It’s time to 
+look at the first part of the <strong>drawFlip(flip)</strong> function.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+<span class="co1">// Strength of the fold is strongest in the middle of the book</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> strength <span class="sy0">=</span> <span class="nu0">1</span> <span class="sy0">-</span> Math.<span class="me1">abs</span><span class="br0">(</span> flip.<span class="me1">progress</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="co1">// Width of the folded paper</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> foldWidth <span class="sy0">=</span> <span class="br0">(</span> PAGE_WIDTH <span class="sy0">*</span> <span class="nu0">0.5</span> <span class="br0">)</span> <span class="sy0">*</span> <span class="br0">(</span> <span class="nu0">1</span> <span class="sy0">-</span> flip.<span class="me1">progress</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="co1">// X position of the folded paper</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> foldX <span class="sy0">=</span> PAGE_WIDTH <span class="sy0">*</span> flip.<span class="me1">progress</span> <span class="sy0">+</span> foldWidth<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="co1">// How far outside of the book the paper is bent due to perspective</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> verticalOutdent <span class="sy0">=</span> <span class="nu0">20</span> <span class="sy0">*</span> strength<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="co1">// The maximum width of the left and right side shadows</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> paperShadowWidth <span class="sy0">=</span> <span class="br0">(</span> PAGE_WIDTH <span class="sy0">*</span> <span class="nu0">0.5</span> <span class="br0">)</span> <span class="sy0">*</span> Math.<span class="me1">max</span><span class="br0">(</span> Math.<span class="me1">min</span><span class="br0">(</span> <span class="nu0">1</span> <span class="sy0">-</span> flip.<span class="me1">progress</span><span class="sy0">,</span> <span class="nu0">0.5</span> <span class="br0">)</span><span class="sy0">,</span> <span class="nu0">0</span> <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="co1">// Mask the page by setting its width to match the foldX</span></div>
+</li>
+<li class="li1"><div class="de1">
+flip.<span class="me1">page</span>.<span class="me1">style</span>.<span class="me1">width</span> <span class="sy0">=</span> Math.<span class="me1">max</span><span class="br0">(</span>foldX<span class="sy0">,</span> <span class="nu0">0</span><span class="br0">)</span> <span class="sy0">+</span> <span class="st0">"px"</span><span class="sy0">;</span></div>
+</li>
+</ol>
+</div>
+</div>
+This section of the code starts by calculating a number of visual 
+variables that we need to draw the fold in a realistic manner. The 
+progress value of the flip we are drawing plays a big part here, since 
+that is where we want the page fold to appear. To add depth to the page 
+flip effect we make the paper extend outside of the top and bottom edges
+ of the book. This effect is at its peak when a flip is close to the 
+book’s spine.<br />
+Now that all of the logic is set up, we just have to use the values we have gathered to draw the flip.<br />
+
+<div class="geshifilter">
+<div class="javascript geshifilter-javascript">
+<ol>
+<li class="li1"><div class="de1">
+context.<span class="me1">save</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">translate</span><span class="br0">(</span> CANVAS_PADDING <span class="sy0">+</span> <span class="br0">(</span> BOOK_WIDTH <span class="sy0">/</span> <span class="nu0">2</span> <span class="br0">)</span><span class="sy0">,</span> PAGE_Y <span class="sy0">+</span> CANVAS_PADDING <span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+<span class="kw2">var</span> foldGradient <span class="sy0">=</span> context.<span class="me1">createLinearGradient</span><span class="br0">(</span>foldX <span class="sy0">-</span> paperShadowWidth<span class="sy0">,</span> <span class="nu0">0</span><span class="sy0">,</span> foldX<span class="sy0">,</span> <span class="nu0">0</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+foldGradient.<span class="me1">addColorStop</span><span class="br0">(</span><span class="nu0">0.35</span><span class="sy0">,</span> <span class="st0">'#fafafa'</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+foldGradient.<span class="me1">addColorStop</span><span class="br0">(</span><span class="nu0">0.73</span><span class="sy0">,</span> <span class="st0">'#eeeeee'</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+foldGradient.<span class="me1">addColorStop</span><span class="br0">(</span><span class="nu0">0.9</span><span class="sy0">,</span> <span class="st0">'#fafafa'</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+foldGradient.<span class="me1">addColorStop</span><span class="br0">(</span><span class="nu0">1.0</span><span class="sy0">,</span> <span class="st0">'#e2e2e2'</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">fillStyle</span> <span class="sy0">=</span> foldGradient<span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">strokeStyle</span> <span class="sy0">=</span> <span class="st0">'rgba(0,0,0,0.06)'</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">lineWidth</span> <span class="sy0">=</span> <span class="nu0">0.5</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">beginPath</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">moveTo</span><span class="br0">(</span>foldX<span class="sy0">,</span> <span class="nu0">0</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">lineTo</span><span class="br0">(</span>foldX<span class="sy0">,</span> PAGE_HEIGHT<span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">quadraticCurveTo</span><span class="br0">(</span>foldX<span class="sy0">,</span> PAGE_HEIGHT <span class="sy0">+</span> <span class="br0">(</span>verticalOutdent <span class="sy0">*</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy0">,</span> foldX <span class="sy0">-</span> foldWidth<span class="sy0">,</span> PAGE_HEIGHT <span class="sy0">+</span> verticalOutdent<span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">lineTo</span><span class="br0">(</span>foldX <span class="sy0">-</span> foldWidth<span class="sy0">,</span> <span class="sy0">-</span>verticalOutdent<span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">quadraticCurveTo</span><span class="br0">(</span>foldX<span class="sy0">,</span> <span class="sy0">-</span>verticalOutdent <span class="sy0">*</span> <span class="nu0">2</span><span class="sy0">,</span> foldX<span class="sy0">,</span> <span class="nu0">0</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">fill</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">stroke</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+<li class="li1"><div class="de1">
+context.<span class="me1">restore</span><span class="br0">(</span><span class="br0">)</span><span class="sy0">;</span></div>
+</li>
+</ol>
+</div>
+</div>
+The canvas API’s <strong>translate(x,y)</strong> method is used to 
+offset the co-ordinate system so that we can draw our page flip with the
+ top of the spine acting as the 0,0 position. Note that we also need to <strong>save()</strong> the current transformation matrix of the Canvas and <strong>restore()</strong> to the identity matrix when we are done.<br />
+<figure class="captioned-image" style="width: 635px;"><img alt="" src="http://media.netmagazine.com/files/images/2011/08/NET211_tut_canvas_translate.jpg" style="height: 212px; width: 615px;" /></figure>The <strong>foldGradient</strong>
+ is what we will fill the shape of the folded paper with to give it 
+realistic highlights and shadows. We also add a very thin line around 
+the paper drawing so that the paper doesn’t disappear when put against 
+light backgrounds.<br />
+All that remains now is drawing the shape of 
+the folded paper using the properties we defined above. The left and 
+right sides of our paper is drawn as straight lines and the top and 
+bottom sides are curved to bring that bent feeling of a folding paper 
+across.<br />
+<figure class="captioned-image" style="width: 635px;"><img alt="" src="http://media.netmagazine.com/files/images/2011/08/NET211_tut_canvas_flip.jpg" style="height: 212px; width: 615px;" /></figure>That’s
+ it! You’ve now got a fully functional page flip navigation in place. 
+When you download the files, you might notice that the drawing section 
+of the code has some extra bits in the JavaScript file: those are 
+shadows that were added as further graphical enhancements.<br />
+<h2>
+Going further</h2>
+This is only one example of what can be accomplished by utilising HTML5 features such as the canvas element.<br />
+I
+ recommend you have a look at the more refined book experience from 
+which this technique is an excerpt, 20 Things I Learned About Browsers 
+and the Web: check it out at&nbsp; <a href="http://www.20thingsilearned.com/" rel="nofollow">www.20thingsilearned.com</a>.<br />
+<figure class="captioned-image" style="width: 520px;"><img alt="The soft page flip in this tutorial becomes even more powerful when paired with other book-like features such as an interactive hard cover" src="http://media.netmagazine.com/files/images/2011/08/NET211_tut_canvas_20thingflip.jpg" style="height: 347px; width: 500px;" /><figcaption>The soft page flip becomes even more powerful when paired with other book-like features such as an interactive hard cover</figcaption></figure>There
+ you will see how the page flips can be applied in a real application 
+and how powerful it becomes when paired with other HTML5 features.</div>

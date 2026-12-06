@@ -1,0 +1,212 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">Ready
+ to move beyond static mockups? Here is a practical, step-by-step guide 
+to <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Intent+Prototyping&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Intent Prototyping</a> — a disciplined method that uses AI to turn your 
+design intent (UI sketches, conceptual models, and user flows) directly 
+into a live prototype, making it your primary canvas for ideation.</section></div><p>In <b><a href="https://www.smashingmagazine.com/2025/09/intent-prototyping-pure-vibe-coding-enterprise-ux/">Part 1</a></b>
+ of this series, we explored the “lopsided horse” problem born from 
+mockup-centric design and demonstrated how the seductive promise of vibe
+ coding often leads to structural flaws. The main question remains:</p><blockquote>How
+ might we close the gap between our design intent and a live prototype, 
+so that we can iterate on real functionality from day one, without 
+getting caught in the ambiguity trap?</blockquote><p>In other words, we need a way to build prototypes that are both fast to create and founded on a clear, unambiguous blueprint.</p><p>The answer is a more disciplined process I call <b>Intent Prototyping</b> (kudos to Marco Kotrotsos, who coined <a href="https://kotrotsos.medium.com/intent-oriented-programming-bridging-human-thought-and-ai-machine-execution-3a92373cc1b6">Intent-Oriented Programming</a>). This method embraces the power of AI-assisted coding but rejects ambiguity, putting the designer’s explicit <i>intent</i> at the very center of the process. It receives a holistic expression of <i>intent</i>
+ (sketches for screen layouts, conceptual model description, 
+boxes-and-arrows for user flows) and uses it to generate a live, 
+testable prototype.</p><figure><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/1-intent-prototyping.jpg"><img alt="Diagram showing sketches, a conceptual model, and user flows as inputs to Intent Prototyping, which outputs a live prototype." height="491" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/1-intent-prototyping.jpg" width="800" /></a><figcaption class="op-vertical-bottom">The Intent Prototyping workflow. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/1-intent-prototyping.jpg">Large preview</a>)</figcaption></figure><p>This method solves the concerns we’ve discussed in Part 1 in the best way possible:</p><ul><li><b>Unlike static mockups,</b>
+ the prototype is fully interactive and can be easily populated with a 
+large amount of realistic data. This lets us test the system’s 
+underlying logic as well as its surface.</li><li><b>Unlike a vibe-coded prototype</b>,
+ it is built from a stable, unambiguous specification. This prevents the
+ conceptual model failures and design debt that happen when things are 
+unclear. The engineering team doesn’t need to reverse-engineer a black 
+box or become “code archaeologists” to guess at the designer’s vision, 
+as they receive not only a live prototype but also a clearly documented 
+design intent behind it.</li></ul><p>This combination makes the method 
+especially suited for designing complex enterprise applications. It 
+allows us to test the system’s most critical point of failure, its 
+underlying structure, at a speed and flexibility that was previously 
+impossible. Furthermore, the process is built for iteration. You can 
+explore as many directions as you want simply by changing the intent and
+ evolving the design based on what you learn from user testing.</p><h2 id="my-workflow">My Workflow&nbsp;</h2><p>To
+ illustrate this process in action, let’s walk through a case study. 
+It’s the very same example I’ve used to illustrate the <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=vibe+coding&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">vibe coding</a> trap:
+ a simple tool to track tests to validate product ideas. You can find 
+the complete project, including all the source code and documentation 
+files discussed below, in this <a href="https://github.com/YegorGilyov/reality-check">GitHub repository</a>.</p><h3 id="step-1-expressing-an-intent">Step 1: Expressing An Intent</h3><p>Imagine
+ we’ve already done proper research, and having mused on the defined 
+problem, I begin to form a vague idea of what the solution might look 
+like. I need to capture this idea immediately, so I quickly sketch it 
+out:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/2-low-fidelity-sketch-initial-idea.png"><img alt="A rough sketch of screens to manage product ideas and reality checks." height="583" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/2-low-fidelity-sketch-initial-idea.png" width="800" /></a><figcaption class="op-vertical-bottom">A low-fidelity sketch of the initial idea.</figcaption></figure><p>In
+ this example, I used <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Excalidraw&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Excalidraw</a>, but the tool doesn’t really matter. 
+Note that we deliberately keep it rough, as visual details are not 
+something we need to focus on at this stage. And we are not going to be 
+stuck here: we want to make a leap from this initial sketch directly to a
+ live prototype that we can put in front of potential users. Polishing 
+those sketches would not bring us any closer to achieving our goal.</p><p>What
+ we need to move forward is to add to those sketches just enough details
+ so that they may serve as a sufficient input for a junior frontend 
+developer (or, in our case, an AI assistant). This requires explaining 
+the following:</p><ul><li>Navigational paths (clicking here takes you to).</li><li>Interaction
+ details that can’t be shown in a static picture (e.g., non-scrollable 
+areas, adaptive layout, drag-and-drop behavior).</li><li>What parts might make sense to build as reusable components.</li><li>Which components from the design system (I’m using <a href="https://ant.design/">Ant Design Library</a>) should be used.</li><li>Any other comments that help understand how this thing should work (while sketches illustrate how it should look).</li></ul><p>Having added all those details, we end up with such an annotated sketch:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/3-sketch-annotated-details.png"><img alt="The initial sketch with annotations specifying components, navigation, and interaction details." height="399" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/3-sketch-annotated-details.png" width="800" /></a><figcaption class="op-vertical-bottom">The sketch annotated with details. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/3-sketch-annotated-details.png">Large preview</a>)</figcaption></figure><p>As
+ you see, this sketch covers both the Visualization and Flow aspects. 
+You may ask, what about the Conceptual Model? Without that part, the 
+expression of our <i>intent</i> will not be complete. One way would be
+ to add it somewhere in the margins of the sketch (for example, as a UML
+ Class Diagram), and I would do so in the case of a more complex 
+application, where the model cannot be simply derived from the UI. But 
+in our case, we can save effort and ask an <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+LLM&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">LLM</a> to generate a 
+comprehensive description of the conceptual model based on the sketch.</p><p>For
+ tasks of this sort, the LLM of my choice is <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Gemini+2.5+Pro&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Gemini 2.5 Pro</a>. What is 
+important is that this is a multimodal model that can accept not only 
+text but also images as input (<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=GPT-5&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">GPT-5</a> and <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Claude-4&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Claude-4</a> also fit that 
+criteria). I use <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Google+AI+Studio&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Google AI Studio</a>, as it gives me enough control and 
+visibility into what’s happening:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/4-google-ai-studio.png"><img alt="Screenshot of Google AI Studio with an annotated sketch as input." height="579" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/4-google-ai-studio.png" width="800" /></a><figcaption class="op-vertical-bottom">Generating a conceptual model from the sketch using Google AI Studio. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/4-google-ai-studio.png">Large preview</a>)</figcaption></figure><p><b>Note</b>: <i>All the prompts that I use here and below can be found in the <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendices</a>. The prompts are not custom-tailored to any particular project; they are supposed to be reused as they are.</i></p><p>As a result, Gemini gives us a description and the following diagram:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/5-uml-class.jpg"><img alt="UML class diagram showing two connected entities: “ProductIdea” and “RealityCheck”." height="480" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/5-uml-class.jpg" width="800" /></a><figcaption class="op-vertical-bottom">UML class diagram.</figcaption></figure><p>The
+ diagram might look technical, but I believe that a clear understanding 
+of all objects, their attributes, and relationships between them is key 
+to good design. That’s why I consider the Conceptual Model to be an 
+essential part of expressing <i>intent</i>, along with the Flow and Visualization.</p><p>As a result of this step, our <i>intent</i> is fully expressed in two files: <code>Sketch.png</code> and <code>Model.md</code>. This will be our durable source of truth.</p><h3 id="step-2-preparing-a-spec-and-a-plan">Step 2: Preparing A Spec And A Plan</h3><p>The
+ purpose of this step is to create a comprehensive technical 
+specification and a step-by-step plan. Most of the work here is done by 
+AI; you just need to keep an eye on it.</p><p>I separate the <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Data+Access+Layer&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Data Access Layer</a> and the <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=UI+layer&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">UI layer</a>, and create specifications for them using two different prompts (see <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendices 2 and 3</a>).
+ The output of the first prompt (the Data Access Layer spec) serves as 
+an input for the second one. Note that, as an additional input, we give 
+the guidelines tailored for prototyping needs (see <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendices 8, 9, and 10</a>).
+ They are not specific to this project. The technical approach encoded 
+in those guidelines is out of the scope of this article.</p><p>As a result, Gemini provides us with content for <code>DAL.md</code> and <code>UI.md</code>.
+ Although in most cases this result is quite reliable enough, you might 
+want to scrutinize the output. You don’t need to be a real programmer to
+ make sense of it, but some level of programming literacy would be 
+really helpful. However, even if you don’t have such skills, don’t get 
+discouraged. The good news is that if you don’t understand something, 
+you always know who to ask. Do it in Google AI Studio before refreshing 
+the context window. If you believe you’ve spotted a problem, let Gemini 
+know, and it will either fix it or explain why the suggested approach is
+ actually better.</p><p>It’s important to remember that by their nature, <b>LLMs are not deterministic</b>
+ and, to put it simply, can be forgetful about small details, especially
+ when it comes to details in sketches. Fortunately, you don’t have to be
+ an expert to notice that the “Delete” button, which is in the upper 
+right corner of the sketch, is not mentioned in the spec.</p><p>Don’t 
+get me wrong: Gemini does a stellar job most of the time, but there are 
+still times when it slips up. Just let it know about the problems you’ve
+ spotted, and everything will be fixed.</p><p>Once we have <code>Sketch.png</code>, <code>Model.md</code>, <code>DAL.md</code>, <code>UI.md</code>,
+ and we have reviewed the specs, we can grab a coffee. We deserve it: 
+our technical design documentation is complete. It will serve as a 
+stable foundation for building the actual thing, without deviating from 
+our original intent, and ensuring that all components fit together 
+perfectly, and all layers are stacked correctly.</p><p>One last thing we
+ can do before moving on to the next steps is to prepare a step-by-step 
+plan. We split that plan into two parts: one for the Data Access Layer 
+and another for the UI. You can find prompts I use to create such a plan
+ in <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendices 4 and 5</a>.</p><h3 id="step-3-executing-the-plan">Step 3: Executing The Plan</h3><p>To
+ start building the actual thing, we need to switch to another category 
+of AI tools. Up until this point, we have relied on Generative AI. It 
+excels at creating new content (in our case, specifications and plans) 
+based on a single prompt. I’m using Google Gemini 2.5 Pro in Google AI 
+Studio, but other similar tools may also fit such one-off tasks: 
+ChatGPT, Claude, Grok, and DeepSeek.</p><p>However, at this step, this 
+wouldn’t be enough. Building a prototype based on specs and according to
+ a plan requires an AI that can read context from multiple files, 
+execute a sequence of tasks, and maintain coherence. A simple generative
+ AI can’t do this. It would be like asking a person to build a house by 
+only ever showing them a single brick. What we need is an agentic AI 
+that can be given the full house blueprint and a project plan, and then 
+get to work building the foundation, framing the walls, and adding the 
+roof in the correct sequence.</p><p>My coding agent of choice is Google 
+<a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Gemini+CLI&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Gemini CLI</a>, simply because Gemini 2.5 Pro serves me well, and I don’t 
+think we need any middleman like <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Cursor+IDE&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Cursor</a> or <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Windsurf+AI&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Windsurf</a> (which would use 
+Claude, Gemini, or GPT under the hood anyway). If I used Claude, my 
+choice would be <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Claude+Code&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Claude Code</a>, but since I’m sticking with Gemini, Gemini 
+CLI it is. But if you prefer Cursor or Windsurf, I believe you can apply
+ the same process with your favourite tool.</p><p>Before tasking the 
+agent, we need to create a basic template for our <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=React+JavaScript+framework&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">React</a> application. I 
+won’t go into this here. You can find plenty of tutorials on how to 
+scaffold an empty React project using <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Vite+JavaScript&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Vite</a>.</p><p>Then we put all our files into that project:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/6-project-structure-design-intent-spec-files.png"><img alt="A file directory showing the docs folder containing DAL.md, Model.md, Sketch.png, and UI.md." height="666" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/6-project-structure-design-intent-spec-files.png" width="800" /></a><figcaption class="op-vertical-bottom">Project structure with design intent and spec files. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/6-project-structure-design-intent-spec-files.png">Large preview</a>)</figcaption></figure><p>Once
+ the basic template with all our files is ready, we open Terminal, go to
+ the folder where our project resides, and type “gemini”:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/7-gemini.png"><img alt="Screenshot of a terminal showing the Gemini CLI." height="419" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/7-gemini.png" width="800" /></a></figure><p>And we send the prompt to build the Data Access Layer (see <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendix 6</a>). That prompt implies step-by-step execution, so upon completion of each step, I send the following:</p><div class="break-out"><div class="code-toolbar"><pre class="language-markdown"><code class="language-markdown">Thank you! Now, please move to the next task.
+Remember that you must not make assumptions based on common patterns; always verify them with the actual data from the spec. 
+After each task, stop so that I can test it. Don’t move to the next task before I tell you to do so.
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>As
+ the last task in the plan, the agent builds a special page where we can
+ test all the capabilities of our Data Access Layer, so that we can 
+manually test it. It may look like this:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/8-ai-generated-test-page-data-access-layer.png"><img alt="A basic webpage with forms and buttons to test the Data Access Layer’s CRUD functions." height="572" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/8-ai-generated-test-page-data-access-layer.png" width="800" /></a><figcaption class="op-vertical-bottom">The AI-generated test page for the Data Access Layer. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/8-ai-generated-test-page-data-access-layer.png">Large preview</a>)</figcaption></figure><p>It
+ doesn’t look fancy, to say the least, but it allows us to ensure that 
+the Data Access Layer works correctly before we proceed with building 
+the final UI.</p><p>And finally, we clear the Gemini CLI context window to give it more headspace and send the prompt to build the UI (see <a href="https://www.smashingmagazine.com/2025/10/intent-prototyping-practical-guide-building-clarity/#appendices">Appendix 7</a>).
+ This prompt also implies step-by-step execution. Upon completion of 
+each step, we test how it works and how it looks, following the “Manual 
+Testing Plan” from <code>UI-plan.md</code>. I have to say that despite 
+the fact that the sketch has been uploaded to the model context and, in 
+general, Gemini tries to follow it, attention to visual detail is not 
+one of its strengths (yet). Usually, a few additional nudges are needed 
+at each step to improve the look and feel:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/9-refined-ai-generated-ui.png"><img alt="A before-and-after comparison showing the UI's visual improvement." height="320" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/9-refined-ai-generated-ui.png" width="800" /></a><figcaption class="op-vertical-bottom">Refining the AI-generated UI to match the sketch. (<a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/9-refined-ai-generated-ui.png">Large preview</a>)</figcaption></figure><p>Once I’m happy with the result of a step, I ask Gemini to move on:</p><div class="break-out"><div class="code-toolbar"><pre class="language-markdown"><code class="language-markdown">Thank you! Now, please move to the next task.
+Make sure you build the UI according to the sketch; this is very important. Remember that you must not make assumptions based on common patterns; always verify them with the actual data from the spec and the sketch.  
+After each task, stop so that I can test it. Don’t move to the next task before I tell you to do so.
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Before long, the result looks like this, and in every detail it works exactly as we <i>intended</i>:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/10-final-interactive-prototype.png"><img alt="Screenshots of the final, polished application UI." height="486" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/intent-prototyping-practical-guide-building-clarity/10-final-interactive-prototype.png" width="800" /></a><figcaption class="op-vertical-bottom">The final interactive prototype.</figcaption></figure><p>The
+ prototype is up and running and looking nice. Does it mean that we are 
+done with our work? Surely not, the most fascinating part is just 
+beginning.</p><h3 id="step-4-learning-and-iterating">Step 4: Learning And Iterating</h3><p>It’s
+ time to put the prototype in front of potential users and learn more 
+about whether this solution relieves their pain or not.</p><p>And as 
+soon as we learn something new, we iterate. We adjust or extend the 
+sketches and the conceptual model, based on that new input, we update 
+the specifications, create plans to make changes according to the new 
+specifications, and execute those plans. In other words, for every 
+iteration, we repeat the steps I’ve just walked you through.</p><h3 id="is-this-workflow-too-heavy">Is This Workflow Too Heavy?</h3><p>This
+ four-step workflow may create an impression of a somewhat heavy process
+ that requires too much thinking upfront and doesn’t really facilitate 
+creativity. But before jumping to that conclusion, consider the 
+following:</p><ul><li>In practice, only the first step requires real 
+effort, as well as learning in the last step. AI does most of the work 
+in between; you just need to keep an eye on it.</li><li>Individual iterations don’t need to be big. You can start with a <a href="https://wiki.c2.com/?WalkingSkeleton">Walking Skeleton</a>:
+ the bare minimum implementation of the thing you have in mind, and add 
+more substance in subsequent iterations. You are welcome to change your 
+mind about the overall direction in between iterations.</li><li>And last
+ but not least, maybe the idea of “think before you do” is not something
+ you need to run away from. A clear and unambiguous statement of intent 
+can prevent many unnecessary mistakes and save a lot of effort down the 
+road.</li></ul><h2 id="intent-prototyping-vs-other-methods">Intent Prototyping Vs. Other Methods&nbsp;</h2><p>There
+ is no method that fits all situations, and Intent Prototyping is not an
+ exception. Like any specialized tool, it has a specific purpose. The 
+most effective teams are not those who master a single method, but those
+ who understand which approach to use to mitigate the most significant 
+risk at each stage. The table below gives you a way to make this choice 
+clearer. It puts Intent Prototyping next to other common methods and 
+tools and explains each one in terms of the primary goal it helps 
+achieve and the specific risks it is best suited to mitigate.</p><table class="tablesaw break-out" style="font-size: 13pt; grid-column: 3 / 18;"><thead><tr><th>Method/Tool</th><th>Goal</th><th>Risks it is best suited to mitigate</th><th width="300">Examples</th><th>Why</th></tr></thead><tbody><tr><td data-label="Method/Tool">Intent Prototyping</td><td data-label="Goal">To
+ rapidly iterate on the fundamental architecture of a data-heavy 
+application with a complex conceptual model, sophisticated business 
+logic, and non-linear user flows.</td><td data-label="Risks it is best suited to mitigate">Building a system with a flawed or incoherent conceptual model, leading to critical bugs and costly refactoring.</td><td data-label="Examples"><ul><li>A <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=define+CRM&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">CRM</a> (Customer Relationship Management system).</li><li>A Resource Management Tool.</li><li>A No-Code Integration Platform (admin’s UI).</li></ul></td><td data-label="Why">It
+ enforces conceptual clarity. This not only de-risks the core structure 
+but also produces a clear, documented blueprint that serves as a 
+superior specification for the engineering handoff.</td></tr><tr><td data-label="Method/Tool">Vibe Coding (Conversational)</td><td data-label="Goal">To rapidly explore interactive ideas through improvisation.</td><td data-label="Risks it is best suited to mitigate">Losing momentum because of analysis paralysis.</td><td data-label="Examples"><ul><li>An interactive data table with live sorting/filtering.</li><li>A novel navigation concept.</li><li>A proof-of-concept for a single, complex component.</li></ul></td><td data-label="Why">It has the smallest loop between an idea conveyed in natural language and an interactive outcome.</td></tr><tr><td data-label="Method/Tool"><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Axure+prototyping+tool&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Axure</a></td><td data-label="Goal">To test complicated conditional logic within a specific user journey, without having to worry about how the whole system works.</td><td data-label="Risks it is best suited to mitigate">Designing flows that break when users don’t follow the “happy path.”</td><td data-label="Examples"><ul><li>A multi-step e-commerce checkout.</li><li>A software configuration wizard.</li><li>A dynamic form with dependent fields.</li></ul></td><td data-label="Why">It’s made to create complex <code>if-then</code>
+ logic and manage variables visually. This lets you test complicated 
+paths and edge cases in a user journey without writing any code.</td></tr><tr><td data-label="Method/Tool"><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Figma+design+tool&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Figma</a></td><td data-label="Goal">To make sure that the user interface looks good, aligns with the brand, and has a clear information architecture.</td><td data-label="Risks it is best suited to mitigate">Making a product that looks bad, doesn't fit with the brand, or has a layout that is hard to understand.</td><td data-label="Examples"><ul><li>A marketing landing page.</li><li>A user onboarding flow.</li><li>Presenting a new visual identity.</li></ul></td><td data-label="Why">It excels at high-fidelity visual design and provides simple, fast tools for linking static screens.</td></tr><tr><td data-label="Method/Tool"><a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=ProtoPie+prototyping+tool&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">ProtoPie</a>, <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Framer+prototyping+tool&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Framer</a></td><td data-label="Goal">To make high-fidelity micro-interactions feel just right.</td><td data-label="Risks it is best suited to mitigate">Shipping an application that feels cumbersome and unpleasant to use because of poorly executed interactions.</td><td data-label="Examples"><ul><li>A custom pull-to-refresh animation.</li><li>A fluid drag-and-drop interface.</li><li>An animated chart or data visualization.</li></ul></td><td data-label="Why">These
+ tools let you manipulate animation timelines, physics, and device 
+sensor inputs in great detail. Designers can carefully work on and test 
+the small things that make an interface feel really polished and fun to 
+use.</td></tr><tr><td data-label="Method/Tool">Low-code / No-code Tools (e.g., <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Bubble+no+code+platform&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Bubble</a>, <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=Retool+low+code+platform&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">Retool</a>)</td><td data-label="Goal">To create a working, data-driven app as quickly as possible.</td><td data-label="Risks it is best suited to mitigate">The application will never be built because traditional development is too expensive.</td><td data-label="Examples"><ul><li>An internal inventory tracker.</li><li>A customer support dashboard.</li><li>A simple directory website.</li></ul></td><td data-label="Why">They
+ put a UI builder, a database, and hosting all in one place. The goal is
+ not merely to make a prototype of an idea, but to make and release an 
+actual, working product. This is the last step for many internal tools 
+or MVPs.</td></tr></tbody></table><p><br /></p><p>The key takeaway is that each method is a <b>specialized tool for mitigating a specific type of risk</b>.
+ For example, Figma de-risks the visual presentation. ProtoPie de-risks 
+the feel of an interaction. Intent Prototyping is in a unique position 
+to tackle the most foundational risk in complex applications: building 
+on a flawed or incoherent conceptual model.</p><h2 id="bringing-it-all-together">Bringing It All Together</h2><p>The
+ era of the “lopsided horse” design, sleek on the surface but 
+structurally unsound, is a direct result of the trade-off between 
+fidelity and flexibility. This trade-off has led to a process filled 
+with redundant effort and misplaced focus. Intent Prototyping, powered 
+by modern AI, eliminates that conflict. It’s not just a shortcut to 
+building faster — it’s a <b>fundamental shift in how we design</b>. By putting a clear, unambiguous <i>intent</i> at the heart of the process, it lets us get rid of the redundant work and focus on architecting a sound and robust system.</p><p>There
+ are three major benefits to this renewed focus. First, by going 
+straight to live, interactive prototypes, we shift our validation 
+efforts from the surface to the deep, testing the system’s actual logic 
+with users from day one. Second, the very act of documenting the design <i>intent</i> makes us clear about our ideas, ensuring that we fully understand the system’s underlying logic. Finally, this documented <i>intent</i>
+ becomes a durable source of truth, eliminating the ambiguous handoffs 
+and the redundant, error-prone work of having engineers reverse-engineer
+ a designer’s vision from a black box.</p><p>Ultimately, Intent Prototyping changes the object of our work. It allows us to move beyond creating <b>pictures of a product</b> and empowers us to become architects of <b>blueprints for a system</b>.
+ With the help of AI, we can finally make the live prototype the primary
+ canvas for ideation, not just a high-effort afterthought.</p><h3 id="appendices">Appendices</h3><p>You can find the full <b>Intent Prototyping Starter Kit</b>,
+ which includes all those prompts and guidelines, as well as the example
+ from this article and a minimal boilerplate project, in this <a href="https://github.com/YegorGilyov/intent-prototyping-starter-kit">GitHub repository</a>.</p><div aria-multiselectable="true" class="js-table-accordion accordion book__toc" id="TOC"><dl class="accordion-list" data-handler="Accordion" style="margin-bottom: 1em;"><dt aria-expanded="false" class="accordion-item" id="accordion-item-0" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 1: Sketch to <a data-preview="" href="https://www.google.com/search?ved=1t:260882&amp;q=UML+Class+Diagram&amp;bbid=9165069509664255576&amp;bpid=6114260905083192748" target="_blank">UML Class Diagram</a></div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-1" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 2: Sketch to DAL Spec</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-2" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 3: Sketch to UI Spec</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-3" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 4: DAL Spec to Plan</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-4" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 5: UI Spec to Plan</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-5" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 6: DAL Plan to Code</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-6" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 7: UI Plan to Code</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-7" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 8: TS-guidelines.md</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-8" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 9: React-guidelines.md</div></div><div class="accordion-expand-btn-wrapper"><span class="accordion-expand-btn js-accordion-expand-btn">+</span></div></dt><dt aria-expanded="false" class="accordion-item" id="accordion-item-9" tabindex="0"><div class="book__toc__accordion-text"><div class="book__toc__chapter-col chapter__title">Appendix 10: Zustand-guidelines.md</div></div></dt></dl></div>

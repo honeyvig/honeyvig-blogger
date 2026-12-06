@@ -1,0 +1,158 @@
+<p>&nbsp;We know that browsers do all sorts of different things under the hood. One of those things is the way they not only <em>fetch</em> resources like images and scripts from the server but how they <a href="https://www.debugbear.com/blog/request-priorities?utm_campaign=sm-7">prioritize those resources</a>.
+ Chrome and Safari have implemented a “Tight Mode” that constrains which
+ resources are loaded and in what order, but they each take drastically 
+different approaches to it. With so little information about Tight Mode 
+available, this article attempts a high-level explanation of what it is,
+ what triggers it, and how it is treated differently in major browsers.</p><p>I was chatting with <a href="https://www.debugbear.com?utm_campaign=sm-7">Debug</a><a href="https://www.debugbear.com">B</a><a href="https://www.debugbear.com">ear</a>’s Matt Zeunert and, in the process, he casually mentioned this thing called <strong>Tight Mode</strong>
+ when describing how browsers fetch and prioritize resources. I wanted 
+to nod along like I knew what he was talking about but ultimately had to
+ ask: <em>What the heck is “Tight” mode?</em></p><p>What I got back were
+ two artifacts, one of them being the following video of Akamai web 
+performance expert Robin Marx speaking at We Love Speed in France a few 
+weeks ago:</p><p>&nbsp;</p><p>The other artifact is a Google document originally published by <a href="https://blog.patrickmeenan.com">Patrick Meenan</a> in 2015 but updated somewhat recently in November 2023. Patrick’s blog has been inactive since 2014, so I’ll simply <a href="https://docs.google.com/document/d/1bCDuq9H1ih9iNjgzyAL0gpwNFiEP4TZS-YLRp_RuMlc/edit?tab=t.0#">drop a link to the Google document for you to review</a>.</p><p>That’s
+ all I have and what I can find on the web about this thing called Tight
+ Mode that appears to have so much influence on the way the web works. 
+Robin acknowledged the lack of information about it in his presentation,
+ and the amount of first-person research in his talk is noteworthy and 
+worth calling out because it attempts to describe and illustrate how 
+different browsers fetch different resources with different 
+prioritization. Given the dearth of material on the topic, I decided to 
+share what I was able to take away from Robin’s research and Patrick’s 
+updated article.</p><h2 id="it-s-the-first-of-two-phases">It’s The First of Two Phases&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#it-s-the-first-of-two-phases">#</a></h2><p>The
+ fact that Patrick’s original publication date falls in 2015 makes it no
+ surprise that we’re talking about something roughly 10 years old at 
+this point. The 2023 update to the publication is already fairly old in 
+“web years,” yet Tight Mode is still nowhere when I try looking it up.</p><p>So, how do we define Tight Mode? This is how Patrick explains it:</p><blockquote>“Chrome
+ loads resources in 2 phases. “Tight mode” is the initial phase and 
+constraints [sic] loading lower-priority resources until the body is 
+attached to the document (essentially, after all blocking scripts in the
+ head have been executed).”<br /><br />— Patrick Meenan</blockquote><p>OK, 
+so we have this two-part process that Chrome uses to fetch resources 
+from the network and the first part is focused on anything that isn’t a 
+“lower-priority resource.” We have ways of telling browsers which 
+resources <em>we</em> think are low priority in the form of the <a href="https://web.dev/articles/fetch-priority">Fetch Priority API</a>
+ and lazy-loading techniques that asynchronously load resources when 
+they enter the viewport on scroll — all of which Robin covers in his 
+presentation. But Tight Mode has its own way of determining what 
+resources to load first.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/1-chrome-tight-mode.png"><img alt="Chrome Tight Mode screenshot" height="448" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/1-chrome-tight-mode.png" width="800" /></a><figcaption class="op-vertical-bottom">Figure 1: Chrome loads resources in two phases, the first of which is called “Tight Mode.” (<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/1-chrome-tight-mode.png">Large preview</a>)</figcaption></figure><p>Tight
+ Mode discriminates resources, taking anything and everything marked as 
+High and Medium priority. Everything else is constrained and left on the
+ outside, looking in until the body is firmly attached to the document, 
+signaling that blocking scripts have been executed. It’s at that point 
+that resources marked with Low priority are allowed in the door during 
+the second phase of loading.</p><p>There’s a big caveat to that, but we’ll get there. The important thing to note is that…</p><h2 id="chrome-and-safari-enforce-tight-mode">Chrome And Safari Enforce Tight Mode&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#chrome-and-safari-enforce-tight-mode">#</a></h2><p>Yes,
+ both Chrome and Safari have some working form of Tight Mode running in 
+the background. That last image illustrates Chrome’s Tight Mode. Let’s 
+look at Safari’s next and compare the two.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/2-tight-mode-chrome-vs-safari.png"><img alt="A screenshot comparing Tight Mode in Chrome with Tight Mode in Safari." height="450" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/2-tight-mode-chrome-vs-safari.png" width="800" /></a><figcaption class="op-vertical-bottom">Figure
+ 2: Comparing Tight Mode in Chrome with Tight Mode in Safari. Notice 
+that Chrome allows five images marked with High priority to slip out of 
+Tight Mode. (<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/2-tight-mode-chrome-vs-safari.png">Large preview</a>)</figcaption></figure><p>Look
+ at that! Safari discriminates High-priority resources in its initial 
+fetch, just like Chrome, but we get wildly different loading behavior 
+between the two browsers. Notice how Safari appears to exclude the first
+ five PNG images marked with Medium priority where Chrome allows them. 
+In other words, Safari makes all Medium- and Low-priority resources wait
+ in line until all High-priority items are done loading, even though 
+we’re working with the exact same HTML. You might say that Safari’s 
+behavior makes the most sense, as you can see in that last image that 
+Chrome seemingly excludes some High-priority resources out of Tight 
+Mode. There’s clearly some tomfoolery happening there that we’ll get to.</p><p>Where’s
+ Firefox in all this? It doesn’t take any extra tightening measures when
+ evaluating the priority of the resources on a page. We might consider 
+this the “classic” waterfall approach to fetching and loading resources.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/3-tight-mode-chtome-safari-firefox.png"><img alt="Comparison of Chrome, Safari, and Firefox Tight Mode" height="447" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/3-tight-mode-chtome-safari-firefox.png" width="800" /></a><figcaption class="op-vertical-bottom">Figure 3: Chrome and Safari have implemented Tight Mode while Firefox maintains a simple waterfall.(<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/3-tight-mode-chtome-safari-firefox.png">Large preview</a>)</figcaption></figure><h2 id="chrome-and-safari-trigger-tight-mode-differently">Chrome And Safari Trigger Tight Mode Differently&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#chrome-and-safari-trigger-tight-mode-differently">#</a></h2><p>Robin
+ makes this clear as day in his talk. Chrome and Safari are both Tight 
+Mode proponents, yet trigger it under differing circumstances that we 
+can outline like this:</p><table class="tablesaw break-out"><thead><tr><th><br /></th><th>Chrome</th><th>Safari</th></tr></thead><tbody><tr><td data-label="">Tight Mode triggered</td><td data-label="Chrome">While blocking JS in the <code>&lt;head&gt;</code> is busy.</td><td data-label="Safari">While blocking JS or CSS anywhere is busy.</td></tr></tbody></table><p>Notice that Chrome only looks at the document <code>&lt;head&gt;</code> when prioritizing resources, and <strong>only when it involves JavaScript</strong>.
+ Safari, meanwhile, also looks at JavaScript, but CSS as well, and 
+anywhere those things might be located in the document — regardless of 
+whether it’s in the <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code>.
+ That helps explain why Chrome excludes images marked as High priority 
+in Figure 2 from its Tight Mode implementation — it only cares about 
+JavaScript in this context.</p><p>So, even if Chrome encounters a script file with <code>fetchpriority="high"</code>
+ in the document body, the file is not considered a “High” priority and 
+it will be loaded after the rest of the items. Safari, meanwhile, honors
+ <code>fetchpriority</code> anywhere in the document. This helps explain
+ why Chrome leaves two scripts on the table, so to speak, in Figure 2, 
+while Safari appears to load them during Tight Mode.</p><p>That’s not to say Safari isn’t doing anything weird in its process. Given the following markup:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>head</span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- two high-priority scripts --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-1.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-1.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+
+  <span class="token comment">&lt;!-- two low-priority scripts --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-3.js<span class="token punctuation">"</span></span> <span class="token attr-name">defer</span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-4.js<span class="token punctuation">"</span></span> <span class="token attr-name">defer</span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>head</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>body</span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- five low-priority scripts --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-1.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-2.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-3.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-4.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-5.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>body</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>…you might expect that Safari would delay the two Low-priority scripts in the <code>&lt;head&gt;</code> until the five images in the <code>&lt;body&gt;</code> are downloaded. But that’s not the case. Instead, Safari loads those two scripts during its version of Tight Mode.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/4-safari-deferred-scripts-head.png"><img alt="Safari deferred scripts" height="452" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/4-safari-deferred-scripts-head.png" width="800" /></a><figcaption class="op-vertical-bottom">Figure 4: Safari treats deferred scripts in the <code>&lt;head&gt;</code> with High priority. (<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/4-safari-deferred-scripts-head.png">Large preview</a>)</figcaption></figure><h2 id="chrome-and-safari-exceptions">Chrome And Safari Exceptions&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#chrome-and-safari-exceptions">#</a></h2><p>I
+ mentioned earlier that Low-priority resources are loaded in during the 
+second phase of loading after Tight Mode has been completed. But I also 
+mentioned that there’s a big caveat to that behavior. Let’s touch on 
+that now.</p><p>According to Patrick’s article, we know that Tight Mode 
+is “the initial phase and constraints loading lower-priority resources 
+until the body is attached to the document (essentially, after all 
+blocking scripts in the head have been executed).” But there’s a second 
+part to that definition that I left out:</p><blockquote>“In tight mode, 
+low-priority resources are only loaded if there are less than two 
+in-flight requests at the time that they are discovered.”</blockquote><p>A-ha! So, there <em>is</em>
+ a way for low-priority resources to load in Tight Mode. It’s when there
+ are less than two “in-flight” requests happening when they’re detected.</p><p>Wait, what does “in-flight” even mean?</p><p>That’s
+ what’s meant by less than two High- or Medium-priority items being 
+requested. Robin demonstrates this by comparing Chrome to Safari under 
+the same conditions, where there are only two High-priority scripts and 
+ten regular images in the mix:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>head</span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- two high-priority scripts --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-1.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script-1.js<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>head</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>body</span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- ten low-priority images --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-1.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-2.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-3.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-4.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-5.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token comment">&lt;!-- rest of images --&gt;</span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-10.jpg<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>body</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Let’s look at what Safari does first because it’s the most straightforward approach:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/5-safari-tight-mode.jpg"><img alt="Safari Tight Mode" height="231" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/5-safari-tight-mode.jpg" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/5-safari-tight-mode.jpg">Large preview</a>)</figcaption></figure><p>Nothing
+ tricky about that, right? The two High-priority scripts are downloaded 
+first and the 10 images flow in right after. Now let’s look at Chrome:</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/6-chrome-tight-mode.jpg"><img alt="Chrome Tight Mode" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/6-chrome-tight-mode.jpg" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/tight-mode-why-browsers-produce-different-performance-results/6-chrome-tight-mode.jpg">Large preview</a>)</figcaption></figure><p>We
+ have the two High-priority scripts loaded first, as expected. But then 
+Chrome decides to let in the first five images with Medium priority, 
+then excludes the last five images with Low priority. What. The. Heck.</p><p>The reason is a noble one: Chrome wants to load the first five images because, presumably, the <a href="https://www.debugbear.com/docs/metrics/largest-contentful-paint?utm_campaign=sm-7">Largest Contentful Paint</a>
+ (LCP) is often going to be one of those images and Chrome is hedging 
+bets that the web will be faster overall if it automatically handles 
+some of that logic. Again, it’s a noble line of reasoning, even if it 
+isn’t going to be 100% accurate. It does muddy the waters, though, and 
+makes understanding Tight Mode a lot harder when we see Medium- and 
+Low-priority items treated as High-priority citizens.</p><p>Even muddier
+ is that Chrome appears to only accept up to two Medium-priority 
+resources in this discriminatory process. The rest are marked with Low 
+priority.</p><p>That’s what we mean by “less than two in-flight 
+requests.” If Chrome sees that only one or two items are entering Tight 
+Mode, then <strong>it automatically prioritizes up to the first five non-critical images</strong> as an LCP optimization effort.</p><p>Truth
+ be told, Safari does something similar, but in a different context. 
+Instead of accepting Low-priority items when there are less than two 
+in-flight requests, Safari accepts both Medium and Low priority in Tight
+ Mode and from anywhere in the document regardless of whether they are 
+located in the <code>&lt;head&gt;</code> or not. The exception is any asynchronous or deferred script because, as we saw earlier, those get loaded right away anyway.</p><h2 id="how-to-manipulate-tight-mode">How To Manipulate Tight Mode&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#how-to-manipulate-tight-mode">#</a></h2><p>This
+ might make for a great follow-up article, but this is where I’ll refer 
+you directly to Robin’s video because his first-person research is worth
+ consuming directly. But here’s the gist:</p><ul><li>We have these high-level features that can help influence priority, including <strong>resource hints</strong> (i.e., <code>preload</code> and <code>preconnect</code>), the <a href="https://www.debugbear.com/blog/fetchpriority-attribute?utm_campaign=sm-7"><strong>Fetch Priority API</strong></a>, and <strong>lazy-loading techniques</strong>.</li><li>We can indicate <code>fetchpriority="high"</code> and <code>fetchpriority="low"</code> on items.</li></ul><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>lcp-image.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">fetchpriority</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>high<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>preload<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>defer.js<span class="token punctuation">"</span></span> <span class="token attr-name">as</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>script<span class="token punctuation">"</span></span> <span class="token attr-name">fetchpriority</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>low<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><ul><li>Using <code>fetchpriority="high"</code> is one way we can get items lower in the source included in Tight Mode. Using <code>fetchpriority="low</code> is one way we can get items higher in the source excluded from Tight Mode.</li><li>For Chrome, this works on images, asynchronous/deferred scripts, and scripts located at the bottom of the <code>&lt;body&gt;</code>.</li><li>For Safari, this only works on images.</li></ul><p>Again, watch Robin’s talk for the full story <a href="https://youtu.be/p0lFyPuH8Zs?feature=shared&amp;t=1712">starting around the 28:32 marker</a>.</p><h2 id="that-s-tight-mode">That’s Tight… Mode&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2025/01/tight-mode-why-browsers-produce-different-performance-results/#that-s-tight-mode">#</a></h2><p>It’s
+ bonkers to me that there is so little information about Tight Mode 
+floating around the web. I would expect something like this to be 
+well-documented somewhere, certainly over at Chrome Developers or 
+somewhere similar, but all we have is a lightweight Google Doc and a 
+thorough presentation to paint a picture of how two of the three major 
+browsers fetch and prioritize resources. Let me know if you have 
+additional information that you’ve either published or found — I’d love 
+to include them in the discussion.</p>

@@ -1,0 +1,72 @@
+<p>&nbsp;we will explain how to <strong>Delete Files in Golang</strong>.
+While working with files and directories, sometimes we need to delete
+ specific file or all files from a directory. It’s very easy in Golang 
+to delete a file. There are a <code>Remove()</code> and <code>RemoveAll()</code> method from <code>os</code> package in Golang to delete the files from a directory.&nbsp;</p><p>&nbsp;</p><h2>Deleting Specific File</h2>
+<p>We can use the method <code>Remove()</code> to delete files from a directory. Here in below example code we will pass file path to delete file.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    
+    file </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"C:/Go/bin/file/files/IMG_4322.jpg"</span><span class="pln">
+    
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+        </span><span class="kwd">return</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"File delete successfully."</span><span class="pun">)</span><span class="pln">
+	   
+</span><span class="pun">}</span></pre>
+<h2>Deleting All Files from Directory</h2>
+<p>We will delete all files by reading all files from a directory. Here we will open the directory with <code>os.Open()</code> method and then read directory using <code>Readdir</code> method. Then we will loop through all files and delete one by one using <code>os.Remove()</code> method.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    
+    directory </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"C:/Go/bin/file/files/"</span><span class="pln">
+    
+    readDirectory</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">Open</span><span class="pun">(</span><span class="pln">directory</span><span class="pun">)</span><span class="pln">
+    allFiles</span><span class="pun">,</span><span class="pln"> _ </span><span class="pun">:=</span><span class="pln"> readDirectory</span><span class="pun">.</span><span class="typ">Readdir</span><span class="pun">(</span><span class="lit">0</span><span class="pun">)</span><span class="pln">
+    
+    </span><span class="kwd">for</span><span class="pln"> f </span><span class="pun">:=</span><span class="pln"> range</span><span class="pun">(</span><span class="pln">allFiles</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        file </span><span class="pun">:=</span><span class="pln"> allFiles</span><span class="pun">[</span><span class="pln">f</span><span class="pun">]</span><span class="pln">
+
+        fileName </span><span class="pun">:=</span><span class="pln"> file</span><span class="pun">.</span><span class="typ">Name</span><span class="pun">()</span><span class="pln">
+        filePath </span><span class="pun">:=</span><span class="pln"> directory </span><span class="pun">+</span><span class="pln"> fileName
+        
+        os</span><span class="pun">.</span><span class="typ">Remove</span><span class="pun">(</span><span class="pln">filePath</span><span class="pun">)</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"Deleted file:"</span><span class="pun">,</span><span class="pln"> filePath</span><span class="pun">)</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>The above example code will delete all files with following messages:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">Deleted</span><span class="pln"> file</span><span class="pun">:</span><span class="pln"> C</span><span class="pun">:</span><span class="str">/Go/</span><span class="pln">bin</span><span class="pun">/</span><span class="pln">file</span><span class="pun">/</span><span class="pln">files</span><span class="pun">/</span><span class="pln">IMG_4322</span><span class="pun">.</span><span class="pln">jpg
+</span><span class="typ">Deleted</span><span class="pln"> file</span><span class="pun">:</span><span class="pln"> C</span><span class="pun">:</span><span class="str">/Go/</span><span class="pln">bin</span><span class="pun">/</span><span class="pln">file</span><span class="pun">/</span><span class="pln">files</span><span class="pun">/</span><span class="pln">IMG_4323</span><span class="pun">.</span><span class="pln">jpg
+</span><span class="typ">Deleted</span><span class="pln"> file</span><span class="pun">:</span><span class="pln"> C</span><span class="pun">:</span><span class="str">/Go/</span><span class="pln">bin</span><span class="pun">/</span><span class="pln">file</span><span class="pun">/</span><span class="pln">files</span><span class="pun">/</span><span class="pln">IMG_4324</span><span class="pun">.</span><span class="pln">jpg
+</span><span class="typ">Deleted</span><span class="pln"> file</span><span class="pun">:</span><span class="pln"> C</span><span class="pun">:</span><span class="str">/Go/</span><span class="pln">bin</span><span class="pun">/</span><span class="pln">file</span><span class="pun">/</span><span class="pln">files</span><span class="pun">/</span><span class="pln">IMG_4325</span><span class="pun">.</span><span class="pln">jpg</span></pre>
+<p>We can also delete all files from a directory using <code>os.RemoveAll()</code> default method. Here is the complete code to delete all files using <code>os.RemoveAll()</code> method. </p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+    </span><span class="str">"fmt"</span><span class="pln">
+    </span><span class="str">"os"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    
+    directory </span><span class="pun">:=</span><span class="pln"> </span><span class="str">"C:/Go/bin/file/files/"</span><span class="pln">
+    
+    err </span><span class="pun">:=</span><span class="pln"> os</span><span class="pun">.</span><span class="typ">RemoveAll</span><span class="pun">(</span><span class="pln">directory</span><span class="pun">)</span><span class="pln"> 
+    </span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+        </span><span class="kwd">return</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="str">"All files deleted from directory."</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>

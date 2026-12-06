@@ -1,0 +1,104 @@
+<p>&nbsp;</p><p>jQuery DataTables is a popular jQuery library to display data in grid
+ table. The DataTables convert simple HTML table into feature rich HTML 
+Table with advance options like searching, sorting and pagination. </p>
+<p>So if you’re thinking about integrating jQuery DataTables in your 
+Angular 8 project then you’re here at right place. In our previous 
+Angular 8 tutroal, you have learned how to create forms with validation in Angular 8.  In this tutorial you will learn how to<strong> create Angular 8 project and integrate jQuery DataTables</strong> using angular datatable components.</p><p>
+We will cover this tutorial step by step to load create Angular 8 
+project and load required modules to integrate jQuery Datatables. We 
+will also implement to make REST API HTTP call to load dynamic data from
+ server end to display in jQuery DataTables.</p><p>&nbsp;</p><h3>Step1: How to Install Angular CLI</h3>
+<p>First we will install Angular CLI to create Angular 8 project. We will need <strong>Node 8.9 or higher and NPM 6 or higher </strong> to create Angular 8 project and use DataTables. You can check  Node version by using <code>node --version</code> and <code>npm --version</code>. You can install latest Angular 8 by using following command.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="pln">npm install </span><span class="pun">-</span><span class="pln">g </span><span class="lit">@angular</span><span class="pun">/</span><span class="pln">cli</span></pre>
+<h3>Step2: Create a  New Angular 8 Project</h3>
+<p>We will create a new Angular 8 project to use DataTables to show records. We will create project <code>angular_datatables_project</code> using following command. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="kwd">new</span><span class="pln"> angular_datatables_project
+</span></pre>
+<p>After above project created, it will generate all of your project files in project folder.</p>
+<h3>Step3: Install jQuery and DataTables Dependencies</h3>
+<p>Now we go to the project folder <code>angular_datatables_project</code> and installed required jQuery DataTables library.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">cd angular_datatables_project</span></pre>
+<p>We will install jQuery DataTables libraray using following commands.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">$ npm install jquery </span><span class="pun">--</span><span class="pln">save
+$ npm install datatables</span><span class="pun">.</span><span class="pln">net </span><span class="pun">--</span><span class="pln">save
+$ npm install datatables</span><span class="pun">.</span><span class="pln">net</span><span class="pun">-</span><span class="pln">dt </span><span class="pun">--</span><span class="pln">save
+$ npm install angular</span><span class="pun">-</span><span class="pln">datatables </span><span class="pun">--</span><span class="pln">save
+$ npm install </span><span class="lit">@types</span><span class="pun">/</span><span class="pln">jquery </span><span class="pun">--</span><span class="pln">save</span><span class="pun">-</span><span class="pln">dev
+$ npm install </span><span class="lit">@types</span><span class="pun">/</span><span class="pln">datatables</span><span class="pun">.</span><span class="pln">net </span><span class="pun">--</span><span class="pln">save</span><span class="pun">-</span><span class="pln">dev</span></pre>
+<h3>Step4: Import jQuery DataTables and CSS Files</h3>
+<p>After successful installation of jQuery Datatables and related files, we will import CSS and JS libraries in the <code>angular.json</code> file as shown below.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="pun">...</span><span class="pln">
+	</span><span class="str">"styles"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+	  </span><span class="str">"src/styles.css"</span><span class="pun">,</span><span class="pln">
+	  </span><span class="str">"node_modules/datatables.net-dt/css/jquery.dataTables.css"</span><span class="pln">
+	</span><span class="pun">],</span><span class="pln">
+	</span><span class="str">"scripts"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+	  </span><span class="str">"node_modules/jquery/dist/jquery.js"</span><span class="pun">,</span><span class="pln">
+	  </span><span class="str">"node_modules/datatables.net/js/jquery.dataTables.js"</span><span class="pln">
+	</span><span class="pun">],</span><span class="pln">
+</span><span class="pun">...</span><span class="pln">
+</span><span class="pun">...</span></pre>
+<h3>Step5:  Add Dependencies App Modules</h3>
+<p>We will add dependencies into <code>app.module.ts</code> file.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">NgModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">DataTablesModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'angular-datatables'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="typ">HttpClientModule</span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/common/http'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">CommonModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/common'</span><span class="pun">;</span><span class="pln"> 
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'./app.component'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">BrowserModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/platform-browser'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@NgModule</span><span class="pun">({</span><span class="pln">
+  declarations</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">AppComponent</span><span class="pln">
+  </span><span class="pun">],</span><span class="pln">
+  imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="typ">BrowserModule</span><span class="pun">,</span><span class="pln">
+    </span><span class="typ">DataTablesModule</span><span class="pun">,</span><span class="pln">
+    </span><span class="typ">HttpClientModule</span><span class="pun">,</span><span class="pln">
+    </span><span class="typ">CommonModule</span><span class="pln">
+  </span><span class="pun">],</span><span class="pln">
+  providers</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[],</span><span class="pln">
+  bootstrap</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="typ">AppComponent</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppModule</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="pun">}</span></pre>
+<h3>Step6: Add DataTables Modules and Make HTTP Request to Load Data</h3>
+<p>We will also add DataTables modules into <code>app.componenet.ts file</code>.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">DataTablesModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'angular-datatables'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="typ">BrowserModule</span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/platform-browser'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="typ">HttpClient</span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/common/http'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="str">'rxjs/Rx'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Observable</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'rxjs/Rx'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">CommonModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/common'</span><span class="pun">;</span></pre>
+<p>Now we will make HTTP request to get all data from server by making 
+REST API call. We will store returned response data into object to use 
+in templatre file to display reocrds.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">public</span><span class="pln"> empData</span><span class="pun">:</span><span class="pln"> </span><span class="typ">Object</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">public</span><span class="pln"> temp</span><span class="pun">:</span><span class="pln"> </span><span class="typ">Object</span><span class="pun">=</span><span class="kwd">false</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">constructor</span><span class="pun">(</span><span class="kwd">private</span><span class="pln"> http</span><span class="pun">:</span><span class="pln"> </span><span class="typ">HttpClient</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{}</span><span class="pln">
+ngOnInit</span><span class="pun">():</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">http</span><span class="pun">.</span><span class="kwd">get</span><span class="pun">(</span><span class="str">'https://jsonplaceholder.typicode.com/posts'</span><span class="pun">).</span><span class="pln">subscribe</span><span class="pun">((</span><span class="pln">resp</span><span class="pun">:</span><span class="pln"> </span><span class="typ">Response</span><span class="pun">)</span><span class="pln"> </span><span class="pun">=&gt;</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">empData </span><span class="pun">=</span><span class="pln"> resp</span><span class="pun">;</span><span class="pln">
+	</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">temp </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">true</span><span class="pun">;</span><span class="pln">
+  </span><span class="pun">});</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<h3>Step7: Display Records in DataTables in Angular 8</h3>
+<p>Now we will make changes into <code>app.component.html</code> file to display records in DataTables. We will loop through <code>empData</code> object to bind data into table.</p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;table</span><span class="pln"> </span><span class="atn">datatable</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"table row-border hover"</span><span class="pln"> *</span><span class="atn">ngIf</span><span class="pun">=</span><span class="atv">"this.temp"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;thead&gt;</span><span class="pln">
+    </span><span class="tag">&lt;tr&gt;</span><span class="pln">
+      </span><span class="tag">&lt;th&gt;</span><span class="pln">UserId</span><span class="tag">&lt;/th&gt;</span><span class="pln">
+      </span><span class="tag">&lt;th&gt;</span><span class="pln">Subject</span><span class="tag">&lt;/th&gt;</span><span class="pln">
+      </span><span class="tag">&lt;th&gt;</span><span class="pln">Message</span><span class="tag">&lt;/th&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/tr&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/thead&gt;</span><span class="pln">
+  </span><span class="tag">&lt;tbody&gt;</span><span class="pln">
+    </span><span class="tag">&lt;tr</span><span class="pln"> *</span><span class="atn">ngFor</span><span class="pun">=</span><span class="atv">"let emp of this.empData"</span><span class="tag">&gt;</span><span class="pln">
+      </span><span class="tag">&lt;td&gt;</span><span class="pln">{{emp.userId}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">
+      </span><span class="tag">&lt;td&gt;</span><span class="pln">{{emp.title}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">
+      </span><span class="tag">&lt;td&gt;</span><span class="pln">{{emp.body}}</span><span class="tag">&lt;/td&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/tr&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/tbody&gt;</span><span class="pln">
+</span><span class="tag">&lt;/table&gt;</span></pre>
+<p>Here in this short tutorial you have learned how to install Angular 8
+ CLI and create new Angular 8 project. You have learned how to integrate
+ jQuery DataTables with Angular 8 project with angular datatable 
+components. If you have any query or suggestions, feel free to give your
+ comments.  </p>

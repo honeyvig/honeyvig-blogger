@@ -1,0 +1,154 @@
+<p>&nbsp;We have the lot of use case to send the email through the code.&nbsp; For 
+that purpose, I had post this to send email / notification through the <b>python</b> <b>smtp</b>.<br />
+<br />
+</p><div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhF6f07lcvG3wVzzMz046azZ8f-48tYhR_484u1bbc6KfM1_1WYVDq9bQ2FsPvzSBpqPRv1I2Ilp1Dzh8Ux7FPX9yGtqnum_sOWwGltGG_jIeVAOMoDlKJeXnCrOoghqf0E7dttSox-gZk/s1600/paper-plane-icon.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="400" data-original-width="600" height="425" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhF6f07lcvG3wVzzMz046azZ8f-48tYhR_484u1bbc6KfM1_1WYVDq9bQ2FsPvzSBpqPRv1I2Ilp1Dzh8Ux7FPX9yGtqnum_sOWwGltGG_jIeVAOMoDlKJeXnCrOoghqf0E7dttSox-gZk/s640/paper-plane-icon.png" width="640" /></a></div>
+<br />
+<h4 style="text-align: left;">
+Description</h4>
+<div>
+&nbsp; &nbsp; &nbsp;We have to send the email using the python code. That will use the 
+third party smtp library to send email. For this we have to get the smtp
+ configuration from the <b>email service provider</b>.&nbsp; Based on the 
+configuration we can send the normal email or attached one. But this 
+will help us to send the marketing email / notification and other 
+purpose.</div>
+<h4 style="text-align: left;">
+Pre-requesting&nbsp;</h4>
+<div>
+Have to install python on your machine. And have to install&nbsp;<b>smtplib</b> library with the help of&nbsp; pip or other tool. Have to get the gmail smtp information</div>
+<br />
+<h4 style="text-align: left;">
+Use cases :</h4>
+<div>
+Now a days with out email notification none of the application 
+delivered.&nbsp; That would help to boom the sales or reach out the right 
+customer.</div>
+<h4 style="text-align: left;">
+Sample code</h4>
+<div>
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;"> 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</pre>
+</td><td><pre style="line-height: 125%; margin: 0;"><span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">smtplib</span>;
+
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">email.utils</span>
+
+<span style="color: #008800; font-weight: bold;">def</span> <span style="color: #0066bb; font-weight: bold;">send_email</span>():
+
+    gmail_user <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">"honeywebcreator@gmail.com"</span>
+
+    gmail_pwd <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">"*************"</span>
+
+    FROM <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">'Honey Vig'</span>
+
+honey
+
+    SUBJECT <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">"Testing Mail sent via Python"</span>
+
+    TEXT <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">"The mail may contain the warm message so please be secure while reading.... "</span>
+
+    <span style="color: #888888;"># Prepare actual message</span>
+
+    message <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">"""\From: %s</span><span style="background-color: #fff0f0; color: #666666; font-weight: bold;">\n</span><span style="background-color: #fff0f0;">To: %s</span><span style="background-color: #fff0f0; color: #666666; font-weight: bold;">\n</span><span style="background-color: #fff0f0;">Subject: %s</span><span style="background-color: #fff0f0; color: #666666; font-weight: bold;">\n\n</span><span style="background-color: #fff0f0;">%s</span>
+
+<span style="background-color: #fff0f0;">    """</span> <span style="color: #333333;">%</span> (FROM, <span style="background-color: #fff0f0;">", "</span><span style="color: #333333;">.</span>join(TO), SUBJECT, TEXT)
+
+    <span style="color: #008800; font-weight: bold;">try</span>:
+        server <span style="color: #333333;">=</span> smtplib<span style="color: #333333;">.</span>SMTP(<span style="background-color: #fff0f0;">'smtp.gmail.com:587'</span>)
+
+ server<span style="color: #333333;">.</span>ehlo()
+
+ server<span style="color: #333333;">.</span>starttls()
+
+        server<span style="color: #333333;">.</span>login(gmail_user, gmail_pwd)
+
+        server<span style="color: #333333;">.</span>sendmail(FROM, TO, message)
+
+        <span style="color: #888888;">#server.quit()</span>
+
+        server<span style="color: #333333;">.</span>close()
+
+        <span style="color: #007020;">print</span> <span style="background-color: #fff0f0;">'successfully sent the mail'</span>
+
+    <span style="color: #008800; font-weight: bold;">except</span> <span style="color: red; font-weight: bold;">Exception</span> <span style="color: #008800; font-weight: bold;">as</span> ex:
+
+        <span style="color: #007020;">print</span> <span style="background-color: #fff0f0;">"failed to send mail"</span>,ex
+
+<span style="color: #888888;"># Sending email</span>
+send_email()
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div>
+<br /></div>
+<div>
+<br /></div>
+<div>
+The above code Send the mail to Listed to address using the gmail smtp 
+mail server. The login credential is your gmail user name and password.<br />
+<br />
+&nbsp;Then the to address must be a list.<br />
+<br />
+&nbsp;Need to configure the smtp server to gmail smtp server. for example smtp.gmail.com:587<br />
+<br />
+Then call the login method to process login in gmail account. after that
+ we need to send the mail so call the sendmail() function.<br />
+<b><br /></b>
+<b>Note :&nbsp;</b><br />
+<b>&nbsp; &nbsp; </b>we can send the email using the different smtp provider. The some SMTP providers detail given below,<br />
+<br />
+<b>Gmail SMTP&nbsp; </b>detail&nbsp; - the detail&nbsp; link is&nbsp;<a href="https://support.google.com/a/answer/176600?hl=en" target="_blank">&nbsp; https://support.google.com/a/answer/176600?hl=en</a><br />
+<br />
+<b>SendGrid SMTP</b> detail - the detail link is&nbsp;<a href="https://sendgrid.com/docs/API_Reference/SMTP_API/integrating_with_the_smtp_api.html">https://sendgrid.com/docs/API_Reference/SMTP_API/integrating_with_the_smtp_api.html</a></div>
+<div>
+<br />
+<b>ElasticMail SMTP</b> detail -&nbsp;https://elasticemail.com/resources/settings/smtp-api/</div>

@@ -1,0 +1,214 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">There
+ were duelling proposals floating around for adding support for 
+masonry-style layouts in CSS. In one corner is a proposal that extends 
+the existing CSS Grid specification. In the other corner is a second 
+proposal that sets up masonry as a standalone module. Well, not until 
+recently. Now, there are three proposals with Apple WebKit’s “Item Flow”
+ as the third option. The first two sides make strong points, and the 
+third one merges them into one, all of which you will learn about in 
+this article.</section></div><p>You’ve got a Pinterest-style layout to 
+build, but you’re tired of JavaScript. Could CSS finally have the 
+answer? Well, for a beginner, taking a look at the pins on your 
+Pinterest page, you might be convinced that the CSS grid layout is 
+enough, but not until you begin to build do you realise <code>display: grid</code>
+ with additional tweaks is less than enough. In fact, Pinterest built 
+its layout with JavaScript, but how cool would it be if it were just 
+CSS? If there were a CSS display property that gave such a layout 
+without any additional JavaScript, how awesome would that be?</p><p>Maybe there is. The CSS grid layout has an <strong>experimental masonry value</strong> for <code>grid-template-rows</code>.
+ The masonry layout is an irregular, flowing grid. Irregular in the 
+sense that, instead of following a rigid grid pattern with spaces left 
+after shorter pieces, the items in the next row of a masonry layout rise
+ to fill the spaces on the masonry axis. It’s the dream for portfolios, 
+image galleries, and social feeds — designs that thrive on organic flow.
+ But here’s the catch: while this experimental feature exists (think 
+Firefox Nightly with a flag enabled), it’s not the seamless solution you
+ might expect, thanks to limited browser support and some rough edges in
+ its current form.</p><p>Maybe there isn’t. CSS lacks native masonry support, forcing developers to use hacks or JavaScript libraries like <a href="https://masonry.desandro.com">Masonry.js</a>. Developers with a good design background have expressed their criticism about the CSS grid form of masonry, with <a href="https://www.smashingmagazine.com/native-css-masonry-layout-css-grid/">Rachel</a> highlighting that <strong>masonry’s organic flow contrasts with Grid’s strict two-dimensional structure</strong>, potentially confusing developers expecting Grid-like behaviour or <a href="https://ishadeed.com/article/should-masonry-be-part-of-css-grid/">Ahmad Shadeed</a>
+ fussing about how it makes the grid layout more complex than it should 
+be, potentially overwhelming developers who value Grid’s clarity for 
+structured layouts. <a href="https://css-tricks.com/css-masonry-css-grid/">Geoff</a> also echoes Rachel Andrew’s concern that <em>“teaching
+ and learning grid to get to understand masonry behaviour unnecessarily 
+lumps two different formatting contexts into one,”</em> complicating education for designers and developers who rely on clear mental models.</p><p>Perhaps
+ there might be hope. The Apple WebKit team just sprung up a new 
+contender, which claims not only to merge the pros of grid and masonry 
+into a unified system shorthand but also includes flexbox concepts. 
+Imagine the best of three CSS layout systems in one.</p><p>Given these complaints and criticisms — and a new guy in the game — the question is:</p><blockquote>Should CSS Grid expand to handle Masonry, or should a new, dedicated module take over, or should <code>item-flow</code> just take the reins?<h2 id="the-state-of-masonry-in-css-today">The State Of Masonry In CSS Today</h2><p>Several
+ developers have attempted to create workarounds to achieve a masonry 
+layout in their web applications using CSS Grid with manual row-span 
+hacks, CSS Columns, and JavaScript libraries. Without native masonry, 
+developers often turn to Grid hacks like this: a <code>grid-auto-rows</code> trick paired with JavaScript to fake the flow. It works — sort of — but the cracks show fast.</p><p>For
+ instance, the example below relies on JavaScript to measure each item’s
+ height after rendering, calculate the number of 10px rows (plus gaps) 
+the item should span while setting <code>grid-row-end</code> dynamically, and use event listeners to adjust the layout upon page load and window resize.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html">/* HTML */
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>masonry-grid<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>masonry-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image1.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Image 1<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>masonry-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Short text content here.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>masonry-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image2.jpg<span class="token punctuation">"</span></span> <span class="token attr-name">alt</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Image 2<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>masonry-item<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span><span class="token punctuation">&gt;</span></span>Longer text content that spans multiple lines to show height variation.<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token comment">/* CSS */</span>
+<span class="token selector">.masonry-grid</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>auto-fill<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>200px<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">/* Responsive columns */</span>
+  <span class="token property">grid-auto-rows</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* Small row height for precise spanning */</span>
+  <span class="token property">grid-auto-flow</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span> <span class="token comment">/* Fills columns left-to-right */</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span> <span class="token comment">/* Spacing between items */</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.masonry-item</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Ensure content doesn’t overflow */</span>
+  <span class="token property">overflow</span><span class="token punctuation">:</span> hidden<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.masonry-item img</span> <span class="token punctuation">{</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> auto<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> block<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.masonry-item p</span> <span class="token punctuation">{</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><div class="break-out"><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token comment">// JavaScript</span>
+
+<span class="token keyword">function</span> <span class="token function">applyMasonry</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> grid <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">'.masonry-grid'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> items <span class="token operator">=</span> grid<span class="token punctuation">.</span><span class="token function">querySelectorAll</span><span class="token punctuation">(</span><span class="token string">'.masonry-item'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  items<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">item</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Reset any previous spans</span>
+    item<span class="token punctuation">.</span>style<span class="token punctuation">.</span>gridRowEnd <span class="token operator">=</span> <span class="token string">'auto'</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Calculate the number of rows to span based on item height</span>
+    <span class="token keyword">const</span> rowHeight <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">;</span> 
+    <span class="token keyword">const</span> gap <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">;</span> 
+    <span class="token keyword">const</span> itemHeight <span class="token operator">=</span> item<span class="token punctuation">.</span><span class="token function">getBoundingClientRect</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>height<span class="token punctuation">;</span>
+    <span class="token keyword">const</span> rowSpan <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">ceil</span><span class="token punctuation">(</span><span class="token punctuation">(</span>itemHeight <span class="token operator">+</span> gap<span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>rowHeight <span class="token operator">+</span> gap<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Apply the span</span>
+    item<span class="token punctuation">.</span>style<span class="token punctuation">.</span>gridRowEnd <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">span </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>rowSpan<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Run on load and resize</span>
+window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'load'</span><span class="token punctuation">,</span> applyMasonry<span class="token punctuation">)</span><span class="token punctuation">;</span>
+window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">'resize'</span><span class="token punctuation">,</span> applyMasonry<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>This
+ Grid hack gets us close to a masonry layout — items stack, gaps fill, 
+and it looks decent enough. But let’s be real: it’s not there yet. The 
+code sample above, unlike native <code>grid-template-rows: masonry</code>
+ (which is experimental and only exists on Firefox Nightly), relies on 
+JavaScript to calculate spans, defeating the “no JavaScript” dream. The 
+JavaScript logic works by recalculating spans on resize or content 
+change. As <a href="https://css-tricks.com/native-css-masonry-layout-in-css-grid/">Chris Coyier</a> noted in his critique of similar hacks, this can lead to lag on complex pages.</p><p>Also, the logical DOM order might not match the visual flow, a concern <a href="https://www.smashingmagazine.com/native-css-masonry-layout-css-grid/">Rachel Andrew</a>
+ raised about masonry layouts generally. Finally, if images load slowly 
+or content shifts (e.g., lazy-loaded media), the spans need 
+recalculation, risking layout jumps. It’s not really the ideal hack; I’m
+ sure you’d agree.</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aDevelopers%20need%20a%20smooth%20experience,%20and%20ergonomically%20speaking,%20hacking%20Grid%20with%20scripts%20is%20a%20mental%20juggling%20act.%20It%20forces%20you%20to%20switch%20between%20CSS%20and%20JavaScript%20to%20tweak%20a%20layout.%20A%20native%20solution,%20whether%20Grid-powered%20or%20a%20new%20module,%20has%20to%20nail%20effortless%20responsiveness,%20neat%20rendering,%20and%20a%20workflow%20that%20does%20not%20make%20you%20break%20your%20tools.%0a&amp;url=https://smashingmagazine.com%2f2025%2f05%2fmasonry-css-should-grid-evolve-stand-aside-new-module%2f">Developers
+ need a smooth experience, and ergonomically speaking, hacking Grid with
+ scripts is a mental juggling act. It forces you to switch between CSS 
+and JavaScript to tweak a layout. A native solution, whether 
+Grid-powered or a new module, has to nail effortless responsiveness, 
+neat rendering, and a workflow that does not make you break your tools.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>That’s why this debate matters — our daily grind demands it.</p><h2 id="option-1-extending-css-grid-for-masonry">Option 1: Extending CSS Grid For Masonry</h2><p>One
+ way forward is to strengthen the CSS Grid with masonry powers. As of 
+this writing, CSS grids have been extended to accommodate masonry. <code>grid-template-rows: masonry</code>
+ is a draft of CSS Grid Level 3 that is currently experimental in 
+Firefox Nightly. The columns of this layout will remain as a grid axis 
+while the row takes on masonry. The child elements are then laid out 
+item by item along the rows, as with the grid layout’s automatic 
+placement. With this layout, items flow vertically, respecting column 
+tracks but not row constraints.</p><p>This option leaves Grid as your go-to layout system but allows it to handle the flowing, gap-filling stacks we crave.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.masonry-grid</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 10px<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>auto-fill<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>200px<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">grid-template-rows</span><span class="token punctuation">:</span> masonry<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>First
+ off, the grid-masonry style builds on CSS Grid’s familiarity and robust
+ tooling (e.g., DevTools support). As a front-end developer, there’s a 
+chance you’ve played with <code>grid-template-columns</code> or <code>grid-area</code>,
+ so you’re halfway up the learning matrix. Masonry only extends the 
+existing capabilities, eliminating the need to learn a whole new syntax 
+from scratch. Also, Grid’s robust tooling comes along with Chrome 
+DevTools’ grid overlay or Firefox’s layout inspector, removing the need 
+for JavaScript hacks.</p><p>Not so fast: there are limitations. Grid’s specifications already include properties like <code>align-content</code> and <code>grid-auto-flow</code>. Stacking masonry on the list risks turning it into a labyrinth.</p><p>Then there are <strong>the edge cases</strong>.
+ What happens when you want an item to span multiple columns and flow 
+masonry-style? Or when gaps between items don’t align across columns? 
+The specs are still foggy here, and early tests hint at bugs like items 
+jumping unpredictably if content loads dynamically. This issue could 
+break layouts, especially on responsive designs. <strong>The browser compatibility issue</strong>
+ also exists. It’s still experimental, and even with polyfills, it does 
+not work on other browsers except Firefox Nightly. Not something you’d 
+want to try in your next client’s project, right?</p><h2 id="option-2-a-standalone-masonry-module">Option 2: A Standalone Masonry Module</h2><p>What if we had a <code>display: masonry</code>
+ approach instead? Indulge me for a few minutes. This isn’t just wishful
+ thinking. Early CSS Working Group chats have floated the idea, and it’s
+ worth picturing how it could improve layouts. Let’s dive into the 
+vision, <em>how</em> it might work, and <em>what</em> it gains or loses in the process.</p><p>Imagine
+ a layout system that doesn’t lean on Grid’s rigid tracks or Flexbox’s 
+linear flow but instead thrives on vertical stacking with a horizontal 
+twist. The goal? A clean slate for masonry’s signature look: items 
+cascading down columns, filling gaps naturally, no hacks required. 
+Inspired by murmurs in CSSWG discussions and the Chrome team’s 
+alternative proposal, this module would <strong>prioritise fluidity over structure</strong>,
+ giving designers a tool that feels as intuitive as the layouts they’re 
+chasing. Think Pinterest but without JavaScript scaffolding.</p><p>Here’s the pitch: a <code>display</code> value named <code>masonry</code>
+ kicks off a flow-based system where items stack vertically by default, 
+adjusting horizontally to fit the container. You’d control the direction
+ and spacing with simple properties like the following:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.masonry</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> masonry<span class="token punctuation">;</span>
+  <span class="token property">masonry-direction</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 1rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Want more control? Hypothetical extras like <code>masonry-columns: auto</code> could mimic Grid’s <code>repeat(auto-fill, minmax())</code>, while <code>masonry-align: balance</code>
+ might even out column lengths for a polished look. It’s less about 
+precise placement (Grid’s strength) and more about letting content 
+breathe and flow, adapting to whatever screen size is thrown at it. The 
+big win here is a clean break from Grid’s rigid order. A standalone 
+module keeps them distinct: <strong>Grid for order, Masonry for flow</strong>. No more wrestling with Grid properties that don’t quite fit; you get a system tailored to the job.</p><p>Of
+ course, it’s not all smooth sailing. A brand-new spec means starting 
+from zero. Browser vendors would need to rally behind it, which can be 
+slow. Also, it might lead to <strong>confusion of choice</strong>, with developers asking questions like: <em>“Do I use Grid or Masonry for this gallery?”</em>
+ But hear me out: This proposed module might muddy the waters before it 
+clears them, but after the water is clear, it’s safe for use by all and 
+sundry.</p><h2 id="item-flow-a-unified-layout-resolution">Item Flow: A Unified Layout Resolution</h2><p>In March 2025, <a href="https://webkit.org/blog/16587/item-flow-part-1-a-new-unified-concept-for-layout/">Apple’s WebKit team proposed Item Flow</a>,
+ a new system that unifies concepts from Flexbox, Grid, and masonry into
+ a single set of properties. Rather than choosing between enhancing Grid
+ or creating a new masonry module, Item Flow merges their strengths, 
+replacing <code>flex-flow</code> and <code>grid-auto-flow</code> with a shorthand called <code>item-flow</code>. This system introduces four longhand properties:</p><ul><li><code>item-direction</code><br />Controls flow direction (e.g., <code>row</code>, <code>column</code>, <code>row-reverse</code>).</li><li><code>item-wrap</code><br />Manages wrapping behaviour (e.g., <code>wrap</code>, <code>nowrap</code>, <code>wrap-reverse</code>).</li><li><code>item-pack</code><br />Determines packing density (e.g., <code>sparse</code>, <code>dense</code>, <code>balance</code>).</li><li><code>item-slack</code><br />Adjusts tolerance for layout adjustments, allowing items to shrink or shift to fit.</li></ul><p>Item
+ Flow aims to make masonry a natural outcome of these properties, not a 
+separate feature. For example, a masonry layout could be achieved with:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span> <span class="token comment">/* or flex */</span>
+  <span class="token property">item-flow</span><span class="token punctuation">:</span> column wrap dense<span class="token punctuation">;</span>
+
+  <span class="token comment">/* long hand version */</span>
+  <span class="token property">item-direction</span><span class="token punctuation">:</span> column<span class="token punctuation">;</span>
+  <span class="token property">item-wrap</span><span class="token punctuation">:</span> wrap<span class="token punctuation">;</span>
+  <span class="token property">item-pack</span><span class="token punctuation">:</span> dense<span class="token punctuation">;</span>
+
+  <span class="token property">gap</span><span class="token punctuation">:</span> 1rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This
+ setup allows items to flow vertically, wrap into columns, and pack 
+tightly, mimicking masonry’s organic arrangement. The dense packing 
+option, inspired by Grid’s <code>auto-flow: dense</code>, reorders items to minimise gaps, while <code>item-slack</code> could fine-tune spacing for visual balance.</p><p>Item Flow’s promise lies in its <strong>wide use case</strong>. It enhances Grid and Flexbox with features like <code>nowrap</code> for Grid or <code>balance</code> packing for Flexbox, addressing long-standing developer wishlists. However, the proposal is still in discussion, and <a href="https://grok.com/chat/caeffa67-49d2-478e-834d-611d9a7bf204">properties like <code>item-slack</code> face naming debates due to clarity issues for non-native English speakers</a>.</p><p>The downside? Item Flow is a <strong>future-facing concept</strong>,
+ and it has not yet been implemented in browsers as of April 2025. 
+Developers must wait for standardisation and adoption, and the CSS 
+Working Group is still gathering feedback.</p><h2 id="what-s-the-right-path">What’s The Right Path?</h2><p>While
+ there is no direct answer to that question, the masonry debate hinges 
+on balancing simplicity, performance, and flexibility. Extending the 
+Grid with masonry is tempting but risks <strong>overcomplicating</strong> an already robust system. A standalone <code>display: masonry</code> module offers clarity but <strong>adds to CSS’s learning curve.</strong>
+ Item Flow, the newest contender, proposes a unified system that could 
+make masonry a natural extension of Grid and Flexbox, potentially 
+putting the debate to rest at last.</p><p>Each approach has trade-offs:</p><ul><li><strong>Grid with Masonry</strong>: Familiar but potentially clunky, with accessibility and spec concerns.</li><li><strong>New Module</strong>: Clean and purpose-built, but requires learning new syntax.</li><li><strong>Item Flow</strong>: Elegant and versatile but not yet available, with ongoing debates over naming and implementation.</li></ul><p>Item
+ Flow’s ability to enhance existing layouts while supporting masonry 
+makes it a compelling option, but its success depends on browser 
+adoption and community support.</p><h2 id="conclusion">Conclusion</h2><p>So,
+ where do we land after all this? The masonry showdown boils down to 
+three paths: the extension of masonry into CSS Grid, a standalone module
+ for masonry, or Item Flow. Now, the question is, <strong>will CSS finally free us from JavaScript for masonry</strong>, or are we still dreaming?</p><p>Grid’s
+ teasing us with a taste, and a standalone module’s whispering promises —
+ but the finish line’s unclear, and WebKit swoops in with a killer merge
+ shorthand, Item Flow. Browser buy-in, community push, and a few more 
+spec revisions might tell us. For now, it’s your move — test, tweak, and
+ weigh in. The answer’s coming, one layout at a time.</p><h3 id="references">References</h3><ul><li>“<a href="https://ishadeed.com/article/css-grid-masonry/">Should Masonry be part of CSS Grid?</a>” by Ahmad Shadeed</li><li>“<a href="https://css-tricks.com/css-masonry-css-grid/">CSS Masonry &amp; CSS Grid</a>” by Geoff Graham</li><li>“<a href="https://css-irl.info/masonry-in-css/">Masonry? In CSS?!</a>” by Michelle Barker</li><li>“<a href="https://css-tricks.com/native-css-masonry-layout-in-css-grid/">Native CSS Masonry Layout in CSS Grids</a>” by Chris Coyier</li><li>“<a href="https://webkit.org/blog/16587/item-flow-part-1-a-new-unified-concept-for-layout/">Item Flow Part 1: A Unified Concept for Layout</a>” by WebKit</li></ul></blockquote>

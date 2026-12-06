@@ -1,0 +1,46 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">While I was coding a Joomla theme for a client using HTML5 and CSS3, one of the challenges that I faced was to  make the embedded videos elastic. Using the max-width:100% and  height:auto trick works with native HTML5 video tag, but it doesn't work  with embed code using iframe or object tag. After hours of  experimenting and Googling, I finally found a trick on how to achieve  this. If you are creating a responsive design, this simple CSS trick will come in handy.<br />
+<br />
+<h3>Elastic HTML5 Videos</h3>&nbsp;With HTML5 video element, you can easily make it elastic by using the max-width:100% trick As mentioned in the introduction, this trick doesn't work if the  embed code uses iframe or object tag which is commonly used by most  video sharing sites such as YouTube and Vimeo. <br />
+<pre><code>
+video {
+ max-width: 100%;
+ height: auto;
+}
+</code></pre><h3>Elastic Object <span class="amp">&amp;</span> Iframe Embedded Videos</h3>The trick is very simple. You need to wrap the embed code with a  <br />
+<div> container and specify 50% to 60% padding bottom. Then  specify the  child  elements (iframe, object embed) 100% width, 100%  height, with absolute position. This will force the embed elements to  expand fullwidth automatically.<br />
+<h4>CSS</h4><pre><code>
+.video-container {
+ position: relative;
+ padding-bottom: 56.25%;
+ padding-top: 30px;
+ height: 0;
+ overflow: hidden;
+}
+
+.video-container iframe,  
+.video-container object,  
+.video-container embed {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+}
+</code></pre><h4>HTML</h4><pre><code>
+<div class="video-container">
+ <iframe frameborder="0" height="450" src="http://player.vimeo.com/video/6284199?title=0&amp;byline=0&amp;portrait=0" width="800"></iframe>
+</div></code></pre><h3>How to Create Fixed Width <span class="amp">&amp;</span> Elastic</h3>To restrict the width of the video, an additional <br />
+<div> wrapper  is required. Wrap the video with another <div> tag and specify a  fixed width value with max-width:100%.<br />
+<h4>CSS</h4><pre><code>
+.video-wrapper {
+ width: 600px;
+ max-width: 100%;
+}
+</code></pre><h4>HTML</h4><pre><code>
+<div class="video-wrapper">
+ <div class="video-container">
+  <iframe frameborder="0" height="450" src="http://player.vimeo.com/video/6284199?title=0&amp;byline=0&amp;portrait=0" width="800"></iframe>
+ </div><!-- /video -->
+</div><!-- /video-wrapper --> 
+</code></pre><h3>Compatibility</h3>This trick works on all browsers (tested on Chrome, Safari, Firefox, Internet Explorer, Opera, iPhone and iPad).<br />
+<h3>Credits</h3>This trick was found on <a href="http://www.tjkdesign.com/articles/how-to-resize-videos-on-the-fly.asp">tjkdesign.com</a>.</div></div></div></div>

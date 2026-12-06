@@ -1,0 +1,48 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">The http-equiv attribute is used by servers to gather information about a  page using the HTTP header.  The meta tag’s  http-equiv attribute set  is similar to a http header. The attribute lets you to send additional  information to the browser in the http header.  I rarely use any  http-equiv meta elements other than content-type, and had never really  thought about them for any purpose other than caching, So, as I looked  deeper into the possible values, I thought I would “share”. There isn’t  as much depth to this post as my usual endeavors, but hopefully this  will make a good resource to bookmark. <h3>Structure of Meta Element</h3>The structure of the meta element is:<br />
+<code>http-equiv="<em>value</em>" content="<em>value</em><em></em>" /&gt;</code><br />
+Do <strong>not</strong> include the name attribute in the meta when the http-equiv attribute is included.<br />
+<strong>Do</strong> include the content attribute. Below are the various values for the http-equiv attribute:<br />
+<h3>Values for <code>http-equiv</code></h3><dl><dt>content-type” content=”<em>type</em>; charset=<em>charset</em>” /&gt;</dt>
+<dd><em>http-equiv=”content-type”</em> indicates the type of data sent  to the browser, enabling the browsers to know what to do with  data  received. The  element, in all its forms, are optional.  Content-type is the one you really don’t want to omit. For English sites  use . There are many other possible values for  content, such as  for Japanese sites.</dd><dd> </dd>
+<dt>expires” content=”<em>date</em>” /&gt;</dt>
+<dd>The <em>date</em> indicates the date and time that the document is  set to expire. When the date is reached, the document will be reloaded  even if the document is stored in the cache. This  element  is used to disable caching of the document: simply put a date that has  passed in the date, and this will cause the browser to fetch new files.  Put a date far into the future if you want the page to be cached. Note  that IE6 will fetch the content of a users home page when a new browser  window is opened, even if you set it to cache. </dd>
+<dt>set-cookie” content=”<em>name</em>=<em>value</em>; expires=<em>date</em>; path=<em>url</em>“” /&gt;</dt>
+<dd>The <em>name</em> is the name of the cookie.The<em> value </em>is the value to be set for that named cookie. The <em>date</em>  is the date and time when the cookie will be deleted from the the  computer. The date is optional. If you don’t include an expiration date  and time, the cookie  will be deleted when you exit the browser. You can  include more than one http-equiv=”<strong>set-cookie</strong>” if you need to set more than one cookie name/value pair.</dd><dd> </dd>
+<dt>content-encoding” content=”<em>data encoding</em>” /&gt;</dt>
+<dd>Indicates the encoding of the returned data; usually the compression type. For g-zipped documents, use content-encoding” content=”gzip” /&gt;</dd><dd> </dd>
+<dt>allow” content=”<em>methods</em>” /&gt;</dt>
+<dd>Supposedly you include methods supported by server, but I’ve never seen this in action.</dd><dd> </dd>
+<dt>date” content=”<em>date</em>” /&gt;</dt>
+<dd>Include the date and time that the page was created.</dd><dd> </dd>
+<dt>last-modified” content=”<em>date</em>” /&gt;</dt>
+<dd>The content is the date and time the page was last modified.</dd><dd> </dd>
+<dt>location” content=”<em>n; url</em>” /&gt;</dt>
+<dt> </dt>
+<dt>refresh” content=”<em>n</em>;url=<em>url</em>” /&gt;</dt>
+<dd>ex. 
+ex. <em>n</em>  is the interval at which time the page should be refreshed: in our  example, the page will refresh every 12 seconds. If included, <em>url </em>is  the location the page will redirect to. Our second example would cause  the page to redirect to Community MX after 3 seconds. Please do NOT use  this method to redirect to a new URL. It is not accessible.<em></em> </dd>
+<dt>window-target” content=”<em>location</em>” /&gt;</dt>
+<dd>The http-equiv=”<strong>window-target</strong>” specifies the “named  window” of the current page. The main use is to  prevent a page from  appearing inside another framed page: . Usually this means that  the Web browser will force the page to go the top frameset. </dd>
+<dt>www-authenticate” content=”" /&gt;</dt>
+<dd>http-equiv=”<strong>www-authenticate</strong>” is one method of  providing basic access authentication, but providing such authentication  in such a visible manner is not recommended for security reasons.</dd><dd> </dd>
+<dt> pics-label” content=’<em>labellist</em>‘ /&gt;</dt>
+<dd>The Platform for Internet Content Selection (PICS) is a standard for  labeling online content: basically online content rating. To generate  the <em>labelist</em>, visit <a href="http://www.safesurf.com/classify/">safesurf</a> or another <a href="http://vancouver-webpages.com/VWP1.0/VWP1.0.gen.html">labellist generator</a>. Note that the content attribute uses single quotes, because the PICS label syntax uses double quotes. </dd>
+<dt>pragma” content=”<em>option</em>” /&gt;</dt>
+<dt>cache-control” content=”<em>option</em>” /&gt;</dt>
+<dd>You can use the http-equiv=”expires” with a past date to ensure that  the browser retrieves fresh files from the server (rather than  caching). Since not all client browsers and caching devices (e.g. proxy  servers) are known to successfully implement all no-caching options,  include multiple no-caching options, including: <pre>
+</pre></dd>
+<dt> content-language” content=”<em>language</em>-<em>Country</em>” /&gt;</dt>
+<dd>Enables language specification, enabling search engines to accurately categorize the document into language and country. The <em>language</em> is the main language code, and the <em>country</em>  is the country where the dialect of the language is more specific, such  as en-US versus en-GB, US English versus English spoken in Great  Britain. content-language” content=”de-AU” /&gt; would be German as is spoken in Austria. </dd>
+<dt>content-script-type” content=”<em>language</em>“&gt;</dt>
+<dd>The default script language for the script element is javascript. If  you aren’t using JavaScript as your default, declare  informs the  browser which type of scripting language you are using by default: is  this case, Visual Basic. </dd>
+<dt>page-enter” content=”revealtrans(duration=<em>seconds</em>,transition=<em>num</em>)” /&gt;<br />
+page-exit” content=”revealtrans(duration=<em>seconds</em>,transition=<em>num</em>)” /&gt; </dt>
+<dd>Page-enter and page-exit are Microsoft proprietary transitions that  only work in Internet Explorer. The seconds is how long the transition  should take, and num is an integer between 0 and 23, correlated with a  specific type of transition (23 is random).. There are 23  transitions, from 0 – 22. A transition with value of 23 is allows  Internet Explorer to randomly select from the 23 available transitions.  page-enter” content=”blendTrans(duration=<em>sec</em>)” /&gt; is another value. </dd>
+<dt>imagetoolbar” content=”no”&gt;</dt>
+<dd>Another IE specific (which means you shouldn’t use it) http-equiv  value is “imagetoolbar”. In some versions of Internet Explorer, when an  image is hovered, an image toolbar appears.  enables the disabling of the  image toolbar. </dd></dl><strong>Notes</strong>:<br />
+The following characters appearing within the content must be escaped using SGML entities:<br />
+<table border="0"><tbody>
+<tr> <td>‘</td> <td>‘</td> <td>single quote</td> </tr>
+<tr> <td>&amp;</td> <td>&amp;</td> <td>ampersand</td> </tr>
+<tr> <td>&gt;</td> <td>&gt;</td> <td>greater than</td></tr>
+</tbody></table></div>

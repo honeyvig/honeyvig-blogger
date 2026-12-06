@@ -1,0 +1,81 @@
+<p>&nbsp;</p><p><span style="font-weight: 400;">A Breadcrub navigation is a 2nd 
+navigation system which displays site user’s location on a website of 
+app. Popularly known as Breadcrumbs, Breadcrumb navigation reduces the 
+number of actions needed by visitors to navigate to a higher page level 
+improving the website’s sections and pages' discoverability.&nbsp;</span></p>
+<p><span style="font-weight: 400;">Using linklist object, Breadcrumb 
+navigation is a list of links that show a customer what page they are 
+on, and all the pages that are "above" that page in a store's content.</span></p>
+<h2><span style="color: black; font-weight: 400;">How to Add Breadcrumb Navigation to Your Shopify Store</span></h2>
+<p><span style="font-weight: 400;">You can add breadcrumb navigation to 
+your store with a Liquid snippet. This snippet will produce a list of 
+links that show where your customer is in your store, such as </span><b>Home</b><span style="font-weight: 400;"> › </span><b>Collection</b><span style="font-weight: 400;"> › </span><b>Product</b><span style="font-weight: 400;">.</span></p>
+<p><span style="font-weight: 400;">To add breadcrumb navigation to your store:&nbsp;&nbsp;&nbsp;</span></p>
+<ol><li style="font-weight: 400;">
+<span style="font-weight: 400;">From your Shopify admin, go to </span><b>Online Store</b><span style="font-weight: 400;"> &gt; </span><b>Themes</b><span style="font-weight: 400;">.</span>
+</li><li style="font-weight: 400;">
+<span style="font-weight: 400;">Find the theme you want to edit, and then click </span><b>Actions</b><span style="font-weight: 400;"> &gt; </span><b>Edit code</b><span style="font-weight: 400;">.</span>
+</li><li style="font-weight: 400;"><span style="font-weight: 400;">Create a new snippet for the breadcrumbs code:</span></li><ol><li style="font-weight: 400;">
+<span style="font-weight: 400;">Click the </span><b>Snippets</b><span style="font-weight: 400;"> folder, then click </span><b>Add a new snippet</b><span style="font-weight: 400;">.</span>
+</li><li style="font-weight: 400;"><span style="font-weight: 400;">Name the snippet breadcrumbs. Make sure that the name is not capitalized, or your theme won't be able to find the new file.</span></li><li style="font-weight: 400;">
+<span style="font-weight: 400;">Click </span><b>Create snippet</b><span style="font-weight: 400;">:</span>
+</li></ol><li style="font-weight: 400;"><span style="font-weight: 400;">Copy the following Liquid code and paste it into the code editor for the breadcrumbs.liquid snippet:</span></li><li style="font-weight: 400;"><span style="font-weight: 400;"><em><span style="font-weight: 400;">{% unless template == 'index' or template == 'cart' or template == 'list-collections' %}</span></em>
+</span><p><em><span style="font-weight: 400;">&lt;nav class="breadcrumb" role="navigation" aria-label="breadcrumbs"&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&lt;a href="/" title="Home"&gt;Home&lt;/a&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% if template contains 'page' %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ page.title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% elsif template contains 'product' %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% if collection.url %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ collection.title | link_to: collection.url }}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% endif %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ product.title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% elsif template contains 'collection' and collection.handle %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% if current_tags %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{% capture url %}/collections/{{ collection.handle }}{% endcapture %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ collection.title | link_to: url }}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ current_tags | join: " + " }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% else %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ collection.title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% endif %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% elsif template == 'blog' %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% if current_tags %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ blog.title | link_to: blog.url }}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ current_tags | join: " + " }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% else %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ blog.title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{% endif %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% elsif template == 'article' %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;{{ blog.title | link_to: blog.url }}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ article.title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% else %}</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&lt;span aria-hidden="true"&gt;&amp;rsaquo;&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;&nbsp;&lt;span&gt;{{ page_title }}&lt;/span&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">&nbsp;&nbsp;{% endif %}</span></em></p>
+<p><em><span style="font-weight: 400;">&lt;/nav&gt;</span></em></p>
+<p><em><span style="font-weight: 400;">{% endunless %}</span><span style="font-weight: 400;">&nbsp;</span></em></p></li><li style="font-weight: 400;">
+<span style="font-weight: 400;">Click </span><b>Save</b><span style="font-weight: 400;"> to confirm your changes to breadcrumbs.liquid.</span>
+</li></ol>
+<div class="article__body rte" itemprop="articleBody"><li style="font-weight: 400;"><span style="font-weight: 400;">Click theme.liquid to open it in the code editor.</span></li>
+<li style="font-weight: 400;"><span style="font-weight: 400;">Paste the following code in theme.liquid wherever you want your breadcrumbs to appear:</span></li>
+<div class="code_sec">
+<p><em><span style="font-weight: 400;">&nbsp;</span><span style="font-weight: 400;">{% render 'breadcrumbs' %}</span><span style="font-weight: 400;">&nbsp;</span></em></p>
+</div>
+<p><span style="font-weight: 400;">Click </span><b>Save</b><span style="font-weight: 400;"> to confirm your changes to theme.liquid.</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">If you're comfortable using Liquid, 
+you can edit the breadcrumbs snippet to customize what it shows or to 
+use different separator characters for the links.</span></p>
+<p><span style="font-weight: 400;">&nbsp;</span></p>
+<p><span style="font-weight: 400;">Inserting a breadcrumb navigation 
+into your Shopify store is relatively easy once you follow this 
+step-by-step guide. You don’t need an app to do this, just follow our 
+guide. </span></p></div><ol><li style="font-weight: 400;"><p><em><span style="font-weight: 400;"></span></em></p><span style="font-weight: 400;">&nbsp;</span></li></ol>

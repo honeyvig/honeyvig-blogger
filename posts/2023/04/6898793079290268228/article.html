@@ -1,0 +1,96 @@
+<p>&nbsp;we will explain how to encode and decode data in Golang. Data 
+encoding is an important part of any programming language to encode data
+ into JSON or decode data into String. 
+</p><p>In Golang, struct data is converted into JSON and JSON data to string with <strong>Marshal() </strong>and <strong>Unmarshal() </strong>method. The methods returned data in byte format and we need to change returned data into JSON or String.</p><p>&nbsp;We will cover this tutorial step by step to know about marshal and 
+unmarshal in Golang and convert struct data into JSON format and convert
+ back JSON data to string with example. <br /></p><h2>What is Marshalling in Golang</h2>
+<p>Converting Go objects into JSON is called marshalling in Golang. As 
+the JSON is a language-independent data format, the Golang has inbuilt <code>encoding/json</code> package to perform json related operations. </p>
+<p>The <code>encoding/json</code> package has <code>json.Marshal()</code> method. This method takes object as parameter and returned byte code.</p>
+<p>In below example, we have <code>Employee</code> struct defined. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	</span><span class="typ">Name</span><span class="pln">  </span><span class="kwd">string</span><span class="pln">
+	</span><span class="typ">Age</span><span class="pln">	</span><span class="kwd">int</span><span class="pln">	
+	</span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">string</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>As we will convert an instance of <code>Employee</code> struct into JSON, so we will use <code>encoding/json</code> Golang package to use <code>json.Marshal()</code> method to convert data.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"encoding/json"</span><span class="pln">	
+</span><span class="pun">)</span></pre>
+<p>Now we will create object of <code>Employee</code> struct and pass 
+with data and convert Struct Object into Byte data. The we will convert 
+Byte data into JSON string to display data.</p><p>&nbsp;</p><pre class="prettyprint prettyprinted"><span class="pln">emp </span><span class="pun">:=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"George Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Age</span><span class="pun">:</span><span class="pln"> </span><span class="lit">30</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Newyork, USA"</span><span class="pun">}</span><span class="pln">
+empData</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> json</span><span class="pun">.</span><span class="typ">Marshal</span><span class="pun">(</span><span class="pln">emp</span><span class="pun">)</span><span class="pln">
+fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="kwd">string</span><span class="pun">(</span><span class="pln">empData</span><span class="pun">))</span></pre>
+<p>Here is complete program to Marshal <code>Employee</code> struct into JSON.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"encoding/json"</span><span class="pln">
+	</span><span class="str">"fmt"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+type </span><span class="typ">Employee</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	</span><span class="typ">Name</span><span class="pln">  </span><span class="kwd">string</span><span class="pln">
+	</span><span class="typ">Age</span><span class="pln">	</span><span class="kwd">int</span><span class="pln">	
+	</span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">string</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+	emp </span><span class="pun">:=</span><span class="pln"> </span><span class="typ">Employee</span><span class="pun">{</span><span class="typ">Name</span><span class="pun">:</span><span class="pln"> </span><span class="str">"George Smith"</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Age</span><span class="pun">:</span><span class="pln"> </span><span class="lit">30</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Address</span><span class="pun">:</span><span class="pln"> </span><span class="str">"Newyork, USA"</span><span class="pun">}</span><span class="pln">
+	empData</span><span class="pun">,</span><span class="pln"> err </span><span class="pun">:=</span><span class="pln"> json</span><span class="pun">.</span><span class="typ">Marshal</span><span class="pun">(</span><span class="pln">emp</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">if</span><span class="pln"> err </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">nil</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+		fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">err</span><span class="pun">)</span><span class="pln">
+	</span><span class="pun">}</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="kwd">string</span><span class="pun">(</span><span class="pln">empData</span><span class="pun">))</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Now, when we run above program, we should see the following JSON output:</p>
+<pre class="prettyprint prettyprinted"><span class="pun">{</span><span class="str">"Name"</span><span class="pun">:</span><span class="str">"George Smith"</span><span class="pun">,</span><span class="str">"Age"</span><span class="pun">:</span><span class="lit">30</span><span class="pun">,</span><span class="str">"Address"</span><span class="pun">:</span><span class="str">"Newyork, USA"</span><span class="pun">}</span></pre>
+<h2>What is Unmarshalling in Golang</h2>
+<p>Unmarshalling just opposite of Marshalling. The Golang <code>encoding/json</code> package has <code>json.Unmarshal() </code>
+ method that used to convert json(Byte data) into Struct. As we have 
+covered Marshalling of struct into JSON, now we will take that JSON 
+string and Unmarshal that JSON into a Struct. </p>
+<p>Here in this example, we have employee JSON string. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">empJsonData </span><span class="pun">:=</span><span class="pln"> </span><span class="str">`{"Name":"George Smith","Age":30,"Address":"Newyork, USA"}</span></pre>
+<p>We will create Response Struct that we will use to match byte code after Unmarshal to display data.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">type </span><span class="typ">Response</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Name</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"name"`</span><span class="pln">
+    </span><span class="typ">Age</span><span class="pln"> </span><span class="kwd">int</span><span class="pln"> </span><span class="str">`json:"age"`</span><span class="pln">
+    </span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"address"`</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Now we will create JSON string into byte code. The we will Unmarshal byte code using <code>json.Unmarshal() </code> method and assign into response variable to display data. </p>
+<pre class="prettyprint prettyprinted"><span class="pln">	empJsonData </span><span class="pun">:=</span><span class="pln"> </span><span class="str">`{"Name":"George Smith","Age":30,"Address":"Newyork, USA"}`</span><span class="pln">	
+	empBytes </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">[]</span><span class="kwd">byte</span><span class="pun">(</span><span class="pln">empJsonData</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">var</span><span class="pln"> resp </span><span class="typ">Response</span><span class="pln">
+	json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">empBytes</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">resp</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">resp</span><span class="pun">.</span><span class="typ">Name</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">resp</span><span class="pun">.</span><span class="typ">Age</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">resp</span><span class="pun">.</span><span class="typ">Address</span><span class="pun">)</span></pre>
+<p>Here is complete program to Unmarshal JSON byte code.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">package</span><span class="pln"> main
+
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+	</span><span class="str">"encoding/json"</span><span class="pln">
+	</span><span class="str">"fmt"</span><span class="pln">
+</span><span class="pun">)</span><span class="pln">
+
+type </span><span class="typ">Response</span><span class="pln"> </span><span class="kwd">struct</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="typ">Name</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"name"`</span><span class="pln">
+    </span><span class="typ">Age</span><span class="pln"> </span><span class="kwd">int</span><span class="pln"> </span><span class="str">`json:"age"`</span><span class="pln">
+    </span><span class="typ">Address</span><span class="pln"> </span><span class="kwd">string</span><span class="pln"> </span><span class="str">`json:"address"`</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+func main</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">		
+	empJsonData </span><span class="pun">:=</span><span class="pln"> </span><span class="str">`{"Name":"George Smith","Age":30,"Address":"Newyork, USA"}`</span><span class="pln">	
+	empBytes </span><span class="pun">:=</span><span class="pln"> </span><span class="pun">[]</span><span class="kwd">byte</span><span class="pun">(</span><span class="pln">empJsonData</span><span class="pun">)</span><span class="pln">
+	</span><span class="kwd">var</span><span class="pln"> emp </span><span class="typ">Response</span><span class="pln">
+	json</span><span class="pun">.</span><span class="typ">Unmarshal</span><span class="pun">(</span><span class="pln">empBytes</span><span class="pun">,</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">emp</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">emp</span><span class="pun">.</span><span class="typ">Name</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">emp</span><span class="pun">.</span><span class="typ">Age</span><span class="pun">)</span><span class="pln">
+	fmt</span><span class="pun">.</span><span class="typ">Println</span><span class="pun">(</span><span class="pln">emp</span><span class="pun">.</span><span class="typ">Address</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Now, when we run above program, we should see the following output:</p>
+<pre class="prettyprint prettyprinted"><span class="typ">George</span><span class="pln"> </span><span class="typ">Smith</span><span class="pln">
+</span><span class="lit">30</span><span class="pln">
+</span><span class="typ">Newyork</span><span class="pun">,</span><span class="pln"> USA</span></pre>

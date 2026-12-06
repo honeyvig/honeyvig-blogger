@@ -1,0 +1,270 @@
+<p>&nbsp;</p><div class="c-garfield-summary"><section aria-label="Quick summary" class="article__summary">What
+ happens if you rebuild a single tooltip using the browser’s native 
+model without the aid of a library? The Popover API turns tooltips from 
+something you simulate into something the browser actually understands. 
+Opening and closing, keyboard interaction, Escape handling, and much of 
+the accessibility now come from the platform itself, not from ad-hoc 
+JavaScript.</section></div><p>Tooltips feel like the smallest UI problem
+ you can have. They’re tiny and usually hidden. When someone asks how to
+ build one, the traditional answer almost always comes back using some 
+JavaScript library. And for a long time, that was the sensible advice.</p><p>I followed it, too.</p><p>On
+ the surface, a tooltip is simple. Hover or focus on an element, show a 
+little box with some text, then hide it when the user moves away. But 
+once you ship one to real users, the edges start to show. Keyboard users
+ <code>Tab</code> into the trigger, but never see the tooltip. Screen 
+readers announce it twice, or not at all. The tooltip flickers when you 
+move the mouse too quickly. It overlaps content on smaller screens. 
+Pressing <code>Esc</code> does not close it. Focus gets lost.</p><p>Over
+ time, my tooltip code grew into something I didn’t really want to own 
+anymore. Event listeners piled up. Hover and focus had to be handled 
+separately. Outside clicks needed special cases. ARIA attributes had to 
+be kept in sync by hand. Every small fix added another layer of logic.</p><p>Libraries
+ helped, but they were also more like black boxes I worked around 
+instead of fully understanding what was happening behind the scenes.</p><p>That was what pushed me to look at the newer <a href="https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute">Popover API</a>. I wanted to see what would happen if I rebuilt a single tooltip using the browser’s native model without the aid of a library.</p><p>As
+ we start, it’s worth noting that, as with any new feature, there are 
+some things with it that are still being ironed out. That said, it 
+currently enjoys great browser support, although there are several 
+pieces to the overall API that are in flux. It’s worth keeping an eye on
+ <a href="https://caniuse.com/?search=popover+api">Caniuse</a> in the meantime.</p><h2 id="the-old-tooltip">The “Old” Tooltip</h2><p>Before
+ the Popover API, using a tooltip library was not a shortcut. It was the
+ default. Browsers didn’t have a native concept of a tooltip that worked
+ across mouse, keyboard, and assistive technology. If you cared about 
+correctness, your only option was to use a library, and that is exactly 
+what I did.</p><p>At a high level, the pattern was always the same: a 
+trigger element, a hidden tooltip element, and JavaScript to coordinate 
+the two.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>info<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>?<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>Helpful text<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out article__image"><a href="https://files.smashing.media/articles/getting-started-popover-api/1-popover-api.png"><img alt="The old approach with ~60 lines of JavaScript with five event listeners vs the new approach is about 10 lines of declarative HTML with zero event listeners." height="257" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/getting-started-popover-api/1-popover-api.png" width="800" /></a><figcaption class="op-vertical-bottom">The
+ old approach required ~60 lines of JavaScript with five event listeners
+ and manual state management. The new approach is about 10 lines of 
+declarative HTML with zero event listeners.</figcaption></figure><p>The
+ library handled the wiring that allowed the element to show on hover or
+ focus, hide on blur or mouse leave, and reposition/resize on scroll.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><p>None of it was accidental. It was merely compensating for gaps in web platform features.</p><h2 id="why-i-used-a-library">Why I Used A Library</h2><p>The
+ library was doing real work for me: positioning, flipping at viewport 
+edges, event coordination across input types, and scroll awareness 
+inside complex layouts. Positioning alone justified the dependency. 
+Handling scroll containers, transforms, and responsive layouts correctly
+ is not simple.</p><p>The real issues showed up in <strong>accessibility behavior</strong>, not visuals. The tooltip worked, but not all the time. Here’s where things started to fray at the seams:</p><ul><li>Tooltips sometimes appeared late or not at all.</li><li>Tabbing quickly could skip them entirely.</li><li>Escape dismissal was not reliable.</li></ul><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Keyboard
+ navigation with the old implementation: Tabbing quickly causes tooltips
+ to be skipped entirely, and Escape dismissal is unreliable.</figcaption></figure><p>I also ran into issues trying to sync hover and focus behavior:</p><ul><li>Mouse users expect immediacy.</li><li>Keyboard users expect predictability.</li><li>Supporting both meant delays and edge cases.</li></ul><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>This timing mismatch creates an inconsistent experience across input methods.</figcaption></figure><p>Not to mention, there were issues with <strong>assistive technologies</strong>, particularly screen readers: Sometimes the tooltip was announced, sometimes it wasn’t, and sometimes it was announced twice.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Screen reader behavior with custom tooltips.</figcaption></figure><p>Keeping
+ ARIA attributes in sync required manual updates. Miss one state change,
+ and the tooltip became confusing or invisible to the accessibility 
+tree.</p><h2 id="this-was-not-bad-code">This Was Not Bad Code</h2><p>The implementation was tested, the library was solid, and the behavior was reasonable given the tools available at the time.</p><blockquote>The core problem was not the code. It was that the web platform lacked proper affordances.</blockquote><p>For
+ example, the browser has no real way of knowing that the element was a 
+tooltip. Everything was built from conventions: generic elements, event 
+listeners, manually-managed ARIA, and custom dismissal logic.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/getting-started-popover-api/2-before-after-popover-api.png"><img alt="Event flow: before and after Popover API." height="436" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/getting-started-popover-api/2-before-after-popover-api.png" width="800" /></a><figcaption class="op-vertical-bottom">Before:
+ A tangled web of event listeners, state management, and manual ARIA 
+updates. After: The browser understands the relationship declaratively.</figcaption></figure><p>Over
+ time, the tooltip could become fragile. Small changes carried risk. 
+Minor fixes caused regressions. Worse, adding new tooltips inherited the
+ same complexity. Things technically worked, but never felt settled or 
+complete.</p><p>That was the state of things when I decided to rebuild the tooltip using the browser’s native <a href="https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute">Popover API</a>.</p><h2 id="the-moment-i-tried-the-popover-api">The Moment I Tried The Popover API</h2><p>I
+ didn’t switch to using the Popover API because I wanted to experiment 
+with something new. I switched because I was tired of maintaining 
+tooltip behavior that I believed the browser should have already 
+understood.</p><p>I was skeptical at first. Most new web APIs promise 
+simplicity, but still require glue, edge-case handling, or fallback 
+logic that quietly recreates the same complexity that you were trying to
+ escape.</p><p>So, I tried the Popover API in the smallest way possible. Here’s what that looked like:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token comment">&lt;!-- popovertarget creates the connection to id="tip-1" --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tip-1<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>?<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token comment">&lt;!-- popover="manual": browser manages this as a popover --&gt;</span>
+<span class="token comment">&lt;!-- role="tooltip": tells assistive technology what this is --&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tip-1<span class="token punctuation">"</span></span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>manual<span class="token punctuation">"</span></span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  This button triggers a helpful tip.
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>The complete tooltip implementation using the Popover API</figcaption></figure><p>No
+ event listeners. No state tracking. No ARIA updates handled in 
+JavaScript. I focused the button, and the tooltip appeared. I pressed 
+the <code>Esc</code> key, and it disappeared.</p><h2 id="what-immediately-stood-out">What Immediately Stood Out</h2><p>A few things became obvious within minutes:</p><h3 id="i-didn-t-write-any-javascript-to-open-or-close-it">I Didn’t Write Any JavaScript To Open Or Close It&nbsp;</h3><p>The browser handled invocation entirely through HTML. The relationship between trigger and tooltip was explicit.</p><h3 id="the-esc-key-just-worked">The <code>Esc</code> Key Just Worked&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2026/03/getting-started-popover-api/#the-esc-key-just-worked">#</a></h3><p>I didn’t add a key listener. Pressing the <code>Esc</code> key properly closed the tooltip because the browser understands that popovers should be dismissible.</p><h3 id="aria-state-automatically-synced">ARIA State Automatically Synced</h3><p>The <code>aria-expanded</code>
+ attribute updated on its own when the popover opened and closed. There 
+was no need for manual bookkeeping and no risk of stale state.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>The browser’s DevTools showing <code>aria-expanded</code> automatically updating from <code>false</code> to <code>true</code> as the popover opens.</figcaption></figure><p>This was the moment that the Popover API stopped feeling like a convenience and more like true bona fide platform behavior.</p><p>What surprised me most was not the reduced code but the <strong>change in responsibility</strong>.
+ Before, the tooltip existed because my JavaScript said so. Now, it 
+exists because the browser understands what it is supposed to be and its
+ role in the markup. The tooltip is no longer simply a box positioned 
+near a button anymore, but participating in the browser’s focus model, 
+the accessibility tree, and native dismissal rules.</p><p>That’s when my migration to the Popover API started.</p><h3 id="understanding-invoker-commands">Understanding Invoker Commands</h3><p>The <code>popovertarget</code> and <code>popovertargetaction</code> attributes are part of HTML’s invoker commands, a declarative way to control interactive elements without JavaScript.</p><ul><li><code>popovertarget="id"</code>: Connects the button to a popover element.</li><li><code>popovertargetaction</code>: Specifies what should happen:<ul><li><code>show</code>: Only opens the popover.</li><li><code>hide</code>: Only closes the popover.</li><li><code>toggle</code>(default): Opens the popover if closed and closes it if it’s open.</li></ul></li></ul><p>This means you can have multiple triggers for the same tooltip:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span> <span class="token attr-name">popovertargetaction</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>show<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  Show Help
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span> <span class="token attr-name">popovertargetaction</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hide<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  Close Help
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>manual<span class="token punctuation">"</span></span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  Help content
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>The browser coordinates everything with no JavaScript needed for the basic interaction.</p><h2 id="free-accessibility-wins">Free Accessibility Wins</h2><p>This
+ is the part that made me switch completely. I expected the Popover API 
+to reduce code. I didn’t expect it to remove entire categories of 
+accessibility bugs I had been chasing for years. Before the migration, 
+my tooltip system looked fine at the very least. Keyboard support 
+existed, ARIA attributes were present, and screen readers usually 
+behaved accordingly. But “usually” did a lot of heavy lifting.</p><p>Once I swapped in native popovers, three things changed immediately.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/getting-started-popover-api/3-accessibility-tree-comparison.png"><img alt="Accessibility tree comparison: Custom vs Native Popover API." height="436" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/getting-started-popover-api/3-accessibility-tree-comparison.png" width="800" /></a><figcaption class="op-vertical-bottom">Custom
+ implementations use fragile JavaScript to connect triggers and 
+tooltips. The Popover API creates a native browser connection that 
+assistive technology can trust.&nbsp;</figcaption></figure><h3 id="1-the-keyboard-just-works">1. The Keyboard “Just Works”</h3><p>Keyboard support depended on multiple layers lining up correctly: focus had to trigger the tooltip, blur had to hide it, <code>Esc</code>
+ had to be wired manually, and timing mattered. If you missed one edge 
+case, the tooltip would either stay open too long or disappear before it
+ could be read.</p><p>With the <code>popover</code> attribute set to <code>auto</code> or <code>manual</code>, the browser takes over the basics: <code>Tab</code> and <code>Shift</code>+<code>Tab</code> behave normally, <code>Esc</code> closes the tooltip every time, and no extra listeners are required.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>manual<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  Helpful explanation
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>What disappeared from my codebase were global keydown handlers, <code>Esc</code>-specific
+ cleanup logic, and state checks during keyboard navigation. The 
+keyboard experience stopped being something I had to maintain, and it 
+became a browser guarantee.</p><h3 id="2-screenreader-predictability">2. Screenreader Predictability</h3><p>This
+ was the biggest improvement. Even with careful ARIA work, the behavior 
+varied, as I outlined earlier. Every small change felt risky. Using a 
+popover with a proper role looks and feels a lot more stable and 
+predictable as far as what’s going to happen:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>manual<span class="token punctuation">"</span></span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  Helpful explanation
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And here’s another win: After the switch, <a href="https://www.smashingmagazine.com/2024/11/why-optimizing-lighthouse-score-not-enough-fast-website/">Lighthouse</a>
+ stopped flagging incorrect ARIA state warnings for the interaction, 
+largely because there are no longer custom ARIA states for me to 
+accidentally get wrong.</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/getting-started-popover-api/4-manual-aria-popover-api.png"><img alt="ARIA state warnings before migration, and 100% audit score after switching to the Popover API." height="436" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/getting-started-popover-api/4-manual-aria-popover-api.png" width="800" /></a><figcaption class="op-vertical-bottom">Before
+ the migration, Lighthouse flagged accessibility warnings about 
+incorrect ARIA state management. After switching to the Popover API, the
+ audit score improved.</figcaption></figure><h3 id="3-focus-management">3. Focus Management</h3><p>Focus
+ used to be fragile. Before, I had rules like: let focus trigger show 
+tooltip, move focus into tooltip and don’t close, blur trigger when it’s
+ too close, and close tooltip and restore focus manually. This worked 
+until it didn’t.</p><p>With the Popover API, the browser enforces a 
+simpler model where focus can more naturally move into the popover. 
+Closing the popover returns focus to the trigger, and there are no 
+invisible focus traps or lost focus moments. And I didn’t add focus 
+restoration code; I removed it.</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div><figcaption>Tab to focus the trigger, the tooltip appears, press <code>Escape</code> to dismiss, and focus automatically returns to the trigger.</figcaption></figure><h2 id="where-the-popover-api-maybe-still-isn-t-enough">Where The Popover API Maybe Still Isn’t Enough&nbsp;</h2><p>As
+ much as the Popover API has simplified my code and improved semantics, 
+it still has not completely eliminated JavaScript. That’s not totally a 
+bad thing because what’s changed is that JavaScript is no longer a key 
+dependency. I am no longer compensating for missing platform behavior 
+anymore. I am much more focused on <em>intent</em>.</p><p>Here are a few places where I could see the API continue to improve.</p><h3 id="tooltip-timing-still-matters">Tooltip Timing Still Matters&nbsp;</h3><p>Native
+ popovers open and close immediately. That is usually the expected 
+behavior, but not always ideal for what we consider to be tooltips. In 
+those cases, instant dismissal can feel unstable when you move your 
+mouse a few pixels too quickly or accidentally brush past the trigger — 
+the tooltip will flash, then disappear, which can be jarring.</p><p>I 
+want to be able to control that timing and apply delays between hover or
+ focus and opening the tooltip. So I still add small delays. What 
+changed was how much of the interaction logic I actually needed to own. 
+Before, even basic open and close behavior required JavaScript. With the
+ Popover API, and especially with HTML invoker commands, that 
+responsibility shifts back to the browser.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span>
+  <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span>
+  <span class="token attr-name">popovertargetaction</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>show<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  ?
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span> <span class="token attr-name">popover</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>manual<span class="token punctuation">"</span></span> <span class="token attr-name">role</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>tooltip<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  This button triggers a helpful tip.
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>At
+ this point, the browser handles invocation, dismissal, and ARIA state 
+on its own. There’s no JavaScript involved just to make the tooltip 
+appear or disappear.</p><p>JavaScript only comes back in when I want 
+intentional behavior. In this case, a short delay before hiding the 
+tooltip, and cancelling if the pointer moves into it. This isn’t about 
+accessibility fixes. It’s about human behavior.</p><p>It’s worth noting that CSS is beginning to explore this space as well. The emerging interest/invoker work introduces <a href="https://css-tricks.com/a-first-look-at-the-interest-invoker-api-for-hover-triggered-popovers/#aa-interest-delay-and-the-css-of-it-all">ways to express entry and exit delays directly in CSS</a>,
+ which could remove this small bit of JavaScript entirely. For now, I 
+still handle it imperatively, but the direction of the platform is 
+clear.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> hideTimeout<span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">show</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  <span class="token function">clearTimeout</span><span class="token punctuation">(</span>hideTimeout<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  tooltip<span class="token punctuation">.</span><span class="token function">showPopover</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">hide</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  hideTimeout <span class="token operator">=</span> <span class="token function">setTimeout</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    tooltip<span class="token punctuation">.</span><span class="token function">hidePopover</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ difference is that this logic stays small and local. It no longer 
+defines how the tooltip works. It simply refines how it feels.</p><h3 id="hover-intent-with-invoker-commands">Hover Intent With Invoker Commands</h3><p>The
+ browser does not know why someone hovers over an element or focuses on 
+it. Was it intentional, or was the pointer just passing through? That 
+part has always required some judgment.</p><p>What changed is where that
+ logic lives. With invoker commands handling the core open and close 
+behavior, JavaScript no longer owns the interaction model. It only adds 
+intent on top of it.</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span>
+ <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>help-tip<span class="token punctuation">"</span></span>
+ <span class="token attr-name">popovertargetaction</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>show<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  ?
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>The
+ platform manages invocation, dismissal, and ARIA state. JavaScript is 
+only needed when we want behavior that the browser cannot infer, such as
+ a short delay before hiding or cancelling dismissal if the pointer 
+moves into the tooltip.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">let</span> hideTimeout<span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">show</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+<span class="token function">clearTimeout</span><span class="token punctuation">(</span>hideTimeout<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  tooltip<span class="token punctuation">.</span><span class="token function">showPopover</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token function-variable function">hide</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+  hideTimeout <span class="token operator">=</span> <span class="token function">setTimeout</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> <span class="token punctuation">{</span>
+    tooltip<span class="token punctuation">.</span><span class="token function">hidePopover</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>And
+ again, CSS is beginning to explore this space with new interaction 
+primitives, which may reduce the need for custom hover intent code even 
+further.</p><h3 id="manual-popovers-and-focus">Manual Popovers And Focus&nbsp;</h3><p>For <code>popover="manual"</code>,
+ the browser does not restore focus automatically the way it can for 
+auto popovers. That responsibility remains explicit. When a tooltip 
+opens on focus and closes on blur, I return focus deliberately to the 
+trigger:</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript">tooltip<span class="token punctuation">.</span><span class="token function">hidePopover</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+trigger<span class="token punctuation">.</span><span class="token function">focus</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>This is not a limitation but a clear boundary between platform behavior and person intent.</p><h3 id="the-honest-take">The Honest Take&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2026/03/getting-started-popover-api/#the-honest-take">#</a></h3><p>The
+ Popover API does not magically solve tooltips. It stopped forcing me to
+ rebuild fragile infrastructure. I still write JavaScript and think 
+about edge cases, but now I am solving product problems instead of 
+recreating UI primitives the browser should already understand.</p><h2 id="when-i-would-still-reach-for-a-tooltip-library">When I would Still Reach For A Tooltip Library&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2026/03/getting-started-popover-api/#when-i-would-still-reach-for-a-tooltip-library">#</a></h2><p>Even
+ after migrating my tooltips to the Popover API, I did not walk away 
+thinking libraries were old and obsolete. They have earned their place, 
+just in more specific situations.</p><h3 id="1-large-or-mature-design-systems">1. Large Or Mature Design Systems</h3><p>If
+ you are maintaining a large design system used across multiple teams, a
+ tooltip library can still make sense because centralized behavior, 
+documented patterns, and consistent defaults across products. In those 
+environments, changing the underlying interaction model is not just a 
+technical decision; it is an organizational one. A well-maintained 
+library gives teams guardrails, especially when not everyone is deeply 
+familiar with accessibility nuances.</p><h3 id="2-complex-positioning-requirements">2. Complex Positioning Requirements</h3><p>For
+ most tooltips, native positioning is enough, but if you need collision 
+detection across nested scroll containers, custom flipping logic, or 
+fine-grained control over offsets and boundaries, libraries like <a href="https://floating-ui.com">Floating UI</a> still shine. They are optimized for geometry problems that the platform is only beginning to address.</p><p>It is also worth mentioning <a href="https://css-tricks.com/css-anchor-positioning-guide/">CSS anchor positioning</a>,
+ which is starting to cover many of the problems that tooltip libraries 
+historically solved. Anchors allow a popover to be positioned relative 
+to a trigger using pure CSS, including viewport-aware placement and edge
+ flipping. This moves even more responsibility back to the platform 
+instead of JavaScript.</p><p>That said, anchor positioning is still new and <a href="https://css-tricks.com/css-anchor-positioning-guide/#aa-known-bugs">there are known issues,</a> although the good news is that they are part of Interop, meaning <a href="https://webstatus.dev/features/popover?q=baseline_date%3A2025-01-01..2025-12-31&amp;start=25">we can look forward to full and consistent browser support</a>.
+ For teams that need consistent cross-browser behavior today, libraries 
+remain the practical choice. The direction is clear that the platform is
+ steadily absorbing work that once required dedicated positioning 
+engines.</p><h3 id="3-teams-without-accessibility-experience">3. Teams Without Accessibility Experience</h3><p>This
+ one matters. If a team does not have strong accessibility knowledge, a 
+good library can act as a safety net, though it will not guarantee 
+perfect accessibility. It can, however, prevent the many common 
+mistakes. The Popover API gives you better defaults, but it still 
+assumes you know when to add roles, labels, focus management, and 
+testing. Without that understanding, even native tools can be misused.</p><h2 id="the-decision-line">The Decision Line&nbsp;</h2><p>For me, the choice now looks like this:</p><blockquote class="pull-quote"><p><a aria-label="Share on Twitter" class="pull-quote__link" href="https://twitter.com/share?text=%0aUse%20the%20Popover%20API%20for%20simplicity,%20clarity,%20and%20platform-aligned%20behavior.%20Use%20a%20library%20when%20scale,%20customization,%20or%20constraints%20demand%20it.%20It%e2%80%99s%20not%20about%20purity.%20It%e2%80%99s%20about%20choosing%20the%20right%20level%20of%20abstraction%20for%20the%20problem%20in%20front%20of%20you.%0a&amp;url=https://smashingmagazine.com%2f2026%2f03%2fgetting-started-popover-api%2f">Use
+ the Popover API for simplicity, clarity, and platform-aligned behavior.
+ Use a library when scale, customization, or constraints demand it. It’s
+ not about purity. It’s about choosing the right level of abstraction 
+for the problem in front of you.</a></p><div class="pull-quote__quotation"><div class="pull-quote__bg"><span class="pull-quote__symbol">“</span></div></div></blockquote><p>And sometimes the right tool is still a library — just no longer by default.</p><figure><a href="https://files.smashing.media/articles/getting-started-popover-api/5-popover-api-browser-support.png"><img alt="" height="800" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/getting-started-popover-api/5-popover-api-browser-support.png" width="800" /></a><figcaption class="op-vertical-bottom"><br /></figcaption></figure><h2 id="conclusion">Conc</h2><p>The
+ Popover API means that tooltips are no longer something you simulate. 
+They’re something the browser understands. Opening, closing, keyboard 
+behavior, Escape handling, and a big chunk of accessibility now come 
+from the platform itself, not from ad-hoc JavaScript.</p><p>That does 
+not mean tooltip libraries are obsolete because they still make sense 
+for complex design systems, heavy customization, or legacy constraints, 
+but <strong>the default has shifted</strong>. For the first time, the 
+simplest tooltip can also be the most correct one. If you are curious, 
+try this experiment: Simply replace just one tooltip in your product 
+with the Popover API, do not rewrite everything, do not migrate a whole 
+system, and just pick one and see what disappears from your code.</p><p>When
+ the platform gives you a better primitive, the win is not just fewer 
+lines of JavaScript, but it is fewer things you have to worry about at 
+all.</p><p>Check out the full source code in <a href="https://github.com/BboyGT/PopOver-API">my GitHub repo</a>.</p><h3 id="further-reading">Further Reading</h3><p>For deeper dives into popovers and related APIs:</p><ul><li>“<a href="https://css-tricks.com/poppin-in/">Poppin’ In</a>”, Geoff Graham</li><li>“<a href="https://css-tricks.com/clarifying-the-relationship-between-popovers-and-dialogs/">Clarifying the Relationship Between Popovers and Dialogs</a>”, Zell Liew</li><li>“<a href="https://una.im/popover-hint/">What is popover=hint?</a>”, Una Kravets</li><li>“<a href="https://css-tricks.com/invoker-commands-additional-ways-to-work-with-dialog-popover-and-more/">Invoker Commands</a>”, Daniel Schwarz</li><li>“<a href="https://css-tricks.com/creating-an-auto-closing-notification-with-an-html-popover/">Creating an Auto-Closing Notification with an HTML Popover</a>”, Preethi</li><li><a href="https://open-ui.org/components/popover.research.explainer/">Open UI Popover API Explainer</a></li><li>“<a href="https://css-tricks.com/popover-the-balloons/">Pop(over) the Balloons</a>”, John Rhea</li><li>“<a href="https://css-tricks.com/css-anchor-positioning-guide/">CSS Anchor Positioning</a>”, Juan Diego Rodríguez</li></ul><p>MDN also <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API">offers comprehensive technical documentation</a> for the Popover API.</p>

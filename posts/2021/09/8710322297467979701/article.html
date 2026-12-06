@@ -1,0 +1,422 @@
+<p>&nbsp;A registration form is what your website's visitors can use to register 
+their details, which will subsequently be stored in a MySQL database.</p><h2 id="gettingstarted">1. Getting Started</h2>
+<p>There are a few steps we need to take before we create our secure 
+registration system. We need to set-up our web server environment and 
+make sure we have the required extensions enabled <i>(skip if you followed the secure login system tutorial)</i>.</p>
+<h3 id="requirements">1.1. Requirements</h3>
+<ul><li>If you haven't got a local web server set-up, you will need to download and install <a class="l1" href="https://www.apachefriends.org" target="_blank">XAMPP</a>. XAMPP is a server-side web development environment that includes the essentials for back-end web developers.</li></ul>
+<h3 id="whatyouwilllearn">1.2. What You Will Learn in this Tutorial</h3>
+<ul><li><b>Form Design</b> — Design a registration form with HTML5 and CSS3.</li><li><b>Prepared SQL Queries</b> — How to prepare SQL queries to prevent SQL injection and insert new records into a MySQL database.</li><li><b>Basic Validation</b> — Validating form data that is sent to the server (username, password, and email).</li></ul>
+<h3 id="filestructure">1.3. File Structure &amp; Setup</h3>
+<p>We now need to start our web server and create the files and directories that we're going to use for our registration system.</p>
+<ul><li>Open <i>XAMPP Control Panel</i></li><li>Next to the Apache module click <i>Start</i></li><li>Next to the MySQL module click <i>Start</i></li><li>Navigate to XAMPPs installation folder (<i>C:\xampp</i>)</li><li>Open the <i>htdocs</i> folder</li><li>Create the following folders and files:</li></ul>
+<div class="contents fs">
+<h2>File Structure</h2>
+<p>
+\-- phplogin<br />
+&nbsp;&nbsp;&nbsp;&nbsp;|-- register.html<br />
+&nbsp;&nbsp;&nbsp;&nbsp;|-- style.css<br />
+&nbsp;&nbsp;&nbsp;&nbsp;|-- register.php<br />
+&nbsp;&nbsp;&nbsp;&nbsp;|-- activate.php (optional)
+</p>
+</div>
+<p>Each file will contain the following:</p>
+<ul><li><i>register.html</i> — Registration form created with HTML5 and CSS3. As this file doesn't require us to use PHP, we'll save it as plain HTML.</li><li><i>style.css</i> — The stylesheet (CSS3) for our secure registration form.</li><li><i>register.php</i> — Validate form data and insert a new account into the MySQL database.</li><li><i>activate.php</i> — Activate the user's account with a unique code (email based activation).</li></ul>
+<h2 id="creatingtheregistrationformdesign">2. Creating the Registration Form Design</h2>
+<p>The registration form will be used by our websites visitors. They can
+ use it to input their account information. We'll be creating the 
+registration form with HTML and CSS.</p>
+<p>Edit the <i>register.html</i> file and add the following code:</p>
+<div class="code-header">
+<span>HTML</span>
+</div>
+<pre class=" language-html"><code class=" language-html"><span class="token doctype">&lt;!DOCTYPE html&gt;</span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>html</span><span class="token punctuation">&gt;</span></span>
+	<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>head</span><span class="token punctuation">&gt;</span></span>
+		<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>meta</span> <span class="token attr-name">charset</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>utf-8<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+		<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>title</span><span class="token punctuation">&gt;</span></span>Register<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>title</span><span class="token punctuation">&gt;</span></span>
+		<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>https://use.fontawesome.com/releases/v5.7.1/css/all.css<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+	<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>head</span><span class="token punctuation">&gt;</span></span>
+	<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>body</span><span class="token punctuation">&gt;</span></span>
+		<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>register<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+			<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span><span class="token punctuation">&gt;</span></span>Register<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">&gt;</span></span>
+			<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">action</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>register.php<span class="token punctuation">"</span></span> <span class="token attr-name">method</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>post<span class="token punctuation">"</span></span> <span class="token attr-name">autocomplete</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>off<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>username<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+					<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>fas fa-user<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>text<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>username<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>Username<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>username<span class="token punctuation">"</span></span> <span class="token attr-name">required</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>password<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+					<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>fas fa-lock<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>password<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>password<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>Password<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>password<span class="token punctuation">"</span></span> <span class="token attr-name">required</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>label</span> <span class="token attr-name">for</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+					<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>i</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>fas fa-envelope<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>i</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>label</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>Email<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>email<span class="token punctuation">"</span></span> <span class="token attr-name">required</span><span class="token punctuation">&gt;</span></span>
+				<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>submit<span class="token punctuation">"</span></span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>Register<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+			<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">&gt;</span></span>
+		<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+	<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>body</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>html</span><span class="token punctuation">&gt;</span></span></code></pre>
+<p>Navigate to <i>http://localhost/phplogin/register.html</i>, our registration form will look like the following:</p>
+<div class="browser">
+<div>
+<span class="btn red"></span>
+<span class="btn orange"></span>
+<span class="btn green"></span>
+
+</div><br />
+</div>
+<p>Pretty basic for a registration form, now let's add some CSS, edit the <i>style.css</i> file and add the following:</p>
+<div class="code-header">
+<span>CSS</span>
+</div>
+<pre class=" language-css"><code class=" language-css"><span class="token selector">* </span><span class="token punctuation">{</span>
+  	<span class="token property">box-sizing</span><span class="token punctuation">:</span> border-box<span class="token punctuation">;</span>
+  	<span class="token property">font-family</span><span class="token punctuation">:</span> -apple-system, BlinkMacSystemFont, <span class="token string">"segoe ui"</span>, roboto, oxygen, ubuntu, cantarell, <span class="token string">"fira sans"</span>, <span class="token string">"droid sans"</span>, <span class="token string">"helvetica neue"</span>, Arial, sans-serif<span class="token punctuation">;</span>
+  	<span class="token property">font-size</span><span class="token punctuation">:</span> <span class="token number">16</span>px<span class="token punctuation">;</span>
+  	<span class="token property">-webkit-font-smoothing</span><span class="token punctuation">:</span> antialiased<span class="token punctuation">;</span>
+  	<span class="token property">-moz-osx-font-smoothing</span><span class="token punctuation">:</span> grayscale<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector">body </span><span class="token punctuation">{</span>
+  	<span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token hexcode">#435165</span><span class="token punctuation">;</span>
+  	<span class="token property">margin</span><span class="token punctuation">:</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> </span><span class="token punctuation">{</span>
+  	<span class="token property">width</span><span class="token punctuation">:</span> <span class="token number">400</span>px<span class="token punctuation">;</span>
+  	<span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token hexcode">#ffffff</span><span class="token punctuation">;</span>
+  	<span class="token property">box-shadow</span><span class="token punctuation">:</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">9</span>px <span class="token number">0</span> <span class="token function">rgba</span><span class="token punctuation">(</span><span class="token number">0</span>, <span class="token number">0</span>, <span class="token number">0</span>, <span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  	<span class="token property">margin</span><span class="token punctuation">:</span> <span class="token number">100</span>px auto<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> h1 </span><span class="token punctuation">{</span>
+  	<span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  	<span class="token property">color</span><span class="token punctuation">:</span> <span class="token hexcode">#5b6574</span><span class="token punctuation">;</span>
+  	<span class="token property">font-size</span><span class="token punctuation">:</span> <span class="token number">24</span>px<span class="token punctuation">;</span>
+  	<span class="token property">padding</span><span class="token punctuation">:</span> <span class="token number">20</span>px <span class="token number">0</span> <span class="token number">20</span>px <span class="token number">0</span><span class="token punctuation">;</span>
+  	<span class="token property">border-bottom</span><span class="token punctuation">:</span> <span class="token number">1</span>px solid <span class="token hexcode">#dee0e4</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> form </span><span class="token punctuation">{</span>
+  	<span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  	<span class="token property">flex-wrap</span><span class="token punctuation">:</span> wrap<span class="token punctuation">;</span>
+  	<span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  	<span class="token property">padding-top</span><span class="token punctuation">:</span> <span class="token number">20</span>px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> form label </span><span class="token punctuation">{</span>
+  	<span class="token property">display</span><span class="token punctuation">:</span> flex<span class="token punctuation">;</span>
+  	<span class="token property">justify-content</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  	<span class="token property">align-items</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  	<span class="token property">width</span><span class="token punctuation">:</span> <span class="token number">50</span>px<span class="token punctuation">;</span>
+ 	<span class="token property">height</span><span class="token punctuation">:</span> <span class="token number">50</span>px<span class="token punctuation">;</span>
+  	<span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token hexcode">#3274d6</span><span class="token punctuation">;</span>
+  	<span class="token property">color</span><span class="token punctuation">:</span> <span class="token hexcode">#ffffff</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> form input<span class="token attribute">[type="password"]</span>, <span class="token class">.register</span> form input<span class="token attribute">[type="text"]</span>, <span class="token class">.register</span> form input<span class="token attribute">[type="email"]</span> </span><span class="token punctuation">{</span>
+  	<span class="token property">width</span><span class="token punctuation">:</span> <span class="token number">310</span>px<span class="token punctuation">;</span>
+  	<span class="token property">height</span><span class="token punctuation">:</span> <span class="token number">50</span>px<span class="token punctuation">;</span>
+  	<span class="token property">border</span><span class="token punctuation">:</span> <span class="token number">1</span>px solid <span class="token hexcode">#dee0e4</span><span class="token punctuation">;</span>
+  	<span class="token property">margin-bottom</span><span class="token punctuation">:</span> <span class="token number">20</span>px<span class="token punctuation">;</span>
+  	<span class="token property">padding</span><span class="token punctuation">:</span> <span class="token number">0</span> <span class="token number">15</span>px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> form input<span class="token attribute">[type="submit"]</span> </span><span class="token punctuation">{</span>
+  	<span class="token property">width</span><span class="token punctuation">:</span> <span class="token number">100%</span><span class="token punctuation">;</span>
+  	<span class="token property">padding</span><span class="token punctuation">:</span> <span class="token number">15</span>px<span class="token punctuation">;</span>
+  	<span class="token property">margin-top</span><span class="token punctuation">:</span> <span class="token number">20</span>px<span class="token punctuation">;</span>
+  	<span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token hexcode">#3274d6</span><span class="token punctuation">;</span>
+ 	<span class="token property">border</span><span class="token punctuation">:</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  	<span class="token property">cursor</span><span class="token punctuation">:</span> pointer<span class="token punctuation">;</span>
+  	<span class="token property">font-weight</span><span class="token punctuation">:</span> bold<span class="token punctuation">;</span>
+  	<span class="token property">color</span><span class="token punctuation">:</span> <span class="token hexcode">#ffffff</span><span class="token punctuation">;</span>
+  	<span class="token property">transition</span><span class="token punctuation">:</span> background-color <span class="token number">0.2</span>s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token selector"><span class="token class">.register</span> form input<span class="token attribute">[type="submit"]</span><span class="token pseudo-class">:hover</span> </span><span class="token punctuation">{</span>
+	<span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token hexcode">#2868c7</span><span class="token punctuation">;</span>
+  	<span class="token property">transition</span><span class="token punctuation">:</span> background-color <span class="token number">0.2</span>s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>We need to include our stylesheet in our <i>register.html</i> file, copy and paste the following code to the head section:</p>
+<div class="code-header">
+<span>HTM</span>
+
+</div>
+<pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>style.css<span class="token punctuation">"</span></span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>text/css<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span></code></pre>
+<p>And now our registration form will look more appealing:</p>
+<div class="browser">
+<div>
+<span class="btn red"></span>
+<span class="btn orange"></span>
+<span class="btn green"></span>
+
+</div><br />
+</div>
+<p>Let's narrow down the form so we can get a better understanding on what's going on.</p>
+<ul><li>
+<b>Form</b> — we need to use both the <i class="hl">action</i> and <i class="hl">post</i> attributes, the <i class="hl">action</i>
+ attribute will be set to the registration file. When the form is 
+submitted, the form data will be sent to the registration file for 
+processing. The <i class="hl">method</i> is to <i class="hl">post</i>, this will allow us to process the form data.
+<ul><li><b>Input (text/password/email)</b> — We need to name our form fields so the server can recognize them, so if we set the value of the attribute <i class="hl">name</i> to the <i class="hl">username</i>, we can use the post variable in our registration file to get the data, like this: <i class="hl">$_POST['username']</i>.</li><li><b>Input (submit)</b> — On click the form data will be sent to our registration file.</li></ul>
+</li></ul>
+<p>That's basically all we need to do on the client-side, next step is 
+to set-up the database and create the registration file with PHP.</p>
+<h2 id="creatingthedatabaseandsettinguptables">3. Creating the Database and setting-up Tables</h2>
+<p>You can skip this step if you followed the <a class="l1" href="https://codeshack.io/secure-login-system-php-mysql/" target="_blank">Secure Login System Tutorial</a>.</p>
+<p>For this part, you will need to access your MySQL database, either using <a class="link1" href="https://www.phpmyadmin.net/" target="_blank">phpMyAdmin</a> or your preferred MySQL database management application.</p>
+<p>If you're using <i>phpMyAdmin</i> then follow these instructions:</p>
+<ul><li>Navigate to: <i>http://localhost/phpmyadmin/</i></li><li>Click the <i>Databases</i> tab at the top</li><li>Under <i>Create database</i>, type in <i>phplogin</i> in the text box</li><li>Select <i>utf8_general_ci</i> as the collation</li><li>Click <i>Create</i></li></ul>
+<p>You can use your own database name, but for this tutorial, we'll use <i>phplogin</i>.</p>
+<p>What we need now is an <i>accounts</i> table that will store all our accounts (usernames, passwords, emails, etc).</p>
+<p>Click the database on the left side panel (<i>phplogin</i>) and execute the following SQL statement:</p>
+<div class="code-header">
+<span>SQL</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-sql"><code class=" language-sql"><span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> <span class="token keyword">IF</span> <span class="token operator">NOT</span> <span class="token keyword">EXISTS</span> <span class="token punctuation">`</span>accounts<span class="token punctuation">`</span> <span class="token punctuation">(</span>
+	<span class="token punctuation">`</span>id<span class="token punctuation">`</span> <span class="token keyword">int</span><span class="token punctuation">(</span><span class="token number">11</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword">AUTO_INCREMENT</span><span class="token punctuation">,</span>
+  	<span class="token punctuation">`</span>username<span class="token punctuation">`</span> <span class="token keyword">varchar</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+  	<span class="token punctuation">`</span>password<span class="token punctuation">`</span> <span class="token keyword">varchar</span><span class="token punctuation">(</span><span class="token number">255</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+  	<span class="token punctuation">`</span>email<span class="token punctuation">`</span> <span class="token keyword">varchar</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span> <span class="token punctuation">(</span><span class="token punctuation">`</span>id<span class="token punctuation">`</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span> <span class="token keyword">ENGINE</span><span class="token operator">=</span><span class="token keyword">InnoDB</span> <span class="token keyword">AUTO_INCREMENT</span><span class="token operator">=</span><span class="token number">2</span> <span class="token keyword">DEFAULT</span> <span class="token keyword">CHARSET</span><span class="token operator">=</span>utf8<span class="token punctuation">;</span></code></pre>
+<p>On <i>phpMyAdmin</i> this should look like:</p>
+<div class="browser">
+<div>
+<span class="btn red"></span>
+<span class="btn orange"></span>
+<span class="btn green"></span>
+
+</div><br />
+</div>
+<p>The above SQL statement code will create the accounts table with the columns <i class="hl">id</i>, <i class="hl">username</i>, <i class="hl">password</i>, and <i class="hl">email</i>.</p>
+<h2 id="registeringuserswithphpmysql">4. Registering Users with PHP &amp; MySQL</h2>
+<p>Now we need to create the registration file that will process the 
+form fields, check for basic validation, and insert the new account into
+ our database.</p>
+<p>The registration page will require a connection to our database and 
+therefore we must include the necessary variables and MySQL functions. 
+Edit the <i>register.php</i> file and add the following code:</p>
+<div class="code-header">
+<span>PHP</span>
+
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token php language-php"><span class="token delimiter important">&lt;?php</span>
+<span class="token comment">// Change this to your connection info.</span>
+<span class="token variable">$DATABASE_HOST</span> <span class="token operator">=</span> <span class="token string">'localhost'</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_USER</span> <span class="token operator">=</span> <span class="token string">'root'</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_PASS</span> <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_NAME</span> <span class="token operator">=</span> <span class="token string">'phplogin'</span><span class="token punctuation">;</span>
+<span class="token comment">// Try and connect using the info above.</span>
+<span class="token variable">$con</span> <span class="token operator">=</span> <span class="token function">mysqli_connect</span><span class="token punctuation">(</span><span class="token variable">$DATABASE_HOST</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_USER</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_PASS</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_NAME</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">mysqli_connect_errno</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// If there is an error with the connection, stop the script and display the error.</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Failed to connect to MySQL: '</span> <span class="token punctuation">.</span> <span class="token function">mysqli_connect_error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></span></code></pre>
+<p>Don't forget to update the MySQL variables if your MySQL credentials do not reflect the declared values.</p>
+<p>Next, we can add basic validation to ensure the user has entered their details and check for empty variables.</p>
+<div class="code-header">
+<span>PHP</span>&nbsp;
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token comment">// Now we check if the data was submitted, isset() function will check if the data exists.</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token function">isset</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'password'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// Could not get the data that should have been sent.</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Please complete the registration form!'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token comment">// Make sure the submitted registration values are not empty.</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token function">empty</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'password'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token function">empty</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// One or more values are empty.</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Please complete the registration form'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Now we need to check if the account already exists in the database. 
+We can check this by selecting a record from our accounts table with the
+ same <i class="hl">username</i> that the user has provided.</p>
+<p>Add after:</p>
+<div class="code-header">
+<span>PHP</span>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token comment">// We need to check if the account with that username exists.</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'SELECT id, password FROM accounts WHERE username = ?'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// Bind parameters (s = string, i = int, b = blob, etc), hash the password using the PHP password_hash function.</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'s'</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">execute</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">store_result</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token comment">// Store the result so we can check if the account exists in the database.</span>
+	<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token property">num_rows</span> <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+		<span class="token comment">// Username already exists</span>
+		<span class="token keyword">echo</span> <span class="token string">'Username exists, please choose another!'</span><span class="token punctuation">;</span>
+	<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+		<span class="token comment">// Insert new account</span>
+	<span class="token punctuation">}</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+	<span class="token comment">// Something is wrong with the sql statement, check to make sure accounts table exists with all 3 fields.</span>
+	<span class="token keyword">echo</span> <span class="token string">'Could not prepare statement!'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token delimiter important">?&gt;</span></code></pre>
+<p>Replace:</p>
+<pre class=" language-php"><code class=" language-php"><span class="token comment">// Insert new account</span></code></pre>
+<p>With:</p>
+<div class="code-header">
+<span>PHP</span>
+
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token comment">// Username doesnt exists, insert new account</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'INSERT INTO accounts (username, password, email) VALUES (?, ?, ?)'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// We do not want to expose passwords in our database, so hash the password and use password_verify when a user logs in.</span>
+	<span class="token variable">$password</span> <span class="token operator">=</span> <span class="token function">password_hash</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'password'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token constant">PASSWORD_DEFAULT</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'sss'</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token variable">$password</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">execute</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+	<span class="token keyword">echo</span> <span class="token string">'You have successfully registered, you can now login!'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+	<span class="token comment">// Something is wrong with the sql statement, check to make sure accounts table exists with all 3 fields.</span>
+	<span class="token keyword">echo</span> <span class="token string">'Could not prepare statement!'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>This will insert a new account into our accounts table.</p>
+<p>As you can see in the code above we use the <i class="hl"><a class="l1" href="https://php.net/manual/en/function.password-hash.php" target="_blank">password_hash</a></i>
+ function, this will encrypt the user's password using the one-way 
+algorithm — this will prevent your users passwords from being exposed if
+ for somehow your database becomes vulnerable.</p>
+<p>That's basically all we need to do to register accounts on our website.</p>
+<h2 id="validatingformdata">5. Validating Form Data</h2>
+<p>We already have basic validation in our PHP script but what if we 
+want to check if the email is actually an email or if the username and 
+password should be a certain amount of characters long, you can do that 
+with the codes below, add them in the <i class="hl">register.php</i> file before the following line:</p>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'SELECT id, password FROM accounts WHERE username = ?'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span></code></pre>
+<br />
+<h3>Email Validation</h3>
+<div class="code-header">
+<span>PHP</span>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token function">filter_var</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token constant">FILTER_VALIDATE_EMAIL</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Email is not valid!'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<br />
+<h3>Invalid Characters Validation</h3>
+<div class="code-header">
+<span>PHP</span>
+
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">preg_match</span><span class="token punctuation">(</span><span class="token string">'/^[a-zA-Z0-9]+$/'</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Username is not valid!'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<br />
+<h3>Character Length Check</h3>
+<div class="code-header">
+<span>PHP</span>&nbsp;
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">strlen</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'password'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">&gt;</span> <span class="token number">20</span> <span class="token operator">||</span> <span class="token function">strlen</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'password'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> <span class="token number">5</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Password must be between 5 and 20 characters long!'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>You should always implement your own validation, these are just basic examples.</p>
+<h2 id="implementingaccountactivation">6. Implementing Account Activation</h2>
+<p>The account activation system will send an email to the user with the activation link when the user has registered.</p>
+<p>The first thing we need to do is to go into <i>phpMyAdmin</i> and select our database, in our case this would be <i>phplogin</i>, you can either add the column <i class="hl">activation_code</i> to the accounts table or execute the SQL statement below.</p>
+<div class="code-header">
+<span>SQL</span> <br /></div>
+<pre class=" language-sql"><code class=" language-sql"><span class="token keyword">ALTER</span> <span class="token keyword">TABLE</span> accounts <span class="token keyword">ADD</span> activation_code <span class="token keyword">varchar</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span> <span class="token keyword">DEFAULT</span> <span class="token string">''</span></code></pre>
+<p>Now we need to edit our <i>register.php</i> file, search for this line of code:</p>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'INSERT INTO accounts (username, password, email) VALUES (?, ?, ?)'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span></code></pre>
+<p>Replace with:</p>
+<div class="code-header">
+<span>PHP</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'INSERT INTO accounts (username, password, email, activation_code) VALUES (?, ?, ?, ?)'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span></code></pre>
+<p>Search for:</p>
+<pre class=" language-php"><code class=" language-php"><span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'sss'</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token variable">$password</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>Replace with:</p>
+<div class="code-header">
+<span>PHP</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token variable">$uniqid</span> <span class="token operator">=</span> <span class="token function">uniqid</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'ssss'</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'username'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token variable">$password</span><span class="token punctuation">,</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token variable">$uniqid</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>The <i class="hl">$uniqud</i> variable will generate a unique ID that we'll use for our activation code, this will be sent to the user's email address.</p>
+<p>Search for:</p>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">echo</span> <span class="token string">'You have successfully registered, you can now login!'</span><span class="token punctuation">;</span></code></pre>
+<p>Replace with:</p>
+<div class="code-header">
+<span>PHP</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token variable">$from</span>    <span class="token operator">=</span> <span class="token string">'noreply@yourdomain.com'</span><span class="token punctuation">;</span>
+<span class="token variable">$subject</span> <span class="token operator">=</span> <span class="token string">'Account Activation Required'</span><span class="token punctuation">;</span>
+<span class="token variable">$headers</span> <span class="token operator">=</span> <span class="token string">'From: '</span> <span class="token punctuation">.</span> <span class="token variable">$from</span> <span class="token punctuation">.</span> <span class="token string">"\r\n"</span> <span class="token punctuation">.</span> <span class="token string">'Reply-To: '</span> <span class="token punctuation">.</span> <span class="token variable">$from</span> <span class="token punctuation">.</span> <span class="token string">"\r\n"</span> <span class="token punctuation">.</span> <span class="token string">'X-Mailer: PHP/'</span> <span class="token punctuation">.</span> <span class="token function">phpversion</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">.</span> <span class="token string">"\r\n"</span> <span class="token punctuation">.</span> <span class="token string">'MIME-Version: 1.0'</span> <span class="token punctuation">.</span> <span class="token string">"\r\n"</span> <span class="token punctuation">.</span> <span class="token string">'Content-Type: text/html; charset=UTF-8'</span> <span class="token punctuation">.</span> <span class="token string">"\r\n"</span><span class="token punctuation">;</span>
+<span class="token comment">// Update the activation variable below</span>
+<span class="token variable">$activate_link</span> <span class="token operator">=</span> <span class="token string">'http://yourdomain.com/phplogin/activate.php?email='</span> <span class="token punctuation">.</span> <span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span> <span class="token punctuation">.</span> <span class="token string">'&amp;code='</span> <span class="token punctuation">.</span> <span class="token variable">$uniqid</span><span class="token punctuation">;</span>
+<span class="token variable">$message</span> <span class="token operator">=</span> <span class="token string">'&lt;p&gt;Please click the following link to activate your account: &lt;a href="'</span> <span class="token punctuation">.</span> <span class="token variable">$activate_link</span> <span class="token punctuation">.</span> <span class="token string">'"&gt;'</span> <span class="token punctuation">.</span> <span class="token variable">$activate_link</span> <span class="token punctuation">.</span> <span class="token string">'&lt;/a&gt;&lt;/p&gt;'</span><span class="token punctuation">;</span>
+<span class="token function">mail</span><span class="token punctuation">(</span><span class="token global">$_POST</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token variable">$subject</span><span class="token punctuation">,</span> <span class="token variable">$message</span><span class="token punctuation">,</span> <span class="token variable">$headers</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">echo</span> <span class="token string">'Please check your email to activate your account!'</span><span class="token punctuation">;</span></code></pre>
+<p>Upon account registration, the user will need to activate their 
+account using the activation link that is sent to their email address. 
+You need to update both the <i class="hl">$from</i> and <i class="hl">$activate_link</i> variables.</p>
+<p>Now we can proceed to create the activation file. The activation file
+ will process the GET parameters and verify the email and code. The 
+user's account will be activated if the code is valid.</p>
+<p>Edit/create the <i>activate.php</i> file and add the following code:</p>
+<div class="code-header">
+<span>PHP</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token php language-php"><span class="token delimiter important">&lt;?php</span>
+<span class="token comment">// Change this to your connection info.</span>
+<span class="token variable">$DATABASE_HOST</span> <span class="token operator">=</span> <span class="token string">'localhost'</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_USER</span> <span class="token operator">=</span> <span class="token string">'root'</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_PASS</span> <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">;</span>
+<span class="token variable">$DATABASE_NAME</span> <span class="token operator">=</span> <span class="token string">'phplogin'</span><span class="token punctuation">;</span>
+<span class="token comment">// Try and connect using the info above.</span>
+<span class="token variable">$con</span> <span class="token operator">=</span> <span class="token function">mysqli_connect</span><span class="token punctuation">(</span><span class="token variable">$DATABASE_HOST</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_USER</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_PASS</span><span class="token punctuation">,</span> <span class="token variable">$DATABASE_NAME</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">mysqli_connect_errno</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// If there is an error with the connection, stop the script and display the error.</span>
+	<span class="token function">exit</span><span class="token punctuation">(</span><span class="token string">'Failed to connect to MySQL: '</span> <span class="token punctuation">.</span> <span class="token function">mysqli_connect_error</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span class="token comment">// First we check if the email and code exists...</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">isset</span><span class="token punctuation">(</span><span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'code'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'SELECT * FROM accounts WHERE email = ? AND activation_code = ?'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+		<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'ss'</span><span class="token punctuation">,</span> <span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'code'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">execute</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token comment">// Store the result so we can check if the account exists in the database.</span>
+		<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">store_result</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+		<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token property">num_rows</span> <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+			<span class="token comment">// Account exists with the requested email and code.</span>
+			<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$stmt</span> <span class="token operator">=</span> <span class="token variable">$con</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">prepare</span><span class="token punctuation">(</span><span class="token string">'UPDATE accounts SET activation_code = ? WHERE email = ? AND activation_code = ?'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+				<span class="token comment">// Set the new activation code to 'activated', this is how we can check if the user has activated their account.</span>
+				<span class="token variable">$newcode</span> <span class="token operator">=</span> <span class="token string">'activated'</span><span class="token punctuation">;</span>
+				<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">bind_param</span><span class="token punctuation">(</span><span class="token string">'sss'</span><span class="token punctuation">,</span> <span class="token variable">$newcode</span><span class="token punctuation">,</span> <span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'email'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token global">$_GET</span><span class="token punctuation">[</span><span class="token string">'code'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				<span class="token variable">$stmt</span><span class="token operator">-</span><span class="token operator">&gt;</span><span class="token function">execute</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+				<span class="token keyword">echo</span> <span class="token string">'Your account is now activated! You can now &lt;a href="index.html"&gt;login&lt;/a&gt;!'</span><span class="token punctuation">;</span>
+			<span class="token punctuation">}</span>
+		<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+			<span class="token keyword">echo</span> <span class="token string">'The account is already activated or doesn\'t exist!'</span><span class="token punctuation">;</span>
+		<span class="token punctuation">}</span>
+	<span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token delimiter important">?&gt;</span></span></code></pre>
+<p>If the code reflects the one in the database that is associated with the user's account then the value of the <i class="hl">activation_code</i> column will be updated to <i class="hl">activated</i>. </p>
+<p>If we want to check if the user has activated their account, we can 
+add the following code to the pages we want to restrict non-activated 
+users:</p>
+<div class="code-header">
+<span>PHP</span>
+<a href="https://codeshack.io/secure-registration-system-php-mysql/#"><i aria-hidden="true" class="fas fa-clipboard fa-sm"></i>Copy</a>
+</div>
+<pre class=" language-php"><code class=" language-php"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token variable">$account</span><span class="token punctuation">[</span><span class="token string">'activation_code'</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'activated'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+	<span class="token comment">// account is activated</span>
+	<span class="token comment">// Display home page etc</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+	<span class="token comment">// account is not activated</span>
+	<span class="token comment">// redirect user or display an error</span>
+<span class="token punctuation">}</span></code></pre>
+<p>For the above code to work, you will need to connect to your MySQL database and select the user's account.</p>
+<p>Also, take note PHP mail function will only work if your computer or 
+server supports it. If it doesn't send an email, check your 
+configuration or install a mail server such as <a class="l1" href="http://www.postfix.org/" target="_blank">Postfix</a>.</p>
+<h2>Conclusion</h2>
+<p>Congratulations! You've successfully created a registration system with 
+PHP and MySQL. You're free to use the code in this tutorial and adapt it
+ for your own projects.</p>
+<p>Remember that this is just a secure base that you should work from. 
+Consider changing or implementing your own validation, and implement 
+your own features.</p>
+<p>If you would like more of this tutorial series, feel free to drop a comment and suggest to us what we could create next.</p>
+<p>Enjoy coding!</p><p>&nbsp;</p>

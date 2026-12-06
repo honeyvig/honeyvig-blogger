@@ -1,0 +1,114 @@
+<p>&nbsp;</p><p>Forms are commonly used in web applications to take users data like 
+user registration, login or take other details to store into database. 
+Angular 7 provides advance approach to create Forms in different ways 
+like template driven forms and reactive forms.</p>
+<p>The Reactive forms uses the model-driven approach to handle the form 
+inputs and data. it uses the specific approach to manage the state of 
+the form according to provided form data. The Reactive forms enables to 
+test forms state to make sure that the form data is reliable and 
+consistent.</p><p>
+In our previous Angular 7 tutorial, you have learned how to implement <a href="https://webdamn.com/handle-form-validation-in-angular-7/" rel="noopener noreferrer" target="_blank">Angular 7 Form Validation</a>. In this tutorial you will learn how to <strong>Create Angular 7 Forms with&nbsp;</strong></p><p><strong>&nbsp;</strong></p><p>Now we will cover this tutorial step by step to create Angular 7 Reactive Forms.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_3_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<h3>Step1: Create Angular 7 Project</h3>
+<p>First we will install the Angular 7 and create the new Angular project. We will create <code>ng7form</code> project.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">ng </span><span class="kwd">new</span><span class="pln"> ng7form</span></pre>
+<p>Now, go inside the <code>ng7form</code> folder and open the project folder.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">cd ng7form</span></pre>
+<h3>Step2: Install Bootstrap 4 CSS Framework</h3>
+<p>We will install the Bootstrap 4 CSS Framework to create Form HTML using the below command.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">npm install bootstrap </span><span class="pun">--</span><span class="pln">save</span></pre>
+<p>After Bootstrap install, we will include the bootstrap 4 inside the <code>angular.json</code> file inside styles array.</p>
+<pre class="prettyprint prettyprinted"><span class="str">"styles"</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">
+    </span><span class="str">"./node_modules/bootstrap/dist/css/bootstrap.min.css"</span><span class="pun">,</span><span class="pln">
+    </span><span class="str">"src/styles.css"</span><span class="pln">
+</span><span class="pun">],</span></pre>
+<h3>Step3: Import Reactive Forms Module</h3>
+<p>We will import the <code>ReactiveFormsModule</code> from the <code>@angular/forms</code> package and add to <code>app.module.ts</code> file import array of create angular project. We will add the module inside <code>app.module.ts</code> file using below code.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">ReactiveFormsModule</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@NgModule</span><span class="pun">({</span><span class="pln">
+  imports</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="pln">   
+    </span><span class="typ">ReactiveFormsModule</span><span class="pln">
+  </span><span class="pun">],</span><span class="pln">
+</span><span class="pun">})</span></pre>
+<h3>Step4: Import Form Control</h3>
+<p>We will import the <code>FormControl</code> class inside <code>app.component.ts</code>
+ file to implement reactive forms. We create the new instance of a form 
+control to save as the class property to handle forms. We will add below
+ code inside <code>app.component.ts</code> for this.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">FormControl</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+  selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+  templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+  styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+ empName </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">FormControl</span><span class="pun">(</span><span class="str">''</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Here we will use the constructor FormControl to set its initial value
+ for empName. With component class, we will have access to the form 
+input state like listen, update, and validate to handle it.</p>
+<h3>Step5: Associate Form Control with Template</h3>
+<p>As we w=have already created control in the component class. So it 
+must be associated with the form control in a template. So here we will 
+update the template with form control using the formControl binding 
+through FormControlDirective included in the ReactiveFormsModule.</p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;label&gt;</span><span class="pln">
+    Employee Name:
+    </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text"</span><span class="pln"> [</span><span class="atn">formControl</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"empName"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/label&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<p>With the formControl binding, the form control is associate with empName input element in a template.</p>
+<h3>Step6: Control Form Value</h3>
+<p>Now here we will get the form input values from <code>empName</code> input.</p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;label&gt;</span><span class="pln">
+    Employee Name:
+    </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text"</span><span class="pln"> [</span><span class="atn">formControl</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"empName"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/label&gt;</span><span class="pln">
+  Value: {{ empName.value }} 
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<h3>Step7: Update Form Control Value</h3>
+<p>Now will change the control’s value programmatically using Reactive Forms methods. We will use the form control <code>setValue()</code> method to update the value of the form control. We will write the below code inside <code>app.component.ts</code> file to update the value.</p>
+<pre class="prettyprint prettyprinted"><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">Component</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/core'</span><span class="pun">;</span><span class="pln">
+</span><span class="kwd">import</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="typ">FormControl</span><span class="pln"> </span><span class="pun">}</span><span class="pln"> </span><span class="kwd">from</span><span class="pln"> </span><span class="str">'@angular/forms'</span><span class="pun">;</span><span class="pln">
+
+</span><span class="lit">@Component</span><span class="pun">({</span><span class="pln">
+  selector</span><span class="pun">:</span><span class="pln"> </span><span class="str">'app-root'</span><span class="pun">,</span><span class="pln">
+  templateUrl</span><span class="pun">:</span><span class="pln"> </span><span class="str">'./app.component.html'</span><span class="pun">,</span><span class="pln">
+  styleUrls</span><span class="pun">:</span><span class="pln"> </span><span class="pun">[</span><span class="str">'./app.component.css'</span><span class="pun">]</span><span class="pln">
+</span><span class="pun">})</span><span class="pln">
+</span><span class="kwd">export</span><span class="pln"> </span><span class="kwd">class</span><span class="pln"> </span><span class="typ">AppComponent</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  empName </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">FormControl</span><span class="pun">(</span><span class="str">''</span><span class="pun">);</span><span class="pln">
+
+  updateEmpName</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">empName</span><span class="pun">.</span><span class="pln">setValue</span><span class="pun">(</span><span class="str">'Ryan Smith'</span><span class="pun">);</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p>Now we will save following template code inside the view <code>app.component.html</code>
+ file to handle the functionality to display current typed value. When 
+we will click Update button, it will change the input box value and 
+display it.</p>
+<pre class="prettyprint prettyprinted"><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+    </span><span class="tag">&lt;label&gt;</span><span class="pln">
+      Employee Name:
+    </span><span class="tag">&lt;/label&gt;</span><span class="pln">
+    </span><span class="tag">&lt;input</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text"</span><span class="pln"> [</span><span class="atn">formControl</span><span class="pln">]</span><span class="pun">=</span><span class="atv">"empName"</span><span class="pln"> </span><span class="tag">/&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+  </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"form-group"</span><span class="tag">&gt;</span><span class="pln">
+    </span><span class="tag">&lt;button</span><span class="pln"> (</span><span class="atn">click</span><span class="pln">)</span><span class="pun">=</span><span class="atv">"updateEmpName()"</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"btn btn-dark"</span><span class="tag">&gt;</span><span class="pln">Update Employee Name</span><span class="tag">&lt;/button&gt;</span><span class="pln">
+  </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+  </span><span class="tag">&lt;p&gt;</span><span class="pln">
+    Value: {{ empName.value }}
+  </span><span class="tag">&lt;/p&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span></pre>
+<p>So here we have covered form creation and handle its functionality with Angular 7 Reactive Forms.</p>

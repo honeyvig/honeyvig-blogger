@@ -1,0 +1,91 @@
+<p>&nbsp;There
+ are two strategies for incrementally building websites that are growing
+ in popularity: Incremental Static Regeneration and Distributed 
+Persistent Rendering. What’s the difference? Let’s figure it out.
+                
+              
+            
+
+            
+
+            
+							
+
+
+
+						
+
+            
+
+</p><p>If you’ve been dabbling in the Jamstack/page rendering/Next.js world,
+ chances are you’ve heard of the terms “Incremental Static Regeneration”
+ (ISR) and “distributed persistent rendering” (DPR) floating around. And
+ if you haven’t, you might be like, “Wow, these are long words that I’ll
+ never understand.” That’s where you’re wrong! You’re about to 
+understand them <em>now</em>.</p>
+
+<h2 id="what-are-these-things">What Are These Things?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/isr-dpr-explained/#what-are-these-things">#</a></h2>
+
+<p>These terms are strategies for <strong>incrementally building websites</strong>.
+ Normally, when you deploy a website that isn’t server-side or 
+client-side rendered, it has to be compiled and built for the browser to
+ natively load it (so, for example, your JSX is transpiled to vanilla 
+JavaScript, your SCSS compiled to vanilla CSS, your templates into 
+HTML).</p>
+
+<p>As your websites get large, you might start to run into having to have fairly long build times, because that’s a <em>lot</em> to compile. Generally, your websites might have pages in two categories:</p>
+
+<ul><li><strong>Type A</strong><br />
+“Critical” pages (home page, about us, contact us)</li><li><strong>Type B</strong><br />
+“Deferred” pages that might not be hit as often as the Type A pages (product catalog, certain documentation pages)</li></ul>
+
+<p>If you were to incrementally build this website, you could 
+theoretically break up your build where your Type A pages are built 
+upfront, and then Type B pages are built later!</p>
+
+<p>Both ISR and DPR follow this approach but do it in slightly different ways.</p>
+
+<h2 id="what-s-the-difference-between-isr-and-dpr">What’s The Difference Between ISR And DPR?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/isr-dpr-explained/#what-s-the-difference-between-isr-and-dpr">#</a></h2>
+
+<p>For both approaches, Type A pages are built upfront right when you 
+deploy. With Type B pages, they vary a little more. The key thing that 
+is different between these two approaches is <em>immutability</em>. When
+ I say immutability, I mean that once a page is added to a build, it 
+doesn’t change, and every user hitting a URL during that deployment will
+ always see the exact same data.</p><p>
+
+With ISR, your Type B pages are <strong>built at runtime</strong> 
+when a user goes to the page. Each of these pages has an “expiration 
+time” (or “revalidation time”) where it will re-build based on new 
+content that comes in at that time (fetched in the background). It is 
+based on a caching strategy called “stale while revalidate”, meaning a 
+page can be “stale” with old information until it’s re-generated and the
+ cache is updated. This approach does not guarantee immutability across 
+builds. When I say that, I mean that you can’t necessarily go back to a 
+previous deployment with full confidence that all the content is going 
+to be as it was at that time you originally ran that page.</p><p>There are <strong>pros and cons</strong> to this; the major pro 
+meaning that you can have your data that populates the page regularly 
+update without rebuilding the site, and the major con being that 
+debugging will be very difficult without that immutable piece (because 
+some users might see a stale page and others might see the correctly 
+updated one).</p>
+
+<p>With DPR, your Type B pages are also built at runtime when a user 
+goes to the page. When the non-built pages are requested for the first 
+time, they are built and cached at the edge so they don’t need to be 
+built again. Once it’s a part of the build, it will not change until a 
+redeploy. There are also pros and cons to this approach. The major pro 
+is that <strong>this guarantees immutability</strong>. When you go to a 
+URL, every user will always see the same exact information. The con is 
+that if you want to have one of those pages updated, you’ll need to 
+trigger a rebuild of the site.</p>
+
+<h2 id="how-can-i-use-these-approaches-and-compare-for-myself">How Can I Use These Approaches And Compare For Myself?&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2021/07/isr-dpr-explained/#how-can-i-use-these-approaches-and-compare-for-myself">#</a></h2>
+
+<p>In an ideal world, these approaches are built into the frameworks you
+ use and you won’t have to do much to use them. Right now though, you 
+can <strong>test it out with Next.js</strong>! ISR is built-in by 
+default to Next.js when you deploy it to a Node.js-driven platform like 
+Vercel, and DPR is built in when you deploy to Netlify.</p>
+
+<p>You can use DPR in other frameworks as well (Zach Leatherman has <a href="https://www.youtube.com/watch?v=bENDCw9aLV0">some demos of it with Eleventy</a> where he defers building hundreds of pages), and the Next.js team said that <strong>ISR will be coming to other frameworks</strong> in the future (like Nuxt and SvelteKit). You can also leave a comment on how DPR is implemented (<em>for any Jamstack platform!</em>) <a href="https://github.com/jamstack/jamstack.org/discussions/549">in this RFC</a>.</p><p>&nbsp;</p><p>&nbsp;</p>

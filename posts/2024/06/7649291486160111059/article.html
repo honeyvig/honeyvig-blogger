@@ -1,0 +1,183 @@
+<p>&nbsp;After
+ years of relying on checkbox hacks to create a “switch” control for 
+forms that toggle between two states, HTML may be gaining a native way 
+to go about it by adding a <code>switch</code> attribute to checkbox 
+inputs. Development has been years in the making, but Safari recently 
+pushed the matter by releasing support for the attribute — as well as 
+new pseudo-elements for styling hooks — in Safari Technology Preview 185
+ and Safari 17.4. Daniel Yuschick walks us through a first impression of
+ switch controls and discusses current and ongoing considerations that 
+need to be explored further before it is ready for prime time.</p><p>The
+ web is no stranger to taking HTML elements and transforming them to 
+look, act, and feel like something completely different. A common 
+example of this is the switch, or toggle, component. We would hide a 
+checkbox beneath several layers of styles, define the ARIA role as 
+“switch,” and then ship. However, this approach posed certain usability 
+issues around indeterminate states and always felt rather icky. After 
+all, as the saying goes, <em>the best ARIA is no ARIA</em>.</p><p>Well, there is new hope for a native HTML switch to catch on.</p><p>Safari Technology Preview (TP) 185 and Safari 17.4 released with an under-the-radar feature, a <a href="https://webkit.org/blog/15054/an-html-switch-control/">native HTML switch control</a>. It evolves from <a href="https://www.wufoo.com/guides/custom-radio-buttons-and-checkboxes/">the hidden-checkbox approach</a> and aims to make the accessibility and usability of the control more consistent.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-html"><code class=" language-html">&lt;!-- This will render a native checkbox --//&gt;
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+
+&lt;!-- Add the `switch` attribute to render a switch element --//&gt;
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">switch</span> <span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>checkbox<span class="token punctuation">"</span></span> <span class="token attr-name">checked</span> <span class="token attr-name">switch</span> <span class="token punctuation">/&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/QWREJPR">Safari Switch Control - Basic [forked]</a> by <a href="https://codepen.io/DanielYuschick">@DanielYuschick</a>.</figcaption></figure><p><strong>Note:</strong> <em>According to the WebKit blog, we can use <code>@supports(::thumb)</code> to check for browser support. That said, <code>::thumb</code> is an experimental feature that requires the “<code>::thumb</code> and :<code>:track</code>
+ pseudo-elements” features flag enabled in Safari. Otherwise, you may 
+see a false positive where the support notice is displayed in the demo.</em></p><p>The default styles in Safari, unsurprisingly, feel like an iOS switch. Luckily, in addition to the new <code>switch</code> attribute, we are also treated to new pseudo-elements for styling our switch to be the prettiest switch on the web.</p><br /><h2 id="styling-it-up-with-pseudo-elements">Styling It Up With Pseudo Elements</h2><p>Along with the rollout of the <code>switch</code> attribute comes support for the new <code>::thumb</code> and <code>::track</code>
+ pseudo-elements. We can use these pseudo-elements not only to style our
+ but also to conditionally check support in CSS. But let’s not get ahead
+ of ourselves, one thing at a time.</p><p>Styling.</p><p>The switch control by default supports the <a href="https://css-tricks.com/almanac/properties/a/accent-color/"><code>accent-color</code></a> and <a href="https://css-tricks.com/almanac/properties/c/color-scheme/"><code>color-scheme</code></a>
+ properties. This already gives us good theming support that is sort of 
+out of the box. But we can gain full control over the switch by styling 
+its pseudo-elements.</p><h3 id="base-input-styles">Base Input Styles</h3><p>You must add <code>appearance: none</code> to the switch before styling.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">input[type="checkbox"][switch]</span> <span class="token punctuation">{</span>
+  <span class="token property">appearance</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With
+ the appearance removed, we can now style out control as far as our 
+imagination takes us. Of course, with great power comes great 
+responsibility. By removing the appearance, we are also responsible for 
+positioning the parts for the on and off states.</p><p>The styles we apply to the base input can be treated as the <strong>container styles</strong>
+ for the pseudo-elements. But be cautious, as styles applied here will 
+likely become the fallback styles in unsupported environments.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">input[type="checkbox"][switch]</span> <span class="token punctuation">{</span>
+  <span class="token comment">/* Required to override and style the switch */</span>
+  <span class="token property">appearance</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+
+  <span class="token property">display</span><span class="token punctuation">:</span> inline-grid<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-aux-400<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">block-size</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+  <span class="token property">inline-size</span><span class="token punctuation">:</span> 4rem<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--border-radius-pill<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> background 0.25s ease<span class="token punctuation">;</span>
+  <span class="token property">padding-inline</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--spacing-1x<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Adding more flexibility to the mix, styling the control itself allows us access to its own <code>::after</code> and <code>::before</code> pseudo-elements as well.</p><h3 id="the-thumb-pseudo-element">The <code>::thumb</code> Pseudo Element</h3><p>The new <code>::thumb</code>
+ pseudo-element allows us to style the handle of the switch. This is 
+generally the element a person interacts with when toggling the control.
+ A circular thumb may be the most common, but our styles are not limited
+ there. But again, let’s focus on one thing at a time.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">input[type="checkbox"][switch]</span> <span class="token punctuation">{</span>
+  <span class="token property">appearance</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> inline-grid<span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--demo-color-aux-400<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">block-size</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+  <span class="token property">inline-size</span><span class="token punctuation">:</span> 4rem<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--demo-border-radius-pill<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> background 0.25s ease<span class="token punctuation">;</span>
+  <span class="token property">padding-inline</span><span class="token punctuation">:</span> 0.25rem<span class="token punctuation">;</span>
+  
+  <span class="token comment">/* Style the thumb */</span>
+  <span class="token selector">&amp;::thumb</span> <span class="token punctuation">{</span>
+    <span class="token property">block-size</span><span class="token punctuation">:</span> 1.5rem<span class="token punctuation">;</span>
+    <span class="token property">inline-size</span><span class="token punctuation">:</span> 1.5rem<span class="token punctuation">;</span>
+    <span class="token property">border-radius</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--border-radius-circle<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-aux-600<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">transition</span><span class="token punctuation">:</span> translate 0.25s ease<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token comment">/* Define styles for the 'on' state of the switch */</span>
+  <span class="token selector">&amp;:checked</span> <span class="token punctuation">{</span>
+    <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-blue-400<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  
+  <span class="token selector">&amp;:checked::thumb</span> <span class="token punctuation">{</span>
+    <span class="token comment">/* We are responsible for moving the thumb between states */</span>
+    <span class="token property">translate</span><span class="token punctuation">:</span> 2rem 0<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/JjqKegN">Safari Switch Control - Styling [forked]</a> by <a href="https://codepen.io/DanielYuschick">@DanielYuschick</a>.</figcaption></figure><p>This demo experiments with applying transitions and animations to the <code>::thumb</code> element. Because applying <code>appearance: none</code>
+ makes us responsible for positioning the thumb for its different 
+states, we also have the freedom to transition between these states 
+however we’d like.</p><h3 id="the-track-pseudo-element">The <code>::track</code> Pseudo Element</h3><p>While similar to styling the control itself, the <code>::track</code>
+ pseudo-element can serve as the background track along which the thumb 
+moves. Of course, in classic web fashion, this track doesn’t <em>have</em> to be styled as such, and this extra element can be creatively used in other ways.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/OJYXaKa">Safari Switch Control - Styling 2 [forked]</a> by <a href="https://codepen.io/DanielYuschick">@DanielYuschick</a>.</figcaption></figure><p>Granted,
+ these examples are rather basic. But the hope is that the potential is 
+visible in the immense styling control we now have for this control. Of 
+course, all this styling is wonderful, but first, we should check for 
+support before putting all of our eggs into one proverbial basket.</p><h2 id="detecting-it-up-for-switch-support">Detecting It Up For Switch Support</h2><p>As with all cool new things, there come less-than-cool considerations. In this case, the <code>switch</code>
+ attribute is supported only by Safari. If it catches on, we will see 
+this element make its way into other major browsers, but until then, we 
+need to detect if we can render the switch before committing to it.</p><h3 id="detecting-with-css">Detecting With CSS</h3><p>We can use CSS to detect support for the <code>switch</code> attribute, but not as directly as I’d prefer. Because the switch element comes along with the <code>::thumb</code> and <code>::track</code> pseudo-elements, we can check for their support to then infer whether the switch itself is supported.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@supports</span> <span class="token function">selector</span><span class="token punctuation">(</span><span class="token selector-function-argument selector">::thumb</span><span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* The switch is supported. Style away! */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>Or, if you want to default to switch-supported styles, you can conditionally check for the inverse by using the <code>not</code> keyword.</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token atrule"><span class="token rule">@supports</span> <span class="token keyword">not</span> <span class="token function">selector</span><span class="token punctuation">(</span><span class="token selector-function-argument selector">::thumb</span><span class="token punctuation">)</span></span> <span class="token punctuation">{</span>
+  <span class="token comment">/* The switch is _not_ supported. Fallback styles go here. */</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><h3 id="detecting-with-javascript">Detecting With JavaScript</h3><p>There may be a need to detect the use of the <code>switch</code> attribute outside of CSS. For this, we can create an input element and check for the <code>switch</code>
+ attribute pin JavaScript. If the attribute exists, we will add a class 
+to the root element of the document for CSS styling later.</p><div class="code-toolbar"><pre class=" language-javascript"><code class=" language-javascript"><span class="token keyword">function</span> <span class="token function">checkForSwitchSupport</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> input <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span><span class="token string">'input'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  input<span class="token punctuation">.</span>type <span class="token operator">=</span> <span class="token string">'checkbox'</span>
+  
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token string">'switch'</span> <span class="token keyword">in</span> input<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">return</span> <span class="token boolean">false</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">checkForSwitchSupport</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  document<span class="token punctuation">.</span>documentElement<span class="token punctuation">.</span>classList<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">'has-switch'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+
+<span class="token punctuation">.</span>has<span class="token operator">-</span><span class="token keyword">switch</span> input\<span class="token punctuation">[</span>type<span class="token operator">=</span><span class="token string">"checkbox"</span>\<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token keyword">switch</span><span class="token punctuation">]</span> <span class="token punctuation">{</span>
+  accent<span class="token operator">-</span>color<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>brand<span class="token operator">-</span>color<span class="token operator">-</span>accent<span class="token operator">-</span>primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><h2 id="switch-considerations">Switch Considerations</h2><p>With
+ any new feature, there is a period where we have to learn how it works 
+and how to use it. When that feature is particularly experimental and 
+only supported by one of the major browsers, there is a bit more nuance 
+to uncover and understand.</p><h3 id="checkboxes-the-same-but-different">Checkboxes: The Same But Different</h3><p>Adding a <code>switch</code>
+ attribute to a checkbox input is nice and convenient, but it comes with
+ some assumptions. At the core, I believe this syntax implies that a 
+switch and checkbox are the same thing, only visually different. That’s 
+just not the case, though.</p><p>There are two core markup differences between the two inputs.</p><ol><li>A checkbox can be set to an <strong>indeterminate state</strong> — a switch cannot.</li><li>A switch can be <strong>marked as required</strong> — a checkbox cannot.</li></ol><p>Since
+ both controls can be created with the same input, it’s inevitable that 
+these attributes will become mixed and work unexpectedly.</p><p>The 
+differences don’t stop at the markup conventions, though. How assistive 
+technologies communicate checkboxes and switches is different as well. 
+The state of checkboxes is communicated as <em>“checked” or “unchecked”</em>. Meanwhile, a switch is communicated as <em>“on”</em> or <em>“off”</em>.
+ This may not seem like a big difference — and perhaps it isn’t — but 
+grouping these two controls together leaves room for ambiguity. This is 
+evident in our styling when targeting “on” switches with the <code>:checked</code> pseudo selector. It’s a subtle distinction, but a distinction nonetheless.</p><p>Switches and checkboxes are similar, yes, but <strong>is coupling these two controls the right approach?</strong></p><h3 id="accessibility-a11y-understanding-the-differences">Accessibility (A11y): Understanding The Differences&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2024/05/switching-it-up-html-latest-control/#accessibility-a11y-understanding-the-differences">#</a></h3><p>Whenever we’d style over a checkbox to create a switch, we (hopefully) also attach <code>role="switch"</code> to the component. Doing this has traditionally allowed assistive technologies to better understand the control. So, how is the <em>new</em> switch control interpreted by assistive technologies?</p><figure class="video-embed-container break-out"><div class="video-embed-container--wrapper"></div></figure><p>In
+ this video, we learn how VoiceOver communicates the switch control 
+while using Safari on Mac. But VoiceOver is just one — and not exactly 
+the most representative — screen reader, and testing can and should be 
+done with others.</p><p><a href="https://adrianroselli.com/2021/10/switch-role-support.html#Testing">Adrian Roselli has already published a round of thorough testing</a> of different combinations of browsers and screen readers from 2022, but maintained with platform updates along the way. <strong>Spoiler alert:</strong> Results are utterly mixed, and the switch should stay out of production at the moment. Adrian offers deeper context:</p><blockquote>“For more context, a switch element was <a href="https://github.com/whatwg/html/issues/4180">proposed with WHATWG HTML in 2018</a>, <a href="https://github.com/tkent-google/std-switch/blob/master/README.md">Google worked on it for a while</a>, along with the <a href="https://discourse.wicg.io/t/proposal-a-toggle-switch-control-element/3620">some WICG discussion</a>, then abandoned it. <a href="https://github.com/openui/open-ui/issues/338">Open-UI started a discussion in 2021</a>, but other than a comment on <a href="https://github.com/openui/open-ui/issues/338#issuecomment-1673839549">valid indeterminate use cases</a>, has mostly died there.<br /><br />Then in July 2023 […] a new contributor filed a <a href="https://github.com/whatwg/html/pull/9546">WHATWG PR to add a <code>switch</code> attribute</a>
+ to a checkbox and here we are. Note that it has not been merged into 
+WHATWG HTML, so Apple Safari has chosen to get way ahead of this one.”<br /><br />— Adrian Roselli</blockquote><p>Curiously,
+ while VoiceOver announces the switch as either “on” or “off,” if we 
+inspect the switch and review its accessibility properties in Safari’s 
+developer tools, we will still see a reference to “checked.”</p><figure class="break-out article__image"><a href="https://files.smashing.media/articles/switching-it-up-html-latest-control/1-accessibility-settings-switch-control.png"><img alt="The Accessibility Settings of a switch control is Safari developer tools" height="305" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/switching-it-up-html-latest-control/1-accessibility-settings-switch-control.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/switching-it-up-html-latest-control/1-accessibility-settings-switch-control.png">Large preview</a>)</figcaption></figure><p>Communication is one aspect of the control’s accessibility. Earlier in 2024, there were issues where the <a href="https://front-end.social/@alvaromontoro/111763578202895753">switch would not adjust to page zoom levels properly</a>,
+ leading to poor or broken visibility of the control. However, at the 
+time I am writing this, Safari looks to have resolved these issues. 
+Zooming retains the visual cohesion of the switch.</p><p>The <code>switch</code>
+ attribute seems to take accessibility needs into consideration. 
+However, this doesn’t prevent us from using it in inaccessible and 
+unusable ways. As mentioned, mixing the <code>required</code> and <code>indeterminate</code>
+ properties between switches and checkboxes can cause unexpected 
+behavior for people trying to navigate the controls. Once again, Adrian 
+sums things up nicely:</p><blockquote>“The <code>switch</code> role does not allow mixed states. Ensure your switch never gets set to a mixed state; otherwise, well, problems.”<br /><br />— Adrian Roselli</blockquote><div aria-hidden="true" class="c-friskies-box partners partners__lead partners__lead-place partners__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a class="partners__native--smashing" href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><h3 id="internationalization-i18n-which-way-is-on">Internationalization (I18N): Which Way Is On?</h3><p>Beyond the accessibility of the switch control, what happens when the switch interacts with different writing modes?</p><p>When
+ creating the switch, we had to ensure the use of logical CSS to support
+ different writing modes and directions. This is because a switch being 
+in its right-most position (or inline ending edge) doesn’t mean “on” in 
+some environments. In some languages — e.g., those that are written 
+right-to-left — the left-most position (or inline starting edge) on the 
+switch would likely imply the “on” state.</p><p>While we should be 
+writing logical CSS by default now, the new switch control removes that 
+need. This is because the control will adapt to its nearest <code>writing-mode</code> and <code>direction</code>
+ properties. This means that in left-to-right environments, the switch’s
+ right-most position will be its “on” state, and in right-to-left 
+environments, its left-most position will be the “on” state.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/YzbWdGv">Safari Switch Control - Styling [forked]</a> by <a href="https://codepen.io/DanielYuschick">@DanielYuschick</a>.</figcaption></figure><h2 id="final-thoughts">Final Thoughts</h2><p>As
+ we continue to push the web forward, it’s natural for our tools to 
+evolve alongside us. The switch control is a welcome addition to HTML 
+for eliminating the checkbox hacks we’ve been resorting to for years.</p><p>That
+ said, combining the checkbox and switch into a single input, while 
+being convenient, does raise some concerns about potential markup 
+combinations. Despite this, I believe this can ultimately be resolved 
+with linters or by the browsers themselves under the hood.</p><p>Ultimately, <strong>having a native approach to switch components can make the accessibility and usability of the control far more consistent</strong> — assuming it’s ever supported and adopted for widespread use.</p>

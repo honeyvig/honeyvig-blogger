@@ -1,0 +1,398 @@
+<div dir="ltr" style="text-align: left;" trbidi="on"><div id="intro">One of the more powerful tricks of the .htaccess hacker is the ability  to rewrite URLs. This enables us to do some mighty manipulations on our  links; useful stuff like transforming very long URL's into short, cute  URLs, transforming dynamic <span class="urltxt">?generated=page&amp;URL's</span>  into /friendly/flat/links, redirect missing pages, preventing  hot-linking, performing automatic language translation, and much, much  more.<br />
+<br />
+Make no mistake, <tt>mod_rewrite</tt> is <i>complex</i>. This isn't  the subject for a quick bite-size tech-snack, probably not even a  week-end crash-course, I've seen guys pull off some real cute stuff with  <tt>mod_rewrite</tt>, but with kudos-hat tipped firmly towards that  bastard operator from hell, Ralf S. Engelschall, author of the magic  module itself, I have to admit that a great deal of it still seems so  much voodoo to me.<br />
+<br />
+The way that rules can work one minute and then seem not to the next,  how browser and other in-between network caches interact with rules and  testing rules is often baffling, maddening. When I feel the need to bend  my mind completely out of shape, I mess around with <tt>mod_rewrite</tt>!<br />
+<br />
+After all this, it does work, and while I'm not planning on taking that  week-end crash-course any time soon, I have picked up a few wee tricks  myself, messing around with web servers and web sites, this place.. <br />
+<br />
+The plan here is to just drop some neat stuff, examples, things that  have proven useful, and work on a variety of server setups; there are  Apache's all over my LAN, I keep coming across old .htaccess files  stuffed with past rewriting experiments that either worked; and I add  them to my list, or failed dismally; and I'm surprised that more often  these days, I can <i>see exactly why!</i><br />
+<br />
+Very little here is my own invention.  Even the bits I figured out myself were already well documented, I just  hadn't understood the documents, or couldn't find them. Sometimes, just  looking at the same thing from a different angle can make all the  difference, so perhaps this humble stab at URL Rewriting might be of  some use. I'm writing it for me, of course. but I do get some credit for  this..<br />
+<br />
+<blockquote><div class="blockquote" id="intro-time-to-get-dynamic"><code>    <span class="code-comment"># time to get dynamic, see..</span><br />
+RewriteRule (.*)\.htm $1.php<br />
+</code>  </div></blockquote></div><div class="tiny-space" id="section-beginning"></div><br />
+<h3>beginning rewriting..</h3><div id="beginning">Whenever you use <tt>mod_rewrite</tt> (the part of Apache that does all this magic), you need to do..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-follow-symlinks"><div class="codetop">you only need to do this once per .htaccess file:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on</div></div></blockquote><br />
+..before any ReWrite rules. <b>note:</b> <tt>+FollowSymLinks</tt> <b>must</b> be enabled for <i>any</i>  rules to work, this is a security requirement of the rewrite engine.  Normally it's enabled in the root and you shouldn't have to add it, but  it doesn't hurt to do so, and I'll insert it into all the examples on  this page, just in case*. <br />
+<br />
+The next line simply switches on the rewrite engine  for that folder. if this directive  is in you main .htaccess file, then the ReWrite engine is theoretically  enabled for your entire site, but it's wise to always add that line  before you write any redirections, <i>anywhere</i>.<br />
+<br />
+<small><b>* </b>Although highly unlikely, your host may have <tt>+FollowSymLinks</tt> enabled at the root level, yet <i>disallow</i> its addition in .htaccess; in which case, adding <tt>+FollowSymLinks</tt> will break your setup (probably a 500 error), so just remove it, and your rules should work fine.</small><br />
+<br />
+<small><b>Important:</b> While some of the directives on this page may appear split onto two lines in your browser, in your .htaccess file they <i>must</i>  exist completely on one line. If you drag-select and copy the  directives on this page, they should paste just fine into any text  editor.</small></div><div class="small-space" id="section-simple_rewriting"></div><br />
+<h3>simple rewriting</h3><div id="simple">Simply put, Apache scans all incoming URL requests, checks for matches  in our .htaccess file and rewrites those matching URLs to whatever we  specify. something like this..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-htm-to-php"><div class="codetop">all requests to whatever.htm will be sent to whatever.php:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.*)\.htm$ $1.php [NC]</div></div></blockquote><br />
+Handy for anyone updating a site from static htm (you could use .html,  or .htm(.*), .htm?, etc) to dynamic php pages; requests to the old pages  are automatically rewritten to our new urls. no one notices a thing,  visitors and search engines can access your content either way. leave  the rule in; as an added bonus, this enables us to easily split php code  and its included html structures into two separate files, a nice idea;  makes editing and updating a breeze. The [NC] part at the end means "No  Case", or "case-insensitive"; more on the switches, later.<br />
+<br />
+Folks can link to whatever.htm or whatever.php, but they always get  whatever.php in their browser, and this works even if whatever.htm  doesn't exist! But I'm straying..<br />
+<br />
+As it stands, it's a bit tricky; folks will still have whatever.htm in  their browser address bar, and will still keep bookmarking your old .htm  URL's. Search engines, too, will keep on indexing your links as .htm,  some have even argued that serving up the same content from two  different places could have you <i>penalized</i> by the search engines. This may or not bother you, but if it does, <tt>mod_rewrite</tt> can do some more magic..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-htm-to-php-permanent"><div class="codetop">this will do a "real" external redirection:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.+)\.htm$ http://corz.org/$1.php [R,NC]</div></div></blockquote><br />
+This time we instruct <tt>mod_rewrite</tt> to do a proper external  rewrite, aka, "redirection". Now, instead of just background rewriting  on-the-fly, the user's browser is physically redirected to a new URI,  and <tt>whatever.php </tt>appears in their browser's address bar -  search engines and other spidering entities will automatically update  their links to the .php versions; everyone wins. You can take your time  with the updating, too.<br />
+<br />
+Note: if you use <tt>[R]</tt> alone, it defaults to sending an HTTP "MOVED TEMPORARILY" redirection, aka, "302". But you can send other codes, like so..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-htm-to-php-permanent-301"><div class="codetop">this performs the exact same as the previous example RewriteRule.   </div><div class="codeblock">RewriteRule ^(.+)\.htm$ http://corz.org/$1.php [R=302,NC]</div></div></blockquote><br />
+Okay, I sent the exact same code, but I didn't <i>have</i> to. For details of the many <tt>30*</tt> response codes you can send. Most people seem to want to send <tt>301</tt>, aka, "MOVED PERMENENTLY". <br />
+<br />
+Note: if you add an "L" flag to the mix; meaning "Last Rule", e.g. <tt>[R=302,NC,L]</tt>; Apache will stop processing rules <i>for this request</i> at that point, which may or may not be what you want. Either way, it's useful to know. </div><div class="small-space" id="section-not_so_simple"></div><br />
+<h3>not-so-simple rewriting ... flat links and more</h3><div id="not-so-simple">You may have noticed, the above examples use <i><a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="mod_rewrite uses POSIX standard regular expressions">regular expression</a></i>  to match variables. What that simply means is.. match the part inside  (.+) and use it to construct "$1" in the new URL. In other words, (.+) =  $1 you could have multiple (.+) parts and for each, <tt>mod_rewrite</tt>  automatically creates a matching $1, $2, $3, etc, in your target (aka.  'substitution') URL. This facility enables us to do all sorts of tricks,  and the most common of those, is the creation of "flat links"..<br />
+<br />
+Even a cute short link like <span class="urltxt">http://mysite/grab?file=my.zip</span> is too ugly for some people, and nothing less than a true old-school solid <span class="urltxt">domain/path/flat/link</span> will do. Fortunately, <tt>mod_rewrite</tt> makes it easy to convert URLs with query strings and multiple variables into exactly this, something like..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-with-regex"><div class="codetop">a more complex rewrite rule:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^files/([^/]+)/([^/]+).zip /download.php?section=$1&amp;file=$2 [NC]</div></div></blockquote><br />
+would allow you to present this link as..<br />
+<br />
+<span class="urltxt">&nbsp;&nbsp;http://mysite/files/games/hoopy.zip</span><br />
+<br />
+and in the background have that transparently translated, server-side, to..<br />
+<br />
+<span class="urltxt">&nbsp;&nbsp;http://mysite/download.php?section=games&amp;file=hoopy</span><br />
+<br />
+which some script could process. You see, many search engines simply don't follow our <span class="urltxt">?generated=links</span>,  so if you create generating pages, this is useful. However, it's only  the dumb search engines that can't handle these kinds of links; we have  to ask ourselves.. do we really want to be listed by the dumb search  engines? <a href="http://www.google.com/" title="the world's number one search engine">Google</a> will handle a good few parameters in your URL without any problems, and the (hungry hungry) <a href="http://search.msn.com/msnbot.htm" title="many now have .htaccess deny rules in place for this voracious page-guzzler!">msn-bot</a> stops at nothing to <i>get that page</i>, sometimes again and again and again…<br />
+<br />
+I personally feel it's the search engines that should strive to keep up  with modern web technologies, in other words; we shouldn't have to  dumb-down for them. But that's just my opinion. Many <i>users</i> will prefer <span class="urltxt">/files/games/hoopy.zip</span> to <span class="urltxt">/download.php?section=games&amp;file=hoopy</span> but I don't mind either way. As someone pointed out to me recently, presenting links as <span class="urltxt">standard/flat/paths</span> means you're less likely to get folks doing typos in typed URL's, so something like..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-more-comlex-regex"><div class="codetop">an even more complex rewrite rule:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^blog/([0-9]+)-([a-z]+) http://corz.org/blog/index.php?archive=$1-$2 [NC]</div></div></blockquote><br />
+would be a neat trick, enabling anyone to access my blog archives by doing..<br />
+<br />
+&nbsp;<a href="http://corz.org/blog/2003-nov" title="any excuse for an inward link!"><span class="urltxt">http://corz.org/blog/2003-nov</span></a><br />
+<br />
+in their browser, and have it automagically transformed server-side into..<br />
+<br />
+&nbsp;<a href="http://corz.org/blog/index.php?archive=2003-nov" title="ditto!"><span class="urltxt">http://corz.org/blog/index.php?archive=2003-nov</span></a><br />
+<br />
+which corzblog would understand. It's easy to see that with a little imagination, and a basic understanding of <a href="http://www.google.com/search?q=posix+regular+expression+syntax" title="understanding regex will empower you in ways you would not imagine">  posix regular expression</a>, you can perform some highly cool URL manipulations.<br />
+<br />
+Here's the very basics of regexp (expanded from the Apache <tt>mod_rewrite</tt> documentation)..    <br />
+<div class="tiny-space" id="section-regexp_basics"></div><br />
+<blockquote id="regexp-basics-special-characters"><div class="blockquote" id="rewrite-rule-regexp-special-characters"><pre><b>Escaping:</b>
+
+<b>\</b>char escape that particular char
+
+    For instance to specify special characters.. <b>[].()\</b> etc.
+
+<b>Text:</b>
+
+<b>.</b>             Any single character  (on its own = the entire URI)
+<b>[</b>chars<b>]</b>       Character class: One of following chars
+<b>[^</b>chars<b>]</b>      Character class: None of following chars
+text1<b>|</b>text2   Alternative: text1 or text2 (i.e. "or")
+
+    <b>e.g.</b> <b>[^/]</b> matches any character <i>except</i> <b>/</b>
+         <b>(foo|bar)\.html</b> matches <b>foo.html</b> <i>and</i> <b>bar.html</b>
+
+<b>Quantifiers:</b>
+
+<b>?</b> 0 or 1 of the preceding text
+<b>*</b> 0 or N of the preceding text  (hungry)
+<b>+</b> 1 or N of the preceding text
+
+    <b>e.g.</b> <b>(.+)\.html?</b> matches <b>foo.htm</b> <i>and</i> <b>foo.html</b>
+         <b>(foo)?bar\.html</b> matches <b>bar.html</b> <i>and</i> <b>foobar.html</b>
+
+<b>Grouping:</b>
+
+<b>(</b>text<b>)</b>  Grouping of text
+
+    Either to set the borders of an alternative or
+    for making backreferences where the <b>n</b>the group can 
+    be used on the target of a RewriteRule with <b>$n</b>
+
+ <b>e.g. </b> ^<b>(.*)</b>\.html foo.php?bar=<b>$1</b>
+
+<b>Anchors:</b>
+
+<b>^</b>    Start of line anchor
+<b>$</b>    End   of line anchor
+
+    An anchor explicitly states that the character <i>right next to it</i> MUST 
+    be either the very first character ("^"), or the very last character ("$")
+    of the URI string to match against the pattern, e.g.. 
+ 
+ <b>^foo(.*)</b> matches <b>foo</b> and <b>foobar</b> but <i>not</i> <b>eggfoo</b>
+ <b>(.*)l$</b> matches <b>fool</b> and <b>cool</b>, but <i>not</i> <b>foo</b>
+</pre></div></blockquote></div><div class="small-space" id="section-short_URLs"></div><br />
+<h3>shortening URLs</h3><div id="short-urls">One common use of <tt>mod_rewrite</tt> is to shorten URL's. Shorter URL's are easier to remember and, of course, easier to type. An example..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-short-urls"><div class="codetop">beware the regular expression:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteRule ^grab /public/files/download/download.php</div></div></blockquote><br />
+this rule would transform this user's URL..<br />
+<br />
+<span class="urltxt">&nbsp;&nbsp;http://mysite/grab?file=my.zip</span><br />
+<br />
+server-side, into..<br />
+<br />
+<span class="urltxt">&nbsp;&nbsp;http://mysite/public/files/download/download.php?file=my.zip</span><br />
+<br />
+which is a wee trick I use for my distro machine, among other things.  everyone likes short URL's, and so will you; using this technique, you  can move <span class="urltxt">/public/files/download/</span> to <i>anywhere</i>  else in your site, and all the old links still work fine; simply alter  your .htaccess file to reflect the new location. edit one line, done -  nice - means even when stuff is way deep in your site you can have cool  links like this..   <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="just a simple link (opens in a windoid)">/trueview/sample.php</a>    and <a href="http://corz.org/bbtags" id="bbtagslink" title="the corzblog bbcode parser bbcode guide, way deep in the site">this</a>; links which are not only short, but <i>flat</i>..</div><div class="small-space" id="section-capturing_variables"></div><br />
+<h3>capturing variables</h3><div id="capturing-variables">Slapping <tt>(.*)</tt> onto the end of the request part of a <tt>ReWriteRule</tt> is just fine when using a simple <tt>$_GET</tt> variable, but sometimes you want to do trickier things, like capturing <i>particular</i> variables and converting them into <i>other</i> variables in the target URL. Or something else.. <br />
+<br />
+When capturing variables, the first thing you need to know about, is the <tt>[QSA]</tt>  flag, which simply tags all the original variables back onto the end of  the target url. This may be all you need, and will happen automatically  for simple rewrites. The second thing, is <tt>%{QUERY_STRING}</tt>, an Apache server string we can capture variables from, using simple <tt>RewriteCond</tt> (aka. <i>conditional</i>&nbsp;) statements.<br />
+<br />
+<tt>RewriteCond</tt> is very like doing <tt><i>if...then...do</i></tt> in many programming languages. <i>If</i> a certain condition is true, <i>then</i> do the rewrite that follows..<br />
+<br />
+In the following example, the <tt>RewriteCond</tt> statement checks that the query string has the <tt>foo</tt> variable set, and captures its value while it's there. In other words, only requests for <tt>/grab</tt> that have the variable <tt>foo</tt> set, will be rewritten, and while we're at it, we'll also switch <tt>foo</tt>, for <tt>bar</tt>, just because we can..<br />
+<br />
+<blockquote><div class="blockquote" id="simple-capture-variables"><div class="codetop">capturing a $_GET variable:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteCond %{QUERY_STRING} foo=(.*)<br />
+RewriteRule ^grab(.*) /page.php?bar=%1</div></div></blockquote><br />
+would translate a link/user's request for..<br />
+<br />
+<tt>http://domain.com/grab?foo=bar</tt><br />
+<br />
+server-side, into..<br />
+<br />
+<tt>http://domain.com/page.php?bar=bar</tt><br />
+<br />
+Which is to say, the user's browser would be fed <tt>page.php</tt> (without an <tt>[R]</tt> flag in the <tt>RewriteRule</tt>, their address bar would still read <tt>/grab?foo=bar</tt>). The variable <tt>bar</tt> would be available to your script, with its value set to <tt>bar</tt>.   This variable has been magically created, by simply using a regular <tt><b>?</b></tt> in the target of the <tt>RewriteRule</tt>, and tagging on the first captured backreference, <b>%1</b>.. <tt>?bar=%1</tt><br />
+<br />
+<b>Note</b> how we use the <code><b>%</b></code> character, to specify variables captured in <tt>RewriteCond</tt> statements, aka "Backreferences". This is exactly like using <b>$1</b> to specify numbered backreferences captured in <tt>RewriteRule</tt> patterns, except for strings captured inside a <tt>RewriteCond</tt> statement, we use <code><b>%</b></code> instead of <b>$</b>. Simple.<br />
+<br />
+You can use the <tt>[QSA]</tt> flag in <i>addition</i> to these query string manipulations, merge them. In the next example, the value of <tt>foo</tt> becomes the <i>directory</i> in the target URL, and the variable <tt>file</tt> is magically created. The original query string is then tagged back onto the end of the whole thing..<br />
+<blockquote><div class="blockquote" id="more-complex-variable-capture"><div class="codetop">QSA Overkill!   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteCond %{QUERY_STRING} foo=(.+)<br />
+RewriteRule ^grab/(.*) /%1/index.php?file=$1 [QSA]</div></div></blockquote><br />
+So a request for..<br />
+<br />
+<tt>http://domain.com/grab/foobar.zip?level=5&amp;foo=bar</tt><br />
+<br />
+is translated, server-side, into..<br />
+<br />
+<tt>http://domain.com/bar/index.php?file=foobar.zip&amp;level=5&amp;foo=bar</tt><br />
+<br />
+Depending on your needs, you could even use flat links <i>and</i> dynamic variables together, something like this could be useful..<br />
+<br />
+<blockquote><div class="blockquote" id="variable-capture-mix-flat-and-dynamic-links"><div class="codetop">mixing flat and dynamic links in a single ruleset..   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteCond %{QUERY_STRING} version=(.+)<br />
+RewriteRule ^grab/([^/]+)/(.*) /%1/index.php?section=$1&amp;file=$2 [QSA]</div></div></blockquote><br />
+By the way, you can easily do the <i>opposite</i>, strip a query string from a URL, by simply putting a <tt><b>?</b></tt> right at the end of the target part. This example does exactly that, whilst leaving the actual URI intact..<br />
+<br />
+<blockquote><div class="blockquote" id="strip-variables"><div class="codetop">just a demo!   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteCond %{QUERY_STRING} . <br />
+RewriteRule foo.php(.*) /foo.php<b>?</b> [L] </div></div></blockquote>The <tt>RewriteCond</tt> statement only allows requests that have <i>something</i> in their query string, to be processed by the <tt>RewriteRule</tt>, or else we'd end up in that hellish place, dread to all mod_rewriters.. the endless loop. <tt>RewriteCond</tt> is often used like this; as a safety-net.  </div><div class="small-space" id="section-cooler_access_denied"></div><br />
+<h3>cooler access denied</h3><div id="cooler-access-denied">In <a href="http://corz.org/serv/tricks/htaccess.php#denied" title="... .htaccess tricks: authentication, indexing, and more">part one</a> I   demonstrated a drop-dead simple mechanism for denying access to particular files and folders. The trouble with   this is the way our user gets a 403 "Access Denied" error, which is a bit like having a door slammed in your face.   Fortunately, <tt>mod_rewrite</tt> comes to the rescue again and enables us to do less painful things. One method I often   employ is to redirect the user to the parent folder..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-cool-access-denied"><div class="codetop">they go "huh?.. ahhh!"   </div><div class="codeblock"><span class="code-comment"># send them up!</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.*)$ ../ [NC]</div></div></blockquote><br />
+It works great, though it can be a wee bit tricky with the URLs, and  you may prefer to use a harder location, which avoids potential issues  in indexed directories, where folks can get in a loop.. <br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-cooler-access-denied"><div class="codetop">they go damn! Oh!   </div><div class="codeblock"><span class="code-comment"># send them exactly there!</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.*)$ /comms/hardware/router/ [NC]</div></div></blockquote><br />
+Sometimes you'll only want to deny access to <i>most</i> of the files in the directory, but allow access to maybe one or two files, or file types, easy..<br />
+<blockquote><div class="blockquote" id="rewrite-rule-deny-with-style"><div class="codetop">deny with style!   </div><div class="codeblock"><span class="code-comment"># users can load only "special.zip", and the css and js files.</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine On<br />
+RewriteCond %{REQUEST_FILENAME} !^(.+)\.css$<br />
+RewriteCond %{REQUEST_FILENAME} !^(.+)\.js$<br />
+RewriteCond %{REQUEST_FILENAME} !special.zip$<br />
+RewriteRule ^(.+)$ /chat/ [NC]</div></div></blockquote><br />
+Here we take the whole thing a stage further. Users can access .css  (stylesheet) and Javascript files without problem, and also the file  called "special.zip", but requests for any other file types are  immediately redirected back up to the main "/chat/" directory. You can  add as many types as you need. You could also bundle the filetypes into  one line using | (or) syntax, though individual lines are perhaps  clearer.<br />
+<br />
+Here's what's currently cooking inside my <tt>/inc/</tt> directory..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-control-inc"><div class="codetop">all-in-one control..   </div><div class="codeblock">RewriteEngine on<br />
+Options +FollowSymlinks<br />
+<span class="code-comment"># allow access with no restrictions to local machine at 192.168.1.3</span><br />
+RewriteCond %{REMOTE_ADDR} !192.168.1.3<br />
+<span class="code-comment"># allow access to all .css and .js in sub-directories..</span><br />
+RewriteCond %{REQUEST_URI} !\.css$<br />
+RewriteCond %{REQUEST_URI} !\.js$<br />
+<span class="code-comment"># allow access to the files inside img/, but not a directory listing..</span><br />
+RewriteCond %{REQUEST_URI} !img/(.*)\.<br />
+<span class="code-comment"># allow access to these particular files...</span><br />
+RewriteCond %{REQUEST_URI} !comments.php$<br />
+RewriteCond %{REQUEST_URI} !corzmail.php$<br />
+RewriteCond %{REQUEST_URI} !digitrack.php$<br />
+RewriteCond %{REQUEST_URI} !gd-verify.php$<br />
+RewriteCond %{REQUEST_URI} !post-dumper.php$<br />
+RewriteCond %{REQUEST_URI} !print.php$<br />
+RewriteCond %{REQUEST_URI} !source-dump.php$<br />
+RewriteCond %{REQUEST_URI} !textview.php$<br />
+RewriteRule ^(.*)$ / [R,NC,L]</div></div></blockquote></div><div class="small-space" id="section-more_banning"></div><div id="more-better-banning"><h3>Ban User Agents, referrers, script-kiddies and more..</h3>There are many valid reasons to ban a particular request from sucking  up your site's resources; resources that could be better served to  valid, interested users. It might be some cross-site attack script, or  inward link from a place you don't want to be associated with, or  perhaps a web sucker or download manager, whatever; .htaccess + <tt>mod_rewrite</tt> provides ways to protect your content from unwanted "guests".<br />
+<br />
+The basic formula is standard if-then logic: <i>if</i> the request meets a particular CONDITION, <i>then</i>  REWRITE the request. The "conditions" can be many things; perhaps the  referrer header sent by their browser (the site they came <i>from</i>),  or the page they asked for, or a particular query parameter, or the  type of client (browser, etc.) they are using, or any other piece of  information Apache has attached to the request. Here's an example which  will deny access to "Teleport Pro", a download manager which is known to  suck, hard..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-this-sucker-to-my-abuse-page"><div class="codetop">Who need's a local copy, when I'm right here?..    </div><div class="codeblock">RewriteCond %{HTTP_USER_AGENT} ^Teleport\ Pro [NC]<br />
+RewriteRule . abuse.txt [L]</div></div></blockquote><br />
+It's your site, and just like your home, you have every right to exert some control over who gets in. You may have a <i>huge</i> list of user agents you'd rather not have eating your bandwidth; so use the <tt>[OR]</tt> flag, and <i>line 'em up..</i><br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-suckers-to-my-abuse-page"><div class="codetop">A little garlic for the net vampires..    </div><div class="codeblock">RewriteCond %{HTTP_USER_AGENT} ^BackWeb [NC,OR]<br />
+RewriteCond %{HTTP_USER_AGENT} ^Bandit [NC,OR]<br />
+RewriteCond %{HTTP_USER_AGENT} ^BatchFTP [NC,OR]<br />
+RewriteCond %{HTTP_USER_AGENT} ^BecomeBot [NC,OR]<br />
+RewriteCond %{HTTP_USER_AGENT} ^BlackWidow [NC,OR]<br />
+<span class="code-comment"># etc..</span><br />
+RewriteCond %{HTTP_USER_AGENT} ^Net\ Vampire [NC]<br />
+RewriteRule . abuse.txt [L]</div></div></blockquote><br />
+This forms the basis of what often becomes a HUGE list of ban-lines. Remember, we aren't limited to user agent strings..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-anyone-to-my-abuse-page"><div class="codetop">Suckers, h4x0rz, kiddies, cross-site scripters and more.. Bye now!    </div><div class="codeblock"><span class="code-comment"># why not come visit me directly?</span><br />
+RewriteCond %{HTTP_REFERER} \.opendirviewer\. [NC,OR]<br />
+<span class="code-comment"># this prevents stoopid cross-site discovery attacks..</span><br />
+RewriteCond %{THE_REQUEST} \?\ HTTP/ [NC,OR]<br />
+<span class="code-comment"># please stop pretending to be the Googlebot..</span><br />
+RewriteCond %{HTTP_REFERER} users\.skynet\.be.* [NC,OR]<br />
+<span class="code-comment"># really, we need a special page for these twats..</span><br />
+RewriteCond %{QUERY_STRING} \=\|w\| [NC,OR]<br />
+RewriteCond %{THE_REQUEST} etc/passwd [NC,OR]<br />
+RewriteCond %{REQUEST_URI} owssvr\.dll [NC,OR]<br />
+<span class="code-comment"># you can probably work these out..</span><br />
+RewriteCond %{QUERY_STRING} \=\|w\| [NC,OR]<br />
+RewriteCond %{THE_REQUEST} \/\*\ HTTP/ [NC,OR]<br />
+<span class="code-comment"># etc..</span><br />
+RewriteCond %{HTTP_USER_AGENT} Sucker [NC]<br />
+RewriteRule . abuse.txt [L]</div></div></blockquote><br />
+Fortunately, <tt>mod_rewrite</tt> can parse enormous lists of ban-lines in milliseconds, so feel free to be as specific and comprehensive as required.<br />
+<br />
+As ever, <b>thorough testing is strongly recommended</b>.  Simply send requests matching your conditions and see what happens. And  importantly; normal requests, too. Firefox, Opera, Konqueror, and most  other decent browsers, allow you to alter the user agent string; though  you would quickly find the process tedious in a testing situation. Far  better to use some tool better designed to send fake HTTP requests..<br />
+<br />
+It's not too difficult to mock up a web request on the command-line  with any-old user agent using a scripting language like php or Perl, if  you have these things available (read: most Linux/UNIX/BSD/etc. as well  as many other <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="Operating Systems">OS</a>). Many examples exist online. In fact, you could quickly create a <i>suite</i> of tests, designed to interrogate all your rewrite rules, with results logging and much more, if required. <a href="http://curl.haxx.se/" id="link-external-cURL" title="groks those URLs, apparently.">cURL</a> is always useful for jobs like this, so long as you don't add a cURL ban-line!<br />
+<br />
+On a Windows desktop, <a href="http://preview.samspade.org/ssw/" id="link-external-Sam_Spade_Software" title="DO NOT DISABLE THE STARTUP QUOTES! That's my advice.">Sam Spade</a>  can send a single spoofed request with a couple of clicks, along with a  stack of similarly handy tricks, and regularly proves itself  invaluable.<br />
+<div class="small-space"></div><h5>Don't let just <i>anyone</i>&nbsp; hammer your site!</h5>While I'm on the subject of abusive web clients, you will probably  have noticed that many clients (bots, spiders, automated suckers and  such) like to disguise their user agent information, in fact <i>any</i>  information, in an attempt to bring your site to its knees, hammering  your pages so-many times per second in the process. Oh dear.<br />
+<br />
+If you are interested in a way to defeat hammering web clients, regardless of who they <i>pretend</i> to be, or whether or not they accept cookies or any such malarkey, check out <a href="http://corz.org/serv/tools/anti-hammer/" id="link-server-tools_anti-hammer" title="Automatically ban web site hammers! Protect your valuable server resources for genuine clients.">Anti-Hammer</a>. It's free.  </div><div class="small-space" id="section-prevent_hot-linking"></div><br />
+<h3>prevent hot-linking</h3><div id="h0t71nKiN4_FuCkP1g5">Believe it or not, there are some webmasters who, rather than coming up with their own content will <i>steal</i> yours. Really! Even worse, they won't even bother to copy to their own server to serve it up, they'll just <b>link to your content!</b>  &nbsp;no, it's true, in fact, it used to be incredibly common. These days  most people like to prevent this sort of thing, and .htaccess is one of  the best ways to do it.<br />
+<br />
+This is one of those directives where the mileage variables are at their limits, but something like this works fine for me..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-prevent-hot-linking"><div class="codetop">how DARE they!   </div><div class="codeblock">Options +FollowSymlinks<br />
+<span class="code-comment"># no hot-linking</span><br />
+RewriteEngine On<br />
+RewriteCond %{HTTP_REFERER} !^$<br />
+RewriteCond %{HTTP_REFERER} !^http://(www\.)?corz\.org/ [NC]<br />
+RewriteCond %{REQUEST_URI} !hotlink\.(gif|png) [NC]<br />
+RewriteRule .*\.(gif|jpg|png)$    <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="this is what you get hot-linking to corz.org!">http://corz.org/img/hotlink.png</a>  [NC]       </div></div></blockquote><br />
+You may see the last line broken into two, but it's all one line (all  the directives on this page are). Let's have a wee look at what it  does..<br />
+<br />
+We begin by enabling the rewrite engine, as always. <br />
+<br />
+The first <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="'conditions', things to and match against the rewrite rule with deal with whatever requests these 'conditions' match">RewriteCond</a> line allows <i>direct</i> requests (not <i>from</i> other pages - an "empty referrer") to pass unmolested. The next line means; <i>if</i> the browser <i>did</i> send a referrer header, and the word "corz.org" is <i>not in the domain part of it</i>, then <i>DO</i> rewrite this request.<br />
+<br />
+The all-important final <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="the magic happens here. only requests that got through all the condition statements will be processed by the rule on this line.">RewriteRule</a> line instructs <tt>mod_rewrite</tt>  to rewrite all matched requests (anything without "corz.org" in its  referrer) asking for gifs, jpegs, or pngs, to an alternative image. <br />
+<br />
+There are loads of ways you can write this rule; Google for "hot-link  protection" and get a whole heap. Simple is best. You could send a wee  message instead, or direct them to some evil script, or something. Mine  is a simple <tt>corz.org</tt> logo, which <i>I</i>&nbsp; think is rather clever. Actually, these days, I do something even <a href="http://corz.org/devblog/2008-dec/Auto-HotLink" id="link-devblog-auto-hotlink" title="It's Automatic! It's HYDROMATIC! No wait, it's not hydromatic..">cleverer-er</a>..</div><div class="small-space" id="section-lose_the_www"></div><br />
+<h3>lose the "www"</h3><div id="NOWWW">I'm often asked how I prevent the "www" part showing up at my site, so I  guess I should add something about that. Briefly, if someone types  http://www.corz.org/ into their browser (or uses the www part for any  link at corz.org) it is redirected to the plain, rather neat,  http://corz.org/ version. This is <i>very</i>&nbsp; easy to achieve, like this..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-no-www"><div class="codetop">beware the regular expression:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteCond %{http_host} ^www\.corz\.org [NC]<br />
+RewriteRule ^(.*)$ http://corz.org/$1 [R=301,NC]</div></div></blockquote><br />
+You don't need to be touched by genius to see what's going on here.  There are other ways you could write this rule, but again, simple is  best. Like most of the examples here, the above is pasted directly from  my own main .htaccess file, so you can be sure it works perfectly. In  fact, I recently updated it so that I could share rules between my dev  mirror and live site without any .htaccess editing..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-no-www-better"><div class="codetop">here's what I'm currently using:   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteCond %{HTTP_HOST}  ^www\.(.*) [NC]<br />
+RewriteRule ^(.*)$  http://%1/$1 [R=301,NC,L]</div></div></blockquote></div><div class="small-space" id="section-rewrite_sub-domains"></div><br />
+<h3>multiple domains in one root</h3><div id="mod_rewrite-domains">If you are in the unfortunate position of having your sites living on a  host that doesn't support multiple domains, you may be forced to roll  your own with <tt>.htaccess</tt> and <tt>mod_rewrite</tt>. So long as your physical directory structure is well thought-out, this is fairly simple to achieve.<br />
+<br />
+For example, let's say we have two domains, pointing at a single hosted root; <tt>domain-one.com</tt> and <tt>domain-two.com</tt>. In our web server root, we simply create a folder for each domain, perhaps <tt>one/</tt>, and <tt>two/</tt> then in our main (root) <tt>.htaccess</tt>, rewrite all incoming requests, like this..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">All requests NOT already rewritten into these folders, transparently rewrite..   </div><div class="codeblock"><code><span class="code-comment">#two domains served from one root..</span><br />
+RewriteCond %{HTTP_HOST} domain-one.com<br />
+RewriteCond %{REQUEST_URI} !^/one<br />
+RewriteRule ^(.*)$  one/$1 [L]<br />
+<br />
+RewriteCond %{HTTP_HOST} domain-two.com<br />
+RewriteCond %{REQUEST_URI} !^two<br />
+RewriteRule ^(.*)$  two/$1 [L]<br />
+</code>   </div></div></blockquote><br />
+All requests for the host <tt>domain-one.com</tt> are rewritten (not R=redirected) to the <tt>one/</tt> directory, so long as they haven't already been rewritten there (the second <tt>RewriteCond</tt>). Same story for <tt>domain-two.com</tt>. Note the inconsistency in the RewriteCond statement; <tt>!^/dir-name</tt> and <tt>!^dir-name</tt> should both work fine.<br />
+<br />
+Also note, with such a simple domain &amp; folder naming scheme, you  could easily merge these two rule sets together. This would be unlikely  in the real world though, which is why I left them separate; but still,  worth noting.<br />
+<br />
+Other general settings and php directives can also go in this root <tt>.htaccess</tt>  file, though if you have any further rewrite you'd like to perform;  short URL's, htm to php conversion and what-not; it's probably easier  and clearer to do those inside the sub-directory's .htaccess files.</div><div class="tiny-space" id="section-auto-translation"></div><br />
+<h3>automatic translation</h3><div id="auto-translate">If you don't read English, or some of your guests don't, here's a neat  way to have the wonderful Google translator provide automatic on-the-fly  translation for your site's pages. Something like this..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-auto-translation-ORIGINAL"><div class="codetop">they simply add their country code to the end of the link, or <i>you</i>&nbsp; do..    </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.*)-fr$  http://www.google.com/translate_c?hl=fr&amp;sl=en&amp;u=http://corz.org/$1 [R,NC]<br />
+RewriteRule ^(.*)-de$  http://www.google.com/translate_c?hl=de&amp;sl=en&amp;u=http://corz.org/$1 [R,NC]<br />
+RewriteRule ^(.*)-es$  http://www.google.com/translate_c?hl=es&amp;sl=en&amp;u=http://corz.org/$1 [R,NC]<br />
+RewriteRule ^(.*)-it$  http://www.google.com/translate_c?hl=it&amp;sl=en&amp;u=http://corz.org/$1 [R,NC]<br />
+RewriteRule ^(.*)-pt$  http://www.google.com/translate_c?hl=pt&amp;sl=en&amp;u=http://corz.org/$1 [R,NC]</div></div></blockquote><br />
+You can create your menu with its flags or whatever you like, and add the country code to end of the links..<br />
+<br />
+Although it is very handy, and I've been using it here for a couple of  years here at the org, for my international blog readers, all two of  them, heh. Almost no one knows about it, mainly because I don't have any  <i>links</i>&nbsp;. One day I'll probably do a wee toolbar with flags and  what-not. Perhaps not. Trouble is, the Google translator stops  translating after a certain amount of characters (which seems to be  increasing, good), though these same rules could easily be applied to  other translators, and if you find a good one, one that will translate a  really <i>huge</i> &nbsp;document on-the-fly, do let me know!<br />
+<br />
+If you wanted to be really clever, you could even perform some some  kind of IP block check and present the correct version automatically,  but that is outside the scope of this document. note: this may be  undesirable for pages where technical commands are given (like this  page) because the commands will also be translated. "RewriteEngine  dessus" will almost certainly get you a 500 error page!<br />
+<br />
+Another thing you might like to try; rather than individual country  flags; fr, de, etc., use the "u" flag, for "Universal". In theory,  Google will check the client's location, and automatically translate to <i>that</i> language. One line in your .htaccess would cover all languages, and automatically cover new ones as Google adds them.<br />
+<br />
+While I'm here, slightly related; if you are non-Englishman speaking,  note, you can do a similar thing browser-side, create a "bookmarklet" (a  regular bookmark, except that it "does something"), using this code for  the location..  </tt><br />
+<blockquote><div class="blockquote" id="rewrite-rule-auto-translation-from-browser"><div class="codetop"><tt>the same sort of thing, except browser-side..   </tt></div><div class="codeblock"><tt>javascript:void(location.href='http://translate.google.com/translate?u='+location.href)</tt></div></div></blockquote><tt><br />
+</tt></div><tt>  </tt><br />
+<div class="small-space"></div><h3><tt>httpd.conf</tt></h3><div id="subfolderrulesok"><tt>Remember, if you put these rules in the main server conf file (usually  httpd.conf) rather than an .htaccess file, you'll need to use <b>^/...</b> ... instead of <b>^...</b> ... at the beginning of the RewriteRule line, in other words, add a slash.</tt></div><div class="small-space" id="section-inheritance"></div><tt><br />
+<h3>inheritance..</h3><div id="inheritance">If you are creating rules in sub-folders of your site, you need to read this.<br />
+<br />
+You'll remember how rules in top folders apply to all the folders <i>inside</i> those folders too. we call this "inheritance". normally this just works. <b>but</b>  if you start creating other rules inside subfolders you will, in  effect, obliterate the rules already applying to that folder due to  inheritance, or "decendancy", if you prefer. not <i>all</i> the rules, <i>just the ones applying to that subfolder</i>. a wee demonstration..<br />
+<br />
+Let's say I have a rule in my main <code>/.htaccess</code> which  redirected requests for files ending .htm to their .php equivalent, just  like the example at the top of this very page. now, if for any reason I  need to add some rewrite rules to my <code>/osx/.htaccess</code> file, the .htm &gt;&gt; .php redirection will no longer work for the <code>/osx/</code> subfolder, I'll need to reinsert it, <i>but with a <span style="color: #f81d00;">crucial</span> difference</i>..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-inheritance-cascading"><div class="codetop">this works fine, site-wide, in my main .htaccess file   </div><div class="codeblock"><span class="code-comment"># main (top-level) .htaccess file..</span><br />
+<span class="code-comment"># requests to file.htm goto file.php</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule ^(.*)\.htm$ http://corz.org/$1.php [R=301,NC]</div></div></blockquote><br />
+Here's my updated <code>/osx/.htaccess</code> file, with the .htm &gt;&gt; .php redirection rule reinserted..<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-subfolder-rules"><div class="codetop">but I'll need to reinsert the rules for it to work in this sub-folder   </div><div class="codeblock"><span class="code-comment"># /osx/.htaccess file..</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteRule some rule that I need here<br />
+RewriteRule some other rule I need here<br />
+RewriteRule ^(.*)\.htm$ http://corz.org/<span style="color: #f81d00;">osx/</span>$1.php [R=301,NC]</div></div></blockquote><br />
+Spot the difference in the subfolder rule, highlighted in <span style="color: #f81d00;">red</span>. you <b>must</b>  add the current path to the new rule. now it works again, and all the  osx/ subfolders will be covered by the new rule. if you remember this,  you can go replicating rewrite rules all over the place.<br />
+<br />
+If it's possible to put your entire site's rewrite rules into the main  .htaccess file, and it probably is; do that, instead, like this.. <br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-all-in-one"><div class="codetop">it's a good idea to put all your rules in your main .htaccess file..   </div><div class="codeblock"><span class="code-comment"># root /.htaccess file..</span><br />
+Options +FollowSymlinks<br />
+RewriteEngine on<br />
+<span class="code-comment"># .htm &gt;&gt; .php is now be covered by our main rule, there's no need to repeat it. </span><br />
+<span class="code-comment"># But if we do need some /osx/-specific rule, we can do something like this..</span><br />
+RewriteRule ^<span style="color: #f81d00;">osx/</span>(.*)\.foo$ <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" title="normally, there's no need to specify the full URL.">/</a><span style="color: #f81d00;">osx/</span>$1.bar [R=301,NC]</div></div></blockquote><br />
+Note, no full URL (with domain) in the second example. Don't let this throw you; with or without is functionally identical, on <i>most</i> servers. Essentially, try it without the full URL first, and if that doesn't work, sigh, and add it - maybe on your next host!<br />
+<br />
+The latter, simpler form is preferable, if only for its tremendous  portability it offers - my live site, and my development mirror share  the exact same .htaccess files - a highly desirable thing.<br />
+<br />
+By the way, it perhaps doesn't go without saying that if you want to <i>disable</i> rewriting inside a particular subfolder, where it is <i>enabled</i> further up the tree, simply do:<br />
+<br />
+<blockquote><div class="blockquote" id="rewrite-rule-disable-rewriting-in-here"><div class="codetop">handy for avatar folders, to allow hot-linking, etc..   </div><div class="codeblock">RewriteEngine <a href="http://www.blogger.com/post-create.g?blogID=9165069509664255576" id="mod_rewrite_OFF" title="using 'on', would also work, but with a slight performance penalty. Also, it's  silly.">off</a>   </div></div></blockquote></div><div class="small-space" id="section-cookies"></div><br />
+<h3>cookies</h3><div id="cookies-in-htaccess">Lastly, a quick word about cookies. While it's easy enough to set cookies in .htaccess without any <tt>mod_rewrite</tt>..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">create a cookie called "example-cookie", and set its value to "true"..   </div><div class="codeblock">Header set Set-Cookie "example-cookie=true"</div></div></blockquote><br />
+..you <i>will</i> need it to read the cookie information back again,  and "do stuff" with it. It's easy. For example, to check if the above  cookie exists and has the correct value set, we could simply do..<br />
+<br />
+<blockquote><div class="blockquote"><div class="codetop">check for that same cookie + value..   </div><div class="codeblock">Options +FollowSymlinks<br />
+RewriteEngine on<br />
+RewriteCond %{HTTP_COOKIE} !example-cookie=true<br />
+RewriteRule .* /err/401.php</div></div></blockquote><br />
+..which could easily form the basis of a simple authentication system.  As with any RewriteCond, you can get pretty complex, checking multiple  cookies, utilizing regexp and more, but that's enough to get you  started.   </div><div class="small-space" id="section-conclusion"></div><br />
+<h3>conclusion</h3>In short, <tt>mod_rewrite</tt> enables you to send browsers <i>from</i> anywhere <i>to anywhere</i>.  You can create rules based not simply on the requested URL, but also on  such things as IP address, browser agent (send old browsers to  different pages, for instance), and even the time of day; the  possibilities are practically limitless.<br />
+<br />
+The ins-and outs of <tt>mod_rewrite</tt> syntax are topic for a <i>much</i>  longer document than this, and if you fancy experimenting with more  advanced rewriting rules, I urge you to check out the Apache  documentation. </tt></div>

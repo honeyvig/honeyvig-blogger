@@ -1,0 +1,74 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">By taking advantage of these few tricks we can increase the  performance of any new or existing website without changing anything but  the web.config file. <br />
+The following XML snippets <strong>must</strong> be placed in the <system.webserver> section of the web.config.</system.webserver><br />
+<h2>HTTP compression</h2>You’ve always been able to perform HTTP compression in ASP.NET by using <a href="http://blowery.org/httpcompress/">third-party libraries</a>  or own custom built ones. With IIS 7 you can now throw that away and  utilize the build-in compression available from the web.config. Add the  following line to enable HTTP compression:<br />
+<urlcompression dodynamiccompression="true" dostaticcompression="true" dynamiccompressionbeforecache="true"></urlcompression><br />
+By default, only text based content types are compressed.<br />
+<h3>doDynamicCompression</h3>Setting this attribute to true enables compression of dynamically  generated content such as pages, views, handlers. There really aren’t  any reasons not to enable this.<br />
+<h3>doStaticCompression</h3>This attribute allows you to decide whether or not you want static  files such as stylesheets and script files to be compressed. Images and  other non-text content types will not be compressed by default. This is  also something you want to enable.<br />
+<h3>dynamicCompressionBeforeCache</h3>If you do output caching from within your ASP.NET website, you can  tell IIS 7 to compress the output before putting it into cache. Only if  you do some custom output caching you might run into issues with setting  this to true. Try it and test it. If your website works with this  enabled, then you definitely want to keep it enabled.<br />
+<h3>Tip</h3>By default, only text based content types are compressed. That means  if you send application/x-javascript as content type, you should change  it to text/javascript. If you use&nbsp;some custom modules in your website,  then you might experience conflicts with the IIS 7 compression feature.<br />
+<h3>Resources</h3><ul><li><a href="http://www.west-wind.com/weblog/posts/98538.aspx">Add new mime-types for compression</a></li>
+<li><a href="http://technet.microsoft.com/en-us/library/cc771003%28WS.10%29.aspx">Configure HTTP compression in IIS 7 (Technet)</a></li>
+</ul><h2>Cache static files</h2>To speed up the load time for the visitors, it is crucial that  everything that can be cached by the browser IS cached by the browser.  That includes static files such as images, stylesheets and script files.  By letting the browser cache all these files means it doesn’t need to  request them again for the duration of the cache period. That saves you  and your visitors a lot of bandwidth and makes the page load faster. A  well primed browser cache also triggers the <em>load</em> and <em>DOMContentLoaded</em> event sooner.<br />
+By adding this snippet to your web.config, all static files are cached in the browser for 1 year:<br />
+<staticcontent><br />
+&nbsp;&nbsp;&nbsp;&nbsp; <clientcache cachecontrolmaxage="365.00:00:00" cachecontrolmode="UseMaxAge"><br />
+</clientcache></staticcontent><br />
+This setting sets the expiration date of the file one year in the  future. It does that by setting an HTTP header that instruct the browser  to add the file to its internal cache. If you hit F5 or ctrl-F5, the  browser will request the files no matter what the expiration is set to.<br />
+A major problem with client-side caching is if your static files  change before the cache expires. Then the visitor with the old version  in the cache won’t see the new file until she clears the browser cache  or hit F5. Therefore, this setting must be used with caution and  probably with a shorter expiration time. In part 2 of this series I’ll address this problem and provide a simple solution to it.<br />
+<h3>Tip</h3>Make sure that user sensitive information isn't cached on the  browser. It will then be available by anyone else using the same  browser.<br />
+<h3>Resources</h3><ul><li><a href="http://www.iis.net/ConfigReference/system.webServer/staticContent/clientCache">Client Cache <clientcache> (iis.net)</clientcache></a></li>
+</ul><br />
+<br />
+==============================================================<br />
+In this part we will focus on handling browser caching issues and  optimize the number of JavaScript and CSS files loaded from an ASP.NET  website. <strong>NB!</strong> All the code (a single .cs file of 125 lines) is included in the zip file at the bottom of this post.<br />
+<h2>Browser caching</h2>In part 1, we looked at how it was possible to set an expiration  header to any static file such as JavaScript and CSS files, so the  browser would cache them for a long time and thereby optimize both for  bandwidth and the number of requested files going from server to  browser.<br />
+The problem with setting a browser cache expiration date of i.e. a  JavaScript file to a year in the future becomes clear when you change  the file before it expires in your visitor’s browsers. They simply won’t  see the changes until they either clear their cache or hits F5  manually.<br />
+<h3>Adding the version number</h3>The only viable way to maintain a far-in-the-future expiration date  is to change the URL of the file when the file changes. So instead of  including script files like so:<br />
+<script src="”/scripts/global.js&quot;" type="text/javascript">
+</script><br />
+…we really want to get a version number included in the <em>src</em> attribute, like so:<br />
+<script src="/scripts/&lt;strong" type="text/javascript">
+v_634174870689341736</strong>/global.js">
+</script><br />
+The problem with this is that ASP.NET doesn’t have any feature that  will inject a version number, so we have to create that our selves. It  is very simple to do so by looking at when the file was last changed and  then retrieve the ticks from that date. In the zip file below you’ll  find a method that does exactly that and it can be used like so:<br />
+<script %="" global.js")="" scripts="" src="&lt;%=BundleHelper.InsertFile(" type="text/javascript">
+">
+</script><br />
+The <em>BundleHelper.InsertFile</em> method is one you want to use for Stylesheets as well, like so:<br />
+<link %="" href="&lt;%=BundleHelper.InsertFile(" includes="" rel="Stylesheet" style.css")=""></link>" type="text/css" /&gt;<br />
+Ok, now all our JavaScript and stylesheet references have the version  number in the path. Next thing to look at is getting it working with  the updated non-existing path.<br />
+<h3>The HTTP handler</h3>To be able to serve the correct file even with the version number in  the path, we need to register an HTTP handler in the web.config’s  <system.webserver> section like so:</system.webserver><br />
+<add name="ScriptBundler" path="*.js" type="FileBundleHandler" verb="GET,HEAD"><br />
+<add name="CssBundler" path="*.css" type="FileBundleHandler" verb="GET,HEAD"></add></add><br />
+The handler we just registered is called <em>FileBundleHandler</em>  and knows how to filter out the version number to find the right file.  It supports both .css and .js files. The handler also makes sure to both  output cache and browser cache correctly. Just add the <em>FileBundleHandler.cs</em> file from the zip file to your website and you are up and running.<br />
+Now the browser cache issue has been resolved by adding a version  number to the path of the included file and by adding an HTTP handler  that knows how to remove it again when serving the file.<br />
+<h2>Bundle multiple files</h2>Another common website performance issue is that there are many  JavaScript and CSS files included on a page. This scenario results in  the browser have to download a lot of extra files and that all slows  down the performance of a website. The solution to this is also very  simple when you’ve first completed the above steps to register the HTTP  handler in web.config and called the <em>BundleHelper.InsertFile</em> method when inserting JavaScript and CSS files.<br />
+<h3>The folder structure convention</h3>There are many ways of bundling files into a single request, like <a href="http://www.codethinked.com/" rel="friend met" title="XFN relationship: friend met">Justin Etheredge</a>’s <a href="http://www.codethinked.com/post/2010/05/26/SquishIt-The-Friendly-ASPNET-JavaScript-and-CSS-Squisher.aspx">Squisher</a>. For this example I have chosen a convention based approach because that doesn’t require any code to implement.<br />
+Any given ASP.NET website might have a folder structure similar to this:<br />
+<img alt="" src="http://madskristensen.net/image.axd?picture=2010%2f8%2ffolder-structure.png" /><br />
+The folder convention supported in the <em>FileBundleHandler</em> lets you reference a folder instead of just a file. Both the HTTP handler and the <em>BundleHelper.InsertFile</em>  understand when a folder is referenced and automatically bundles all  the .js or .css files to a single response. So in order to bundle all  the files in a given folder, simply reference the folder name and add  the extension of the types of files you want bundled. Having the folder  structure above, you can add a bundle like so:<br />
+<script %="" common.js")="" scripts="" src="&lt;%=BundleHelper.InsertFile(" type="text/javascript">
+">
+</script><br />
+Notice that the file <em>/scripts/common.js</em> doesn’t exist, but the folder <em>/scripts/common</em>  does. By adding .js at the end, we tell the HTTP handler to look for  all files with the same file extension – in this case .js files. It  bundles all the files in alphabetical order and serve the as a single  response. For security reasons, the HTTP handler will only serve .css  and .js extensions.<br />
+<h2>Minification</h2>Since we are now running all JavaScript and stylesheet files in  bundles and through the HTTP handler, it makes sense to also look at the  content of the files to optimize even further.<br />
+For this example I’m using the <a href="http://aspnet.codeplex.com/releases/view/40584">Microsoft Ajax Minifier</a>  (MAM), which is a single .dll file capable of minifying both JavaScript  and stylesheets. The MAM is my favorite JavaScript minifier since it  not only removes whitespace, it also rewrites variable and function  names and a lot of other things as well. For me it has proven a better  choice than the <a href="http://developer.yahoo.com/yui/compressor/">YUI Compressor</a> and <a href="http://code.google.com/closure/compiler/">Google Closure Compiler</a>. The stylesheet minifier feature of MAM also looks very nice, but I have honestly never used it before except for this example.<br />
+Basically what MAM does is that it optimizes and removes unwanted  whitespace from both JavaScript and stylesheets. The HTTP handler makes  use of MAM for both single files and bundled ones, so you get full  benefit no matter your scenario.<br />
+<h2>Summary</h2>No matter if you use the website model, the web application model or  ASP.NET MVC you are now able to utilize the browser cache to the  fullest. Furthermore, by bundling your files using the folder convention  you can minimize the number of requests sent by the browser. Both  JavaScript and stylesheet files are also minified and optimized for even  smaller file sizes sent over the wire.<br />
+It's worth noticing that the output caching respects file changes and  therefore refreshes evertime changes are made to the JavaScript and CSS  files tunnelled through this code.<br />
+Following the techniques in part 1 combined with this example will  improve any website’s server-to-browser performance substantially.<br />
+<h2>Implementation</h2><ol><li>Download the zip file below and place the <em>AjaxMin.dll</em> in your bin folder. </li>
+<li>Then place the <em>FileBundleHandler.cs</em> in your <em>App_Code</em> folder if you use the website model – otherwise place it where ever it makes sense in your structure. </li>
+<li>Now register the HTTP handler in your web.config under the <system.webserver> section like so:<br />
+<br />
+<add name="ScriptBundler" path="*.js" type="FileBundleHandler" verb="GET,HEAD"><br />
+<add name="CssBundler" path="*.css" type="FileBundleHandler" verb="GET,HEAD"><br />
+</add></add></system.webserver></li>
+<li>The last thing you need is to start using the <em>BundleHelper.InsertFile</em> method on your pages for both JavaScript and stylesheets like so:<br />
+<br />
+<script %="" common.js")="" scripts="" src="&lt;%=BundleHelper.InsertFile(" type="text/javascript">
+">
+</script><br />
+<link %="" global.css")="" href="&lt;%=BundleHelper.InsertFile(" rel="Stylesheet" styles=""></link>" type="text/css" /&gt;</li>
+</ol></div>

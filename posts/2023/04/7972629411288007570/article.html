@@ -1,0 +1,114 @@
+<p>&nbsp;</p><p>CodeIgniter is one of the most popular PHP framework based on MVC 
+(Model–View–Controller) pattern. MVC is the most used pattern in web 
+applications and most of PHP frameworks are based on this pattern. The 
+MVC pattern divides an application into three parts: Model, View, 
+Controller. The Model is responsible for handling data. The View is 
+responsible for rendering the data provided by the model. The Controller
+ is responsible to handle the Model and View to work together.</p>
+<p>With CodeIgniter, you can easily develop small to large scale of 
+applications based on MVC pattern. The CodeIgniter framework is very 
+lightweight and easy to learn as it enables to develop projects much 
+faster by providing a rich set of libraries for commonly needed tasks, 
+as well as a simple interface and logical structure to access these 
+libraries.</p><p>
+So in this tutorial you will learn how to start with CodeIgniter to 
+setup CodeIgniter framework to start with it quickly. We have also 
+explain how to create CodeIgniter project to create live demo to display
+ images list from MySQL database.&nbsp;</p><p>&nbsp;</p><p>Here we will cover this tutorial step by step to setup CodeIgniter and start developing project.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_3_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<h3>How to Setup CodeIgniter on Local Server</h3>
+<ul><ul><li>First download the latest version <strong>(currently CodeIgniter 3)</strong> of CodeIgniter from <a href="https://www.codeigniter.com/download">https://www.codeigniter.com/download</a></li><li>Extract the downloaded zip file and rename the folder according to your project. For example gallery<code>/</code></li><li>Then keep your renamed CodeIgniter project folder <code>codeigniter/</code> to your local server</li><li>Then try to open the project URL like <code>http://localhost/gallery/</code>, it ll see the following screen at the browser.</li></ul></ul>
+<p><br /></p>
+<ul><ul><li>Then open the <code>application/config/config.php</code> file and set the $config[‘base_url’] variable value with your project base URL like <code>http://localhost/gallery/</code></li><li>As you may also need to use database in your project, so open the <code>application/config/database.php</code> file and make following changes:
+<ul><li>Change <code>$db['default']['hostname']</code> value with your database hostname.</li><li>Change <code>$db['default']['username']</code> value with your database username.</li><li>Change <code>$db['default']['password']</code> value with your database password.</li><li>Change <code>$db['default']['database']</code> value with your database name.</li></ul>
+</li><li>Then open the <code>application/config/routes.php</code> file and change <code>$route['default_controller']</code> value from <strong>welcome</strong> to your project default controller that want to load by default. Here I have used <strong>gallery</strong>.</li><li>Then go to the <code>application/controllers/</code> directory and create a PHP file called <code>Gallery.php</code> and open <code>Gallery.php</code> file and make following changes:
+<ul><ul><li>At the start of the file add the below codes for preventing the direct script access.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="pun">&lt;?</span><span class="pln">php </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> </span><span class="pun">!</span><span class="pln"> </span><span class="kwd">defined</span><span class="pun">(</span><span class="str">'BASEPATH'</span><span class="pun">))</span><span class="pln"> </span><span class="kwd">exit</span><span class="pun">(</span><span class="str">'No direct script access allowed'</span><span class="pun">);</span></pre>
+<ul><ul><li>Then create a class named <code>Gallery</code> and extends this class from <code>CI_Controller</code>. The class name and file name must be same.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="kwd">class</span><span class="pln"> </span><span class="typ">Gallery</span><span class="pln"> </span><span class="kwd">extends</span><span class="pln"> CI_Controller </span><span class="pun">{</span><span class="pln">
+</span><span class="pun">}</span></pre>
+</li><li>Then go to the <code>application/views/</code> directory and create a view file <code>gallery_view.php</code> for Gallery controller. Then open this <code>gallery_view.php</code> file and add some HTML code for testing purpose.</li><li>Then open the gallery_view controller <code>application/controllers/gallery_view.php</code> and add the following changes.
+<ul><ul><li>Create a index() function.</li><li>Load the view file into the <code>index()</code> function. The <code>$this-&gt;load-&gt;view()</code> statement is used for render the view.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="pln">$this</span><span class="pun">-&gt;</span><span class="pln">load</span><span class="pun">-&gt;</span><span class="pln">view</span><span class="pun">(</span><span class="str">'gallery_view'</span><span class="pun">);</span></pre>
+</li><li>Now after above changes, reload the gallery URL&nbsp;<code>http://localhost/gallery/</code>, you’ll see the newly created Gallery controller view.</li></ul></ul>
+<p><br /></p>
+<h3>Work with Database using CodeIgniter</h3>
+<p>After CodeIgniter setup, now we will work with database with the CodeIgniter. Here we will create a demo <code>gallery</code>
+ Codeigniter application in which we will access images from database 
+and display using CodeIgniter. For this we have explained tutorial step 
+by step.</p>
+<p><strong>Step 1.</strong> First we create a database and then create table <code>gallery</code> using below SQL statement.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">CREATE TABLE IF NOT EXISTS </span><span class="str">`gallery`</span><span class="pln"> </span><span class="pun">(</span><span class="pln">
+  </span><span class="str">`id`</span><span class="pln"> </span><span class="kwd">int</span><span class="pun">(</span><span class="lit">11</span><span class="pun">)</span><span class="pln"> NOT NULL AUTO_INCREMENT</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`image`</span><span class="pln"> varchar</span><span class="pun">(</span><span class="lit">255</span><span class="pun">)</span><span class="pln"> COLLATE utf8_unicode_ci NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`created`</span><span class="pln"> datetime NOT NULL</span><span class="pun">,</span><span class="pln">
+  </span><span class="str">`modified`</span><span class="pln"> datetime NOT NULL</span><span class="pun">,</span><span class="pln">
+  PRIMARY KEY </span><span class="pun">(</span><span class="str">`id`</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">)</span><span class="pln"> ENGINE</span><span class="pun">=</span><span class="typ">InnoDB</span><span class="pun">;</span></pre>
+<p><strong>Step 2.</strong> Then create a directory <code>uploads/</code> in CodeIgniter root directory and insert few images into this directory. Then insert same images name into<br />
+<code>gallery</code> table in database.</p>
+
+<ins class="adsbygoogle" data-ad-client="ca-pub-6515133971086649" data-ad-format="auto" data-ad-slot="5149930263" data-ad-status="unfilled" data-adsbygoogle-status="done" data-full-width-responsive="true" style="display: block; height: 0px;"><div aria-label="Advertisement" id="aswift_4_host" style="background-color: transparent; border: medium none; display: inline-block; height: 0px; margin: 0px; opacity: 0; overflow: hidden; padding: 0px; position: relative; visibility: visible; width: 565px;" tabindex="0" title="Advertisement"></div></ins>
+<br />
+<p><strong>Step 3.</strong> Now to connect with database to access, we 
+have to define the database hostname, database username, database 
+password and database name in the <code>database.php</code> file. So open the <code>application/config/database.php</code> file and change below values.</p>
+<pre class="prettyprint prettyprinted"><span class="pln">$db</span><span class="pun">[</span><span class="str">'default'</span><span class="pun">][</span><span class="str">'hostname'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'localhost'</span><span class="pun">;</span><span class="pln">
+$db</span><span class="pun">[</span><span class="str">'default'</span><span class="pun">][</span><span class="str">'username'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'root'</span><span class="pun">;</span><span class="pln">
+$db</span><span class="pun">[</span><span class="str">'default'</span><span class="pun">][</span><span class="str">'password'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">''</span><span class="pun">;</span><span class="pln">
+$db</span><span class="pun">[</span><span class="str">'default'</span><span class="pun">][</span><span class="str">'database'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="str">'webdamn_demo'</span><span class="pun">;</span></pre>
+<p><strong>Step 4.</strong> To use database with CodeIgniter, we need to
+ load the CodeIgniter database library. We need to configure CodeIgniter
+ to auto-load the database library. For this, open the file <code>application/config/autoload.php </code> and make the below changes.</p>
+<ul><ul><li>Just find <code>$autoload['libraries']</code> variable and set array(‘database’); value at this variable.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="pln">$autoload</span><span class="pun">[</span><span class="str">'libraries'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> array</span><span class="pun">(</span><span class="str">'database'</span><span class="pun">);</span></pre>
+<p><strong>Step 5.</strong> Now we need to create a model into the models directory. Just follow the below steps:</p>
+<ul><ul><li>Go to the <code>application/models/</code> directory and create the file <code>Gallery_model.php</code>.</li><li>Then create a class and extend this class from <code>CI_Model</code> class. The class name should be the same of the file name, means the class name would be <code>Gallery_model</code></li><li>Then create a function to get the records from the database. Here we have define <code>get_images()</code> function to fetch the images from the database.</li><li>Now the whole <code>Gallery_model.php</code> file code will be like below.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="pun">&lt;?</span><span class="pln">php </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln"> </span><span class="pun">!</span><span class="pln"> </span><span class="kwd">defined</span><span class="pun">(</span><span class="str">'BASEPATH'</span><span class="pun">))</span><span class="pln"> </span><span class="kwd">exit</span><span class="pun">(</span><span class="str">'No direct script access allowed'</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">class</span><span class="pln"> </span><span class="typ">Gallery_model</span><span class="pln"> </span><span class="kwd">extends</span><span class="pln"> CI_Model </span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">function</span><span class="pln"> get_images</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        $query </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">db</span><span class="pun">-&gt;</span><span class="kwd">get</span><span class="pun">(</span><span class="str">'gallery'</span><span class="pun">);</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">$query</span><span class="pun">-&gt;</span><span class="pln">num_rows</span><span class="pun">()</span><span class="pln"> </span><span class="pun">&gt;</span><span class="pln"> </span><span class="lit">0</span><span class="pun">){</span><span class="pln">
+            $result </span><span class="pun">=</span><span class="pln"> $query</span><span class="pun">-&gt;</span><span class="pln">result_array</span><span class="pun">();</span><span class="pln">
+            </span><span class="kwd">return</span><span class="pln"> $result</span><span class="pun">;</span><span class="pln">
+        </span><span class="pun">}</span><span class="kwd">else</span><span class="pun">{</span><span class="pln">
+            </span><span class="kwd">return</span><span class="pln"> </span><span class="kwd">false</span><span class="pun">;</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p><strong>Step 6.</strong> Now Open the previously created <code>application/controllers/Gallery.php</code> file and below changes.</p>
+<ul><ul><li>Load the model: <code>$this-&gt;load-&gt;model('gallery_model')</code></li><li>Get images records from the model: <code>$this-&gt;gallery_model-&gt;get_images()</code></li><li>Store the images data into an associative array: <code>$data[‘gallery’] = $this-&gt;gallery_model-&gt;get_images();</code></li><li>Pass the images data to the view: <code>$this-&gt;load-&gt;view('gallery_view', $data)</code></li><li>The full <code>Gallery.php</code> file code will be like below.</li></ul></ul>
+<pre class="prettyprint prettyprinted"><span class="pun">&lt;?</span><span class="pln">php
+</span><span class="kwd">defined</span><span class="pun">(</span><span class="str">'BASEPATH'</span><span class="pun">)</span><span class="pln"> OR </span><span class="kwd">exit</span><span class="pun">(</span><span class="str">'No direct script access allowed'</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">class</span><span class="pln"> </span><span class="typ">Gallery</span><span class="pln"> </span><span class="kwd">extends</span><span class="pln"> CI_Controller </span><span class="pun">{</span><span class="pln">	
+	</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> index</span><span class="pun">()</span><span class="pln">	</span><span class="pun">{</span><span class="pln">
+		$this</span><span class="pun">-&gt;</span><span class="pln">load</span><span class="pun">-&gt;</span><span class="pln">model</span><span class="pun">(</span><span class="str">'gallery_model'</span><span class="pun">);</span><span class="pln">
+		$data</span><span class="pun">[</span><span class="str">'gallery'</span><span class="pun">]</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> $this</span><span class="pun">-&gt;</span><span class="pln">gallery_model</span><span class="pun">-&gt;</span><span class="pln">get_images</span><span class="pun">();</span><span class="pln">
+		$this</span><span class="pun">-&gt;</span><span class="pln">load</span><span class="pun">-&gt;</span><span class="pln">view</span><span class="pun">(</span><span class="str">'gallery_view'</span><span class="pun">,</span><span class="pln"> $data</span><span class="pun">);</span><span class="pln">		
+	</span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></pre>
+<p><strong>Step 7.</strong> Now open the previously created <code>application/views/gallery_view.php</code> file and add some code to display all images in gallery which are fetched from the controller. The complete code of <code>gallery_view.php</code> will be like below.</p>
+<pre class="prettyprint prettyprinted"><span class="dec">&lt;!DOCTYPE html&gt;</span><span class="pln">
+</span><span class="tag">&lt;html</span><span class="pln"> </span><span class="atn">lang</span><span class="pun">=</span><span class="atv">"en"</span><span class="tag">&gt;</span><span class="pln">
+</span><span class="tag">&lt;head&gt;</span><span class="pln">
+</span><span class="tag">&lt;meta</span><span class="pln"> </span><span class="atn">charset</span><span class="pun">=</span><span class="atv">"utf-8"</span><span class="tag">&gt;</span><span class="pln">
+</span><span class="tag">&lt;title&gt;</span><span class="pln">Demo: CodeIgniter Gallery application.</span><span class="tag">&lt;/title&gt;</span><span class="pln">
+</span><span class="tag">&lt;/head&gt;</span><span class="pln">
+</span><span class="tag">&lt;body&gt;</span><span class="pln">
+</span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">id</span><span class="pun">=</span><span class="atv">"container"</span><span class="tag">&gt;</span><span class="pln">
+    </span><span class="tag">&lt;h1&gt;</span><span class="pln">CodeIgniter Gallery Application.</span><span class="tag">&lt;/h1&gt;</span><span class="pln">
+    </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">id</span><span class="pun">=</span><span class="atv">"body"</span><span class="tag">&gt;</span><span class="pln">
+        </span><span class="tag">&lt;div</span><span class="pln"> </span><span class="atn">class</span><span class="pun">=</span><span class="atv">"gallery"</span><span class="tag">&gt;</span><span class="pln">
+            </span><span class="tag">&lt;ul&gt;</span><span class="pln">
+            </span><span class="pun">&lt;?</span><span class="pln">php </span><span class="kwd">if</span><span class="pun">(!</span><span class="pln">empty</span><span class="pun">(</span><span class="pln">$gallery</span><span class="pun">)):</span><span class="pln"> </span><span class="kwd">foreach</span><span class="pun">(</span><span class="pln">$gallery </span><span class="kwd">as</span><span class="pln"> $img</span><span class="pun">):</span><span class="pln"> </span><span class="pun">?&gt;</span><span class="pln">
+               </span><span class="tag">&lt;li&gt;</span><span class="pln">&lt;img src="uploads/</span><span class="pun">&lt;?</span><span class="pln">php echo $img</span><span class="pun">[</span><span class="str">'image'</span><span class="pun">];</span><span class="pln"> </span><span class="pun">?&gt;</span><span class="pln">" alt=""&gt;</span><span class="tag">&lt;/li&gt;</span><span class="pln">
+            </span><span class="pun">&lt;?</span><span class="pln">php endforeach</span><span class="pun">;</span><span class="pln"> endif</span><span class="pun">;</span><span class="pln"> </span><span class="pun">?&gt;</span><span class="pln">
+            </span><span class="tag">&lt;/ul&gt;</span><span class="pln">
+        </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+    </span><span class="tag">&lt;/div&gt;</span><span class="pln">
+</span><span class="tag">&lt;/div&gt;</span><span class="pln">
+</span><span class="tag">&lt;/body&gt;</span><span class="pln">
+</span><span class="tag">&lt;/html&gt;</span></pre>
+<p><strong>Step 8.</strong> After making all above changes, just reload page <code>http://localhost/gallery/</code> to view your created images gallery.</p>

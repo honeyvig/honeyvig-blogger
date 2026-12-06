@@ -1,0 +1,569 @@
+<p>&nbsp;</p><h4 style="text-align: left;">
+<span style="font-weight: normal;">In this post we are going to see how 
+to apply EDA in live problems. For that we taken the coronavirus data 
+set from kaggle and going to apply EDA . This post will help the 
+beginners to learn how to apply EDA in data science field.</span></h4>
+<h4 style="text-align: left;">
+</h4>
+<h4 style="text-align: left;">
+What is Coronavirus</h4>
+<div style="text-align: justify;">
+2019 Novel Coronavirus (2019-nCoV) is a virus (more specifically, a 
+coronavirus) identified as the cause of an outbreak of respiratory 
+illness first detected in Wuhan, China. Early on, many of the patients 
+in the outbreak in Wuhan, China reportedly had some link to a large 
+seafood and animal market, suggesting animal-to-person spread. However, a
+ growing number of patients reportedly have not had exposure to animal 
+markets, indicating person-to-person spread is occurring. At this time, 
+it’s unclear how easily or sustainably this virus is spreading between 
+people - CDC<br />
+This dataset has daily level information on the number of affected cases, deaths and recovery from 2019 novel coronavirus.<br />
+<br />
+The data is available from 22 Jan 2020.</div>
+<h4 style="text-align: left;">
+Define the Problem</h4>
+<div style="text-align: justify;">
+Coronaviruses are a large family of viruses that are common in many 
+different species of animals, including camels, cattle, cats, and bats. 
+Rarely, animal coronaviruses can infect people and then spread between 
+people such as with MERS, SARS, and now with 2019-nCoV.<br />
+Outbreaks of novel virus infections among people are always of public 
+health concern. The risk from these outbreaks depends on characteristics
+ of the virus, including whether and how well it spreads between people,
+ the severity of resulting illness, and the medical or other measures 
+available to control the impact of the virus (for example, vaccine or 
+treatment medications).<br />
+<br />
+This is a very serious public health threat. The fact that this virus 
+has caused severe illness and sustained person-to-person spread in China
+ is concerning, but it’s unclear how the situation in the United States 
+will unfold at this time.<br />
+<br />
+The risk to individuals is dependent on exposure. At this time, some 
+people will have an increased risk of infection, for example healthcare 
+workers caring for 2019-nCoV patients and other close contacts. For the 
+general American public, who are unlikely to be exposed to this virus, 
+the immediate health risk from 2019-nCoV is considered low. The goal of 
+the ongoing U.S. public health response is to prevent sustained spread 
+of 2019-nCov in this country.</div>
+<h4 style="text-align: left;">
+Precautions</h4>
+<div style="text-align: justify;">
+Health authorities and scientists say the same precautions against other
+ viral illnesses can be used: wash your hands frequently, cover up your 
+coughs, try not to touch your face. And anyone who does come down with 
+the virus should be placed in isolation. "Considering that substantial 
+numbers of patients with SARS and MERS were infected in health-care 
+settings", precautions need to be taken to prevent that happening again,
+ the Chinese team warned in The Lancet.</div>
+<h4 style="text-align: left;">
+Coronavirus Exploratory Data Analysis</h4>
+<div style="text-align: justify;">
+We can explore the analysis of the corona virus affected stats</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;"><span style="color: #333333;">%</span>matplotlib inline
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">matplotlib.pyplot</span> <span style="color: #008800; font-weight: bold;">as</span> <span style="color: #0e84b5; font-weight: bold;">plt</span>
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">pandas</span> <span style="color: #008800; font-weight: bold;">as</span> <span style="color: #0e84b5; font-weight: bold;">pd</span>
+<span style="color: #008800; font-weight: bold;">import</span> <span style="color: #0e84b5; font-weight: bold;">numpy</span> <span style="color: #008800; font-weight: bold;">as</span> <span style="color: #0e84b5; font-weight: bold;">np</span>
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+The data source is from <a href="https://www.kaggle.com/sudalairajkumar/novel-corona-virus-2019-dataset">https://www.kaggle.com/sudalairajkumar/novel-corona-virus-2019-dataset</a><br />
+<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<table><tbody>
+<tr><td><pre style="line-height: 125%; margin: 0;">1
+2</pre>
+</td><td><pre style="line-height: 125%; margin: 0;">nCov_df <span style="color: #333333;">=</span> pd<span style="color: #333333;">.</span>read_csv(<span style="background-color: #fff0f0;">'2019_nCoV_data.csv'</span>)
+nCov_df<span style="color: #333333;">.</span>columns
+</pre>
+</td></tr>
+</tbody></table>
+</div>
+<div style="text-align: justify;">
+<br />
+The output is<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;"><span style="color: #007700;">Index</span><span style="color: #333333;">([</span><span style="background-color: #fff0f0;">'Sno'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Date'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Province/State'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Country'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Last Update'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Confirmed'</span><span style="color: #333333;">,</span>
+       <span style="background-color: #fff0f0;">'Deaths'</span><span style="color: #333333;">,</span> <span style="background-color: #fff0f0;">'Recovered'</span><span style="color: #333333;">],</span>
+      <span style="color: #007700;">dtype</span><span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'object'</span><span style="color: #333333;">)</span>
+</pre>
+</div>
+<div style="text-align: justify;">
+<br />
+<b>Column Description</b><br />
+<br />
+<ol><li>Sno - Serial number</li><li>Date - Date and time of the observation in MM/DD/YYYY HH:MM:SS</li><li>Province / State - Province or state of the observation (Could be empty when missing)</li><li>Country - Country of observation</li><li>Last Update - Time in UTC at which the row is updated for the given 
+province or country. (Not standardised currently. So please clean them 
+before using it)</li><li>Confirmed - Number of confirmed cases</li><li>Deaths - Number of deaths</li><li>Recovered - Number of recovered cases</li></ol>
+<br />
+The sample data are given below,<br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>head()
+</pre>
+</div>
+<br />
+the output is given below,<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;"> <span style="color: #007700;">Sno</span> <span style="color: #007700;">Date</span> <span style="color: #007700;">Province</span><span style="color: #333333;">/</span><span style="color: #007700;">State</span> <span style="color: #007700;">Country</span> <span style="color: #007700;">Last</span> <span style="color: #007700;">Update</span> <span style="color: #007700;">Confirmed</span> <span style="color: #007700;">Deaths</span> <span style="color: #007700;">Recovered</span>
+<span style="color: #007700;">0</span> <span style="color: #007700;">1</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">Anhui</span> <span style="color: #007700;">China</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">1</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span>
+<span style="color: #007700;">1</span> <span style="color: #007700;">2</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">Beijing</span> <span style="color: #007700;">China</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">14</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span>
+<span style="color: #007700;">2</span> <span style="color: #007700;">3</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">Chongqing</span> <span style="color: #007700;">China</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">6</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span>
+<span style="color: #007700;">3</span> <span style="color: #007700;">4</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">Fujian</span> <span style="color: #007700;">China</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">1</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span>
+<span style="color: #007700;">4</span> <span style="color: #007700;">5</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">Gansu</span> <span style="color: #007700;">China</span> <span style="color: #007700;">01</span><span style="color: #333333;">/</span><span style="color: #007700;">22</span><span style="color: #333333;">/</span><span style="color: #007700;">2020</span> <span style="color: #007700;">12</span><span style="color: #555555; font-weight: bold;">:00:00</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span> <span style="color: #007700;">0</span><span style="color: #bb0066; font-weight: bold;">.0</span>
+</pre>
+</div>
+<div style="text-align: justify;">
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>info()
+
+the output <span style="color: black; font-weight: bold;">is</span>,
+<span style="color: #333333;">&lt;</span><span style="color: #008800; font-weight: bold;">class</span> <span style="background-color: #ffaaaa; color: red;">'</span><span style="color: #bb0066; font-weight: bold;">pandas</span><span style="color: #333333;">.</span>core<span style="color: #333333;">.</span>frame<span style="color: #333333;">.</span>DataFrame<span style="background-color: #fff0f0;">'&gt;</span>
+RangeIndex: <span style="color: #0000dd; font-weight: bold;">1199</span> entries, <span style="color: #0000dd; font-weight: bold;">0</span> to <span style="color: #0000dd; font-weight: bold;">1198</span>
+Data columns (total <span style="color: #0000dd; font-weight: bold;">8</span> columns):
+Sno               <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null int64
+Date              <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null <span style="color: #007020;">object</span>
+Province<span style="color: #333333;">/</span>State    <span style="color: #0000dd; font-weight: bold;">888</span> non<span style="color: #333333;">-</span>null <span style="color: #007020;">object</span>
+Country           <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null <span style="color: #007020;">object</span>
+Last Update       <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null <span style="color: #007020;">object</span>
+Confirmed         <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null float64
+Deaths            <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null float64
+Recovered         <span style="color: #0000dd; font-weight: bold;">1199</span> non<span style="color: #333333;">-</span>null float64
+dtypes: float64(<span style="color: #0000dd; font-weight: bold;">3</span>), int64(<span style="color: #0000dd; font-weight: bold;">1</span>), <span style="color: #007020;">object</span>(<span style="color: #0000dd; font-weight: bold;">4</span>)
+memory usage: <span style="color: #6600ee; font-weight: bold;">75.0</span><span style="color: #333333;">+</span> KB
+</pre>
+</div>
+<br />
+Based on the above information ,The Province/State having some missing values<br />
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>describe()
+
+the output <span style="color: black; font-weight: bold;">is</span>,
+
+ Sno Confirmed Deaths Recovered
+count <span style="color: #6600ee; font-weight: bold;">1199.000000</span> <span style="color: #6600ee; font-weight: bold;">1199.000000</span> <span style="color: #6600ee; font-weight: bold;">1199.000000</span> <span style="color: #6600ee; font-weight: bold;">1199.000000</span>
+mean <span style="color: #6600ee; font-weight: bold;">600.000000</span> <span style="color: #6600ee; font-weight: bold;">276.213511</span> <span style="color: #6600ee; font-weight: bold;">5.961635</span> <span style="color: #6600ee; font-weight: bold;">14.617181</span>
+std <span style="color: #6600ee; font-weight: bold;">346.265794</span> <span style="color: #6600ee; font-weight: bold;">1966.264622</span> <span style="color: #6600ee; font-weight: bold;">58.082724</span> <span style="color: #6600ee; font-weight: bold;">103.959136</span>
+<span style="color: #007020;">min</span> <span style="color: #6600ee; font-weight: bold;">1.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span>
+<span style="color: #0000dd; font-weight: bold;">25</span><span style="color: #333333;">%</span> <span style="color: #6600ee; font-weight: bold;">300.500000</span> <span style="color: #6600ee; font-weight: bold;">2.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span>
+<span style="color: #0000dd; font-weight: bold;">50</span><span style="color: #333333;">%</span> <span style="color: #6600ee; font-weight: bold;">600.000000</span> <span style="color: #6600ee; font-weight: bold;">10.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span>
+<span style="color: #0000dd; font-weight: bold;">75</span><span style="color: #333333;">%</span> <span style="color: #6600ee; font-weight: bold;">899.500000</span> <span style="color: #6600ee; font-weight: bold;">82.000000</span> <span style="color: #6600ee; font-weight: bold;">0.000000</span> <span style="color: #6600ee; font-weight: bold;">2.000000</span>
+<span style="color: #007020;">max</span> <span style="color: #6600ee; font-weight: bold;">1199.000000</span> <span style="color: #6600ee; font-weight: bold;">31728.000000</span> <span style="color: #6600ee; font-weight: bold;">974.000000</span> <span style="color: #6600ee; font-weight: bold;">2222.000000</span>
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[[<span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>sum()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>)
+</pre>
+</div>
+<div style="text-align: justify;">
+<br />
+The out put of the above line is ,<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjYYgGw6x9vTx1un_O2LWA7HAvP13XS6amjsLVavWGmRBhy3qrbNqwDS0SLOln49MBm6KVDCOHtNnVrI8M5YPSUzA38a2a3KjayM_PRH_yUwL1gTvvdgvDewmZ6N56DW0xs8pxCmLAN-Fs/s1600/output_13_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="295" data-original-width="397" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjYYgGw6x9vTx1un_O2LWA7HAvP13XS6amjsLVavWGmRBhy3qrbNqwDS0SLOln49MBm6KVDCOHtNnVrI8M5YPSUzA38a2a3KjayM_PRH_yUwL1gTvvdgvDewmZ6N56DW0xs8pxCmLAN-Fs/s1600/output_13_1.png" /></a></div>
+<h4>
+Observations</h4>
+<ol><li>The data set is contains many countries like China, Japan, US, India and so on.</li><li>The comparison of confirmed with Recovered, It clearly states that the recovery action from virus is dead slow.</li><li>The data clearly indicating the spread of virus </li></ol>
+<h4>
+Data Clean up </h4>
+</div>
+<div style="text-align: justify;">
+<b>Removing the unwanted columns from the data</b></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>drop([<span style="background-color: #fff0f0;">'Sno'</span>, <span style="background-color: #fff0f0;">'Last Update'</span>], axis<span style="color: #333333;">=</span><span style="color: #0000dd; font-weight: bold;">1</span>, inplace<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">True</span>)
+</pre>
+</div>
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>columns
+
+The result <span style="color: black; font-weight: bold;">is</span> 
+
+Index([<span style="background-color: #fff0f0;">'Date'</span>, <span style="background-color: #fff0f0;">'Province/State'</span>, <span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>,
+       <span style="background-color: #fff0f0;">'Recovered'</span>],
+      dtype<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'object'</span>)
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="text-align: justify;">
+<b>Converted the date data type object into datetime</b></div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Date'</span>] <span style="color: #333333;">=</span> nCov_df[<span style="background-color: #fff0f0;">'Date'</span>]<span style="color: #333333;">.</span>apply(pd<span style="color: #333333;">.</span>to_datetime)
+</pre>
+</div>
+<div style="text-align: justify;">
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Date'</span>]<span style="color: #333333;">.</span>head()
+
+The result <span style="color: black; font-weight: bold;">is</span>
+
+<span style="color: #0000dd; font-weight: bold;">0</span>   <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span>
+<span style="color: #0000dd; font-weight: bold;">1</span>   <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span>
+<span style="color: #0000dd; font-weight: bold;">2</span>   <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span>
+<span style="color: #0000dd; font-weight: bold;">3</span>   <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span>
+<span style="color: #0000dd; font-weight: bold;">4</span>   <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span>
+Name: Date, dtype: datetime64[ns]
+</pre>
+</div>
+
+<br />
+<b>Replacing the wrongly mapped country value towards states</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Province/State'</span>] <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'Taiwan'</span>][<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">'Taiwan'</span>
+nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Province/State'</span>] <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'Hong Kong'</span>][<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">=</span> <span style="background-color: #fff0f0;">'Hong Kong'</span>
+</pre>
+</div>
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>replace({<span style="background-color: #fff0f0;">'Country'</span>: <span style="background-color: #fff0f0;">'Mainland China'</span>}, <span style="background-color: #fff0f0;">'China'</span>, inplace<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">True</span>)
+</pre>
+</div>
+<br />
+<b>Listing all the countries which is affected with corona virus</b><br />
+<br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Country'</span>]<span style="color: #333333;">.</span>unique()
+
+The result <span style="color: black; font-weight: bold;">is</span>
+
+array([<span style="background-color: #fff0f0;">'China'</span>, <span style="background-color: #fff0f0;">'US'</span>, <span style="background-color: #fff0f0;">'Japan'</span>, <span style="background-color: #fff0f0;">'Thailand'</span>, <span style="background-color: #fff0f0;">'South Korea'</span>,
+       <span style="background-color: #fff0f0;">'Mainland China'</span>, <span style="background-color: #fff0f0;">'Hong Kong'</span>, <span style="background-color: #fff0f0;">'Macau'</span>, <span style="background-color: #fff0f0;">'Taiwan'</span>, <span style="background-color: #fff0f0;">'Singapore'</span>,
+       <span style="background-color: #fff0f0;">'Philippines'</span>, <span style="background-color: #fff0f0;">'Malaysia'</span>, <span style="background-color: #fff0f0;">'Vietnam'</span>, <span style="background-color: #fff0f0;">'Australia'</span>, <span style="background-color: #fff0f0;">'Mexico'</span>,
+       <span style="background-color: #fff0f0;">'Brazil'</span>, <span style="background-color: #fff0f0;">'France'</span>, <span style="background-color: #fff0f0;">'Nepal'</span>, <span style="background-color: #fff0f0;">'Canada'</span>, <span style="background-color: #fff0f0;">'Cambodia'</span>, <span style="background-color: #fff0f0;">'Sri Lanka'</span>,
+       <span style="background-color: #fff0f0;">'Ivory Coast'</span>, <span style="background-color: #fff0f0;">'Germany'</span>, <span style="background-color: #fff0f0;">'Finland'</span>, <span style="background-color: #fff0f0;">'United Arab Emirates'</span>,
+       <span style="background-color: #fff0f0;">'India'</span>, <span style="background-color: #fff0f0;">'Italy'</span>, <span style="background-color: #fff0f0;">'Sweden'</span>, <span style="background-color: #fff0f0;">'Russia'</span>, <span style="background-color: #fff0f0;">'Spain'</span>, <span style="background-color: #fff0f0;">'UK'</span>, <span style="background-color: #fff0f0;">'Belgium'</span>,
+       <span style="background-color: #fff0f0;">'Others'</span>], dtype<span style="color: #333333;">=</span><span style="color: #007020;">object</span>)
+</pre>
+</div>
+<br />
+<b>Country based virus affected people information</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Confirmed<span style="color: #333333;">.</span>count()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>sort_values([<span style="background-color: #fff0f0;">'Country'</span>], ascending <span style="color: #333333;">=</span> <span style="color: #008800; font-weight: bold;">True</span>)
+
+The output <span style="color: black; font-weight: bold;">is</span>,
+
+ Country Confirmed
+<span style="color: #0000dd; font-weight: bold;">0</span> Australia <span style="color: #0000dd; font-weight: bold;">56</span>
+<span style="color: #0000dd; font-weight: bold;">1</span> Belgium <span style="color: #0000dd; font-weight: bold;">7</span>
+<span style="color: #0000dd; font-weight: bold;">2</span> Brazil <span style="color: #0000dd; font-weight: bold;">1</span>
+<span style="color: #0000dd; font-weight: bold;">3</span> Cambodia <span style="color: #0000dd; font-weight: bold;">15</span>
+<span style="color: #0000dd; font-weight: bold;">4</span> Canada <span style="color: #0000dd; font-weight: bold;">38</span>
+<span style="color: #0000dd; font-weight: bold;">5</span> China <span style="color: #0000dd; font-weight: bold;">618</span>
+<span style="color: #0000dd; font-weight: bold;">6</span> Finland <span style="color: #0000dd; font-weight: bold;">13</span>
+<span style="color: #0000dd; font-weight: bold;">7</span> France <span style="color: #0000dd; font-weight: bold;">18</span>
+<span style="color: #0000dd; font-weight: bold;">8</span> Germany <span style="color: #0000dd; font-weight: bold;">15</span>
+<span style="color: #0000dd; font-weight: bold;">9</span> Hong Kong <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">10</span> India <span style="color: #0000dd; font-weight: bold;">12</span>
+<span style="color: #0000dd; font-weight: bold;">11</span> Italy <span style="color: #0000dd; font-weight: bold;">12</span>
+<span style="color: #0000dd; font-weight: bold;">12</span> Ivory Coast <span style="color: #0000dd; font-weight: bold;">1</span>
+<span style="color: #0000dd; font-weight: bold;">13</span> Japan <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">14</span> Macau <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">15</span> Malaysia <span style="color: #0000dd; font-weight: bold;">18</span>
+<span style="color: #0000dd; font-weight: bold;">16</span> Mexico <span style="color: #0000dd; font-weight: bold;">1</span>
+<span style="color: #0000dd; font-weight: bold;">17</span> Nepal <span style="color: #0000dd; font-weight: bold;">17</span>
+<span style="color: #0000dd; font-weight: bold;">18</span> Others <span style="color: #0000dd; font-weight: bold;">4</span>
+<span style="color: #0000dd; font-weight: bold;">19</span> Philippines <span style="color: #0000dd; font-weight: bold;">13</span>
+<span style="color: #0000dd; font-weight: bold;">20</span> Russia <span style="color: #0000dd; font-weight: bold;">11</span>
+<span style="color: #0000dd; font-weight: bold;">21</span> Singapore <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">22</span> South Korea <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">23</span> Spain <span style="color: #0000dd; font-weight: bold;">11</span>
+<span style="color: #0000dd; font-weight: bold;">24</span> Sri Lanka <span style="color: #0000dd; font-weight: bold;">15</span>
+<span style="color: #0000dd; font-weight: bold;">25</span> Sweden <span style="color: #0000dd; font-weight: bold;">11</span>
+<span style="color: #0000dd; font-weight: bold;">26</span> Taiwan <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">27</span> Thailand <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">28</span> UK <span style="color: #0000dd; font-weight: bold;">11</span>
+<span style="color: #0000dd; font-weight: bold;">29</span> US <span style="color: #0000dd; font-weight: bold;">113</span>
+<span style="color: #0000dd; font-weight: bold;">30</span> United Arab Emirates <span style="color: #0000dd; font-weight: bold;">13</span>
+<span style="color: #0000dd; font-weight: bold;">31</span> Vietnam <span style="color: #0000dd; font-weight: bold;">19</span>
+</pre>
+</div>
+<br />
+<b>Top most Severely affected countries</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Confirmed<span style="color: #333333;">.</span>count()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>sort_values([<span style="background-color: #fff0f0;">'Confirmed'</span>], ascending<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">False</span>)<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">10</span>)
+
+
+The output <span style="color: black; font-weight: bold;">is</span>,
+
+ Country Confirmed
+<span style="color: #0000dd; font-weight: bold;">5</span> China <span style="color: #0000dd; font-weight: bold;">618</span>
+<span style="color: #0000dd; font-weight: bold;">29</span> US <span style="color: #0000dd; font-weight: bold;">113</span>
+<span style="color: #0000dd; font-weight: bold;">0</span> Australia <span style="color: #0000dd; font-weight: bold;">56</span>
+<span style="color: #0000dd; font-weight: bold;">4</span> Canada <span style="color: #0000dd; font-weight: bold;">38</span>
+<span style="color: #0000dd; font-weight: bold;">13</span> Japan <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">27</span> Thailand <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">22</span> South Korea <span style="color: #0000dd; font-weight: bold;">20</span>
+<span style="color: #0000dd; font-weight: bold;">26</span> Taiwan <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">21</span> Singapore <span style="color: #0000dd; font-weight: bold;">19</span>
+<span style="color: #0000dd; font-weight: bold;">14</span> Macau <span style="color: #0000dd; font-weight: bold;">19</span>
+</pre>
+</div>
+<br />
+<b>List all the Provinces/States that were affected with Virus</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Province/State'</span>]<span style="color: #333333;">.</span>unique()
+
+The output <span style="color: black; font-weight: bold;">is</span>
+
+array([<span style="background-color: #fff0f0;">'Anhui'</span>, <span style="background-color: #fff0f0;">'Beijing'</span>, <span style="background-color: #fff0f0;">'Chongqing'</span>, <span style="background-color: #fff0f0;">'Fujian'</span>, <span style="background-color: #fff0f0;">'Gansu'</span>, <span style="background-color: #fff0f0;">'Guangdong'</span>,
+       <span style="background-color: #fff0f0;">'Guangxi'</span>, <span style="background-color: #fff0f0;">'Guizhou'</span>, <span style="background-color: #fff0f0;">'Hainan'</span>, <span style="background-color: #fff0f0;">'Hebei'</span>, <span style="background-color: #fff0f0;">'Heilongjiang'</span>, <span style="background-color: #fff0f0;">'Henan'</span>,
+       <span style="background-color: #fff0f0;">'Hong Kong'</span>, <span style="background-color: #fff0f0;">'Hubei'</span>, <span style="background-color: #fff0f0;">'Hunan'</span>, <span style="background-color: #fff0f0;">'Inner Mongolia'</span>, <span style="background-color: #fff0f0;">'Jiangsu'</span>,
+       <span style="background-color: #fff0f0;">'Jiangxi'</span>, <span style="background-color: #fff0f0;">'Jilin'</span>, <span style="background-color: #fff0f0;">'Liaoning'</span>, <span style="background-color: #fff0f0;">'Macau'</span>, <span style="background-color: #fff0f0;">'Ningxia'</span>, <span style="background-color: #fff0f0;">'Qinghai'</span>,
+       <span style="background-color: #fff0f0;">'Shaanxi'</span>, <span style="background-color: #fff0f0;">'Shandong'</span>, <span style="background-color: #fff0f0;">'Shanghai'</span>, <span style="background-color: #fff0f0;">'Shanxi'</span>, <span style="background-color: #fff0f0;">'Sichuan'</span>, <span style="background-color: #fff0f0;">'Taiwan'</span>,
+       <span style="background-color: #fff0f0;">'Tianjin'</span>, <span style="background-color: #fff0f0;">'Tibet'</span>, <span style="background-color: #fff0f0;">'Washington'</span>, <span style="background-color: #fff0f0;">'Xinjiang'</span>, <span style="background-color: #fff0f0;">'Yunnan'</span>, <span style="background-color: #fff0f0;">'Zhejiang'</span>,
+       nan, <span style="background-color: #fff0f0;">'Chicago'</span>, <span style="background-color: #fff0f0;">'Illinois'</span>, <span style="background-color: #fff0f0;">'California'</span>, <span style="background-color: #fff0f0;">'Arizona'</span>, <span style="background-color: #fff0f0;">'Ontario'</span>,
+       <span style="background-color: #fff0f0;">'New South Wales'</span>, <span style="background-color: #fff0f0;">'Victoria'</span>, <span style="background-color: #fff0f0;">'Bavaria'</span>, <span style="background-color: #fff0f0;">'British Columbia'</span>,
+       <span style="background-color: #fff0f0;">'Queensland'</span>, <span style="background-color: #fff0f0;">'Chicago, IL'</span>, <span style="background-color: #fff0f0;">'South Australia'</span>, <span style="background-color: #fff0f0;">'Boston, MA'</span>,
+       <span style="background-color: #fff0f0;">'Los Angeles, CA'</span>, <span style="background-color: #fff0f0;">'Orange, CA'</span>, <span style="background-color: #fff0f0;">'Santa Clara, CA'</span>, <span style="background-color: #fff0f0;">'Seattle, WA'</span>,
+       <span style="background-color: #fff0f0;">'Tempe, AZ'</span>, <span style="background-color: #fff0f0;">'Toronto, ON'</span>, <span style="background-color: #fff0f0;">'San Benito, CA'</span>, <span style="background-color: #fff0f0;">'London, ON'</span>,
+       <span style="background-color: #fff0f0;">'Madison, WI'</span>, <span style="background-color: #fff0f0;">'Cruise Ship'</span>, <span style="background-color: #fff0f0;">'Diamond Princess cruise ship'</span>],
+      dtype<span style="color: #333333;">=</span><span style="color: #007020;">object</span>)
+</pre>
+</div>
+<br />
+<b>Impact in india</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df<span style="color: #333333;">.</span>Country <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'India'</span>]
+
+The output <span style="color: black; font-weight: bold;">is</span>,
+
+ Date Province<span style="color: #333333;">/</span>State Country Confirmed Deaths Recovered
+<span style="color: #0000dd; font-weight: bold;">432</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">30</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">30</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">1.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">491</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">31</span> <span style="color: #0000dd; font-weight: bold;">19</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">1.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">552</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">1.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">611</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">2.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">675</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">03</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">40</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">745</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">04</span> <span style="color: #0000dd; font-weight: bold;">22</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">815</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">05</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">885</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">06</span> <span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">05</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">958</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">07</span> <span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">24</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">1030</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">08</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">04</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">1102</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">09</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">1175</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">10</span> <span style="color: #0000dd; font-weight: bold;">19</span>:<span style="color: #0000dd; font-weight: bold;">30</span>:<span style="color: #0000dd; font-weight: bold;">00</span> NaN India <span style="color: #6600ee; font-weight: bold;">3.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+</pre>
+</div>
+<br />
+<b>Country most affected</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Confirmed<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>sort_values([<span style="background-color: #fff0f0;">'Confirmed'</span>], ascending<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">False</span>)<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">20</span>)<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Country'</span>,
+                                                                                                                      kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>,<span style="color: #0000dd; font-weight: bold;">6</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigSwbAhixq83HTgedjzQa6JdKqORedcbZAeHOHuI8Vbo9kEvGnATN_mLgFYVu2Rzzo7rTw7sOzWIFYFfAkCSdBB3qqsvLrxzw9ThSfIUzwIT3xQ8a2ux_lB9qePATAC8B1PPw5UueStZw/s1600/output_44_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="471" data-original-width="726" height="412" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigSwbAhixq83HTgedjzQa6JdKqORedcbZAeHOHuI8Vbo9kEvGnATN_mLgFYVu2Rzzo7rTw7sOzWIFYFfAkCSdBB3qqsvLrxzw9ThSfIUzwIT3xQ8a2ux_lB9qePATAC8B1PPw5UueStZw/s640/output_44_1.png" width="640" /></a></div>
+<div class="separator" style="clear: both; text-align: center;">
+<br /></div>
+<b>Country most recovered</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Recovered<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>sort_values([<span style="background-color: #fff0f0;">'Recovered'</span>], ascending<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">False</span>)<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">20</span>)<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Country'</span>,
+                                                                                                                      kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>,<span style="color: #0000dd; font-weight: bold;">6</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO5V636p5W1k1V9ZOcEsPLkFAkxTv6-Z9-sUeFGLx6XLPCWrHyXpIhrC1LSbQR23m6iQEFIu5l036AM_M7GlrOKAaSfJHjrLKBJeqIqj1bz7PNgFJ0M8MI3acwiBcG9JYgaa75Hv3KOnA/s1600/output_46_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="471" data-original-width="719" height="418" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO5V636p5W1k1V9ZOcEsPLkFAkxTv6-Z9-sUeFGLx6XLPCWrHyXpIhrC1LSbQR23m6iQEFIu5l036AM_M7GlrOKAaSfJHjrLKBJeqIqj1bz7PNgFJ0M8MI3acwiBcG9JYgaa75Hv3KOnA/s640/output_46_1.png" width="640" /></a></div>
+<b>Country faced more deaths over the world</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Deaths<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>sort_values([<span style="background-color: #fff0f0;">'Deaths'</span>], ascending<span style="color: #333333;">=</span><span style="color: #008800; font-weight: bold;">False</span>)<span style="color: #333333;">.</span>head(<span style="color: #0000dd; font-weight: bold;">20</span>)<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Country'</span>,
+                                                                                                                      kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>,<span style="color: #0000dd; font-weight: bold;">6</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj1FiGlrgwjPU4H3vS6_svSKPZZrFhwjJxKoy7RrnCjAg4-atg0tZnwETMDY8baJaho7rDifWeCrH_C1CJCgsxkzbCqx1FiXTjFDBYZdYAFEUBTrjmj8u_4ocyCEimS_VQXS1XSdMA4sNM/s1600/output_48_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="471" data-original-width="719" height="418" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj1FiGlrgwjPU4H3vS6_svSKPZZrFhwjJxKoy7RrnCjAg4-atg0tZnwETMDY8baJaho7rDifWeCrH_C1CJCgsxkzbCqx1FiXTjFDBYZdYAFEUBTrjmj8u_4ocyCEimS_VQXS1XSdMA4sNM/s640/output_48_1.png" width="640" /></a></div>
+<b>Recovery vs Deaths in world wide</b><br />
+<div class="separator" style="clear: both; text-align: center;">
+<br /></div>
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[[<span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Country'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgcGHaHVYx-CwU4JfksvyqL4jguOaIh6u1X_9h8vnT4sxtVIqSVNJP-0pNGpwWjMJKQOWdm1i9pkyOcz5cMZX2RkuLscdif6-dXEgnX0PYRFvMkOt3tQl-CmYcGD9wtCoBIxL4IrZ7BCUY/s1600/output_50_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="526" data-original-width="719" height="468" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgcGHaHVYx-CwU4JfksvyqL4jguOaIh6u1X_9h8vnT4sxtVIqSVNJP-0pNGpwWjMJKQOWdm1i9pkyOcz5cMZX2RkuLscdif6-dXEgnX0PYRFvMkOt3tQl-CmYcGD9wtCoBIxL4IrZ7BCUY/s640/output_50_1.png" width="640" /></a></div>
+<b>Recovery vs Deaths in world wide other than China</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">!=</span> <span style="background-color: #fff0f0;">'China'</span>][[<span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Country'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7XgLLbdTh_l9qMowXLf_5Sj6Me2pQxJXrnGpVxNAPvnnxngbH0afrECMS7-yQZao6odHlQhGDZw-5S82t3ZRbK_V16Bo9tqbXYp5kgjLsBg-qUn_5abk-85Cf9UWsuGmZUwCGD-6zmMc/s1600/output_52_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="526" data-original-width="707" height="476" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7XgLLbdTh_l9qMowXLf_5Sj6Me2pQxJXrnGpVxNAPvnnxngbH0afrECMS7-yQZao6odHlQhGDZw-5S82t3ZRbK_V16Bo9tqbXYp5kgjLsBg-qUn_5abk-85Cf9UWsuGmZUwCGD-6zmMc/s640/output_52_1.png" width="640" /></a></div>
+<b>Philippines clearly show that the no recovered happen</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'Philippines'</span>][[<span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Country'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>)
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSCKseCKLZ9prJCspWtdcHjk2Nh1s3T7LbuXAIbPKnoWYdfp7f9_EKNtJ8flGsulTaAANIcIgt2Wk9MZBjQRzoyZf7lO2nO2IqO_GG5dvuAsQ48i-P5r3WcYftapY3WQPvzL1j-4Dzr9U/s1600/output_55_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="310" data-original-width="375" height="330" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSCKseCKLZ9prJCspWtdcHjk2Nh1s3T7LbuXAIbPKnoWYdfp7f9_EKNtJ8flGsulTaAANIcIgt2Wk9MZBjQRzoyZf7lO2nO2IqO_GG5dvuAsQ48i-P5r3WcYftapY3WQPvzL1j-4Dzr9U/s400/output_55_1.png" width="400" /></a></div>
+<b>When did Virus Confirmed initially?</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Date'</span>]<span style="color: #333333;">.</span>min()
+
+The result <span style="color: black; font-weight: bold;">is</span>,
+
+Timestamp(<span style="background-color: #fff0f0;">'2020-01-22 12:00:00'</span>)
+</pre>
+</div>
+<br />
+<b>When was the Virus Confirmed recently?</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[<span style="background-color: #fff0f0;">'Date'</span>]<span style="color: #333333;">.</span>max()
+
+The output <span style="color: black; font-weight: bold;">is</span>,
+
+Timestamp(<span style="background-color: #fff0f0;">'2020-02-10 19:30:00'</span>)
+</pre>
+</div>
+<br />
+<b>How many total no.of persons were identified with Virus on each day</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Date'</span>)[[<span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()
+
+The output <span style="color: black; font-weight: bold;">is</span>,
+
+Date Confirmed Deaths Recovered
+<span style="color: #0000dd; font-weight: bold;">0</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">22</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">444.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span> <span style="color: #6600ee; font-weight: bold;">0.0</span>
+<span style="color: #0000dd; font-weight: bold;">1</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">23</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">444.0</span> <span style="color: #6600ee; font-weight: bold;">17.0</span> <span style="color: #6600ee; font-weight: bold;">28.0</span>
+<span style="color: #0000dd; font-weight: bold;">2</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">24</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">549.0</span> <span style="color: #6600ee; font-weight: bold;">24.0</span> <span style="color: #6600ee; font-weight: bold;">31.0</span>
+<span style="color: #0000dd; font-weight: bold;">3</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">25</span> <span style="color: #0000dd; font-weight: bold;">22</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">1052.0</span> <span style="color: #6600ee; font-weight: bold;">52.0</span> <span style="color: #6600ee; font-weight: bold;">42.0</span>
+<span style="color: #0000dd; font-weight: bold;">4</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">26</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">1423.0</span> <span style="color: #6600ee; font-weight: bold;">76.0</span> <span style="color: #6600ee; font-weight: bold;">44.0</span>
+<span style="color: #0000dd; font-weight: bold;">5</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">27</span> <span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">30</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">2714.0</span> <span style="color: #6600ee; font-weight: bold;">100.0</span> <span style="color: #6600ee; font-weight: bold;">47.0</span>
+<span style="color: #0000dd; font-weight: bold;">6</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">28</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">3554.0</span> <span style="color: #6600ee; font-weight: bold;">125.0</span> <span style="color: #6600ee; font-weight: bold;">80.0</span>
+<span style="color: #0000dd; font-weight: bold;">7</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">29</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">4586.0</span> <span style="color: #6600ee; font-weight: bold;">162.0</span> <span style="color: #6600ee; font-weight: bold;">90.0</span>
+<span style="color: #0000dd; font-weight: bold;">8</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">30</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">30</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">5806.0</span> <span style="color: #6600ee; font-weight: bold;">204.0</span> <span style="color: #6600ee; font-weight: bold;">116.0</span>
+<span style="color: #0000dd; font-weight: bold;">9</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">31</span> <span style="color: #0000dd; font-weight: bold;">19</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">7153.0</span> <span style="color: #6600ee; font-weight: bold;">249.0</span> <span style="color: #6600ee; font-weight: bold;">169.0</span>
+<span style="color: #0000dd; font-weight: bold;">10</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">01</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">9074.0</span> <span style="color: #6600ee; font-weight: bold;">294.0</span> <span style="color: #6600ee; font-weight: bold;">215.0</span>
+<span style="color: #0000dd; font-weight: bold;">11</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">11177.0</span> <span style="color: #6600ee; font-weight: bold;">350.0</span> <span style="color: #6600ee; font-weight: bold;">295.0</span>
+<span style="color: #0000dd; font-weight: bold;">12</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">03</span> <span style="color: #0000dd; font-weight: bold;">21</span>:<span style="color: #0000dd; font-weight: bold;">40</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">13522.0</span> <span style="color: #6600ee; font-weight: bold;">414.0</span> <span style="color: #6600ee; font-weight: bold;">396.0</span>
+<span style="color: #0000dd; font-weight: bold;">13</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">04</span> <span style="color: #0000dd; font-weight: bold;">22</span>:<span style="color: #0000dd; font-weight: bold;">00</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">16678.0</span> <span style="color: #6600ee; font-weight: bold;">479.0</span> <span style="color: #6600ee; font-weight: bold;">522.0</span>
+<span style="color: #0000dd; font-weight: bold;">14</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">05</span> <span style="color: #0000dd; font-weight: bold;">12</span>:<span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">16678.0</span> <span style="color: #6600ee; font-weight: bold;">479.0</span> <span style="color: #6600ee; font-weight: bold;">538.0</span>
+<span style="color: #0000dd; font-weight: bold;">15</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">06</span> <span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">05</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">22112.0</span> <span style="color: #6600ee; font-weight: bold;">618.0</span> <span style="color: #6600ee; font-weight: bold;">817.0</span>
+<span style="color: #0000dd; font-weight: bold;">16</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">07</span> <span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">24</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">22112.0</span> <span style="color: #6600ee; font-weight: bold;">618.0</span> <span style="color: #6600ee; font-weight: bold;">867.0</span>
+<span style="color: #0000dd; font-weight: bold;">17</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">08</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">04</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">27100.0</span> <span style="color: #6600ee; font-weight: bold;">780.0</span> <span style="color: #6600ee; font-weight: bold;">1440.0</span>
+<span style="color: #0000dd; font-weight: bold;">18</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">09</span> <span style="color: #0000dd; font-weight: bold;">23</span>:<span style="color: #0000dd; font-weight: bold;">20</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">29631.0</span> <span style="color: #6600ee; font-weight: bold;">871.0</span> <span style="color: #6600ee; font-weight: bold;">1795.0</span>
+<span style="color: #0000dd; font-weight: bold;">19</span> <span style="color: #0000dd; font-weight: bold;">2020</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">02</span><span style="color: #333333;">-</span><span style="color: #0000dd; font-weight: bold;">10</span> <span style="color: #0000dd; font-weight: bold;">19</span>:<span style="color: #0000dd; font-weight: bold;">30</span>:<span style="color: #0000dd; font-weight: bold;">00</span> <span style="color: #6600ee; font-weight: bold;">31728.0</span> <span style="color: #6600ee; font-weight: bold;">974.0</span> <span style="color: #6600ee; font-weight: bold;">2222.0</span>
+</pre>
+</div>
+<br />
+<b>Case confirmed for each countries</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Confirmed<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Country'</span>, kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">10</span>,<span style="color: #0000dd; font-weight: bold;">6</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj9rnG2m2bjXgOtOrRbf4AsInb7Yf3QsxndNMhKlvB5jbrYIIiq0u1FyT5MFgKvUYSkG8dsFl9KN8sNV7cc_YWDC74F8TPehx2yc5uoDs60bc3zLDv73zbqP8dXB02PaS6W4mY0npEqbec/s1600/output_63_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="471" data-original-width="614" height="305" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj9rnG2m2bjXgOtOrRbf4AsInb7Yf3QsxndNMhKlvB5jbrYIIiq0u1FyT5MFgKvUYSkG8dsFl9KN8sNV7cc_YWDC74F8TPehx2yc5uoDs60bc3zLDv73zbqP8dXB02PaS6W4mY0npEqbec/s400/output_63_1.png" width="400" /></a></div>
+<br />
+<b>Case confirmed other than China</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">!=</span> <span style="background-color: #fff0f0;">'China'</span>]<span style="color: #333333;">.</span>groupby([<span style="background-color: #fff0f0;">'Country'</span>])<span style="color: #333333;">.</span>Confirmed<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Country'</span>, kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>, figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">10</span>,<span style="color: #0000dd; font-weight: bold;">6</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiVi6f37zPwLf9z5QrHv6chjhHs4TJWYoaeFW8S-Gac0P_4E2ri9jwR3IgyKXm0CcF0W6gZ-05qFN3oEk6goQOpdUGLbn2FYjTomQH-pdciXU1raJMgruqWFEYHaD9OFLSHOXzH9BrTm3c/s1600/output_65_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="471" data-original-width="601" height="311" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiVi6f37zPwLf9z5QrHv6chjhHs4TJWYoaeFW8S-Gac0P_4E2ri9jwR3IgyKXm0CcF0W6gZ-05qFN3oEk6goQOpdUGLbn2FYjTomQH-pdciXU1raJMgruqWFEYHaD9OFLSHOXzH9BrTm3c/s400/output_65_1.png" width="400" /></a></div>
+<b>The virus spreadness over the confirmed, Deaths and Recovered in globally</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Date'</span>)[[<span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Date'</span>,
+                                                                                      y<span style="color: #333333;">=</span>[<span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>],
+                                                                                      figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhTNe0BL6dbsS8wQZMA_CO_tiJ73tes35RYf7l0VmxVqZ6bjFjtZK4p0SpIKXIKNLsIUiVtavea6C0WhfAbp9578dOARPCix33e0dNMstJUyd8HnnLGwMzjKm-hWkThxvQaI9HecVEaQR4/s1600/output_67_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="419" data-original-width="726" height="368" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhTNe0BL6dbsS8wQZMA_CO_tiJ73tes35RYf7l0VmxVqZ6bjFjtZK4p0SpIKXIKNLsIUiVtavea6C0WhfAbp9578dOARPCix33e0dNMstJUyd8HnnLGwMzjKm-hWkThxvQaI9HecVEaQR4/s640/output_67_1.png" width="640" /></a></div>
+<b>Spreadness of virus , Deaths and recovery data other than China</b><br />
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgiojf6TysxvydVCPEqwFZ6OC-sYZ8UTjkU07Y5JqF9Fm2iry-ZkRH-c0cL3xvw_NjuaIFYIgFz3j6o6AoKpQ_XbGdF4VkW32-ura-gXRVDYiBwTJa_PUNJQHh2RppcXZFGKRCPXLhLqh8/s1600/output_69_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="419" data-original-width="725" height="368" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgiojf6TysxvydVCPEqwFZ6OC-sYZ8UTjkU07Y5JqF9Fm2iry-ZkRH-c0cL3xvw_NjuaIFYIgFz3j6o6AoKpQ_XbGdF4VkW32-ura-gXRVDYiBwTJa_PUNJQHh2RppcXZFGKRCPXLhLqh8/s640/output_69_1.png" width="640" /></a></div>
+<b>List the States in China which were affected</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'China'</span>]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Province/State'</span>)[[<span style="background-color: #fff0f0;">'Confirmed'</span>]]<span style="color: #333333;">.</span>count()<span style="color: #333333;">.</span>reset_index()<span style="color: #333333;">.</span>plot(x<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'Province/State'</span>,
+                                                                                      y<span style="color: #333333;">=</span>[<span style="background-color: #fff0f0;">'Confirmed'</span>],kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>,
+                                                                                      figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi96YwslxNzDNcOB2uqee27um-cqfaPgJC1UptmKRyxn-xT9RUm6SdQBZb03gp4n-v_gpfgtHC61WPQzSoG-jrMGhP9HRiTiDo5fne_E9EnkKwdflzjg01M9H0h7UiXMwS0sQdbYpNdjnA/s1600/output_72_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="493" data-original-width="716" height="275" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi96YwslxNzDNcOB2uqee27um-cqfaPgJC1UptmKRyxn-xT9RUm6SdQBZb03gp4n-v_gpfgtHC61WPQzSoG-jrMGhP9HRiTiDo5fne_E9EnkKwdflzjg01M9H0h7UiXMwS0sQdbYpNdjnA/s400/output_72_1.png" width="400" /></a></div>
+<br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df<span style="color: #333333;">.</span>Country <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'China'</span>][[<span style="background-color: #fff0f0;">'Province/State'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Province/State'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>,
+                                                                                                                   figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEheH557V16w1M5DSH8GNrLV8HOWaR32ds56a758TBaqcunCPYhS3LlkdzbI8y7ulqqate7HbPfSpGnCBBfkwbWUwPYbgXoEPdXm7D7rS5WLvk9VItI-081IxEYGKAzPFm9IxUL9kluoG8I/s1600/output_73_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="494" data-original-width="719" height="438" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEheH557V16w1M5DSH8GNrLV8HOWaR32ds56a758TBaqcunCPYhS3LlkdzbI8y7ulqqate7HbPfSpGnCBBfkwbWUwPYbgXoEPdXm7D7rS5WLvk9VItI-081IxEYGKAzPFm9IxUL9kluoG8I/s640/output_73_1.png" width="640" /></a></div>
+<b>Countries those have worst recovery services</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[nCov_df[<span style="background-color: #fff0f0;">'Recovered'</span>] <span style="color: #333333;">&lt;</span> nCov_df[<span style="background-color: #fff0f0;">'Deaths'</span>]][[<span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Country'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>)
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiHoGxSer5LilNwAwVBMCm5qSeXWXQ7ZOZdSzrppPhGCnlxJxRtK10QkwL-xnwvzcjWwKbS5ztKGSYpnB3LoYy3K3_p8T2O-ZhUQOgrVic-8_e0npdqhZKj8YVhrn-sOG9OeAgSWjYzIJE/s1600/output_77_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="310" data-original-width="391" height="316" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiHoGxSer5LilNwAwVBMCm5qSeXWXQ7ZOZdSzrppPhGCnlxJxRtK10QkwL-xnwvzcjWwKbS5ztKGSYpnB3LoYy3K3_p8T2O-ZhUQOgrVic-8_e0npdqhZKj8YVhrn-sOG9OeAgSWjYzIJE/s400/output_77_1.png" width="400" /></a></div>
+<b>Countries death rate high and 0 recovery rate</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[(nCov_df[<span style="background-color: #fff0f0;">'Recovered'</span>] <span style="color: #333333;">&lt;</span> nCov_df[<span style="background-color: #fff0f0;">'Deaths'</span>])<span style="color: #333333;">&amp;</span>(nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">!=</span> <span style="background-color: #fff0f0;">'China'</span>)][[<span style="background-color: #fff0f0;">'Country'</span>, <span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Country'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>,
+figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>,<span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhSA6Wd3f2XE1FbErML62A4vdtjUuuexG48SL0ul_mB9kqxMS1MMiIK18CbATffKFi0ryUo4Iv4VZ90gyPNkYlen_dWsYuX_stQvlIatOYtM5Hd4-QgoS3rKzz9wPF21yTHr3g4ukaVSjM/s1600/output_79_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="474" data-original-width="707" height="428" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhSA6Wd3f2XE1FbErML62A4vdtjUuuexG48SL0ul_mB9kqxMS1MMiIK18CbATffKFi0ryUo4Iv4VZ90gyPNkYlen_dWsYuX_stQvlIatOYtM5Hd4-QgoS3rKzz9wPF21yTHr3g4ukaVSjM/s640/output_79_1.png" width="640" /></a></div>
+In those countries are having the more infacted people along with hign deaths. There is no recovery happened.<br />
+<br />
+<b>Very slow recovery in china</b><br />
+<br />
+<div style="background: #ffffff; border-width: 0.1em 0.1em 0.1em 0.8em; border: solid gray; overflow: auto; padding: 0.2em 0.6em; width: auto;">
+<pre style="line-height: 125%; margin: 0;">nCov_df[(nCov_df[<span style="background-color: #fff0f0;">'Country'</span>] <span style="color: #333333;">==</span> <span style="background-color: #fff0f0;">'China'</span>) <span style="color: #333333;">&amp;</span> (nCov_df[<span style="background-color: #fff0f0;">'Recovered'</span>] <span style="color: #333333;">==</span> <span style="color: #0000dd; font-weight: bold;">0</span> )<span style="color: #333333;">&amp;</span>( nCov_df[<span style="background-color: #fff0f0;">'Deaths'</span>] <span style="color: #333333;">!=</span> <span style="color: #0000dd; font-weight: bold;">0</span>)][[<span style="background-color: #fff0f0;">'Province/State'</span>, <span style="background-color: #fff0f0;">'Confirmed'</span>, <span style="background-color: #fff0f0;">'Deaths'</span>, <span style="background-color: #fff0f0;">'Recovered'</span>]]<span style="color: #333333;">.</span>groupby(<span style="background-color: #fff0f0;">'Province/State'</span>)<span style="color: #333333;">.</span>max()<span style="color: #333333;">.</span>plot(kind<span style="color: #333333;">=</span><span style="background-color: #fff0f0;">'bar'</span>,
+figsize<span style="color: #333333;">=</span>(<span style="color: #0000dd; font-weight: bold;">12</span>, <span style="color: #0000dd; font-weight: bold;">7</span>))
+</pre>
+</div>
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhC5BOqiJUOmH8k5g6bu-gRFqKYMYRaUarEjtan58FapMq3WYJfMAdjJYfJ7Qll9EnzVR-RZ8mBISUCweC4kB1V0BWlFCCbR7zGiRpthkAcKAUYRvVzanoTFWVihSQwv7PqpSuqn_1UvQE/s1600/output_82_1.png" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="482" data-original-width="713" height="432" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhC5BOqiJUOmH8k5g6bu-gRFqKYMYRaUarEjtan58FapMq3WYJfMAdjJYfJ7Qll9EnzVR-RZ8mBISUCweC4kB1V0BWlFCCbR7zGiRpthkAcKAUYRvVzanoTFWVihSQwv7PqpSuqn_1UvQE/s640/output_82_1.png" width="640" /></a></div>
+From all the above information the recovery rate is very slow and the 
+death rate is increasing day by day.&nbsp; Many of states are strugling to 
+recover their own citizen. The goodness is India protecting their people
+ well compared with china's other neighbours.

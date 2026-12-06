@@ -1,0 +1,83 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Here are 2 ways to get home URL of Magento stores<br />
+
+<strong>1. By store CODE</strong><br />
+
+<div>
+<div class="syntaxhighlighter  php" id="highlighter_650940">
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+01</div>
+<div class="line number2 index1 alt1">
+02</div>
+<div class="line number3 index2 alt2">
+03</div>
+<div class="line number4 index3 alt1">
+04</div>
+<div class="line number5 index4 alt2">
+05</div>
+<div class="line number6 index5 alt1">
+06</div>
+<div class="line number7 index6 alt2">
+07</div>
+<div class="line number8 index7 alt1">
+08</div>
+<div class="line number9 index8 alt2">
+09</div>
+<div class="line number10 index9 alt1">
+10</div>
+<div class="line number11 index10 alt2">
+11</div>
+<div class="line number12 index11 alt1">
+12</div>
+<div class="line number13 index12 alt2">
+13</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php keyword">function</code> <code class="php plain">getStoreByCode(</code><code class="php variable">$storeCode</code><code class="php plain">)</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">{</code></div>
+<div class="line number3 index2 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$stores</code> <code class="php plain">= </code><code class="php functions">array_keys</code><code class="php plain">(Mage::app()-&gt;getStores());</code></div>
+<div class="line number4 index3 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">foreach</code><code class="php plain">(</code><code class="php variable">$stores</code> <code class="php keyword">as</code> <code class="php variable">$id</code><code class="php plain">){</code></div>
+<div class="line number5 index4 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php variable">$store</code> <code class="php plain">= Mage::app()-&gt;getStore(</code><code class="php variable">$id</code><code class="php plain">);</code></div>
+<div class="line number6 index5 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">if</code><code class="php plain">(</code><code class="php variable">$store</code><code class="php plain">-&gt;getCode()==</code><code class="php variable">$storeCode</code><code class="php plain">) {</code></div>
+<div class="line number7 index6 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php variable">$store</code><code class="php plain">;</code></div>
+<div class="line number8 index7 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number9 index8 alt2">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php plain">}</code></div>
+<div class="line number10 index9 alt1">
+<code class="php spaces">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code><code class="php keyword">return</code> <code class="php plain">null; </code><code class="php comments">// if not found</code></div>
+<div class="line number11 index10 alt2">
+<code class="php plain">}</code></div>
+<div class="line number12 index11 alt1">
+<code class="php variable">$store</code> <code class="php plain">= getStoreByCode(</code><code class="php string">'default'</code><code class="php plain">);</code></div>
+<div class="line number13 index12 alt2">
+<code class="php variable">$store</code><code class="php plain">-&gt;getUrl(</code><code class="php string">''</code><code class="php plain">);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>
+</div>
+<br /><br />
+<strong>2. By store ID</strong><br />
+
+<table border="0" cellpadding="0" cellspacing="0"><tbody>
+<tr><td class="gutter"><div class="line number1 index0 alt2">
+1</div>
+<div class="line number2 index1 alt1">
+2</div>
+</td><td class="code"><div class="container">
+<div class="line number1 index0 alt2">
+<code class="php variable">$storeId</code> <code class="php plain">= 1;</code></div>
+<div class="line number2 index1 alt1">
+<code class="php plain">Mage::getModel(</code><code class="php string">'core/store'</code><code class="php plain">)-&gt;load(</code><code class="php variable">$storeId</code><code class="php plain">)-&gt;getUrl(</code><code class="php string">''</code><code class="php plain">);</code></div>
+</div>
+</td></tr>
+</tbody></table>
+</div>

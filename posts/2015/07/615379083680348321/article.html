@@ -1,0 +1,96 @@
+<p>&nbsp;</p><h2 style="text-align: left;">
+<u><span style="color: #e06666; font-size: small;">Count lines of code in a C,C++,Java,perl,shell,html,VHDL,Verilog or Python file</span></u></h2>
+&nbsp; &nbsp; <br />
+<b>#!/usr/bin/perl -0777</b><br />
+<b>my @lines = ();</b><br />
+<b>my $numofifs = 1;</b><br />
+<b>my $commentstarted = 0;</b><br />
+<b>my $notacfile = 0;</b><br />
+<b><br /></b>
+<b>if($ARGV[0] !~ /\.[cCh]$/) {</b><br />
+<b>&nbsp; $notacfile = 1;</b><br />
+<b>}</b><br />
+<b><br /></b>
+<b>while(&lt;&gt;) {</b><br />
+<b>&nbsp; &nbsp; &nbsp;s/\/\*(.*?)\*\//cOmMeNt/gms;</b><br />
+<b>&nbsp; &nbsp; &nbsp;s/&lt;!--(.*?)--&gt;/cOmMeNt/gms;</b><br />
+<b>&nbsp; &nbsp; &nbsp;@tmp = split(/\n/);</b><br />
+<b>&nbsp; &nbsp; &nbsp;for(@tmp) {</b><br />
+<b><br /></b>
+<b>&nbsp; &nbsp; &nbsp;if (/cOmMeNt/) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; unless(/cOmMeNt/ ) {</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">   </span>$_ = $_ . "\n";</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; push(@lines, $_);</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">   </span>next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;else {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if((/[\S]+[\s]*cOmMeNt/) || (/cOmMeNt[\s]*[\S]+/)) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;$_ = $_ . "\n";</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;push(@lines, $_);</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;"> </span> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="Apple-tab-span" style="white-space: pre;">     </span></b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else {</b><br />
+<b>#slurp #if 0 comments</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if( (/^[\s]*#[\s]*if[\s]+0/) || ($commentstarted == 1) ) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if ( $commentstarted == 0) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $commentstarted = 1;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<span class="Apple-tab-span" style="white-space: pre;"> </span></b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(/^[\s]*#[\s]*if/) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;$numofifs = $numofifs + 1;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; unless(/^[\s]*#[\s]*endif/) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="Apple-tab-span" style="white-space: pre;"> </span>next; # slurp the comments</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;else { # we found an endif, but we don't know if it is the right one...</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $numofifs = $numofifs - 1;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($numofifs == 0) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $commentstarted = 0;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $numofifs = 1;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b><br /></b>
+<b>#leave out // comments</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span>if(/^[\s]*\/\//) {</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;"> </span> &nbsp; &nbsp; &nbsp; &nbsp; next;<span class="Apple-tab-span" style="white-space: pre;">  </span></b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span>}</b><br />
+<b># leaave out # style comments if it is not a C/C++ file taking care to count #! line</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;if($notacfile == 1) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; unless(/^#!/) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if &nbsp;(/^[\s]*#/) {</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span> &nbsp; &nbsp;next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;}</b><br />
+<b>#leave out blank lines ,vhdl &nbsp;and assembly type comments</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span>if( (/^[\s]*$/) || (/^[\s]*--/) || (/^[\s]*;/) ){</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;"> </span> &nbsp; &nbsp; &nbsp; &nbsp; next;<span class="Apple-tab-span" style="white-space: pre;">  </span></b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span>}</b><br />
+<b><br /></b>
+<b># Now leave out =head and =pod section till =cut in perl scripts</b><br />
+<b>if( (/^=pod/) || (/^=head/) || ($commentstarted == 1) ) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if ( $commentstarted == 0) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $commentstarted = 1;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; next;</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<span class="Apple-tab-span" style="white-space: pre;"> </span></b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;unless(/^=cut/) {</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<span class="Apple-tab-span" style="white-space: pre;"> </span>next; # slurp the comments</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; # Now found cut, just fall thro'</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b><span class="Apple-tab-span" style="white-space: pre;">  </span>$_ = $_ . "\n";</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; push(@lines, $_);</b><br />
+<b>my @lines = ();</b><br />
+<b>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</b><br />
+<b><br /></b>
+<b>&nbsp; &nbsp; &nbsp; }</b><br />
+<b>}</b><br />
+<b>print "The number of lines of code in file is  [1m " . @lines . " [0m\n";</b><br />
+<b>exit @lines;</b><br />
+<div>
+</div>

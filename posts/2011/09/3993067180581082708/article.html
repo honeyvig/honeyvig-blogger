@@ -1,0 +1,106 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">In one of our ASP.Net application we wanted to change where the AppSettings were stored from a config file to a database table.&nbsp;&nbsp; Since this is a very large application (over 670 .cs files), the first requirement was that the majority of the changes needed to be done with a search and replace.&nbsp;&nbsp; In the end the change looked like this:<br />
+&nbsp;&nbsp; &nbsp;<span style="font-family: courier new,courier; font-size: x-small;">System.Configuration.ConfigurationSettings.AppSettings["AppVersion"]</span><br />
+Would be replaced by:<br />
+&nbsp;&nbsp; &nbsp;<span style="font-family: courier new,courier; font-size: x-small;">cApp.AppSettings["AppVersion"];</span><br />
+<br />
+<span style="font-size: small;"><b>BACKGROUND&nbsp;&nbsp;</b></span> <br />
+We had app settings in web.config and the environment specific settings were in an WebEnvironment.config file that was referenced by the web.config file.&nbsp; So our appSettings section in our web.config looked like:<br />
+&nbsp;&nbsp; &nbsp;&lt;appSettings file="WebEnvironment.config"&gt;<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&lt;add key="AppVersion" value="13.9"/&gt;<br />
+…<br />
+&nbsp;&nbsp; &nbsp;&lt;/appSettings&gt;<br />
+<br />
+The problem with this is that we have to do a release to change one of the settings.&nbsp; Whenever we were changing a setting in the WebEnvironment.config&nbsp; we had to give the deployment team a different file for each environment and have them rename the correct file depending on where they were deploying to.&nbsp;&nbsp; So they had a WebEnvironment.configTEST, WebEnvironment.configQA, WebEnvironment.configPROD and WebEnvironment.configDR, this is a little awkward and prone to errors.<br />
+<br />
+We also liked the fact that if the app settings lived in a table then we could give ourselves a maintenance page where we could change the values without doing a deployment.<br />
+<br />
+<span style="font-size: small;"><b>TABLE</b></span><br />
+First I needed the table to hold the app setting.&nbsp; This was simple enough:<br />
+&nbsp;&nbsp; &nbsp;create table dbo.Config<br />
+&nbsp;&nbsp; &nbsp;(Environment varchar(4),<br />
+&nbsp;&nbsp; &nbsp;[Key] varchar(255),<br />
+&nbsp;&nbsp; &nbsp;Value varchar(8000),<br />
+&nbsp;&nbsp; &nbsp;Comment varchar(255),<br />
+&nbsp;&nbsp; &nbsp;LastUpdated datetime default getdate())<br />
+&nbsp;&nbsp; &nbsp;go<br />
+<br />
+<b><span style="font-size: small;">STORED PROC</span></b><br />
+Second a stored proc to retrieve the values depending on the environment. So this is:<br />
+<br />
+&nbsp;&nbsp; &nbsp;create proc dbo.GetConfig(@Environment varchar(4))<br />
+&nbsp;&nbsp; &nbsp;as<br />
+&nbsp;&nbsp; &nbsp;begin<br />
+<blockquote>select [key], value<br />
+from AppConfig with(nolock)<br />
+where environment = @Environment <br />
+union all<br />
+select [key], value<br />
+from AppConfig with(nolock)<br />
+where environment = 'All'<br />
+and [key] not in <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (select env.[key]<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; from AppConfig env with(nolock)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; where env.environment = @Environment <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )<br />
+order by [key]</blockquote>&nbsp;&nbsp;&nbsp; end<br />
+&nbsp;&nbsp; &nbsp;go<br />
+<br />
+<span style="font-size: small;"><b>SAMPLE DATA</b></span><br />
+Now insert some sample data:<br />
+insert into Config<br />
+(Environment, [Key], Value, Comment)<br />
+values ('Dev','AppVersion','13.9', 'Version of the application')<br />
+<br />
+insert into Config<br />
+(Environment, [Key], Value, Comment)<br />
+values ('Dev','key1','value1', 'Test data')<br />
+<br />
+insert into Config<br />
+(Environment, [Key], Value, Comment)<br />
+values ('Prod','key1','value1prod', 'Test data')<br />
+<br />
+<span style="font-size: small;"><b>CONFIG CLASS</b></span><br />
+Now I need my new class that will hold the data, this will only load once.<br />
+<br />
+using System.Data;<br />
+using System.Collections.Generic;<br />
+<br />
+public class cConfig<br />
+{<br />
+&nbsp;&nbsp; &nbsp;public Dictionary&lt;string, string&gt; AppSettings = new Dictionary&lt;string,string&gt;();<br />
+<br />
+&nbsp;&nbsp; &nbsp;public cConfig(string environment)<br />
+&nbsp;&nbsp; &nbsp;{<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;// the cApp.DAL is our data access layer and this just calls the stored proc and returns a table.<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;foreach (DataRow dr in cApp.DAL.CommonData.GetConfig(environment).Rows)<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;{<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;AppSettings.Add(dr["Key"].ToString(), dr["Value"].ToString());<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;}<br />
+<br />
+&nbsp;&nbsp; &nbsp;}<br />
+<br />
+}<br />
+<br />
+<b><span style="font-size: small;">CLASS VARIABLE</span></b><br />
+Now we make the data available globally within the application and define it in such a way that it only insantiates the cConfig object once in a tread safe way.<br />
+using System;<br />
+using System.Collections.Generic;<br />
+using System.Configuration;<br />
+<br />
+&nbsp; public sealed class cApp<br />
+&nbsp;&nbsp;&nbsp; {<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; // This is the only time System.Configuration.ConfigurationManager.AppSettings is called.<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;// The appSetting ApplicationEnv is in machine.config and will be one of the values “Dev”, “Test”, “QA”, “Prod” or “DR” <br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;static readonly cConfig _config = new cConfig(System.Configuration.ConfigurationManager.AppSettings["ApplicationEnv"]));<br />
+<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;public static Dictionary&lt;string, string&gt; AppSettings<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; get {<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; return _config.AppSettings; <br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; }<br />
+....<br />
+<br />
+<br />
+Now I can use this anywhere in my code by using the following:<br />
+&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;cApp.AppSettings["MySetting"];</div>

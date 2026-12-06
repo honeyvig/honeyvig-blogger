@@ -1,0 +1,780 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+Document Conventions<br />
+
+I am going to use a few common conventions here that should make it 
+easier to figure out what you need to replace as I am making this as 
+generic as possible.<br />
+
+Anything in angled brackets (including the angled brackets): , needs to replaced with the appropriate text..<br />
+
+Anything in square brackets (including the square brackets): [ ], needs to replaced with the appropriate text.<br />
+
+The reason I am using two different conventions here are that XML 
+files already use angled brackets so you will only see the square 
+brackets in use in XML files.<br />
+
+NOTE: All directory, file, class names are Case Sensitive unless otherwise noted.<br />
+Create Directories<br />
+
+Magento Modules follow a common naming scheme, Namespace_Module. This
+ is very important to remember as you need to be careful about how you 
+name your classes. Every custom module will be created in the directory:<br />
+
+/app/code/local<br />
+
+The first step in creating your custom module is determining the 
+namespace and module name. The namespace is simply an extra division 
+that you can create you module in. This means that you can have two 
+modules named the same thing if they are in two different namespaces. 
+One way to use namespaces is to use your company name or initials for 
+all of your modules. If my company name is Acme and I am creating a 
+module called News the full module name would be Acme_News. Magento uses
+ the namespace Mage. There is nothing stopping you from using that 
+namespace under local, i.e. you could create Mage_News and that would 
+work just fine.<br />
+
+Note : You can not use underscore within your module name<br />
+
+Note2: It seems that currently, if you use upper case characters in 
+module names (expecting to show word starts since neither – nor _ is 
+allowed)… the install will fail or rather the module will not work. 
+Suggestion: use a single upper case character, at the beginning of the 
+name.<br />
+
+Let’s setup our directory structure:<br />
+
+/app/code/local///<br />
+
+    Block/<br />
+    controllers/<br />
+    etc/<br />
+    Model/<br />
+        Mysql4/<br />
+            /<br />
+    sql/<br />
+        _setup/<br />
+
+/app/design/frontend///<br />
+
+    template/<br />
+        /<br />
+
+Activate Module<br />
+
+Magento requires there to be an XML file that tells Magento to look for and use your custom module.<br />
+
+/app/etc/modules/_.xml<br />
+
+                true<br />
+                local<br />
+
+Also you can disable your module in the Configuration menu on the backend via the Advanced tab.<br />
+
+NOTE: Due to a bug in Magento, whitespace is not treated correctly. 
+This means that if you leave space in the values between node names 
+(anything in angled brackets  is a node), Magento will break.<br />
+
+As an explanation of the above code you will see that all you are 
+changing is the [Namespace]_[Module] text and leaving everything else 
+the same. Please note the capital P in codePool. If this is lowercase 
+this module will not be active.<br />
+Create Controller<br />
+
+/app/code/local///controllers/IndexController.php<br />
+
+    &lt;?php<br />
+    class __IndexController extends Mage_Core_Controller_Front_Action<br />
+    {<br />
+        public function indexAction()<br />
+        {<br />
+                $this-&gt;loadLayout();<br />
+                $this-&gt;renderLayout();<br />
+        }<br />
+    }<br />
+
+NOTE: You may notice that there is no closing, ?&gt;, PHP tag in the 
+code. This is a common coding style that Magento core classes use. 
+Magento Coding Standard is similar (with some exceptions) to Zend 
+Framework PHP Coding Standard and you can find the detailed explanations
+ of this rule in Zend Framework Documentation<br />
+Create Configuration XML<br />
+
+/app/code/local///etc/config.xml<br />
+
+                0.1.0<br />
+
+                    standard<br />
+
+                        [Namespace]_[Module]<br />
+                        [module]<br />
+
+                        [module].xml<br />
+
+                    [Namespace]_[Module]_Model<br />
+                    [module]_mysql4<br />
+
+                    [Namespace]_[Module]_Model_Mysql4<br />
+
+[module]<table></table>
+[Namespace]_[Module]<br />
+
+                        core_setup<br />
+
+                        core_write<br />
+
+                        core_read<br />
+
+                    [Namespace]_[Module]_Block<br />
+
+                    [Namespace]_[Module]_Helper<br />
+
+NB : You can use the frontName of your choice without any link to 
+your module name. IE : Mage_Catalog could have “mycatalog” as a 
+frontName.<br />
+Create Helper<br />
+
+/app/code/local///Helper/Data.php<br />
+
+    &lt;?php<br />
+
+    class __Helper_Data extends Mage_Core_Helper_Abstract<br />
+    {<br />
+
+    }<br />
+
+Create Models<br />
+
+If you are quite new to Magento you should pay attention to one of 
+its specifics! The Constructors below are not the usual 
+PHP-Constructors!! Keeping that in mind can save hours of frustrating 
+crashes <img alt=";)" class="wp-smiley" src="http://www.magentotricks.com/wp-includes/images/smilies/icon_wink.gif" /> <br />
+
+/app/code/local///Model/.php<br />
+
+    &lt;?php<br />
+
+    class __Model_ extends Mage_Core_Model_Abstract<br />
+    {<br />
+        public function _construct()<br />
+        {<br />
+            parent::_construct();<br />
+            $this-&gt;_init(‘/’);<br />
+        }<br />
+    }<br />
+
+/app/code/local///Model/Mysql4/.php<br />
+
+    &lt;?php<br />
+
+    class __Model_Mysql4_ extends Mage_Core_Model_Mysql4_Abstract<br />
+    {<br />
+        public function _construct()<br />
+        {<br />
+            $this-&gt;_init(‘/’, ‘_id’);<br />
+        }<br />
+    }<br />
+
+NOTE: The ‘_id’ refers to the PRIMARY KEY in your database table.<br />
+
+/app/code/local///Model/Mysql4//Collection.php<br />
+
+    &lt;?php<br />
+
+    class __Model_Mysql4__Collection extends Mage_Core_Model_Mysql4_Collection_Abstract<br />
+    {<br />
+        public function _construct()<br />
+        {<br />
+            //parent::__construct();<br />
+            $this-&gt;_init(‘/’);<br />
+        }<br />
+    }<br />
+
+SQL Setup<br />
+
+/app/code/local///sql/_setup/mysql4-install-0.1.0.php<br />
+
+    startSetup();<br />
+
+    $installer-&gt;run(”<br />
+
+    — DROP TABLE IF EXISTS {$this-&gt;getTable(”)};<br />
+    CREATE TABLE {$this-&gt;getTable(”)} (<br />
+      `_id` int(11) unsigned NOT NULL auto_increment,<br />
+      `title` varchar(255) NOT NULL default ”,<br />
+      `content` text NOT NULL default ”,<br />
+      `status` smallint(6) NOT NULL default ’0′,<br />
+      `created_time` datetime NULL,<br />
+      `update_time` datetime NULL,<br />
+      PRIMARY KEY (`_id`)<br />
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;<br />
+
+        “);<br />
+
+    $installer-&gt;endSetup();<br />
+
+NOTE: Please note the  text that needs to be replaced. This SQL structure is up to you, this is merely a starting point.<br />
+
+Note Important: If you add fields and couldn’t save data in these 
+fields please try to go to System→Cache Management Then 1.Flush Cache 
+Storage 2.Flush Magento Cache.<br />
+Template Design<br />
+
+/app/design/frontend///layout/.xml<br />
+
+NOTE: The block type will automatically figure out what template file to use based on the second [module] declaration.<br />
+
+As an alternate way of declaring what template file to use you can use this: /app/design/frontend///layout/.xml<br />
+
+/app/design/frontend///template//.phtml<br />
+
+<h4>
+__(‘Module List’) ?&gt;</h4>
+&lt;?php<br />
+            /*<br />
+            This will load one record from your database table.<br />
+            load(_id) will load whatever ID number you give it.<br />
+            */<br />
+        /*<br />
+        $news = Mage::getModel(‘/’)-&gt;load(1);<br />
+        echo $news-&gt;getId();<br />
+        echo $news-&gt;getTitle();<br />
+        echo $news-&gt;getContent();<br />
+        echo $news-&gt;getStatus();<br />
+        */<br />
+
+            /*<br />
+            This block of code loads all of the records in the database table.<br />
+            It will iterate through the collection and the first thing it will do<br />
+            is set the Title to the current value of $i which is incremented each<br />
+            iteration and then echo that value back out.  At the very end it will<br />
+            save the entire collection.<br />
+            */<br />
+        /*<br />
+        $i = 0;<br />
+
+        $collection = Mage::getModel(‘/’)-&gt;getCollection();<br />
+        $collection-&gt;setPageSize(5);<br />
+        $collection-&gt;setCurPage(2);<br />
+        $size = $collection-&gt;getSize();<br />
+        $cnt = count($collection);<br />
+        foreach ($collection as $item) {<br />
+            $i = $i+1;<br />
+            $item-&gt;setTitle($i);<br />
+            echo $item-&gt;getTitle();<br />
+        }<br />
+
+        $collection-&gt;walk(‘save’);<br />
+        */<br />
+
+            /*<br />
+            This shows how to load one value, change something and save it.<br />
+            */<br />
+
+        /*<br />
+        $object = Mage::getModel(‘/’)-&gt;load(1);<br />
+        $object-&gt;setTitle(‘This is a changed title’);<br />
+        $object-&gt;save();<br />
+        */<br />
+    ?&gt;<br />
+
+NOTE: Uncomment anything that you would like to use and this is just a
+ starting point and some common methods for you to try and pull the data
+ out.<br />
+
+In this section I am utilizing the built-in Grid Widgets and form 
+capabilities to create a form to allow editing and creating new items 
+for your custom database.<br />
+Directory Additions<br />
+
+Here is the revised directory setup due to the additions and changes we need for the backend module.<br />
+
+/app/code/local///<br />
+
+    Block/<br />
+        Adminhtml/<br />
+            /<br />
+                Edit/<br />
+                    Tab/<br />
+    controllers/<br />
+        Adminhtml/<br />
+    etc/<br />
+    Helper/<br />
+    Model/<br />
+        Mysql4/<br />
+            /<br />
+    sql/<br />
+        _setup/<br />
+
+Blocks<br />
+
+These control the setup and appearance of your grids and the options that they display.<br />
+
+NOTE: Please note the fact that Block comes before Adminhtml in the 
+class declaration. In any of the Magento modules in Adminhtml it is the 
+opposite. For your module to work it has to be Block_Adminhtml otherwise
+ you will get a ‘Cannot redeclare module…’ error.<br />
+
+/app/code/local///Block/Adminhtml/.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml_ extends Mage_Adminhtml_Block_Widget_Grid_Container<br />
+    {<br />
+        public function __construct()<br />
+        {<br />
+            $this-&gt;_controller = ‘adminhtml_’;<br />
+            $this-&gt;_blockGroup = ”;<br />
+            $this-&gt;_headerText = Mage::helper(”)-&gt;__(‘Item Manager’);<br />
+            $this-&gt;_addButtonLabel = Mage::helper(”)-&gt;__(‘Add Item’);<br />
+            parent::__construct();<br />
+        }<br />
+    }<br />
+
+/app/code/local///Block/Adminhtml//Edit.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml__Edit extends Mage_Adminhtml_Block_Widget_Form_Container<br />
+    {<br />
+        public function __construct()<br />
+        {<br />
+            parent::__construct();<br />
+
+            $this-&gt;_objectId = ‘id’;<br />
+            $this-&gt;_blockGroup = ”;<br />
+            $this-&gt;_controller = ‘adminhtml_’;<br />
+
+            $this-&gt;_updateButton(‘save’, ‘label’, Mage::helper(”)-&gt;__(‘Save Item’));<br />
+            $this-&gt;_updateButton(‘delete’, ‘label’, Mage::helper(”)-&gt;__(‘Delete Item’));<br />
+        }<br />
+
+        public function getHeaderText()<br />
+        {<br />
+            if( Mage::registry(‘_data’) &amp;&amp; Mage::registry(‘_data’)-&gt;getId() ) {<br />
+                return Mage::helper(”)-&gt;__(“Edit Item ‘%s’”, $this-&gt;htmlEscape(Mage::registry(‘_data’)-&gt;getTitle()));<br />
+            } else {<br />
+                return Mage::helper(”)-&gt;__(‘Add Item’);<br />
+            }<br />
+        }<br />
+    }<br />
+
+/app/code/local///Block/Adminhtml//Grid.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml__Grid extends Mage_Adminhtml_Block_Widget_Grid<br />
+    {<br />
+        public function __construct()<br />
+        {<br />
+            parent::__construct();<br />
+            $this-&gt;setId(‘Grid’);<br />
+            // This is the primary key of the database<br />
+            $this-&gt;setDefaultSort(‘_id’);<br />
+            $this-&gt;setDefaultDir(‘ASC’);<br />
+            $this-&gt;setSaveParametersInSession(true);<br />
+            $this-&gt;setUseAjax(true);<br />
+        }<br />
+
+        protected function _prepareCollection()<br />
+        {<br />
+            $collection = Mage::getModel(‘/’)-&gt;getCollection();<br />
+            $this-&gt;setCollection($collection);<br />
+            return parent::_prepareCollection();<br />
+        }<br />
+
+        protected function _prepareColumns()<br />
+        {<br />
+            $this-&gt;addColumn(‘_id’, array(<br />
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘ID’),<br />
+                ‘align’     =&gt;’right’,<br />
+                ‘width’     =&gt; ’50px’,<br />
+                ‘index’     =&gt; ‘_id’,<br />
+            ));<br />
+
+            $this-&gt;addColumn(‘title’, array(<br />
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘Title’),<br />
+                ‘align’     =&gt;’left’,<br />
+                ‘index’     =&gt; ‘title’,<br />
+            ));<br />
+
+            /*<br />
+            $this-&gt;addColumn(‘content’, array(<br />
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘Item Content’),<br />
+                ‘width’     =&gt; ’150px’,<br />
+                ‘index’     =&gt; ‘content’,<br />
+            ));<br />
+            */<br />
+
+            $this-&gt;addColumn(‘created_time’, array(<br />
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘Creation Time’),<br />
+                ‘align’     =&gt; ‘left’,<br />
+                ‘width’     =&gt; ’120px’,<br />
+                ‘type’      =&gt; ‘date’,<br />
+                ‘default’   =&gt; ‘–’,<br />
+                ‘index’     =&gt; ‘created_time’,<br />
+            ));<br />
+
+            $this-&gt;addColumn(‘update_time’, array(<br />
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘Update Time’),<br />
+                ‘align’     =&gt; ‘left’,<br />
+                ‘width’     =&gt; ’120px’,<br />
+                ‘type’      =&gt; ‘date’,<br />
+                ‘default’   =&gt; ‘–’,<br />
+                ‘index’     =&gt; ‘update_time’,<br />
+            ));   <br />
+
+            $this-&gt;addColumn(‘status’, array(<br />
+
+                ‘header’    =&gt; Mage::helper(”)-&gt;__(‘Status’),<br />
+                ‘align’     =&gt; ‘left’,<br />
+                ‘width’     =&gt; ’80px’,<br />
+                ‘index’     =&gt; ‘status’,<br />
+                ‘type’      =&gt; ‘options’,<br />
+                ‘options’   =&gt; array(<br />
+                    1 =&gt; ‘Active’,<br />
+                    0 =&gt; ‘Inactive’,<br />
+                ),<br />
+            ));<br />
+
+            return parent::_prepareColumns();<br />
+        }<br />
+
+        public function getRowUrl($row)<br />
+        {<br />
+            return $this-&gt;getUrl(‘*/*/edit’, array(‘id’ =&gt; $row-&gt;getId()));<br />
+        }<br />
+
+        public function getGridUrl()<br />
+        {<br />
+          return $this-&gt;getUrl(‘*/*/grid’, array(‘_current’=&gt;true));<br />
+        }<br />
+
+    }<br />
+
+/app/code/local///Block/Adminhtml//Edit/Form.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml__Edit_Form extends Mage_Adminhtml_Block_Widget_Form<br />
+    {<br />
+        protected function _prepareForm()<br />
+        {<br />
+            $form = new Varien_Data_Form(array(<br />
+                                            ‘id’ =&gt; ‘edit_form’,<br />
+                                            ‘action’ =&gt; 
+$this-&gt;getUrl(‘*/*/save’, array(‘id’ =&gt; 
+$this-&gt;getRequest()-&gt;getParam(‘id’))),<br />
+                                            ‘method’ =&gt; ‘post’,<br />
+                                         )<br />
+            );<br />
+
+            $form-&gt;setUseContainer(true);<br />
+            $this-&gt;setForm($form);<br />
+            return parent::_prepareForm();<br />
+        }<br />
+    }<br />
+
+/app/code/local///Block/Adminhtml//Edit/Tabs.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml__Edit_Tabs extends Mage_Adminhtml_Block_Widget_Tabs<br />
+    {<br />
+
+        public function __construct()<br />
+        {<br />
+            parent::__construct();<br />
+            $this-&gt;setId(‘_tabs’);<br />
+            $this-&gt;setDestElementId(‘edit_form’);<br />
+            $this-&gt;setTitle(Mage::helper(”)-&gt;__(‘News Information’));<br />
+        }<br />
+
+        protected function _beforeToHtml()<br />
+        {<br />
+            $this-&gt;addTab(‘form_section’, array(<br />
+                ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Item Information’),<br />
+                ‘title’     =&gt; Mage::helper(”)-&gt;__(‘Item Information’),<br />
+                ‘content’   =&gt; $this-&gt;getLayout()-&gt;createBlock(‘/adminhtml__edit_tab_form’)-&gt;toHtml(),<br />
+            ));<br />
+
+            return parent::_beforeToHtml();<br />
+        }<br />
+    }<br />
+
+/app/code/local///Block/Adminhtml//Edit/Tab/Form.php<br />
+
+    &lt;?php<br />
+
+    class __Block_Adminhtml__Edit_Tab_Form extends Mage_Adminhtml_Block_Widget_Form<br />
+    {<br />
+        protected function _prepareForm()<br />
+        {<br />
+            $form = new Varien_Data_Form();<br />
+            $this-&gt;setForm($form);<br />
+            $fieldset = $form-&gt;addFieldset(‘_form’, array(‘legend’=&gt;Mage::helper(”)-&gt;__(‘Item information’)));<br />
+
+            $fieldset-&gt;addField(‘title’, ‘text’, array(<br />
+                ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Title’),<br />
+                ‘class’     =&gt; ‘required-entry’,<br />
+                ‘required’  =&gt; true,<br />
+                ‘name’      =&gt; ‘title’,<br />
+            ));<br />
+
+            $fieldset-&gt;addField(‘status’, ‘select’, array(<br />
+                ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Status’),<br />
+                ‘name’      =&gt; ‘status’,<br />
+                ‘values’    =&gt; array(<br />
+                    array(<br />
+                        ‘value’     =&gt; 1,<br />
+                        ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Active’),<br />
+                    ),<br />
+
+                    array(<br />
+                        ‘value’     =&gt; 0,<br />
+                        ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Inactive’),<br />
+                    ),<br />
+                ),<br />
+            ));<br />
+
+            $fieldset-&gt;addField(‘content’, ‘editor’, array(<br />
+                ‘name’      =&gt; ‘content’,<br />
+                ‘label’     =&gt; Mage::helper(”)-&gt;__(‘Content’),<br />
+                ‘title’     =&gt; Mage::helper(”)-&gt;__(‘Content’),<br />
+                ‘style’     =&gt; ‘width:98%; height:400px;’,<br />
+                ‘wysiwyg’   =&gt; false,<br />
+                ‘required’  =&gt; true,<br />
+            ));<br />
+
+            if ( Mage::getSingleton(‘adminhtml/session’)-&gt;getData() )<br />
+            {<br />
+                $form-&gt;setValues(Mage::getSingleton(‘adminhtml/session’)-&gt;getData());<br />
+                Mage::getSingleton(‘adminhtml/session’)-&gt;setData(null);<br />
+            } elseif ( Mage::registry(‘_data’) ) {<br />
+                $form-&gt;setValues(Mage::registry(‘_data’)-&gt;getData());<br />
+            }<br />
+            return parent::_prepareForm();<br />
+        }<br />
+    }<br />
+
+Controller<br />
+
+/app/code/local///controllers/Adminhtml/Controller.php<br />
+
+NOTE: you need to manually add line 16, which is currently missing in
+ this file. As per suggestion from mkd at page 
+http://www.magentocommerce.com/boards/viewthread/11228/<br />
+
+    &lt;?php<br />
+
+    class __Adminhtml_Controller extends Mage_Adminhtml_Controller_Action<br />
+    {<br />
+
+        protected function _initAction()<br />
+        {<br />
+            $this-&gt;loadLayout()<br />
+                -&gt;_setActiveMenu(‘/items’)<br />
+                
+-&gt;_addBreadcrumb(Mage::helper(‘adminhtml’)-&gt;__(‘Items Manager’), 
+Mage::helper(‘adminhtml’)-&gt;__(‘Item Manager’));<br />
+            return $this;<br />
+        }   <br />
+
+        public function indexAction() {<br />
+            $this-&gt;_initAction();<br />
+            $this-&gt;_addContent($this-&gt;getLayout()-&gt;createBlock(‘/adminhtml_’));<br />
+            $this-&gt;renderLayout();<br />
+        }<br />
+
+        public function editAction()<br />
+        {<br />
+            $Id     = $this-&gt;getRequest()-&gt;getParam(‘id’);<br />
+            $Model  = Mage::getModel(‘/’)-&gt;load($Id);<br />
+
+            if ($Model-&gt;getId() || $Id == 0) {<br />
+
+                Mage::register(‘_data’, $Model);<br />
+
+                $this-&gt;loadLayout();<br />
+                $this-&gt;_setActiveMenu(‘/items’);<br />
+
+                
+$this-&gt;_addBreadcrumb(Mage::helper(‘adminhtml’)-&gt;__(‘Item 
+Manager’), Mage::helper(‘adminhtml’)-&gt;__(‘Item Manager’));<br />
+                
+$this-&gt;_addBreadcrumb(Mage::helper(‘adminhtml’)-&gt;__(‘Item News’), 
+Mage::helper(‘adminhtml’)-&gt;__(‘Item News’));<br />
+
+                $this-&gt;getLayout()-&gt;getBlock(‘head’)-&gt;setCanLoadExtJs(true);<br />
+
+                $this-&gt;_addContent($this-&gt;getLayout()-&gt;createBlock(‘/adminhtml__edit’))<br />
+                     -&gt;_addLeft($this-&gt;getLayout()-&gt;createBlock(‘/adminhtml__edit_tabs’));<br />
+
+                $this-&gt;renderLayout();<br />
+            } else {<br />
+                Mage::getSingleton(‘adminhtml/session’)-&gt;addError(Mage::helper(”)-&gt;__(‘Item does not exist’));<br />
+                $this-&gt;_redirect(‘*/*/’);<br />
+            }<br />
+        }<br />
+
+        public function newAction()<br />
+        {<br />
+            $this-&gt;_forward(‘edit’);<br />
+        }<br />
+
+        public function saveAction()<br />
+        {<br />
+            if ( $this-&gt;getRequest()-&gt;getPost() ) {<br />
+                try {<br />
+                    $postData = $this-&gt;getRequest()-&gt;getPost();<br />
+                    $Model = Mage::getModel(‘/’);<br />
+
+                    $Model-&gt;setId($this-&gt;getRequest()-&gt;getParam(‘id’))<br />
+                        -&gt;setTitle($postData['title'])<br />
+                        -&gt;setContent($postData['content'])<br />
+                        -&gt;setStatus($postData['status'])<br />
+                        -&gt;save();<br />
+
+                    
+Mage::getSingleton(‘adminhtml/session’)-&gt;addSuccess(Mage::helper(‘adminhtml’)-&gt;__(‘Item
+ was successfully saved’));<br />
+                    Mage::getSingleton(‘adminhtml/session’)-&gt;setData(false);<br />
+
+                    $this-&gt;_redirect(‘*/*/’);<br />
+                    return;<br />
+                } catch (Exception $e) {<br />
+                    Mage::getSingleton(‘adminhtml/session’)-&gt;addError($e-&gt;getMessage());<br />
+                    Mage::getSingleton(‘adminhtml/session’)-&gt;setData($this-&gt;getRequest()-&gt;getPost());<br />
+                    $this-&gt;_redirect(‘*/*/edit’, array(‘id’ =&gt; $this-&gt;getRequest()-&gt;getParam(‘id’)));<br />
+                    return;<br />
+                }<br />
+            }<br />
+            $this-&gt;_redirect(‘*/*/’);<br />
+        }<br />
+
+        public function deleteAction()<br />
+        {<br />
+            if( $this-&gt;getRequest()-&gt;getParam(‘id’) &gt; 0 ) {<br />
+                try {<br />
+                    $Model = Mage::getModel(‘/’);<br />
+
+                    $Model-&gt;setId($this-&gt;getRequest()-&gt;getParam(‘id’))<br />
+                        -&gt;delete();<br />
+
+                    
+Mage::getSingleton(‘adminhtml/session’)-&gt;addSuccess(Mage::helper(‘adminhtml’)-&gt;__(‘Item
+ was successfully deleted’));<br />
+                    $this-&gt;_redirect(‘*/*/’);<br />
+                } catch (Exception $e) {<br />
+                    Mage::getSingleton(‘adminhtml/session’)-&gt;addError($e-&gt;getMessage());<br />
+                    $this-&gt;_redirect(‘*/*/edit’, array(‘id’ =&gt; $this-&gt;getRequest()-&gt;getParam(‘id’)));<br />
+                }<br />
+            }<br />
+            $this-&gt;_redirect(‘*/*/’);<br />
+        }<br />
+        /**<br />
+         * Product grid for AJAX request.<br />
+         * Sort and filter result for example.<br />
+         */<br />
+        public function gridAction()<br />
+        {<br />
+            $this-&gt;loadLayout();<br />
+            $this-&gt;getResponse()-&gt;setBody(<br />
+                   $this-&gt;getLayout()-&gt;createBlock(‘/adminhtml__grid’)-&gt;toHtml()<br />
+            );<br />
+        }<br />
+    }<br />
+
+XML Configuration Changes<br />
+
+/app/code/local///etc/config.xml<br />
+
+                0.1.0<br />
+
+                    standard<br />
+
+                        [Namespace]_[Module]<br />
+                        [module]<br />
+
+                        [module].xml<br />
+
+                    admin<br />
+
+                        [Namespace]_[Module]<br />
+                        [module]<br />
+
+<menu>
+                    71               <br />
+
+                            0<br />
+                            [module]/adminhtml_[module]<br />
+
+</menu>
+                                200<br />
+
+                        [module].xml<br />
+
+                    [Namespace]_[Module]_Model<br />
+                    [module]_mysql4<br />
+
+                    [Namespace]_[Module]_Model_Mysql4<br />
+
+[module]<table></table>
+[Namespace]_[Module]<br />
+
+                        core_setup<br />
+
+                        core_write<br />
+
+                        core_read<br />
+
+                    [Namespace]_[Module]_Block<br />
+
+                    [Namespace]_[Module]_Helper<br />
+
+XML Layout<br />
+
+/app/design/adminhtml///layout/.xml<br />
+
+Seperate Adminhtml Configuration<br />
+
+It’s also worth noting the adminhtml changes in the config.xml 
+(above) can be placed in their own XML file instead, keeping these 
+changes separated away:<br />
+
+/app/code/local///etc/adminhtml.xml<br />
+
+<menu>
+                71               <br />
+
+                        0<br />
+                        [module]/adminhtml_[module]<br />
+
+</menu>
+                            200<br />
+
+                    [module].xml<br />
+
+Standard Magento Admin URLs, no rewrite needed<br />
+
+Also, rather than using a rewrite for the admin section described 
+above, you can implement the same standard admin generated urls Magento 
+uses. These look like: ‘/admin/[module]/index/’ instead of the above 
+that would generate ‘/[module]/adminhtml_[module]/index/’.<br />
+
+To implement this different url structure you can change the following in your config.xml:<br />
+
+/app/code/local///etc/config.xml<br />
+
+        …<br />
+
+                <br />
+
+                             [Namespace]_[Module]_Adminhtml<br />
+
+<menu>
+                    71               <br />
+
+                            0<br />
+                            adminhtml/[module]<br />
+
+</menu></div>

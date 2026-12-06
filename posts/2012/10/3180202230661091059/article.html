@@ -1,0 +1,285 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+<span class="comments-link"><a href="http://wpmu.org/wordpress-site-popup-help/#respond" title="Comment on How to Build a Popup Help Center for Your WordPress Site"><span class="leave-reply"></span></a></span>
+         
+  <br />
+<div id="floating-box">
+   <div id="box" style="text-align: center;">
+ 
+    <div style="margin-left: 5px; overflow: hidden;">
+<span style="height: 61px; width: 44px;"></span></div>
+<span id="googlevanish">
+     
+    </span>
+   
+   </div>
+</div>
+<div class="post-body">
+   <img alt="WordPress Site Popup Help - How to Build a Popup Help Center for Your WordPress Site" class="aligncenter size-full wp-image-93526" height="413" src="http://wpmu.org/wp-content/uploads/2012/08/help-sm.jpg" title="WordPress Site Popup Help" width="550" /><br />
+Have you been wishing for a way to <strong>give users of your WordPress site easy access to all the help and support they need</strong>
+ to fully appreciate everything your site has to offer? Well, you can 
+start smiling now, ‘cuz your wish just came true. This tutorial will 
+show you how you can truly enhance their experience with a cool popup 
+help center. Once we finish this project, your users will be able to…<br />
+
+<ul>
+<li>pop open your help center by clicking a link or button that you can make as prominent or as discrete as you like</li>
+<li>select the appropriate help subject from a scrollable, and dynamically updating table of contents</li>
+<li>view expanded lists of all related sub-topics any time they click on a subject they’re interested in</li>
+</ul>
+As admin of your WordPress site, you will be able to <strong>add and edit all your help content via the WordPress page editor</strong>. That means that you can…<br />
+
+<ul>
+<li>include images, videos and links to other sites in any help content</li>
+<li>include things like a contact form or live chat support</li>
+<li>use any shortcodes you like or need</li>
+<li>add content via content buckets</li>
+<li>manipulate the help content just like you normally do on any page of your WordPress site</li>
+</ul>
+Once we’re done, your popup help and support center will look much like the example below.<br />
+
+<a class="cboxElement" href="http://wpmu.org/wp-content/uploads/2012/08/help-popup-1.png" rel="lightbox[93492]" title="WordPress Site Popup Help -  Example popup window"><img alt="WordPress Site Popup Help - Screenshot of example popup window" class="aligncenter size-medium wp-image-93838" height="224" src="http://wpmu.org/wp-content/uploads/2012/08/help-popup-1-300x224.png" title="WordPress Site Popup Help -  Example popup window" width="300" /></a><br />
+
+The popup help screen will be divided into 2 scrollable frames: help 
+content on the right; and a dynamically updating table of contents on 
+the left. Your users will be able to scroll either frame independently 
+as seen below. The table of contents will keep itself organized and 
+updated according to the page order you set in the back-end of your 
+WordPress site. Clicking any item heading in the table of contents on 
+the left of the popup will bring up that content in the right-hand pane.<br />
+
+<a class="cboxElement" href="http://wpmu.org/wp-content/uploads/2012/08/help-popup-4.jpg" rel="lightbox[93492]" title="WordPress Site Popup Help -  Double-pane popup window"><img alt="WordPress Site Popup Help - Screenshot of example double-pane popup window" class="aligncenter size-medium wp-image-93839" height="101" src="http://wpmu.org/wp-content/uploads/2012/08/help-popup-4-300x101.jpg" title="WordPress Site Popup Help -  Double-pane popup window" width="300" /></a><br />
+<h2>
+What we’ll need to get this done</h2>
+As I like to make stuff as easy as possible for novice WordPress 
+users, this tutorial is divided into 5 parts so you can get stuff done 
+at your leisure.<br />
+
+<ol>
+<li>We’ll create a custom page template for our help content</li>
+<li>We’ll register a new sidebar to use in our custom template</li>
+<li>We’ll use a cool plugin called <a href="http://wordpress.org/extend/plugins/hierarchical-pages/" title="WordPress plugin - Hierarchical Pages Widget">Hierarchical Pages Widget</a> for the dynamically updating table of contents</li>
+<li>We’ll add a bit of javascript magic to create the popup</li>
+<li>We’ll write some custom styles to create the layout we want</li>
+</ol>
+Before proceeding with any theme customizations, I highly recommend 
+the use of a child-theme. If you’re already using one, great! If not, 
+please create a child-theme of the theme you are using now. If you’re 
+not sure how to create one, see <a href="http://codex.wordpress.org/Child_Themes" title="WordPress Codex - Child themes">http://codex.wordpress.org/Child_Themes</a> and <a href="http://premium.wpmudev.org/manuals/the-buddypress-manual-2/what-are-parent-and-child-themes/" title="WPMUdev.org - What are Parent and Child Themes?">What are Parent and Child Themes?</a><br />
+
+<h3>
+1) First up: a custom page template</h3>
+The first thing we need for this is a custom page template with no 
+distractions for your users. We want our help content to be displayed in
+ our popup with no banners (that means no header or footer), and 
+navigation designed specifically for it. In our template, we’ll be 
+including calls for the header and footer, because you likely have some 
+essential code in there. But we’ll be hiding them from view later on 
+when we get to the CSS part of this tutorial.<br />
+
+Open a new document in your favorite text editor (mine is by far <a href="http://notepad-plus-plus.org/" title="Notepad++ home">Notepad++</a>). Copy the code below and paste it to your document. <strong>Save </strong>your document as <em>template-site-guide.php</em> and upload it to the root of your child-theme folder.<br />
+
+<pre>&lt;?php
+/*
+Template Name: Site Guide
+*/
+?&gt;
+
+&lt;?php get_header(); ?&gt;
+
+&lt;section id="content" role="main"&gt;
+
+ &lt;?php the_post(); ?&gt;
+
+ &lt;article id="&lt;?php the_ID(); ?&gt;" &lt;?php post_class(); ?&gt;&gt;
+  &lt;header class="post-header"&gt;
+   &lt;h1 class="post-&lt;a href="&lt;?php the_permalink(); ?&gt;" title="&lt;?php printf( esc_attr__( 'Permalink to %s', TEMPLATE_DOMAIN ), the_title_attribute( 'echo=0' ) ); ?&gt;" rel="bookmark"&gt;&lt;?php the_title(); ?&gt;&lt;/a&gt;&lt;/h1&gt;
+  &lt;/header&gt;
+  &lt;div class="post-body"&gt;
+   &lt;?php the_content( __( 'Continue reading &lt;span class="meta-nav"&gt;→&lt;/span&gt;', TEMPLATE_DOMAIN ) ); ?&gt;
+  &lt;/div&gt;
+
+ &lt;/article&gt;
+  
+&lt;/section&gt;
+
+&lt;div id="help-sidebar"&gt;
+ &lt;?php dynamic_sidebar( 'help' ); ?&gt;
+&lt;/div&gt;
+
+&lt;?php get_footer(); ?&gt;
+</pre>
+As you can see, this template is a very basic loop that only calls 
+the post title and post content. We don’t need any more than that for 
+our popup help center. To test that the template is working properly, 
+create a new page for your WordPress site. In the “Page Attributes” 
+section of your page editor, select your new template from the 
+“Template” drop-down menu. When you publish or preview your new page, 
+you should see only the post title and content in the post area, with 
+nothing else (no meta-data, author, date, etc.). The template looks OK? 
+On to the next step then…<br />
+<h3>
+2) Register a new custom sidebar</h3>
+You surely noticed the call to the custom sidebar in the template. In
+ this step, we’ll register a new sidebar to be used only in our help 
+popup. Open your child-theme’s <em>functions.php</em> file, and paste the following code just <strong>after </strong>the opening <em>&lt;?php</em> tag.<br />
+
+<pre>// Register our custom sidebar for the help popup
+register_sidebar(
+ array(
+  'name'          =&gt; __( 'Help', TEMPLATE_DOMAIN ),
+  'id'            =&gt; 'help',
+  'description'   =&gt; 'Help',
+  'before_widget' =&gt; '&lt;aside id="%1$s" class="widget %2$s"&gt;',    
+  'after_widget' =&gt; '&lt;/aside&gt;',
+         'before_title' =&gt; '&lt;h3 class="widgettitle"&gt;',
+         'after_title' =&gt; '&lt;/h3&gt;'
+  )
+);
+</pre>
+That’s it… were you expecting more? Now, when you go to “Appearance” 
+&gt; “Widgets” in the back-end of your WordPress site, you’ll see a new 
+sidebar called “Help”. That’s where we’re going to drop one of the 
+widgets from the plugin we’ll be using for the table of contents.<br />
+
+<h3>
+3) Our table of contents</h3>
+To create a table of contents the way we want, we’ll be using a really cool little plugin: <a href="http://wordpress.org/extend/plugins/hierarchical-pages/" title="WordPress plugin - Hierarchical Pages Widget">Hierarchical Pages Widget</a>.
+ You can either download the plugin and FTP it to your site, or use the 
+automatic install in the Plugins section of your site’s back-end.<br />
+
+Activate the plugin on your site, then go to “Appearance” &gt; 
+“Widgets” and drag the “Hierarchical Pages” widget to your new “Help” 
+sidebar. To set up the widget for our help navigation, simply tick the 
+first 2 check-boxes (Show siblings &amp; Show top-level pages), then 
+enter the ID of the page you created earlier. That will be your 
+top-level help page. <strong>All </strong>other pages you create for your help popup <strong>must </strong>be set as children of that page for this to work properly. Save the widget settings.<br />
+
+Now go ahead and view the page you created earlier once again. You 
+should see the page title has been added as a link, probably below the 
+content. Don’t worry about that right now; we’ll fix up the layout in 
+the last step.<br />
+
+<h3>
+Let’s do a quick recap before we continue</h3>
+<ul>
+<li>we’ve created our custom template to display our help content</li>
+<li>we’ve created our top-level help page (to be edited later)</li>
+<li>we’ve created a sidebar to use only with the help content</li>
+<li>and we’ve activated and configured the plugin that builds our table of contents.</li>
+</ul>
+Got all that? Now let’s get to the really fun parts: the JavaScript 
+that will create the actual popup, and then it’s on to adding custom 
+styles to our style-sheet to get everything formatted and looking 
+awesome!<br />
+<h3>
+Now to work some JavaScript magic</h3>
+Rather than copying some code from this article and then futzing with
+ it to fit your site, I’ve found a really cool alternative for this 
+purpose. One of my favorite sites for code snippets is <a href="http://www.dynamicdrive.com/" title="DynamicDrive.com home page">DynamicDrive.com</a>.
+ They actually have a code generator to build your own custom popup. How
+ cool is that? Click the link below to create your own code, then come 
+back here.<br />
+
+<ul>
+<li>In the field where you’re prompted to enter the “URL of window”, enter the URL of your top-level help page.</li>
+<li>You’ll also want to set “Scroll bar” to “Yes”.</li>
+</ul>
+<a href="http://www.dynamicdrive.com/dynamicindex8/popwin.htm" title="DynamicDrive.com Popup Window Generator"><strong>Generate popup JavaScript</strong></a><br />
+
+The 1st part of the code you just generated must be pasted to <strong>either </strong>the
+ header.php file or the footer.php of your child-theme (it’ll work just 
+fine in either one). If you paste it to header.php, be sure it’s just 
+before the closing <em>&lt;/head&gt;</em> tag. If you add it to footer.php, be sure you add it before the closing <em>&lt;/html&gt;</em> tag.<br />
+
+Save the file you added the JavaScript to, then upload it to your 
+site. The next step is to add the 2nd part of the generated code where 
+you want your “Help” button or link to appear on your site. That is 
+entirely up to you, but for now, simply add it to a text widget in your 
+sidebar, or anywhere on a test page. If you want a button, and want it 
+to look exactly like all the other buttons on your site, simply change <em>&lt;a href</em> to <em>&lt;a class=”button” href</em> in the 2nd bit of code.<br />
+
+Now, wherever you put that link or button, click it and watch your 
+popup appear. If you want to modify the dimensions, or any other 
+setting, simply generate a new pair of code snippets and replace them. 
+Cool huh?<br />
+
+<h3>
+Finally! Let’s make it look snappy!</h3>
+Below is the basic CSS you’ll need to get a popup help center for 
+your WordPress site just like the examples in the images above. The <em>max-height</em> value in the 1st part should be equal to the height you set for your popup window in the JavaScript you created earlier. The <em>position:fixed</em> and <em>overflow-y:scroll</em>
+ in the 1st part are the all-important bits that create the scrollable 
+left-hand pane (our custom sidebar) that will contain the table of 
+contents.<br />
+
+<pre>.page-template-template-site-guide-php #help-sidebar {
+  max-width:36%;
+  float:left;
+  overflow-y:scroll;
+  position:fixed;
+  max-height:350px;
+  margin-right:2%;
+  font-size:11px;
+ }
+.page-template-template-site-guide-php #help-sidebar ul {
+  margin-left:0;
+}
+ .page-template-template-site-guide-php #help-sidebar ul ul {
+  margin-left:1em;
+ }
+ .page-template-template-site-guide-php #help-sidebar ul ul li {
+  list-style:disc inside none;
+}
+ .page-template-template-site-guide-php #help-sidebar ul ul li.current_page_item {
+  font-weight:bold;
+ }
+.page-template-template-site-guide-php #content {
+  width:60%;
+  float:right;
+  margin:2%;
+}
+</pre>
+Now, depending on the theme you are using, portions of the following 
+code may need to be modified. This bit of CSS applies specifically to my
+ child-theme of <a href="http://premium.wpmudev.org/project/simplemarket/" title="SimpleMarket WordPress Theme from WPMUdev.org">SimpleMarket </a>from
+ WPMUdev. The 1st part (branding, top-nav, bottom-footer) hides the site
+ header and footer in the help popup, and the other 3 parts style the 
+main page wrappers. If you are not using SimpleMarket, you will need to 
+adjust or delete stuff to reflect the actual container IDs of your 
+theme. If you need help with this part, please leave a comment below 
+with a link to your site, and I’ll do what I can to help you figure 
+stuff out.<br />
+
+<pre>.page-template-template-site-guide-php #branding, .page-template-template-site-guide-php #top-nav, .page-template-template-site-guide-php #bottom-footer {
+  display:none;
+}
+.page-template-template-site-guide-php #site-outer {
+  box-shadow:none;
+  moz-box-shadow:none;
+  -webkit-box-shadow:none;
+  margin:0;
+}
+.page-template-template-site-guide-php #site-wrapper #main {
+  border:none;
+  padding:0;
+}
+.page-template-template-site-guide-php #site-wrapper #main-inner {
+  padding:0;
+  margin:0;
+}
+</pre>
+Once you’ve added the styles you need to your style-sheet (and have 
+uploaded it to your site, of course), click your “Help” button again and
+ watch the magic unfold.<br />
+
+<h3>
+Final step: create your help pages!</h3>
+Now that you have a cool container, you get to let your creativity 
+really fly as you build all the help pages you ever wanted on your 
+WordPress site. Be inventive and include example images or screenshots 
+to help your users understand each point in your help content. 
+Experiment with short-codes from other plugins to include a contact 
+form, or even a chat feature. For example, you could try WPMUdev’s own <a href="http://premium.wpmudev.org/project/wordpress-chat-plugin/" title="WPMUdev - WordPress Chat plugin">WordPress Chat</a>; you can add it directly to any page without shortcodes.<br />
+
+As always, I hope you enjoyed this tutorial and find use for it! <br />
+</div>
+</div>

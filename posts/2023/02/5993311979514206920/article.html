@@ -1,0 +1,267 @@
+<p>&nbsp;Web
+ development, especially what you can do with CSS, has become 
+increasingly complex. With the added capabilities of CSS Grid, it is now
+ possible to achieve layouts that look like they were laid out by hand. 
+Let’s tackle a practical example of how to do something like that.</p><p>In
+ this article, I want to talk about the amazing possibilities of a CSS 
+grid and how it allows for complex layouts that are closer to a print 
+design. The design we’ll discuss is actually one I got to work on for a 
+client (modified slightly to a demo case). It will cover two big use 
+cases of a CSS grid:</p><ol><li>Having a static grid where we define the specified start and end points for each element;</li><li>Using CSS grid template areas to reorder a simple HTML layout easily without updating the HTML.</li></ol><p>As a bonus, we will also touch on <code>object-fit</code> and <code>aspect-ratio</code>, which come in handy as well.</p><figure><a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/1-combined-design-desktop-mobile-versions.png"><img alt="Combined designs: desktop on the left, a cropped version for mobile on the right" height="681" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/1-combined-design-desktop-mobile-versions.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/1-combined-design-desktop-mobile-versions.png">Large preview</a>)</figcaption></figure><p>Here
+ you can see the design we will be implementing: desktop on the left and
+ a cropped version for mobile on the right (imagine the mobile view to 
+continue with sections 3 and 4). There is quite a lot going on here, and
+ nothing really fits into neat rows and columns. The images are laid out
+ on an uneven grid, sometimes even overlapping, and we have some narrow 
+text and a numbering element that double as a design element.</p><div class="feature-panel-container" data-audience="non-subscriber" data-remove="true"><span class="feature-panel__desc">More after jump! Continue reading below&nbsp;↓</span><aside class="feature-panel"><div class="feature-panel-left-col"><div class="feature-panel-description"><p>Meet <strong><a data-instant="" href="https://www.smashingconf.com/online-workshops/">Smashing Workshops</a></strong> on <strong>front-end &amp; UX</strong>, with practical takeaways, live sessions, <strong>video recordings</strong> and a friendly Q&amp;A. On design systems, UX, web performance and CSS/JS. With Brad Frost, Christine Vallaure and <a href="https://smashingconf.com/online-workshops/workshops">so many others</a>.</p><a class="btn btn--green btn--large" data-instant="" href="https://smashed.by/smashing-workshops">Jump to the workshops&nbsp;↬</a></div></div><div class="feature-panel-right-col"><a class="feature-panel-image-link" data-instant="" href="https://smashed.by/smashing-workshops"><div class="feature-panel-image"><img alt="Feature Panel" class="feature-panel-image-img" height="355" src="https://www.smashingmagazine.com/images/smashing-cat/cat-scubadiving-panel.svg" width="257" /></div></a></div></aside></div><h2 id="artisanal-image-layouts">Artisanal Image Layouts&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/02/build-magazine-layout-css-grid-areas/#artisanal-image-layouts">#</a></h2><p>Let
+ us first look at the image grid elements inside each colored component.
+ While we have four colored components, there are only two variants that
+ get repeated. For easier comparison, I have cut the desktop version in 
+half and put the two halves next to one another — this makes it easier 
+to compare. As you can see, the first and third are the same, as are the
+ second and fourth. If we compare just the first and second variants, 
+they differ, but the basic building blocks are very similar (a 
+full-sized background color, a big image block, a column with a number, 
+and some text). Due to this, we can consider it the same component, just
+ with two alternatives.</p><figure><a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/2-design-desktop-version-cut-in-half.png"><img alt="Design of the desktop version cut in half and the two halves put next to one another" height="450" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/2-design-desktop-version-cut-in-half.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/2-design-desktop-version-cut-in-half.png">Large preview</a>)</figcaption></figure><p>In
+ the olden days, we would have had to do the image grid in Photoshop and
+ then add it as one image to the page. Obviously, we could still do 
+this, but that solution has never been particularly good for responsive 
+websites, and using the <a href="https://www.smashingmagazine.com/2014/05/responsive-images-done-right-guide-picture-srcset/#the-art-direction-use-case">picture element</a>
+ would work, but we would have to do several layouts in Photoshop and 
+redo everything if we want to change a picture. We would need to do this
+ every time this element gets added with different pictures.</p><p>But we wouldn’t be at this part in this article if there wasn’t an alternative! For a while now, it has been <a href="https://caniuse.com/css-grid">safe to use CSS grid</a>, and it is able to solve this layout quite neatly with only a few lines of CSS.</p><p>CSS
+ Grid allows us to define a formal grid definition — columns and rows — 
+on the parent element and specify for the children where they should go 
+within the grid. We also get the same justify and align capabilities 
+that flex offers. This removes a lot of the need for wrapping <code>div</code>s and also makes the CSS slimmer.</p><p>One thing to note: As a result, your graphical layout can be different from the document structure in HTML.</p><p>Screen
+ readers will still rely on the HTML structure, though, so put the most 
+important information first and try to keep everything in a sensible 
+order.</p><p>Now let’s get to our images. What is it that we need at a 
+minimum? A container for the images and the images themselves. And you 
+know what? With CSS Grid, that is actually enough — say goodbye to five 
+layers of wrapping <code>div</code>s!</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>grid image-grid-3-m4<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-0 <span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span> 
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-1 <span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-2 <span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>img</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>image-3 <span class="token punctuation">"</span></span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span><span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>A
+ bit more on the markup. To make the styling easier, I added an index to
+ each image (since we want to re-use them, it has to be a class, not an 
+ID) and two classes on the surrounding <code>div</code>, which we will 
+use to define the base styling: a grid utility class and a second one 
+used for identifying the variant. For the variant with three images on 
+the left and a fourth on the right in desktop view, I spent some time 
+thinking about how to best solve the fourth image’s problem: do we add 
+it to the container with the other images and try and move it to the 
+other side, or do we move it on mobile, and so on. In the end, I decided
+ to add the fourth image in the container for the images but hide it on 
+the desktop via CSS and have a separate <code>div</code> in a second location with the same image for displaying in the desktop version. Using <code>display:none</code> will also <a href="https://webaim.org/techniques/css/invisiblecontent/">hide that version from screen readers</a>.</p><p>Now
+ that we have the basic HTML and our images in place, it is time to 
+focus on the CSS. If you are completely new to a CSS grid, <a href="https://www.smashingmagazine.com/2020/01/understanding-css-grid-container/">this helpful article</a> goes into the full syntax and explains it in detail. Unfortunately, I cannot describe the full syntax in this article.</p><p>First
+ off, we need to define our grid. Since I had a design to work with, I 
+used a tool that allowed me to put lines on top of the image, position 
+one line at each edge of the image, and see the pixel dimensions in 
+between. It would have been great if the designer had already used a 
+formal grid and told me about it, but unfortunately, that was not the 
+case, so I used the proportionate dimensions as an approximation of what
+ I should use in the grid. Basically, I asked myself what the smallest 
+common divisible number was for each — with some wiggle room — and used 
+that. (Welcome to math class.) My goal was to have the same size for all
+ grid columns and rows while being flexible on the number of columns or 
+rows.</p><figure><a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/3-css-grid-design-layout-ruler-overlay.png"><img alt="Image with a ruler overlay" height="547" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/3-css-grid-design-layout-ruler-overlay.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/3-css-grid-design-layout-ruler-overlay.png">Large preview</a>)</figcaption></figure><p>With
+ this method, I determined that I wanted to have 14 columns on mobile 
+and 7 rows plus some uniform gaps. This allowed me to approximate the 
+distribution in the layout while keeping the aspect ratios close to what
+ they had envisioned. Based on that, we get the following CSS:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.grid</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.image-grid-3-m4</span> <span class="token punctuation">{</span>
+  <span class="token property">grid-template-rows</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>7<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>14<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token property">gap</span><span class="token punctuation">:</span> 0.5rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With
+ these four lines of CSS, we have a grid that is ready to be filled. If 
+you follow along, you will notice that the images are now filling one 
+grid cell each in the first row. This is the automatic layout mechanism 
+that the browser uses, and depending on what you want to do, it can be 
+ideal for defining an evenly laid-out design in seconds.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/gOjKgqM">Basic CSS for the grid [forked]</a> by <a href="https://codepen.io/Pfenya">Pfenya</a>.</figcaption></figure><p>But obviously, we want to get fancy, so no even layouts for us. To achieve this, we need a few more CSS rules: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/grid-column"><code>grid-column</code></a> and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/grid-row"><code>grid-row</code></a>
+ to be precise. These allow us to specify how an element should position
+ itself within the grid. Add to that my trusty lines and crooked math, 
+and I could place each image. For example, the first image begins at the
+ top left corner, so we start on grid column line 1 and row 1, and it 
+shall span 6 of our 14 columns and 4 rows. Instead of telling an element
+ how many cells to span, you can also specify the end value. Personally,
+ I prefer the span since it is easier to keep track of and read.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.image-0</span> <span class="token punctuation">{</span>
+  <span class="token property">grid-column</span><span class="token punctuation">:</span> 1 / span 6<span class="token punctuation">;</span>
+  <span class="token property">grid-row</span><span class="token punctuation">:</span> 1 / span 4<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>In
+ addition to the information on where the images will be placed, there 
+are three more rules that do a lot of very heavy lifting here:</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">img</span> <span class="token punctuation">{</span>
+  <span class="token property">object-fit</span><span class="token punctuation">:</span>cover<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>With
+ these, we tell the browser to have the images always span their full 
+container, the size of which is determined by the grid. Then we use <code>object-fit</code> to make sure all the space will be taken up by the image with the overflow hidden (if you want to find out more about <code>object-fit</code>, <a href="https://www.smashingmagazine.com/2021/10/object-fit-background-size-css/">here is a great primer</a>).
+ Obviously, this means that parts of the images will not be displayed — 
+and you need to keep that in mind when deciding on the images to use for
+ this — especially if their aspect ratio does not match perfectly.</p><p>Speaking
+ of aspect ratios, the top right image sure looks square. Wouldn’t it be
+ neat if we could tell it to be square, regardless of how the image 
+itself is sized? We can actually do that now. There is a CSS property by
+ the name of <code>aspect-ratio</code> that does just that, and in this 
+case, it allows us to tell the image that it should be square (which is 
+hip, as we all know). (<a href="https://caniuse.com/mdn-css_properties_aspect-ratio">Backward compatibility</a> is an issue, though, especially on iOS. So in some use cases, you may want to use a polyfill.) But the <code>aspect-ratio</code> property is something that will be very useful in the future, and you can read in more detail about it <a href="https://www.smashingmagazine.com/2021/02/responsive-image-effects-css-gradients-aspect-ratio/">in this article by Stephanie Eckles</a>.</p><p>With all of that in place, we can now have a first look at how it looks with all four images:</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLqEgrK">Untitled [forked]</a> by <a href="https://codepen.io/Pfenya">Pfenya</a>.</figcaption></figure><p>For
+ the desktop version, all we really want to do is shift where the images
+ start and end. To do so, we need a media query where we redefine the 
+grid and positionings. Again I calculated the rows and columns I would 
+need and where to position each element and added information for each 
+to my CSS.</p><figure class="break-out"><div></div><figcaption>See the Pen <a href="https://codepen.io/smashingmag/pen/yLqEgdj">Untitled [forked]</a> by <a href="https://codepen.io/Pfenya">Pfenya</a>.</figcaption></figure><p>Now
+ we have an image grid that changes its layout based on the viewport, 
+and once we put it into an element with a flexible width, the images 
+will update their display size accordingly.</p><p>The hardest thing here
+ is understanding the syntax and getting to grips with explicitly 
+positioning elements. But once you have done so, a whole world of 
+possibilities opens up. Obviously, this is not something you can always 
+do, especially when you have reusable components, but for specific use 
+cases, it can add something special or solve a hard case.</p><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><li class="sponsors-sm-progress ">
+          <a data-event-action="click" data-event-category="ads" data-event-label="https://bit.ly/kendo_ui_1" href="https://bit.ly/kendo_ui_1">
+            <div class="sponsors--image-wrapper" data-title="">
+              
+        <img alt="" src="https://cloud.netlifyusercontent.com/assets/344dbf88-fdf9-42bb-adb4-46f01eedd629/e60c3636-2f5c-452d-bc3a-d5cc1a9c00e6/progresskendoui-primarylogo-stackedalternate.svg" />
+      
+            </div>
+            <div class="sponsors--content-wrapper">
+              <div class="sponsors--title"></div>
+              <div class="sponsors--text" data-title="">JavaScript UI 
+libraries built natively for jQuery, Angular, React and Vue. Consistent 
+API and theming for building fast and modern UI.</div>
+            </div>
+            <span class="sponsors--cta">Start Free Trial</span>
+          </a>
+          
+        </li></ul></div><h2 id="shifting-blocks-in-the-main-component">Shifting Blocks In The Main Component&nbsp;<a class="anchor" href="https://www.smashingmagazine.com/2023/02/build-magazine-layout-css-grid-areas/#shifting-blocks-in-the-main-component">#</a></h2><p>Now
+ that we have the most difficult part of the images done, it is time to 
+have a look at the component itself. Once again, we are staying with CSS
+ Grid, and this time we will be working with <code>grid-template-areas</code>.
+ Personally, I am absolutely enamored with this functionality because it
+ gives us a ton of flexibility for the main structural layout between 
+desktop and mobile without having to add a lot of encapsulating <code>div</code>s or duplicated information. This component is a great showcase, so let’s get on it.</p><p>If
+ we turn to the design again, there are only a handful of elements. We 
+have several images, which in larger viewports may be divided into two 
+sections: the number in a white box and all text elements.</p><figure><a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/4-css-grid-sections-design-layout.png"><img alt="Desktop design layout with two sections: the number in a white box and all text elements" height="445" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/4-css-grid-sections-design-layout.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/4-css-grid-sections-design-layout.png">Large preview</a>)</figcaption></figure><p>What is the minimum HTML for that? Again we do not need a lot of extras; a surrounding <code>div</code> and then one for each part is all that we need:</p><div class="code-toolbar"><pre class=" language-html"><code class=" language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>container<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>images<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>numbering<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>text<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>single-image<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">&gt;</span></span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><div aria-hidden="true" class="c-promo-box sponsors sponsors__lead sponsors__external" data-amount="1" data-audience="non-subscriber" data-remove="true" data-rendered="true"><ul><a href="https://www.smashingmagazine.com/contact/">
+        <picture>
+          <source media="(max-width: 600px)"></source>
+          <img alt="Advertise with Smashing Magazine" width="850" />
+        </picture>
+      </a></ul></div><p>For our example, all areas have a class name that 
+identifies what they will hold later. If we look at the mobile layout, 
+though, the number is on top of the images! The cool thing about a CSS 
+grid is that you can layer elements. We already used that for the images
+ above. As you can see, two of them overlap, and we can also do that for
+ whole areas. The layering will be controlled by our old friend, the 
+z-index. Same rules as always: the higher z-index wins and comes to the 
+front.</p><p>With that in mind, let’s create two areas: one at the top 
+with the images filling the area and the number as a top layer with most
+ of it transparent to show the images, and the second area below for the
+ text. We could use the grid columns and rows syntax we used earlier, 
+but in this case, we can make our lives even easier with <code>grid-template-areas</code>.
+ With this, you can add names to parts of your grid and then decide for 
+each element which grid area it should appear in. Especially for the 
+page or component frame, this is a much easier and faster way to work 
+and be able to read it all again later than using all of the 
+non-descript numbers.</p><p>I think this will be easier to understand with an example.</p><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.container</span> <span class="token punctuation">{</span>  
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> 1fr<span class="token punctuation">;</span>
+  <span class="token property">grid-template-rows</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>2<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 1.2rem<span class="token punctuation">;</span>
+  <span class="token property">grid-auto-flow</span><span class="token punctuation">:</span> row<span class="token punctuation">;</span>
+  <span class="token property">grid-template-areas</span><span class="token punctuation">:</span>
+    <span class="token string">"numerology"</span>
+    <span class="token string">"text"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.images</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> numerology<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token selector">.numbering</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> numerology<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token selector">.text</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> text<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+<span class="token selector">.single-image</span> <span class="token punctuation">{</span><span class="token property">display</span><span class="token punctuation">:</span>none<span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div><p>We
+ define the container as a grid once again, add two rows to it, and then
+ use ‘grid-template-areas’ to give these rows a name. The syntax for 
+this is very unusual for CSS, but it gives you a mini-view of your 
+layout: <code>Numerology</code> is the name of the cell in the first row and <code>Text</code> in the second.</p><p>With
+ those rows now having names, we can easily position our elements. Both 
+the images and the container for the number go into the first row, and 
+the text will go to the second row. So in the example above, we add the <code>grid-area</code> to the CSS for the class we applied to the <code>div</code> in the HTML. With those few lines, we have defined the layout.</p><p>To
+ achieve the overlay effect for the number, the white box will be in its
+ container and gets a fixed width and height. We can then use <code>flex</code> to center it in the container.</p><p>But
+ how do we get from this to the desktop version, you may ask? Pretty 
+easily, actually! For the overall design of the website, we are already 
+using a 14-column grid on the desktop for all elements. If we overlay 
+the design with some grid markers, we see the widths everything should 
+take approximately.</p><figure><a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/5-column-grid-desktop-overlay.png"><img alt="Desktop design with a 14 column grid for all elements" height="418" src="https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/5-column-grid-desktop-overlay.png" width="800" /></a><figcaption class="op-vertical-bottom">(<a href="https://files.smashing.media/articles/building-print-like-website-layout-css-grid-areas/5-column-grid-desktop-overlay.png">Large preview</a>)</figcaption></figure><p>Obviously,
+ our named areas from the mobile view will not really help us for this 
+version, but we can simply update them in a media query for our desktop 
+view and also define different area names:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css"><span class="token selector">.container</span> <span class="token punctuation">{</span>  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>14<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">grid-template-rows</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>2<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 1.2rem<span class="token punctuation">;</span>
+  <span class="token property">grid-auto-flow</span><span class="token punctuation">:</span> row<span class="token punctuation">;</span>
+  <span class="token property">grid-template-areas</span><span class="token punctuation">:</span>
+    <span class="token string">"images images images images images . numbering numbering numbering single-image single-image single-image single-image single-image"</span>
+    <span class="token string">"images images images images images . text text text single-image single-image single-image single-image single-image"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.images</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> images<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token selector">.numbering</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> numbering<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token selector">.text</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> text<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+
+<span class="token selector">.single-image</span> <span class="token punctuation">{</span> <span class="token property">grid-area</span><span class="token punctuation">:</span> single-image<span class="token punctuation">;</span> <span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>Let me be the first one to say that, yes, this is really not a pretty way of defining this, but unfortunately, the <code>template-areas</code> syntax does not include the repeat keyword as the column definition does.</p><p>But take a moment and have a closer look. What you can see is that we define the first five columns to belong to the <code>images</code> name in both rows, then we have a period, which means nothing goes here, then we have three columns for the <code>numbering</code> in row one and three for the <code>text</code> in row two, and at the end, five columns for <code>single-image</code>. Personally, I like to use an <a href="https://grid.layoutit.com/">online generator</a> that allows me to visually define these areas and copy the needed CSS.</p><p>Now
+ with just under 20 lines of code, we have completely changed the layout
+ without having touched the very simple HTML structure at all! But what 
+about the alternative version for 2 and 4? They only use a slightly 
+different layout, so why not add some classes for <code>.version-a</code> and <code>.version-b</code> on the container and have the <code>grid-template-areas</code> defined by that on the desktop? It is that simple. Look at the following:</p><div class="break-out"><div class="code-toolbar"><pre class=" language-css"><code class=" language-css">  <span class="token selector">.version-1</span> <span class="token punctuation">{</span>
+      <span class="token property">grid-template-areas</span><span class="token punctuation">:</span>
+    <span class="token string">"images images images images images . numbering numbering numbering single-image single-image single-image single-image single-image"</span>
+    <span class="token string">"images images images images images . text text text single-image single-image single-image single-image single-image"</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token selector">.version-1 .single-image</span> <span class="token punctuation">{</span>
+  <span class="token property">grid-area</span><span class="token punctuation">:</span> single-image<span class="token punctuation">;</span>
+  <span class="token property">display</span><span class="token punctuation">:</span>block<span class="token punctuation">;</span>
+ <span class="token punctuation">}</span>  
+  <span class="token selector">.version-2</span> <span class="token punctuation">{</span>
+        <span class="token property">grid-template-areas</span><span class="token punctuation">:</span>
+    <span class="token string">". numbering numbering numbering . . images images images images images images images images"</span>
+    <span class="token string">". text text text . . images images images images images images images images"</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+</code></pre><div class="toolbar"><div class="toolbar-item"></div></div></div></div><p>To
+ me, this is still pretty crazy, to be honest. For the longest time, a 
+layout like this would have been completely out of reach or very 
+complicated to make and having shared HTML between versions 1 and 2 
+would have been near impossible, at least for the complete HTML. Now we 
+can just wave a magic wand and update where it should show up. Pretty 
+heady stuff.</p><p>Another practical example where this helped me a lot 
+was defining areas for a product detail page on an e-commerce website. 
+Being able to move elements around to where they make sense in different
+ contexts is amazing, but it also means that you need to adjust your 
+mental model a bit to how HTML and CSS are connected. And this is even 
+just the beginning. With container queries and layers, there is much on 
+the horizon that will open up a lot more possibilities in the future, 
+and I am totally here for it!</p>

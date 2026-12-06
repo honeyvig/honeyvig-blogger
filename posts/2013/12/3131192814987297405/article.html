@@ -1,0 +1,96 @@
+<div dir="ltr" style="text-align: left;" trbidi="on">
+When a website is being attacked by a hacker, one attack approach is 
+to cause the website to fail in some manner. The thinking behind this 
+approach is to use the error message to gain ‘inside’ information about 
+the website. With this information, the attacker is planning to better 
+organise their attacks on the website.<br />
+
+<h3>
+Error messages can provide detailed information and in the wrong hands…</h3>
+Error messages, by default, are designed to provide all the necessary
+ information to help resolve the error. However, in the wrong hands, 
+this type of content can provide ‘valuable’ information on how the 
+website operates in addition to access to privacy related information on
+ customers and transactions.<br />
+
+Using this sample database error message from a<a href="http://www.securiteam.com/securityreviews/5DP0N1P76E.html" target="_blank" title="SQL injection walkthrough"> blog by Securiteam on sql injection</a> as an example; by causing the error, a hacker can see that the first table name in the database &nbsp;is called ‘admin_login’.<br />
+
+<blockquote>
+Microsoft OLE DB Provider for ODBC Drivers error ’80040e07′<br />
+[Microsoft][ODBC SQL Server Driver][SQL Server]Syntax error converting 
+the nvarchar value ‘admin_login’ to a column of data type int.<br />
+/index.asp, line 5</blockquote>
+With a subsequent query, it can be possible to start to extract the 
+column names of this table, as the example shows the column name 
+‘login_id’.<br />
+
+<blockquote>
+Microsoft OLE DB Provider for ODBC Drivers error ’80040e07′<br />
+[Microsoft][ODBC SQL Server Driver][SQL Server]Syntax error converting 
+the nvarchar value ‘login_id’ to a column of data type int.<br />
+/index.asp, line 5</blockquote>
+In this example, with the names of the table and columns, it would be
+ possible for a hacker to easily get access to login ids and passwords 
+for the website.<br />
+
+<h3>
+The best defence is…</h3>
+The best place to start to ensure that any error messages are handled
+ securely is when the website is being designed and developed. As the 
+website requirements are being discussed, any related exceptions that 
+may cause an error should also be<span id="more-525"></span> documented.<br />
+
+For example,&nbsp;
+ I discussed the importance of data validation to ensure that no 
+inappropriate data inputs could be used to attack a website. In such a 
+scenario, rather than having the website failing and producing an 
+internal error message such as in the above example, a user friendly 
+message should be displayed, indicating the expected format and length 
+of input.<br />
+
+<h3>
+Test and test again…</h3>
+During the testing of the website, security testing using different 
+attack scenarios should be completed to test the strength of your 
+website by simulating a series of different attack methods and reviewing
+ the results to detect and correct any weaknesses. These <a href="http://www.owasp.org/index.php/Web_Application_Penetration_Testing" target="_blank" title="Penetration testing by OWASP">penetration testing</a>
+ scenarios should cover both typical attack methods, along with any 
+unexpected attacks or errors. To ensure that the ‘unexpected’ errors are
+ tested, brainstorming sessions involving developers and business owners
+ who know their user community will be necessary, where the focus is on 
+uncovering any unusual and unexpected user actions.<br />
+
+<h3>
+Fail safe is key</h3>
+When designing the website, an important principle to include is to 
+ensure that if an error occurs, sufficient information is provided to 
+guide the user with no information on any server or software related 
+topics (i.e. the website has ‘failed’ into a safe mode). In addition, 
+all errors should be handled in a structured manner, so that 
+irrespective where an error occurs on a website, the response is the 
+same and  managed in a consistent manner.<br />
+
+<h3>
+Business logic not the code can be the problem</h3>
+When reviewing your website for potential weaknesses, it’s more 
+important to assess the logic of your workflows, as the logic is the 
+foundation for your code. The logic is driven by the business rules of 
+the functions being provided by the website. Two examples of possible 
+mis-use of logic include;<br />
+
+<ul>
+<li>The provision of a password reminder function to assist legitimate 
+users who may have forgotten their passwords. To ensure that such a 
+function is not abused by a hacker, a <a href="http://en.wikipedia.org/wiki/Captcha" target="_blank" title="Captcha to increase security">captcha</a> function can be included to prevent any brute force attacks.</li>
+<li>The assumption that a withdrawal amount entered into an online 
+banking service will be positive, thus leaving the possibility that a 
+negative amount will trigger a credit to a person’s account. A data 
+validation check on the entered value should resolve this potential 
+weakness</li>
+</ul>
+As with all security principles, if time and effort is put in at the 
+early stages of a website or application, it provides the foundation for
+ a secure website. So in the enthusiasm to get your website live, taking
+ some time at the start to ensure that any potential weaknesses are 
+removed and that any unexpected errors are managed in a fail-safe manner
+ is well worth the investment.</div>
